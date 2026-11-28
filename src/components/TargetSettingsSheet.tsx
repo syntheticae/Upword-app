@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Check, X } from "lucide-react";
 import { DateTimeField } from "./DateTimeField";
+import { SheetPortal } from "./SheetPortal";
 import type { ExamPlan } from "../types";
 
 const ENGLISH_GOALS = [
@@ -80,6 +81,7 @@ export const TargetSettingsSheet: React.FC<TargetSettingsSheetProps> = ({
   };
 
   return (
+    <SheetPortal>
     <div
       className="shade"
       onClick={onClose}
@@ -268,5 +270,6 @@ export const TargetSettingsSheet: React.FC<TargetSettingsSheetProps> = ({
         </form>
       </div>
     </div>
+    </SheetPortal>
   );
 };

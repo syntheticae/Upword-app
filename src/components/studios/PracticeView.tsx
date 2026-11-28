@@ -1,45 +1,78 @@
-
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
-  ListCheck,
-  CheckCircle2,
   AlertCircle,
-  HelpCircle,
-  Sparkles,
-  Search,
-  Filter,
-  ArrowRight,
-  RotateCcw,
-  Check,
-  X,
-  Stethoscope,
-  BookOpenCheck,
-  ChevronDown,
   BookOpen,
+  BookOpenCheck,
+  Check,
+  CheckCircle2,
+  ChevronDown,
+  ListCheck,
+  RotateCcw,
+  Search,
+  Stethoscope,
+  Volume2,
+  X,
 } from 'lucide-react';
-import { UPWORD_CURRICULUM, PracticeQuestion, ErrorCorrectionTask } from '@/data/upword-curriculum';
+import {
+  UPWORD_CURRICULUM,
+  PracticeQuestion,
+  ErrorCorrectionTask,
+} from '@/data/upword-curriculum';
 import {
   IELTS_PASSAGES,
   IELTS_READING_QUESTIONS,
-  IELTSReadingQuestion,
   IELTSPassage,
   IELTSQuestionType,
 } from '@/data/ielts-reading-practice';
 import { progressRepository } from '@/services/storage';
+import { playTextToSpeech, stopTextToSpeech } from '@/services/speech';
+import { recordMistakes } from '@/lib/mistakeBankService';
+import { ConfirmSheetModal } from '@/components/ConfirmSheetModal';
 import { upwordToast } from '@/stores/useToastStore';
+import type { AttemptRecord } from '@/types';
 import { clsx } from 'clsx';
 
 export interface PracticeViewProps {
   initialMode?: 'quiz' | 'doctor' | 'ielts';
   initialType?: IELTSQuestionType | 'all';
+  onRecordAttempt?: (attempt: Omit<AttemptRecord, 'id' | 'created_at'>) => void;
+  onCheckQuota?: () => boolean;
 }
 
-export function PracticeView({ initialMode, initialType }: PracticeViewProps = {}) {
-  const [activeMode, setActiveMode] = useState<'quiz' | 'doctor' | 'ielts'>(initialMode || 'quiz');
+const SPRINT_BATCH_SIZE = 10;
+
+function renderHighlightedParagraph(paragraph: string, keyword?: string): React.ReactNode {
+  if (!keyword || keyword.trim().length < 3) return paragraph;
+  const escaped = keyword.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const parts = paragraph.split(new RegExp(`(${escaped})`, 'gi'));
+  if (parts.length === 1) return paragraph;
+  return parts.map((part, idx) =>
+    part.toLowerCase() === keyword.trim().toLowerCase() ? (
+      <mark
+        key={idx}
+        className="px-1 rounded bg-amber-300/45 dark:bg-amber-400/30 text-[var(--text-primary)] font-semibold"
+      >
+        {part}
+      </mark>
+    ) : (
+      <React.Fragment key={idx}>{part}</React.Fragment>
+    ),
+  );
+}
+
+export function PracticeView({
+  initialMode,
+  initialType,
+  onRecordAttempt,
+  onCheckQuota,
+}: PracticeViewProps = {}) {
+  const [activeMode, setActiveMode] = useState<'quiz' | 'doctor' | 'ielts'>(
+    initialMode || 'doctor',
+  );
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [resetTarget, setResetTarget] = useState<'quiz' | 'ielts' | null>(null);
 
-  // Collect all practice questions across all 40 topics
   const allQuestions = useMemo(() => {
     const list: (PracticeQuestion & { topicTitle: string; moduleNumber: number | string })[] = [];
     UPWORD_CURRICULUM.forEach((topic) => {
@@ -50,7 +83,11 @@ export function PracticeView({ initialMode, initialType }: PracticeViewProps = {
     return list;
   }, []);
 
-  // Collect all error correction tasks
+  const categories = useMemo(
+    () => Array.from(new Set(allQuestions.map((q) => q.category).filter(Boolean))).slice(0, 10),
+    [allQuestions],
+  );
+
   const allDoctorTasks = useMemo(() => {
     const list: (ErrorCorrectionTask & { topicTitle: string; moduleNumber: number | string })[] = [];
     UPWORD_CURRICULUM.forEach((topic) => {
@@ -61,18 +98,18 @@ export function PracticeView({ initialMode, initialType }: PracticeViewProps = {
     return list;
   }, []);
 
-  // Quiz state
   const [currentQuizIndex, setCurrentQuizIndex] = useState(0);
   const [userAnswers, setUserAnswers] = useState<Record<string, string>>({});
   const [submittedQuiz, setSubmittedQuiz] = useState<Record<string, boolean>>({});
   const [score, setScore] = useState({ correct: 0, total: 0 });
 
-  // Doctor state
   const [currentDoctorIndex, setCurrentDoctorIndex] = useState(0);
   const [doctorRevealed, setDoctorRevealed] = useState<Record<string, boolean>>({});
+  const [doctorPickedTokens, setDoctorPickedTokens] = useState<Record<string, string>>({});
 
-  // IELTS Reading Practice state
-  const [ieltsTypeFilter, setIeltsTypeFilter] = useState<IELTSQuestionType | 'all'>(initialType || 'all');
+  const [ieltsTypeFilter, setIeltsTypeFilter] = useState<IELTSQuestionType | 'all'>(
+    initialType || 'all',
+  );
   const [ieltsIndex, setIeltsIndex] = useState(0);
   const [ieltsAnswers, setIeltsAnswers] = useState<Record<string, string>>({});
   const [ieltsSubmitted, setIeltsSubmitted] = useState<Record<string, boolean>>({});
@@ -80,7 +117,12 @@ export function PracticeView({ initialMode, initialType }: PracticeViewProps = {
   const [ieltsTextInput, setIeltsTextInput] = useState<Record<string, string>>({});
   const [mobilePassageOpen, setMobilePassageOpen] = useState(false);
 
-  // Sync props if provided
+  useEffect(() => {
+    return () => {
+      stopTextToSpeech();
+    };
+  }, []);
+
   useEffect(() => {
     if (initialMode) setActiveMode(initialMode);
   }, [initialMode]);
@@ -89,24 +131,11 @@ export function PracticeView({ initialMode, initialType }: PracticeViewProps = {
     if (initialType) setIeltsTypeFilter(initialType);
   }, [initialType]);
 
-  // Deep-linking from query params (e.g. ?mode=ielts&type=TFNG)
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const params = new URLSearchParams(window.location.search);
-      const mode = params.get('mode');
-      if (mode === 'ielts' || mode === 'doctor' || mode === 'quiz') {
-        setActiveMode(mode);
-      }
-      const type = params.get('type') as IELTSQuestionType | null;
-      if (type && ['TFNG', 'MatchingHeadings', 'SentenceCompletion', 'SummaryCompletion', 'MatchingFeatures'].includes(type)) {
-        setIeltsTypeFilter(type);
-      }
-    }
-  }, []);
-
   const passageMap = useMemo(() => {
     const map: Record<string, IELTSPassage> = {};
-    IELTS_PASSAGES.forEach((p) => { map[p.id] = p; });
+    IELTS_PASSAGES.forEach((p) => {
+      map[p.id] = p;
+    });
     return map;
   }, []);
 
@@ -117,18 +146,18 @@ export function PracticeView({ initialMode, initialType }: PracticeViewProps = {
 
   const currentIeltsQ = filteredIeltsQuestions[ieltsIndex] ?? filteredIeltsQuestions[0];
 
-  // Filtered Questions
   const filteredQuestions = useMemo(() => {
     return allQuestions.filter((q) => {
       const matchCat = selectedCategory === 'all' || q.category === selectedCategory;
+      const qLow = searchQuery.trim().toLowerCase();
       const matchSearch =
-        q.question.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        q.topicTitle.toLowerCase().includes(searchQuery.toLowerCase());
+        !qLow ||
+        q.question.toLowerCase().includes(qLow) ||
+        q.topicTitle.toLowerCase().includes(qLow);
       return matchCat && matchSearch;
     });
   }, [allQuestions, selectedCategory, searchQuery]);
 
-  // Reset quiz index whenever filter changes to prevent out-of-bounds (U-C3 fix)
   useEffect(() => {
     setCurrentQuizIndex(0);
   }, [selectedCategory, searchQuery]);
@@ -136,134 +165,147 @@ export function PracticeView({ initialMode, initialType }: PracticeViewProps = {
   const currentQ = filteredQuestions[currentQuizIndex] || filteredQuestions[0];
   const currentDoc = allDoctorTasks[currentDoctorIndex] || allDoctorTasks[0];
 
+  const switchMode = (mode: 'quiz' | 'doctor' | 'ielts') => {
+    if (mode === 'quiz' && activeMode !== 'quiz' && onCheckQuota && !onCheckQuota()) {
+      return;
+    }
+    setActiveMode(mode);
+  };
 
   const handleSelectAnswer = (choice: string) => {
     if (!currentQ || submittedQuiz[currentQ.id]) return;
     const isCorrect = choice === currentQ.correctAnswer;
+    const nextCorrect = isCorrect ? score.correct + 1 : score.correct;
+    const nextTotal = score.total + 1;
     setUserAnswers((prev) => ({ ...prev, [currentQ.id]: choice }));
     setSubmittedQuiz((prev) => ({ ...prev, [currentQ.id]: true }));
-    setScore((prev) => ({
-      correct: isCorrect ? prev.correct + 1 : prev.correct,
-      total: prev.total + 1,
-    }));
+    setScore({ correct: nextCorrect, total: nextTotal });
 
-    // Record practice score to central storage
-    progressRepository.recordPracticeScore(isCorrect ? 1 : 0, 1);
+    void progressRepository.recordPracticeScore(isCorrect ? 1 : 0, 1);
+    void progressRepository.syncExternalRoadmapActivity({ practiceDone: true });
+
+    if (nextTotal > 0 && nextTotal % SPRINT_BATCH_SIZE === 0) {
+      onRecordAttempt?.({
+        attempt_type: 'exercise',
+        subject_category: `Bank Soal (${selectedCategory === 'all' ? 'Campuran' : selectedCategory})`,
+        score: Math.round((nextCorrect / nextTotal) * 100),
+        total_questions: SPRINT_BATCH_SIZE,
+        correct_answers: Math.min(SPRINT_BATCH_SIZE, nextCorrect),
+        time_taken_seconds: 180,
+      });
+    }
 
     if (isCorrect) {
       upwordToast.success('Jawaban Benar! (+1 Poin)');
     } else {
-      try {
-        const storedVault = localStorage.getItem('upword_mistake_vault');
-        const parsed = storedVault ? JSON.parse(storedVault) : [];
-        const newItem = {
+      recordMistakes([
+        {
           id: currentQ.id,
-          type: 'quiz',
-          title: currentQ.topicTitle,
+          sourceType: 'quiz',
           question: currentQ.question,
-          prompt: `Pilihan Anda: "${choice}" (Salah)`,
+          options: currentQ.options,
           correctAnswer: currentQ.correctAnswer,
+          userAnswer: choice,
           explanation: currentQ.explanation,
-          timestamp: Date.now(),
-          category: currentQ.category,
-        };
-        const updated = [newItem, ...parsed.filter((m: any) => m.id !== currentQ.id)];
-        localStorage.setItem('upword_mistake_vault', JSON.stringify(updated));
-        upwordToast.vault('Soal tersimpan ke Bank Khilaf untuk direview.');
-      } catch (e) {}
+          ruleCategory: currentQ.topicTitle,
+        },
+      ]);
+      upwordToast.vault('Soal tersimpan ke Bank Khilaf untuk direview.');
     }
   };
 
   const handleIeltsAnswer = (questionId: string, answer: string) => {
     if (ieltsSubmitted[questionId]) return;
-    const q = IELTS_READING_QUESTIONS.find((q) => q.id === questionId);
+    const q = IELTS_READING_QUESTIONS.find((item) => item.id === questionId);
     if (!q) return;
-    const isCorrect = answer.trim().toLowerCase() === q.correctAnswer.trim().toLowerCase();
-    setIeltsAnswers((prev) => ({ ...prev, [questionId]: answer }));
+    const cleaned = answer.trim();
+    const isCorrect = cleaned.toLowerCase() === q.correctAnswer.trim().toLowerCase();
+    const nextCorrect = isCorrect ? ieltsScore.correct + 1 : ieltsScore.correct;
+    const nextTotal = ieltsScore.total + 1;
+    setIeltsAnswers((prev) => ({ ...prev, [questionId]: cleaned }));
     setIeltsSubmitted((prev) => ({ ...prev, [questionId]: true }));
-    setIeltsScore((prev) => ({
-      correct: isCorrect ? prev.correct + 1 : prev.correct,
-      total: prev.total + 1,
-    }));
+    setIeltsScore({ correct: nextCorrect, total: nextTotal });
+
+    void progressRepository.recordPracticeScore(isCorrect ? 1 : 0, 1);
+    void progressRepository.syncExternalRoadmapActivity({ practiceDone: true });
+
+    if (nextTotal > 0 && nextTotal % 5 === 0) {
+      onRecordAttempt?.({
+        attempt_type: 'exercise',
+        subject_category: `IELTS Reading (${q.type})`,
+        score: Math.round((nextCorrect / nextTotal) * 100),
+        total_questions: 5,
+        correct_answers: Math.min(5, nextCorrect),
+        time_taken_seconds: 240,
+      });
+    }
+
     if (isCorrect) {
       upwordToast.success('Jawaban Benar! (+1 Poin IELTS)');
     } else {
-      try {
-        const storedVault = localStorage.getItem('upword_mistake_vault');
-        const parsed = storedVault ? JSON.parse(storedVault) : [];
-        const newItem = {
+      recordMistakes([
+        {
           id: questionId,
-          type: 'quiz',
-          title: `IELTS Reading — ${q.type}`,
+          sourceType: 'ielts',
           question: q.questionText,
-          prompt: `Jawaban Anda: "${answer}" (Salah)`,
+          options: q.options,
           correctAnswer: q.correctAnswer,
+          userAnswer: cleaned,
           explanation: q.strategyWalkthrough,
-          timestamp: Date.now(),
-          category: 'IELTS Reading',
-        };
-        const updated = [newItem, ...parsed.filter((m: any) => m.id !== questionId)];
-        localStorage.setItem('upword_mistake_vault', JSON.stringify(updated));
-        upwordToast.vault(`Soal ${q.type} tersimpan ke Bank Khilaf.`);
-      } catch (e) {}
+          ruleCategory: `IELTS Reading · ${q.type}`,
+        },
+      ]);
+      upwordToast.vault(`Soal ${q.type} tersimpan ke Bank Khilaf.`);
     }
   };
 
   return (
-    <div className="space-y-6">
-      {/* Mode Selector & Stats Header */}
-      <div className="p-6 rounded-3xl apple-card flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-[var(--accent)]" />
-            <span className="font-mono text-xs font-bold uppercase tracking-wider text-[var(--text-primary)]">
-              Bank Latihan Terpadu
-            </span>
-          </div>
-          <h2 className="text-xl sm:text-2xl font-serif font-bold text-[var(--text-primary)]">
-            Uji Pemahaman & Analisis Kesalahan
+    <div className="space-y-5">
+      {/* Mode Selector Header */}
+      <div className="p-5 rounded-3xl apple-card space-y-3">
+        <div>
+          <span className="eyebrow">Bank Latihan Terpadu</span>
+          <h2 className="text-xl sm:text-2xl font-serif font-bold text-[var(--text-primary)] mt-1 mb-0">
+            Uji Pemahaman &amp; Analisis Kesalahan
           </h2>
-          <p className="text-xs text-[var(--text-tertiary)]">
-            Setiap jawaban keliru otomatis tersimpan ke Bank Khilaf untuk pengulangan berkala.
+          <p className="text-xs text-[var(--text-secondary)] mt-1 mb-0">
+            Jawaban keliru otomatis masuk ke Bank Khilaf terpadu untuk pengulangan SRS.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+        <div className="chips-scroll" role="tablist" aria-label="Mode latihan">
           <button
-            onClick={() => setActiveMode('quiz')}
-            className={clsx(
-              'flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-mono font-bold transition-all tactile-btn cursor-pointer',
-              activeMode === 'quiz'
-                ? 'bg-[var(--accent)] text-[var(--accent-ink)] shadow-xs'
-                : 'apple-sub-box text-[var(--text-secondary)] hover:text-[var(--text-primary)] dark:hover:text-[#FFFFFF]'
-            )}
-          >
-            <ListCheck className="w-4 h-4" />
-            <span>Pilihan Ganda ({allQuestions.length})</span>
-          </button>
-          <button
-            onClick={() => setActiveMode('doctor')}
-            className={clsx(
-              'flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-mono font-bold transition-all tactile-btn cursor-pointer',
-              activeMode === 'doctor'
-                ? 'bg-[var(--accent)] text-[var(--accent-ink)] shadow-xs'
-                : 'apple-sub-box text-[var(--text-secondary)] hover:text-[var(--text-primary)] dark:hover:text-[#FFFFFF]'
-            )}
+            type="button"
+            role="tab"
+            aria-selected={activeMode === 'doctor'}
+            onClick={() => switchMode('doctor')}
+            className={`chip-pill${activeMode === 'doctor' ? ' on' : ''}`}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
           >
             <Stethoscope className="w-4 h-4" />
-            <span>Bedah Kalimat ({allDoctorTasks.length})</span>
+            <span>Grammar Doctor ({allDoctorTasks.length})</span>
           </button>
           <button
-            onClick={() => setActiveMode('ielts')}
-            className={clsx(
-              'flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-mono font-bold transition-all tactile-btn cursor-pointer',
-              activeMode === 'ielts'
-                ? 'bg-[var(--accent)] text-[var(--accent-ink)] shadow-xs'
-                : 'apple-sub-box text-[var(--text-secondary)] hover:text-[var(--text-primary)] dark:hover:text-[#FFFFFF]'
-            )}
+            type="button"
+            role="tab"
+            aria-selected={activeMode === 'ielts'}
+            onClick={() => switchMode('ielts')}
+            className={`chip-pill${activeMode === 'ielts' ? ' on' : ''}`}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
           >
             <BookOpenCheck className="w-4 h-4" />
             <span>IELTS Reading ({IELTS_READING_QUESTIONS.length})</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeMode === 'quiz'}
+            onClick={() => switchMode('quiz')}
+            className={`chip-pill${activeMode === 'quiz' ? ' on' : ''}`}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
+          >
+            <ListCheck className="w-4 h-4" />
+            <span>Bank Soal ({allQuestions.length})</span>
           </button>
         </div>
       </div>
@@ -271,62 +313,70 @@ export function PracticeView({ initialMode, initialType }: PracticeViewProps = {
       {/* MODE 1: Multiple Choice Quiz Engine */}
       {activeMode === 'quiz' && (
         <div className="space-y-4">
-          {/* Controls Bar */}
-          <div className="p-4 rounded-2xl apple-card flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
-            <div className="flex items-center gap-2 flex-1 min-w-[200px]">
-              <Search className="w-4 h-4 text-[var(--text-tertiary)]" />
-              <input
-                type="text"
-                placeholder="Cari topik atau kata kunci soal..."
-                aria-label="Cari topik atau kata kunci soal"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-transparent border-none outline-none focus:ring-2 focus:ring-[#b81d18] focus:ring-offset-1 rounded-lg px-2 py-1 text-[var(--text-primary)]"
-              />
+          <div className="p-4 rounded-3xl apple-card space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2 flex-1 min-w-[200px] px-3 min-h-[44px] rounded-2xl apple-sub-box">
+                <Search className="w-4 h-4 text-[var(--text-tertiary)] shrink-0" />
+                <input
+                  type="text"
+                  placeholder="Cari topik atau kata kunci soal..."
+                  aria-label="Cari topik atau kata kunci soal"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="w-full bg-transparent border-none outline-none text-base text-[var(--text-primary)]"
+                />
+              </div>
+              <div className="flex items-center gap-3 text-xs">
+                <span className="text-[var(--text-secondary)]">
+                  Skor: <strong className="text-[var(--text-primary)]">{score.correct}</strong>/{score.total}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setResetTarget('quiz')}
+                  className="min-h-[40px] px-3 rounded-full apple-sub-box flex items-center gap-1 text-[var(--text-primary)] font-semibold cursor-pointer"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>Reset</span>
+                </button>
+              </div>
             </div>
-            <div className="flex items-center gap-3">
-              <span className="text-[var(--text-tertiary)]">
-                Skor: <strong className="text-[var(--text-primary)]">{score.correct}</strong>/{score.total}
-              </span>
+
+            <div className="chips-scroll" aria-label="Filter kategori soal">
               <button
-                onClick={() => {
-                  setUserAnswers({});
-                  setSubmittedQuiz({});
-                  setScore({ correct: 0, total: 0 });
-                }}
-                className="flex items-center gap-1 text-[var(--text-tertiary)] hover:text-[var(--text-primary)] cursor-pointer"
+                type="button"
+                onClick={() => setSelectedCategory('all')}
+                className={`chip-pill${selectedCategory === 'all' ? ' on' : ''}`}
               >
-                <RotateCcw className="w-3.5 h-3.5" />
-                <span>Reset</span>
+                Semua Kategori
               </button>
+              {categories.map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setSelectedCategory(cat)}
+                  className={`chip-pill${selectedCategory === cat ? ' on' : ''}`}
+                >
+                  {cat}
+                </button>
+              ))}
             </div>
           </div>
 
-          {/* Question Card */}
           {currentQ ? (
-            <div className="p-6 sm:p-8 rounded-3xl apple-card space-y-6">
-              <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[var(--line)] text-xs font-mono">
-                <div className="flex items-center gap-2">
-                  <span className="px-2.5 py-0.5 rounded-md bg-[var(--ctrl)] text-[var(--text-primary)] font-bold">
-                    Modul {String(currentQ.moduleNumber).padStart(2, '0')}
-                  </span>
-                  <span className="text-[var(--text-tertiary)]">
-                    {currentQ.topicTitle}
-                  </span>
-                </div>
-                <span className="text-[var(--text-tertiary)]">
-                  Soal {currentQuizIndex + 1} dari {filteredQuestions.length}
+            <div className="p-5 sm:p-6 rounded-3xl apple-card space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--line)] text-xs">
+                <span className="px-3 py-1 rounded-full bg-[var(--ctrl)] text-[var(--text-primary)] font-bold">
+                  Modul {String(currentQ.moduleNumber).padStart(2, '0')} · {currentQ.topicTitle}
+                </span>
+                <span className="text-[var(--text-tertiary)] font-semibold">
+                  Set {Math.floor(currentQuizIndex / SPRINT_BATCH_SIZE) + 1} · Soal{' '}
+                  {(currentQuizIndex % SPRINT_BATCH_SIZE) + 1}/{Math.min(SPRINT_BATCH_SIZE, filteredQuestions.length)}
                 </span>
               </div>
 
-              <div className="space-y-2">
-                <span className="text-xs font-mono uppercase tracking-wider text-[var(--text-primary)] font-bold">
-                  Pertanyaan:
-                </span>
-                <p className="text-base sm:text-lg font-medium text-[var(--text-primary)] leading-relaxed">
-                  {currentQ.question}
-                </p>
-              </div>
+              <p className="text-base sm:text-lg font-semibold text-[var(--text-primary)] leading-relaxed m-0">
+                {currentQ.question}
+              </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {currentQ.options.map((opt) => {
@@ -334,27 +384,30 @@ export function PracticeView({ initialMode, initialType }: PracticeViewProps = {
                   const isAnswered = submittedQuiz[currentQ.id];
                   const isCorrect = opt === currentQ.correctAnswer;
 
-                  let style = 'apple-sub-box border-[var(--line)] hover:border-[var(--accent)]/50 text-[var(--text-primary)] shadow-2xs';
+                  let style = 'apple-sub-box border-[var(--line)] text-[var(--text-primary)]';
                   if (isAnswered) {
                     if (isCorrect) {
-                      style = 'bg-emerald-50 border-emerald-500 text-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300 font-bold';
+                      style =
+                        'bg-emerald-500/15 border-emerald-600 dark:border-emerald-400 text-emerald-950 dark:text-emerald-200 font-bold';
                     } else if (isSelected) {
-                      style = 'bg-rose-50 border-rose-500 text-rose-900 dark:bg-rose-950/40 dark:text-rose-300';
+                      style =
+                        'bg-rose-500/15 border-rose-600 dark:border-rose-400 text-rose-950 dark:text-rose-200';
                     } else {
-                      style = 'opacity-40 apple-sub-box border-[var(--line)]';
+                      style = 'opacity-45 apple-sub-box border-[var(--line)]';
                     }
                   } else if (isSelected) {
-                    style = 'bg-[var(--accent)] text-[var(--accent-ink)] border-[var(--accent)]/50 font-bold shadow-xs';
+                    style = 'bg-[var(--accent)] text-[var(--accent-ink)] border-transparent font-bold';
                   }
 
                   return (
                     <button
                       key={opt}
-                      onClick={() => handleSelectAnswer(opt)}
+                      type="button"
                       disabled={isAnswered}
+                      onClick={() => handleSelectAnswer(opt)}
                       className={clsx(
-                        'p-4 rounded-2xl border text-left text-xs sm:text-sm font-mono transition-all tactile-btn cursor-pointer flex items-center justify-between gap-2',
-                        style
+                        'p-3.5 min-h-[48px] rounded-2xl border text-left text-sm transition-all flex items-center justify-between gap-2 tactile-btn cursor-pointer',
+                        style,
                       )}
                     >
                       <span>{opt}</span>
@@ -366,141 +419,169 @@ export function PracticeView({ initialMode, initialType }: PracticeViewProps = {
               </div>
 
               {submittedQuiz[currentQ.id] && (
-                <div className="p-4 rounded-2xl apple-sub-box space-y-1.5 text-xs shadow-2xs">
-                  <div className="flex items-center gap-2">
-                    <Sparkles className="w-4 h-4 text-[var(--text-primary)]" />
-                    <span className="font-mono font-bold text-[var(--text-primary)]">
-                      Penjelasan & Logika Kaidah:
-                    </span>
-                  </div>
-                  <p className="text-[var(--text-secondary)] leading-relaxed pl-6">
+                <div className="expl">
+                  <strong className="block text-xs uppercase mb-1">Pembahasan</strong>
+                  <p className="text-xs text-[var(--text-secondary)] leading-relaxed m-0">
                     {currentQ.explanation}
                   </p>
                 </div>
               )}
 
-              {/* Navigation buttons */}
-              <div className="flex items-center justify-between pt-4 border-t border-[var(--line)]">
+              <div className="flex items-center justify-between pt-3 border-t border-[var(--line)]">
                 <button
-                  onClick={() => setCurrentQuizIndex((prev) => Math.max(0, prev - 1))}
+                  type="button"
                   disabled={currentQuizIndex === 0}
-                  className="px-4 py-2 rounded-xl apple-sub-box text-[var(--text-primary)] text-xs font-mono disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed hover:border-[var(--accent)]/50"
+                  onClick={() => setCurrentQuizIndex((p) => Math.max(0, p - 1))}
+                  className="px-4 min-h-[44px] rounded-full apple-sub-box text-xs font-semibold text-[var(--text-primary)] disabled:opacity-35 cursor-pointer"
                 >
-                  ← Soal Sebelumnya
+                  ← Sebelumnya
                 </button>
                 <button
-                  onClick={() => setCurrentQuizIndex((prev) => Math.min(filteredQuestions.length - 1, prev + 1))}
+                  type="button"
                   disabled={currentQuizIndex >= filteredQuestions.length - 1}
-                  className="px-5 py-2 rounded-xl bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-mono font-bold hover:opacity-90 disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed shadow-xs"
+                  onClick={() =>
+                    setCurrentQuizIndex((p) => Math.min(filteredQuestions.length - 1, p + 1))
+                  }
+                  className="px-5 min-h-[44px] rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold disabled:opacity-35 cursor-pointer"
                 >
-                  Soal Berikutnya →
+                  Berikutnya →
                 </button>
               </div>
             </div>
           ) : (
-            <div className="p-8 text-center text-xs font-mono text-[var(--text-tertiary)]">
-              Tidak ada soal yang sesuai dengan filter pencarian.
+            <div className="p-8 text-center rounded-3xl apple-card text-sm text-[var(--text-secondary)]">
+              Tidak ditemukan soal yang cocok dengan filter pencarianmu.
             </div>
           )}
         </div>
       )}
 
-      {/* MODE 2: Sentence Doctor (Bedah Kalimat Salah) */}
-      {activeMode === 'doctor' && (
-        <div className="space-y-4">
-          {currentDoc && (
-            <div className="p-6 sm:p-8 rounded-3xl apple-card space-y-6">
-              <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[var(--line)] text-xs font-mono">
-                <div className="flex items-center gap-2">
-                  <span className="px-2.5 py-0.5 rounded-md bg-[var(--ctrl)] text-[var(--text-primary)] font-bold">
-                    Modul {String(currentDoc.moduleNumber).padStart(2, '0')}
+      {/* MODE 2: Interactive Grammar Doctor ("Tap the Flaw") */}
+      {activeMode === 'doctor' && currentDoc && (
+        <div className="p-5 sm:p-6 rounded-3xl apple-card space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--line)] text-xs">
+            <span className="px-3 py-1 rounded-full bg-[var(--ctrl)] text-[var(--text-primary)] font-bold">
+              Kasus {currentDoctorIndex + 1} / {allDoctorTasks.length} · {currentDoc.flawLocation}
+            </span>
+            <span className="text-[var(--text-tertiary)] truncate max-w-[220px]">
+              {currentDoc.topicTitle}
+            </span>
+          </div>
+
+          <div className="space-y-3">
+            <span className="eyebrow block">
+              Ketuk kata / frasa yang menurutmu salah secara tata bahasa:
+            </span>
+            <div className="flex flex-wrap gap-2">
+              {currentDoc.flawedSentence.split(/\s+/).map((word, wIdx) => {
+                const key = `${wIdx}:${word}`;
+                const picked = doctorPickedTokens[currentDoc.id] === key;
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => {
+                      setDoctorPickedTokens((prev) => ({ ...prev, [currentDoc.id]: key }));
+                      setDoctorRevealed((prev) => ({ ...prev, [currentDoc.id]: true }));
+                      void progressRepository.syncExternalRoadmapActivity({ practiceDone: true });
+                    }}
+                    className={clsx(
+                      'px-3.5 min-h-[44px] rounded-2xl text-sm font-semibold border transition-all tactile-btn cursor-pointer',
+                      picked
+                        ? 'bg-rose-500/20 border-rose-500 text-rose-700 dark:text-rose-300'
+                        : 'apple-sub-box border-[var(--line)] text-[var(--text-primary)]',
+                    )}
+                  >
+                    {word}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {!doctorRevealed[currentDoc.id] ? (
+            <button
+              type="button"
+              onClick={() => {
+                setDoctorRevealed((prev) => ({ ...prev, [currentDoc.id]: true }));
+                void progressRepository.syncExternalRoadmapActivity({ practiceDone: true });
+              }}
+              className="cta"
+              style={{ marginTop: 4 }}
+            >
+              Lihat Diagnosis &amp; Kalimat Benar
+            </button>
+          ) : (
+            <div className="p-4 rounded-2xl apple-sub-box space-y-3 border border-emerald-500/35">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <span className="eyebrow block mb-1" style={{ color: 'var(--ok)' }}>
+                    ✓ Kalimat Baku &amp; Alami
                   </span>
-                  <span className="text-[var(--text-tertiary)]">
-                    {currentDoc.topicTitle}
-                  </span>
+                  <p className="text-base font-serif font-bold text-[var(--text-primary)] m-0">
+                    &ldquo;{currentDoc.correctedSentence}&rdquo;
+                  </p>
                 </div>
-                <span className="text-[var(--text-tertiary)]">
-                  Kasus {currentDoctorIndex + 1} dari {allDoctorTasks.length}
-                </span>
-              </div>
-
-              {/* Erroneous Sentence Card */}
-              <div className="p-5 rounded-2xl bg-rose-500/10 border border-rose-500/25 space-y-2">
-                <div className="flex items-center gap-2 text-rose-700 dark:text-rose-400 text-xs font-mono font-bold">
-                  <AlertCircle className="w-4 h-4" />
-                  <span>Kalimat Bermasalah (Salah):</span>
-                </div>
-                <p className="text-base sm:text-lg font-serif font-semibold text-rose-950 dark:text-rose-200">
-                  "{currentDoc.flawedSentence}"
-                </p>
-                <p className="text-xs text-rose-800 dark:text-rose-300/80 font-mono">
-                  Petunjuk Letak Kesalahan: {currentDoc.flawLocation}
-                </p>
-              </div>
-
-              {/* Reveal Correction Button */}
-              {!doctorRevealed[currentDoc.id] ? (
                 <button
-                  onClick={() => setDoctorRevealed((prev) => ({ ...prev, [currentDoc.id]: true }))}
-                  className="w-full py-3.5 rounded-2xl bg-[var(--accent)] text-[var(--accent-ink)] hover:opacity-90 text-xs font-mono font-bold transition-all shadow-xs cursor-pointer flex items-center justify-center gap-2"
+                  type="button"
+                  onClick={() => playTextToSpeech(currentDoc.correctedSentence)}
+                  aria-label="Dengarkan kalimat perbaikan"
+                  className="min-w-[44px] min-h-[44px] rounded-full apple-card flex items-center justify-center shrink-0 cursor-pointer"
                 >
-                  <Stethoscope className="w-4 h-4" />
-                  <span>Bedah Kalimat & Tampilkan Koreksi Kaidah</span>
-                </button>
-              ) : (
-                <div className="space-y-4 animate-in fade-in duration-300">
-                  {/* Correct Sentence Card */}
-                  <div className="p-5 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 space-y-2">
-                    <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-400 text-xs font-mono font-bold">
-                      <CheckCircle2 className="w-4 h-4" />
-                      <span>Koreksi Sempurna (Gramatikal):</span>
-                    </div>
-                    <p className="text-base sm:text-lg font-serif font-bold text-emerald-950 dark:text-emerald-200">
-                      "{currentDoc.correctedSentence}"
-                    </p>
-                  </div>
-
-                  {/* Linguistic Explanation */}
-                  <div className="p-5 rounded-2xl apple-sub-box space-y-2 text-xs shadow-2xs">
-                    <span className="font-mono font-bold text-[var(--text-primary)] block">
-                      Analisis Linguistik & Logika Gramatika:
-                    </span>
-                    <p className="text-[var(--text-secondary)] leading-relaxed">
-                      {currentDoc.linguisticExplanation}
-                    </p>
-                  </div>
-                </div>
-              )}
-
-              <div className="flex items-center justify-between pt-4 border-t border-[var(--line)]">
-                <button
-                  onClick={() => setCurrentDoctorIndex((prev) => Math.max(0, prev - 1))}
-                  disabled={currentDoctorIndex === 0}
-                  className="px-4 py-2 rounded-xl apple-sub-box text-[var(--text-primary)] text-xs font-mono disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed hover:border-[var(--accent)]/50"
-                >
-                  ← Kasus Sebelumnya
-                </button>
-                <button
-                  onClick={() => setCurrentDoctorIndex((prev) => Math.min(allDoctorTasks.length - 1, prev + 1))}
-                  disabled={currentDoctorIndex >= allDoctorTasks.length - 1}
-                  className="px-5 py-2 rounded-xl bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-mono font-bold hover:opacity-90 disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed shadow-xs"
-                >
-                  Kasus Berikutnya →
+                  <Volume2 className="w-4 h-4 text-[var(--text-primary)]" />
                 </button>
               </div>
+              <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed m-0">
+                {currentDoc.linguisticExplanation}
+              </p>
             </div>
           )}
+
+          <div className="flex items-center justify-between pt-3 border-t border-[var(--line)]">
+            <button
+              type="button"
+              disabled={currentDoctorIndex === 0}
+              onClick={() => setCurrentDoctorIndex((p) => Math.max(0, p - 1))}
+              className="px-4 min-h-[44px] rounded-full apple-sub-box text-xs font-semibold text-[var(--text-primary)] disabled:opacity-35 cursor-pointer"
+            >
+              ← Kasus Sebelumnya
+            </button>
+            <button
+              type="button"
+              disabled={currentDoctorIndex >= allDoctorTasks.length - 1}
+              onClick={() =>
+                setCurrentDoctorIndex((p) => Math.min(allDoctorTasks.length - 1, p + 1))
+              }
+              className="px-5 min-h-[44px] rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold disabled:opacity-35 cursor-pointer"
+            >
+              Kasus Berikutnya →
+            </button>
+          </div>
         </div>
       )}
 
-      {/* MODE 3: IELTS Reading Practice */}
+      {/* MODE 3: IELTS Academic Reading Practice */}
       {activeMode === 'ielts' && (
         <div className="space-y-4">
-          {/* Type Filter Bar */}
-          <div className="p-4 rounded-2xl apple-card flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
-              <span className="text-[var(--text-tertiary)] font-semibold shrink-0">Tipe Soal:</span>
-              {(['all', 'TFNG', 'MatchingHeadings', 'SentenceCompletion', 'SummaryCompletion', 'MatchingFeatures'] as const).map((type) => {
+          <div className="p-4 rounded-3xl apple-card space-y-3">
+            <div className="between">
+              <span className="text-xs text-[var(--text-secondary)]">
+                Skor IELTS: <strong className="text-[var(--text-primary)]">{ieltsScore.correct}</strong>/{ieltsScore.total}
+              </span>
+              <button
+                type="button"
+                onClick={() => setResetTarget('ielts')}
+                className="min-h-[40px] px-3 rounded-full apple-sub-box flex items-center gap-1 text-xs font-semibold text-[var(--text-primary)] cursor-pointer"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Reset</span>
+              </button>
+            </div>
+
+            <div className="chips-scroll" role="tablist" aria-label="Filter tipe soal IELTS">
+              {(
+                ['all', 'TFNG', 'MatchingHeadings', 'SentenceCompletion', 'SummaryCompletion', 'MatchingFeatures'] as const
+              ).map((type) => {
                 const labels: Record<string, string> = {
                   all: 'Semua',
                   TFNG: 'True/False/NG',
@@ -512,313 +593,314 @@ export function PracticeView({ initialMode, initialType }: PracticeViewProps = {
                 return (
                   <button
                     key={type}
-                    onClick={() => { setIeltsTypeFilter(type); setIeltsIndex(0); }}
-                    className={clsx(
-                      'px-3 py-1.5 rounded-xl transition-all cursor-pointer',
-                      ieltsTypeFilter === type
-                        ? 'bg-[var(--accent)] text-[var(--accent-ink)] font-bold shadow-xs'
-                        : 'apple-sub-box border border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                    )}
+                    type="button"
+                    role="tab"
+                    aria-selected={ieltsTypeFilter === type}
+                    onClick={() => {
+                      setIeltsTypeFilter(type);
+                      setIeltsIndex(0);
+                    }}
+                    className={`chip-pill${ieltsTypeFilter === type ? ' on' : ''}`}
                   >
                     {labels[type]}
                   </button>
                 );
               })}
             </div>
-            <div className="flex items-center gap-3 text-xs font-mono">
-              <span className="text-[var(--text-tertiary)]">
-                Skor: <strong className="text-[var(--text-primary)]">{ieltsScore.correct}</strong>/{ieltsScore.total}
-              </span>
-              <button
-                onClick={() => {
-                  setIeltsAnswers({});
-                  setIeltsSubmitted({});
-                  setIeltsScore({ correct: 0, total: 0 });
-                  setIeltsTextInput({});
-                  upwordToast.info('Skor latihan IELTS telah di-reset.');
-                }}
-                className="flex items-center gap-1 text-[var(--text-tertiary)] hover:text-[var(--text-primary)] cursor-pointer"
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-                <span>Reset</span>
-              </button>
-            </div>
           </div>
 
-          {/* Question & Passage Split-Screen Layout */}
-          {currentIeltsQ ? ((() => {
-            const passage = passageMap[currentIeltsQ.passageId];
-            const isSubmitted = ieltsSubmitted[currentIeltsQ.id];
-            const userAnswer = ieltsAnswers[currentIeltsQ.id];
-            const isCorrect = userAnswer?.trim().toLowerCase() === currentIeltsQ.correctAnswer.trim().toLowerCase();
-            const hasOptions = !!currentIeltsQ.options && currentIeltsQ.options.length > 0;
+          {currentIeltsQ ? (
+            (() => {
+              const passage = passageMap[currentIeltsQ.passageId];
+              const isSubmitted = ieltsSubmitted[currentIeltsQ.id];
+              const userAnswer = ieltsAnswers[currentIeltsQ.id];
+              const isCorrect =
+                userAnswer?.trim().toLowerCase() ===
+                currentIeltsQ.correctAnswer.trim().toLowerCase();
+              const hasOptions = !!currentIeltsQ.options && currentIeltsQ.options.length > 0;
 
-            return (
-              <div className="space-y-4">
-                {/* Mobile Passage Toggle Button */}
-                {passage && (
-                  <div className="lg:hidden">
-                    <button
-                      type="button"
-                      onClick={() => setMobilePassageOpen(!mobilePassageOpen)}
-                      className="w-full flex items-center justify-between p-3.5 rounded-2xl apple-card text-xs font-mono font-bold text-[var(--text-primary)] shadow-xs cursor-pointer tactile-btn"
-                    >
-                      <span className="flex items-center gap-2">
-                        <BookOpen className="w-4 h-4 text-[var(--text-primary)]" />
-                        <span>{mobilePassageOpen ? 'Sembunyikan Passage' : `📖 Baca Teks: ${passage.title}`}</span>
-                      </span>
-                      <ChevronDown className={clsx("w-4 h-4 transition-transform duration-200", mobilePassageOpen && "rotate-180")} />
-                    </button>
-
-                    {/* Mobile Collapsible Passage */}
-                    {mobilePassageOpen && (
-                      <div className="mt-3 p-5 rounded-2xl bg-white dark:bg-[#161616] border border-[var(--line)] space-y-3 shadow-xs animate-in fade-in duration-200">
-                        <div className="flex items-center justify-between border-b border-[var(--line)] pb-2">
-                          <span className="text-[10px] font-mono uppercase tracking-wider text-[var(--text-primary)] font-bold">
-                            {passage.topic}
+              return (
+                <div className="space-y-4">
+                  {passage && (
+                    <div className="lg:hidden">
+                      <button
+                        type="button"
+                        onClick={() => setMobilePassageOpen(!mobilePassageOpen)}
+                        className="w-full min-h-[48px] flex items-center justify-between p-4 rounded-2xl apple-card text-xs font-bold text-[var(--text-primary)] cursor-pointer tactile-btn"
+                      >
+                        <span className="flex items-center gap-2 truncate">
+                          <BookOpen className="w-4 h-4 shrink-0" />
+                          <span className="truncate">
+                            {mobilePassageOpen ? 'Sembunyikan Teks' : `Baca Teks: ${passage.title}`}
                           </span>
-                          <span className="text-[10px] font-mono text-[var(--text-tertiary)]">IELTS Academic Reading</span>
+                        </span>
+                        <ChevronDown
+                          className={clsx(
+                            'w-4 h-4 shrink-0 transition-transform duration-200',
+                            mobilePassageOpen && 'rotate-180',
+                          )}
+                        />
+                      </button>
+
+                      {mobilePassageOpen && (
+                        <div className="mt-3 p-5 rounded-3xl apple-card space-y-3">
+                          <div className="between border-b border-[var(--line)] pb-2">
+                            <span className="eyebrow">{passage.topic}</span>
+                            <span className="text-[11px] text-[var(--text-tertiary)]">
+                              IELTS Academic
+                            </span>
+                          </div>
+                          <h4 className="font-serif font-bold text-base text-[var(--text-primary)] m-0">
+                            {passage.title}
+                          </h4>
+                          {currentIeltsQ.keywordHint && (
+                            <p className="text-xs text-[var(--text-primary)] apple-sub-box p-3 rounded-xl m-0">
+                              🔍 Kata kunci scan: <strong>&ldquo;{currentIeltsQ.keywordHint}&rdquo;</strong>
+                            </p>
+                          )}
+                          <div className="text-sm text-[var(--text-primary)] leading-relaxed font-serif max-h-80 overflow-y-auto pr-1 space-y-3">
+                            {passage.body.split('\n\n').map((para, idx) => (
+                              <p key={idx} className="m-0">
+                                {renderHighlightedParagraph(para, isSubmitted ? currentIeltsQ.keywordHint : undefined)}
+                              </p>
+                            ))}
+                          </div>
                         </div>
-                        <h4 className="font-serif font-bold text-base text-[var(--text-primary)]">
-                          {passage.title}
-                        </h4>
+                      )}
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                    {passage && (
+                      <div className="hidden lg:flex lg:col-span-6 xl:col-span-7 flex-col rounded-3xl apple-card p-6 space-y-4 lg:sticky lg:top-4">
+                        <div className="flex items-center justify-between pb-3 border-b border-[var(--line)]">
+                          <div>
+                            <span className="eyebrow block">IELTS Academic Reading Passage</span>
+                            <h3 className="font-serif font-bold text-xl text-[var(--text-primary)] mt-1 mb-0">
+                              {passage.title}
+                            </h3>
+                          </div>
+                          <span className="tag shrink-0">{passage.topic}</span>
+                        </div>
                         {currentIeltsQ.keywordHint && (
-                          <p className="text-xs font-mono text-[var(--text-primary)] bg-[var(--ctrl)] p-2.5 rounded-xl border border-[var(--accent)]/35">
-                            🔍 Scanning hint: <strong>&quot;{currentIeltsQ.keywordHint}&quot;</strong>
-                          </p>
+                          <div className="p-3 rounded-2xl apple-sub-box text-xs text-[var(--text-secondary)]">
+                            🔍 Scanning keyword:{' '}
+                            <strong className="text-[var(--text-primary)]">
+                              &ldquo;{currentIeltsQ.keywordHint}&rdquo;
+                            </strong>
+                          </div>
                         )}
-                        <div className="text-xs sm:text-sm text-[#334155] text-[var(--text-secondary)] leading-relaxed font-serif max-h-72 overflow-y-auto pr-1 space-y-3">
+                        <div className="text-sm text-[var(--text-primary)] leading-relaxed font-serif lg:max-h-[calc(100vh-270px)] overflow-y-auto pr-2 space-y-4">
                           {passage.body.split('\n\n').map((para, idx) => (
-                            <p key={idx}>{para}</p>
+                            <p key={idx} className="m-0 leading-relaxed">
+                              {renderHighlightedParagraph(para, isSubmitted ? currentIeltsQ.keywordHint : undefined)}
+                            </p>
                           ))}
                         </div>
                       </div>
                     )}
-                  </div>
-                )}
 
-                {/* Main Split-Screen Grid: Left=Passage (Desktop), Right=Question */}
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                  {/* Left Column: Full Reading Passage on Desktop */}
-                  {passage && (
-                    <div className="hidden lg:flex lg:col-span-6 xl:col-span-7 flex-col rounded-3xl apple-card p-6 xl:p-8 space-y-4 lg:sticky lg:top-4">
-                      <div className="flex items-center justify-between pb-3.5 border-b border-[var(--line)]">
-                        <div className="space-y-1">
-                          <div className="flex items-center gap-2">
-                            <span className="w-2 h-2 rounded-full bg-[var(--accent)]" />
-                            <span className="text-[10px] font-mono uppercase tracking-widest text-[var(--text-primary)] font-bold">
-                              IELTS Academic Reading Passage
-                            </span>
-                          </div>
-                          <h3 className="font-serif font-bold text-xl text-[var(--text-primary)]">
-                            {passage.title}
-                          </h3>
-                        </div>
-                        <span className="text-xs font-mono px-3 py-1 rounded-xl bg-[var(--ctrl)] text-[var(--text-primary)] font-bold border border-[var(--accent)]/35 shrink-0">
-                          {passage.topic}
+                    <div
+                      className={clsx(
+                        'p-5 sm:p-6 rounded-3xl apple-card space-y-5',
+                        passage ? 'lg:col-span-6 xl:col-span-5' : 'lg:col-span-12',
+                      )}
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--line)] text-xs">
+                        <span className="px-3 py-1 rounded-full bg-[var(--ctrl)] text-[var(--text-primary)] font-bold">
+                          {currentIeltsQ.type}
+                        </span>
+                        <span className="text-[var(--text-tertiary)] font-semibold">
+                          Soal {ieltsIndex + 1} / {filteredIeltsQuestions.length}
                         </span>
                       </div>
 
-                      {currentIeltsQ.keywordHint && (
-                        <div className="flex items-center gap-2 p-3 rounded-2xl bg-[var(--accent)]/8 border border-[var(--accent)]/35 text-xs font-mono text-[var(--text-primary)] text-[var(--text-secondary)]">
-                          <Search className="w-3.5 h-3.5 text-[var(--text-primary)] shrink-0" />
-                          <span>Scanning keyword:</span>
-                          <span className="font-bold text-[var(--text-primary)] bg-[var(--ctrl)] px-2 py-0.5 rounded">
-                            &quot;{currentIeltsQ.keywordHint}&quot;
-                          </span>
+                      <p className="text-base sm:text-lg font-medium text-[var(--text-primary)] leading-relaxed m-0">
+                        {currentIeltsQ.questionText}
+                      </p>
+
+                      {hasOptions && (
+                        <div className="grid grid-cols-1 gap-2.5">
+                          {currentIeltsQ.options!.map((opt) => {
+                            const isSelected = userAnswer === opt;
+                            const isThisCorrect = opt === currentIeltsQ.correctAnswer;
+                            let style = 'apple-sub-box border-[var(--line)] text-[var(--text-primary)]';
+                            if (isSubmitted) {
+                              if (isThisCorrect) {
+                                style =
+                                  'bg-emerald-500/15 border-emerald-600 dark:border-emerald-400 text-emerald-950 dark:text-emerald-200 font-bold';
+                              } else if (isSelected) {
+                                style =
+                                  'bg-rose-500/15 border-rose-600 dark:border-rose-400 text-rose-950 dark:text-rose-200';
+                              } else {
+                                style = 'opacity-45 apple-sub-box border-[var(--line)]';
+                              }
+                            } else if (isSelected) {
+                              style = 'bg-[var(--accent)] text-[var(--accent-ink)] border-transparent font-bold';
+                            }
+                            return (
+                              <button
+                                key={opt}
+                                type="button"
+                                onClick={() => handleIeltsAnswer(currentIeltsQ.id, opt)}
+                                disabled={isSubmitted}
+                                className={clsx(
+                                  'p-3.5 min-h-[48px] rounded-2xl border text-left text-sm transition-all tactile-btn cursor-pointer flex items-center justify-between gap-2',
+                                  style,
+                                )}
+                              >
+                                <span>{opt}</span>
+                                {isSubmitted && isThisCorrect && <Check className="w-4 h-4 text-emerald-500 shrink-0" />}
+                                {isSubmitted && isSelected && !isThisCorrect && <X className="w-4 h-4 text-rose-500 shrink-0" />}
+                              </button>
+                            );
+                          })}
                         </div>
                       )}
 
-                      <div className="text-sm text-[#334155] text-[var(--text-secondary)] leading-relaxed font-serif lg:max-h-[calc(100vh-270px)] overflow-y-auto pr-3 space-y-4">
-                        {passage.body.split('\n\n').map((para, idx) => (
-                          <p key={idx} className="leading-relaxed">
-                            {para}
-                          </p>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Right Column: Question & Interaction Card */}
-                  <div className={clsx(
-                    "p-6 sm:p-8 rounded-3xl apple-card space-y-6",
-                    passage ? "lg:col-span-6 xl:col-span-5" : "lg:col-span-12"
-                  )}>
-                    {/* Header */}
-                    <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[var(--line)] text-xs font-mono">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="px-2.5 py-0.5 rounded-md bg-[var(--ctrl)] text-[var(--text-primary)] font-bold">
-                          {currentIeltsQ.type}
-                        </span>
-                        {passage && (
-                          <span className="text-[var(--text-tertiary)] truncate max-w-[180px] sm:max-w-xs">{passage.title}</span>
-                        )}
-                      </div>
-                      <span className="text-[var(--text-tertiary)]">
-                        Soal {ieltsIndex + 1} dari {filteredIeltsQuestions.length}
-                      </span>
-                    </div>
-
-                    {/* Question */}
-                    <div className="space-y-2">
-                      <span className="text-xs font-mono uppercase tracking-wider text-[var(--text-primary)] font-bold">
-                        Pertanyaan:
-                      </span>
-                      <p className="text-base sm:text-lg font-medium text-[var(--text-primary)] leading-relaxed font-sans">
-                        {currentIeltsQ.questionText}
-                      </p>
-                    </div>
-
-                    {/* Answer Options */}
-                    {hasOptions && (
-                      <div className="grid grid-cols-1 gap-2">
-                        {currentIeltsQ.options!.map((opt) => {
-                          const isSelected = userAnswer === opt;
-                          const isThisCorrect = opt === currentIeltsQ.correctAnswer;
-                          let style = 'apple-sub-box border-[var(--line)] hover:border-[var(--accent)]/50 text-[var(--text-primary)]';
-                          if (isSubmitted) {
-                            if (isThisCorrect) style = 'bg-emerald-50 border-emerald-500 text-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300 font-bold';
-                            else if (isSelected) style = 'bg-rose-50 border-rose-500 text-rose-900 dark:bg-rose-950/40 dark:text-rose-300';
-                            else style = 'opacity-40 apple-sub-box border-[var(--line)]';
-                          } else if (isSelected) {
-                            style = 'bg-[var(--accent)] text-[var(--accent-ink)] border-[var(--accent)]/50 font-bold shadow-xs';
-                          }
-                          return (
-                            <button
-                              key={opt}
-                              onClick={() => handleIeltsAnswer(currentIeltsQ.id, opt)}
-                              disabled={isSubmitted}
-                              className={clsx(
-                                'p-3.5 rounded-2xl border text-left text-xs sm:text-sm font-mono transition-all tactile-btn cursor-pointer flex items-center justify-between gap-2',
-                                style
-                              )}
-                            >
-                              <span>{opt}</span>
-                              {isSubmitted && isThisCorrect && <Check className="w-4 h-4 text-emerald-500 shrink-0" />}
-                              {isSubmitted && isSelected && !isThisCorrect && <X className="w-4 h-4 text-rose-500 shrink-0" />}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    )}
-
-                    {/* Text Input for completion questions */}
-                    {!hasOptions && !isSubmitted && (
-                      <div className="space-y-3">
-                        <input
-                          type="text"
-                          placeholder="Ketik jawaban dari passage (maks. 3 kata)..."
-                          aria-label="Jawaban soal IELTS"
-                          value={ieltsTextInput[currentIeltsQ.id] ?? ''}
-                          onChange={(e) => setIeltsTextInput((prev) => ({ ...prev, [currentIeltsQ.id]: e.target.value }))}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter') {
-                              const val = (ieltsTextInput[currentIeltsQ.id] ?? '').trim();
-                              if (val) handleIeltsAnswer(currentIeltsQ.id, val.toLowerCase());
+                      {!hasOptions && !isSubmitted && (
+                        <div className="space-y-3">
+                          <input
+                            type="text"
+                            autoCapitalize="none"
+                            autoCorrect="off"
+                            spellCheck={false}
+                            placeholder="Ketik jawaban dari passage (maks. 3 kata)..."
+                            aria-label="Jawaban soal IELTS"
+                            value={ieltsTextInput[currentIeltsQ.id] ?? ''}
+                            onChange={(e) =>
+                              setIeltsTextInput((prev) => ({
+                                ...prev,
+                                [currentIeltsQ.id]: e.target.value,
+                              }))
                             }
-                          }}
-                          className="w-full px-4 py-3 rounded-2xl border border-[var(--line)] apple-sub-box text-[var(--text-primary)] text-sm font-mono outline-none focus:ring-2 focus:ring-[#b81d18] transition-all"
-                        />
-                        <button
-                          onClick={() => {
-                            const val = (ieltsTextInput[currentIeltsQ.id] ?? '').trim();
-                            if (val) handleIeltsAnswer(currentIeltsQ.id, val.toLowerCase());
-                          }}
-                          className="px-5 py-2.5 rounded-xl bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-mono font-bold hover:opacity-90 shadow-xs cursor-pointer transition-all"
-                        >
-                          Jawab →
-                        </button>
-                      </div>
-                    )}
-
-                    {/* Text Input answered (show answer) */}
-                    {!hasOptions && isSubmitted && (
-                      <div className="p-3.5 rounded-2xl border border-[var(--line)] apple-sub-box text-xs font-mono">
-                        <span className="text-[var(--text-tertiary)]">Jawaban Anda: </span>
-                        <span className={isCorrect ? 'text-emerald-600 font-bold' : 'text-rose-600 font-bold'}>
-                          &quot;{userAnswer}&quot;
-                        </span>
-                        {!isCorrect && (
-                          <span className="text-[var(--text-tertiary)]"> → Benar: <span className="text-emerald-600 font-bold">&quot;{currentIeltsQ.correctAnswer}&quot;</span></span>
-                        )}
-                      </div>
-                    )}
-
-                    {/* Post-submit Strategy Walkthrough */}
-                    {isSubmitted && (
-                      <div className={clsx(
-                        'p-5 rounded-2xl border space-y-3 animate-in fade-in duration-300',
-                        isCorrect
-                          ? 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-500/30'
-                          : 'bg-rose-50 dark:bg-rose-950/30 border-rose-500/30'
-                      )}>
-                        <div className="flex items-center gap-2">
-                          {isCorrect
-                            ? <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-                            : <AlertCircle className="w-5 h-5 text-rose-600 dark:text-rose-400" />
-                          }
-                          <span className={clsx(
-                            'font-mono font-bold text-sm',
-                            isCorrect ? 'text-emerald-800 dark:text-emerald-300' : 'text-rose-800 dark:text-rose-300'
-                          )}>
-                            {isCorrect ? '✓ Jawaban Benar!' : `✗ Jawaban Salah`}
-                          </span>
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') {
+                                const val = (ieltsTextInput[currentIeltsQ.id] ?? '').trim();
+                                if (val) handleIeltsAnswer(currentIeltsQ.id, val);
+                              }
+                            }}
+                            className="glass-input text-base"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const val = (ieltsTextInput[currentIeltsQ.id] ?? '').trim();
+                              if (val) handleIeltsAnswer(currentIeltsQ.id, val);
+                            }}
+                            className="cta"
+                            style={{ marginTop: 0 }}
+                          >
+                            Periksa Jawaban →
+                          </button>
                         </div>
-                        <div className="space-y-1 text-xs">
-                          <span className="font-mono font-bold text-[var(--text-primary)] block">
-                            📋 Strategi & Penjelasan:
-                          </span>
-                          <p className="text-[#334155] text-[var(--text-secondary)] leading-relaxed font-sans">
+                      )}
+
+                      {!hasOptions && isSubmitted && (
+                        <div className="p-4 rounded-2xl apple-sub-box text-sm">
+                          <span className="text-[var(--text-tertiary)]">Jawaban Anda: </span>
+                          <strong style={{ color: isCorrect ? 'var(--ok)' : 'var(--bad)' }}>
+                            &ldquo;{userAnswer}&rdquo;
+                          </strong>
+                          {!isCorrect && (
+                            <span className="text-[var(--text-tertiary)]">
+                              {' '}→ Benar:{' '}
+                              <strong style={{ color: 'var(--ok)' }}>
+                                &ldquo;{currentIeltsQ.correctAnswer}&rdquo;
+                              </strong>
+                            </span>
+                          )}
+                        </div>
+                      )}
+
+                      {isSubmitted && (
+                        <div className="expl space-y-2">
+                          <div className="flex items-center gap-2">
+                            {isCorrect ? (
+                              <CheckCircle2 className="w-4 h-4" style={{ color: 'var(--ok)' }} />
+                            ) : (
+                              <AlertCircle className="w-4 h-4" style={{ color: 'var(--bad)' }} />
+                            )}
+                            <strong
+                              className="text-sm"
+                              style={{ color: isCorrect ? 'var(--ok)' : 'var(--bad)' }}
+                            >
+                              {isCorrect ? 'Jawaban Benar!' : 'Belum Tepat — Pelajari Strateginya'}
+                            </strong>
+                          </div>
+                          <p className="text-xs text-[var(--text-secondary)] leading-relaxed m-0">
                             {currentIeltsQ.strategyWalkthrough}
                           </p>
-                        </div>
-                        {!isCorrect && currentIeltsQ.trapExplanation && (
-                          <div className="pt-2 border-t border-rose-200 dark:border-rose-800/40 space-y-1 text-xs">
-                            <span className="font-mono font-bold text-rose-700 dark:text-rose-400 block">
-                              ⚠️ Jebakan yang Perlu Diwaspadai:
-                            </span>
-                            <p className="text-rose-800 dark:text-rose-300 leading-relaxed font-sans">
-                              {currentIeltsQ.trapExplanation}
+                          {!isCorrect && currentIeltsQ.trapExplanation && (
+                            <p className="text-xs leading-relaxed m-0 pt-2 border-t border-[var(--line)]" style={{ color: 'var(--bad)' }}>
+                              ⚠️ Jebakan: {currentIeltsQ.trapExplanation}
                             </p>
-                          </div>
-                        )}
-                      </div>
-                    )}
+                          )}
+                        </div>
+                      )}
 
-                    {/* Navigation */}
-                    <div className="flex items-center justify-between pt-4 border-t border-[var(--line)]">
-                      <button
-                        onClick={() => {
-                          setIeltsIndex((prev) => Math.max(0, prev - 1));
-                          setMobilePassageOpen(false);
-                        }}
-                        disabled={ieltsIndex === 0}
-                        className="px-4 py-2 rounded-xl apple-sub-box text-[var(--text-primary)] text-xs font-mono disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed hover:border-[var(--accent)]/50 transition-all"
-                      >
-                        ← Sebelumnya
-                      </button>
-                      <button
-                        onClick={() => {
-                          setIeltsIndex((prev) => Math.min(filteredIeltsQuestions.length - 1, prev + 1));
-                          setMobilePassageOpen(false);
-                        }}
-                        disabled={ieltsIndex >= filteredIeltsQuestions.length - 1}
-                        className="px-5 py-2 rounded-xl bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-mono font-bold hover:opacity-90 disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed shadow-xs transition-all"
-                      >
-                        Berikutnya →
-                      </button>
+                      <div className="flex items-center justify-between pt-3 border-t border-[var(--line)]">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setIeltsIndex((prev) => Math.max(0, prev - 1));
+                            setMobilePassageOpen(false);
+                          }}
+                          disabled={ieltsIndex === 0}
+                          className="px-4 min-h-[44px] rounded-full apple-sub-box text-[var(--text-primary)] text-xs font-semibold disabled:opacity-35 cursor-pointer"
+                        >
+                          ← Sebelumnya
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setIeltsIndex((prev) =>
+                              Math.min(filteredIeltsQuestions.length - 1, prev + 1),
+                            );
+                            setMobilePassageOpen(false);
+                          }}
+                          disabled={ieltsIndex >= filteredIeltsQuestions.length - 1}
+                          className="px-5 min-h-[44px] rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold disabled:opacity-35 cursor-pointer"
+                        >
+                          Berikutnya →
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
-            );
-          })()) : (
-            <div className="p-8 text-center text-xs font-mono text-[var(--text-tertiary)]">
+              );
+            })()
+          ) : (
+            <div className="p-8 text-center text-sm text-[var(--text-secondary)]">
               Belum ada soal untuk tipe ini.
             </div>
           )}
         </div>
       )}
+
+      <ConfirmSheetModal
+        isOpen={resetTarget !== null}
+        title="Reset Skor Latihan?"
+        message="Skor sesi lokal pada tab ini akan dimulai ulang dari 0. Catatan Bank Khilaf tetap aman."
+        confirmLabel="Ya, Reset"
+        cancelLabel="Batal"
+        isDestructive
+        onCancel={() => setResetTarget(null)}
+        onConfirm={() => {
+          if (resetTarget === 'quiz') {
+            setUserAnswers({});
+            setSubmittedQuiz({});
+            setScore({ correct: 0, total: 0 });
+          } else if (resetTarget === 'ielts') {
+            setIeltsAnswers({});
+            setIeltsSubmitted({});
+            setIeltsScore({ correct: 0, total: 0 });
+            setIeltsTextInput({});
+          }
+          setResetTarget(null);
+          upwordToast.info('Skor latihan berhasil di-reset.');
+        }}
+      />
     </div>
   );
 }

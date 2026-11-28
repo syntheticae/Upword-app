@@ -1,11 +1,13 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { Award, FileText, X } from "lucide-react";
 import { RoadmapView } from "../components/studios/RoadmapView";
 import { VaultView } from "../components/studios/VaultView";
-import { UPWORD_CURRICULUM } from "../data/upword-curriculum";
+import { SheetPortal } from "../components/SheetPortal";
+import { CURRICULUM_META, CURRICULUM_MODULE_COUNT } from "../data/curriculumMeta";
 import { progressRepository } from "../services/storage";
 import { toLocalISO, studyMinutes } from "../lib/widgetSnapshot";
-import type { AttemptRecord, ProfileRecord } from "../types";
-import type { UserProgress } from "../types/user";
+import type { AttemptRecord, ProfileRecord, QuizSessionConfig } from "../types";
+import type { UserProgress, WritingSubmission } from "../types/user";
 import type { RoadmapTask } from "../types/roadmap";
 
 export type ProgresSegment = "rencana" | "khilaf" | "statistik";
@@ -16,6 +18,7 @@ interface ProgresScreenProps {
   attempts: AttemptRecord[];
   profile: ProfileRecord;
   onNavigateRoadmapTask: (tabId: string, options?: RoadmapTask["targetOptions"]) => void;
+  onStartMistakeDrill?: (config: QuizSessionConfig) => void;
 }
 
 const SEGMENTS: { id: ProgresSegment; label: string }[] = [
@@ -24,14 +27,25 @@ const SEGMENTS: { id: ProgresSegment; label: string }[] = [
   { id: "statistik", label: "Statistik" },
 ];
 
+const CEFR_BANDS: Array<{ band: "A1" | "A2" | "B1" | "B2" | "C1"; label: string }> = [
+  { band: "A1", label: "CEFR A1 · Fondasi Awal" },
+  { band: "A2", label: "CEFR A2 · Struktur Dasar" },
+  { band: "B1", label: "CEFR B1 · Kalimat & Tenses" },
+  { band: "B2", label: "CEFR B2 · Akademis Menengah" },
+  { band: "C1", label: "CEFR C1 · Retorika & Inversi" },
+];
+
 export const ProgresScreen: React.FC<ProgresScreenProps> = ({
   segment,
   onChangeSegment,
   attempts,
   profile,
   onNavigateRoadmapTask,
+  onStartMistakeDrill,
 }) => {
   const [localProgress, setLocalProgress] = useState<UserProgress | null>(null);
+  const [portfolioOpen, setPortfolioOpen] = useState<"essays" | "mocks" | null>(null);
+  const [selectedEssay, setSelectedEssay] = useState<WritingSubmission | null>(null);
 
   useEffect(() => {
     progressRepository.getProgress().then(setLocalProgress);
@@ -64,29 +78,39 @@ export const ProgresScreen: React.FC<ProgresScreenProps> = ({
     });
 
     const maxMins = Math.max(20, ...days.map((d) => d.mins));
-    const avgAccuracy = attempts.length
-      ? Math.round(
-          attempts.reduce((sum, a) => sum + (Number(a.score) || 0), 0) /
-            attempts.length,
-        )
-      : 0;
+    const totalQuestionsAnswered = attempts.reduce(
+      (sum, a) => sum + Math.max(0, Number(a.total_questions) || 0),
+      0,
+    );
+    const totalCorrectAnswered = attempts.reduce(
+      (sum, a) => sum + Math.max(0, Number(a.correct_answers) || 0),
+      0,
+    );
+    const avgAccuracy =
+      totalQuestionsAnswered > 0
+        ? Math.round((totalCorrectAnswered / totalQuestionsAnswered) * 100)
+        : attempts.length
+          ? Math.round(
+              attempts.reduce((sum, a) => sum + (Number(a.score) || 0), 0) /
+                attempts.length,
+            )
+          : 0;
+
     const totalMinutes = days.reduce((s, d) => s + d.mins, 0);
     const completedTopicsCount = localProgress?.completedTopics?.length || 0;
     const modulePct = Math.round(
-      (completedTopicsCount / Math.max(1, UPWORD_CURRICULUM.length)) * 100,
+      (completedTopicsCount / Math.max(1, CURRICULUM_MODULE_COUNT)) * 100,
     );
 
-    const stages = Array.from(
-      new Set(UPWORD_CURRICULUM.map((m) => m.stageName)),
-    ).map((stageName) => {
-      const inStage = UPWORD_CURRICULUM.filter((m) => m.stageName === stageName);
-      const doneSet = new Set(localProgress?.completedTopics || []);
-      const done = inStage.filter((m) => doneSet.has(m.id)).length;
+    const doneSet = new Set(localProgress?.completedTopics || []);
+    const stages = CEFR_BANDS.map(({ band, label }) => {
+      const inBand = CURRICULUM_META.filter((m) => m.cefrBand === band);
+      const done = inBand.filter((m) => doneSet.has(m.id)).length;
       return {
-        stageName,
+        stageName: label,
         done,
-        total: inStage.length,
-        pct: Math.round((done / Math.max(1, inStage.length)) * 100),
+        total: inBand.length,
+        pct: Math.round((done / Math.max(1, inBand.length)) * 100),
       };
     });
 
@@ -138,14 +162,14 @@ export const ProgresScreen: React.FC<ProgresScreenProps> = ({
         <RoadmapView onTabChange={onNavigateRoadmapTask} />
       )}
 
-      {segment === "khilaf" && <VaultView />}
+      {segment === "khilaf" && <VaultView onStartMistakeDrill={onStartMistakeDrill} />}
 
       {segment === "statistik" && (
         <div style={{ display: "grid", gap: 14 }}>
           {/* Top KPI Row */}
           <div className="bento">
             <div className="sol c-crimson bc">
-              <span className="lb">Akurasi Rata-rata</span>
+              <span className="lb">Akurasi Terbobot</span>
               <div className="num">
                 {analytics.avgAccuracy}
                 <small>%</small>
@@ -157,7 +181,7 @@ export const ProgresScreen: React.FC<ProgresScreenProps> = ({
               <span className="lb">40 Modul Inti</span>
               <div className="num">
                 {analytics.completedTopicsCount}
-                <small>/{UPWORD_CURRICULUM.length}</small>
+                <small>/{CURRICULUM_MODULE_COUNT}</small>
               </div>
               <span className="lb">{analytics.modulePct}% tuntas</span>
             </div>
@@ -178,6 +202,8 @@ export const ProgresScreen: React.FC<ProgresScreenProps> = ({
             </div>
 
             <div
+              role="img"
+              aria-label={`Grafik aktivitas 7 hari terakhir, total ${analytics.totalMinutes} menit belajar`}
               style={{
                 display: "grid",
                 gridTemplateColumns: "repeat(7, 1fr)",
@@ -210,7 +236,7 @@ export const ProgresScreen: React.FC<ProgresScreenProps> = ({
                         borderRadius: 8,
                         background:
                           d.mins > 0
-                            ? "linear-gradient(180deg, #b8291d 0%, #680909 100%)"
+                            ? "linear-gradient(180deg, #e05252 0%, #9c1610 100%)"
                             : "var(--track)",
                       }}
                     />
@@ -226,7 +252,7 @@ export const ProgresScreen: React.FC<ProgresScreenProps> = ({
           {/* Stage Mastery Bars */}
           <div className="sf sol" style={{ padding: 18 }}>
             <strong style={{ display: "block", fontSize: 15, marginBottom: 12 }}>
-              Penguasaan Tahapan Kurikulum
+              Penguasaan Kurikulum CEFR A1–C1
             </strong>
             <div style={{ display: "grid", gap: 12 }}>
               {analytics.stages.map((st) => (
@@ -237,7 +263,15 @@ export const ProgresScreen: React.FC<ProgresScreenProps> = ({
                       {st.done}/{st.total} ({st.pct}%)
                     </span>
                   </div>
-                  <div className="hair" style={{ height: 6, background: "var(--track)" }}>
+                  <div
+                    className="hair"
+                    role="progressbar"
+                    aria-valuenow={st.pct}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-label={st.stageName}
+                    style={{ height: 6, background: "var(--track)" }}
+                  >
                     <i
                       style={{
                         width: `${Math.max(st.done ? 6 : 0, st.pct)}%`,
@@ -250,6 +284,48 @@ export const ProgresScreen: React.FC<ProgresScreenProps> = ({
             </div>
           </div>
 
+          {/* Interactive Essay & Mock Exam Portfolio */}
+          {(analytics.writingHistory.length > 0 || analytics.mockHistory.length > 0) && (
+            <div className="bento" style={{ marginTop: 0 }}>
+              <button
+                type="button"
+                className="sf sol bc"
+                style={{ minHeight: 116, textAlign: "left" }}
+                onClick={() => {
+                  setSelectedEssay(null);
+                  setPortfolioOpen("essays");
+                }}
+              >
+                <div className="between">
+                  <span className="lb">Portofolio Esai</span>
+                  <FileText className="i mut" style={{ width: 16, height: 16 }} />
+                </div>
+                <div className="num">
+                  {analytics.writingHistory.length}
+                  <small>esai</small>
+                </div>
+                <span className="lb">Ketuk untuk baca ulang</span>
+              </button>
+
+              <button
+                type="button"
+                className="sf sol bc"
+                style={{ minHeight: 116, textAlign: "left" }}
+                onClick={() => setPortfolioOpen("mocks")}
+              >
+                <div className="between">
+                  <span className="lb">Riwayat Simulasi</span>
+                  <Award className="i mut" style={{ width: 16, height: 16 }} />
+                </div>
+                <div className="num">
+                  {analytics.mockHistory.length}
+                  <small>ujian</small>
+                </div>
+                <span className="lb">Ketuk untuk lihat skor</span>
+              </button>
+            </div>
+          )}
+
           {/* Recent Attempts */}
           <h2 className="sec">Riwayat Sesi &amp; Simulasi</h2>
           {attempts.length === 0 ? (
@@ -260,7 +336,7 @@ export const ProgresScreen: React.FC<ProgresScreenProps> = ({
             </div>
           ) : (
             <div className="sf list">
-              {attempts.slice(0, 8).map((att) => (
+              {attempts.slice(0, 12).map((att) => (
                 <div key={att.id} className="it">
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <b>{att.subject_category}</b>
@@ -276,19 +352,127 @@ export const ProgresScreen: React.FC<ProgresScreenProps> = ({
               ))}
             </div>
           )}
-
-          {/* Writing & Mock Exam Summary */}
-          {(analytics.writingHistory.length > 0 || analytics.mockHistory.length > 0) && (
-            <div className="sf sol" style={{ padding: 18 }}>
-              <strong style={{ display: "block", fontSize: 14.5, marginBottom: 8 }}>
-                Arsip Evaluasi Menulis &amp; Mock Ujian
-              </strong>
-              <span className="mut" style={{ fontSize: 12.5 }}>
-                {analytics.mockHistory.length} hasil Mock Ujian &amp; {analytics.writingHistory.length} esai tersimpan di perangkat ini.
-              </span>
-            </div>
-          )}
         </div>
+      )}
+
+      {/* Portfolio Bottom Sheet */}
+      {portfolioOpen && (
+        <SheetPortal>
+          <div
+            className="shade"
+            onClick={() => {
+              setPortfolioOpen(null);
+              setSelectedEssay(null);
+            }}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Portofolio Evaluasi"
+          >
+            <div className="sheet" onClick={(e) => e.stopPropagation()}>
+              <div className="sheet-handle" aria-hidden="true" />
+              <div className="between" style={{ alignItems: "center", marginBottom: 14 }}>
+                <h2 style={{ margin: 0, fontSize: 19, fontWeight: 650 }}>
+                  {portfolioOpen === "essays"
+                    ? selectedEssay
+                      ? selectedEssay.promptTitle
+                      : "Portofolio Esai Tersimpan"
+                    : "Riwayat Mock IELTS & TOEFL"}
+                </h2>
+                <button
+                  type="button"
+                  className="sf round"
+                  aria-label="Tutup arsip"
+                  onClick={() => {
+                    if (selectedEssay) setSelectedEssay(null);
+                    else setPortfolioOpen(null);
+                  }}
+                >
+                  <X className="i" />
+                </button>
+              </div>
+
+              {portfolioOpen === "essays" ? (
+                selectedEssay ? (
+                  <div style={{ display: "grid", gap: 12 }}>
+                    <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+                      <span className="tag">Skor {selectedEssay.overallScore}</span>
+                      <span className="tag">{selectedEssay.wordCount} kata</span>
+                      <span className="tag">{selectedEssay.taskType}</span>
+                    </div>
+                    <div
+                      className="apple-sub-box"
+                      style={{
+                        padding: 14,
+                        fontSize: 14,
+                        lineHeight: 1.6,
+                        whiteSpace: "pre-wrap",
+                        maxHeight: "48vh",
+                        overflowY: "auto",
+                      }}
+                    >
+                      {selectedEssay.submittedText}
+                    </div>
+                    <button
+                      type="button"
+                      className="cta-soft"
+                      onClick={() => setSelectedEssay(null)}
+                    >
+                      Kembali ke Daftar Esai
+                    </button>
+                  </div>
+                ) : analytics.writingHistory.length === 0 ? (
+                  <p className="mut" style={{ fontSize: 13.5 }}>
+                    Belum ada esai tersimpan. Tulis esai pertamamu di Lab Bahasa → Academic Writing Pad.
+                  </p>
+                ) : (
+                  <div className="sf list" style={{ maxHeight: "55vh", overflowY: "auto" }}>
+                    {analytics.writingHistory.map((essay) => (
+                      <button
+                        key={essay.id}
+                        type="button"
+                        className="it"
+                        onClick={() => setSelectedEssay(essay)}
+                        style={{
+                          width: "100%",
+                          background: "none",
+                          border: 0,
+                          textAlign: "left",
+                          color: "inherit",
+                        }}
+                      >
+                        <div style={{ flex: 1, minWidth: 0 }}>
+                          <b>{essay.promptTitle}</b>
+                          <small>
+                            {essay.wordCount} kata · {new Date(essay.submittedAt).toLocaleDateString("id-ID")}
+                          </small>
+                        </div>
+                        <strong style={{ fontSize: 15 }}>{essay.overallScore}</strong>
+                      </button>
+                    ))}
+                  </div>
+                )
+              ) : analytics.mockHistory.length === 0 ? (
+                <p className="mut" style={{ fontSize: 13.5 }}>
+                  Belum ada hasil simulasi CBT tersimpan.
+                </p>
+              ) : (
+                <div className="sf list" style={{ maxHeight: "55vh", overflowY: "auto" }}>
+                  {analytics.mockHistory.map((m) => (
+                    <div key={m.id} className="it">
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <b>{m.examTitle}</b>
+                        <small>
+                          {m.examType.toUpperCase()} · {new Date(m.completedAt).toLocaleDateString("id-ID")}
+                        </small>
+                      </div>
+                      <strong style={{ fontSize: 15 }}>{m.bandOrScore}</strong>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </SheetPortal>
       )}
     </section>
   );

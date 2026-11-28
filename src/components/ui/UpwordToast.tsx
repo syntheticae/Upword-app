@@ -10,7 +10,8 @@ export function UpwordToast() {
     <div
       aria-live="polite"
       aria-atomic="true"
-      className="fixed bottom-24 right-4 left-4 sm:left-auto sm:right-6 z-50 flex flex-col gap-2.5 pointer-events-none max-w-sm ml-auto"
+      style={{ bottom: "calc(env(safe-area-inset-bottom, 0px) + 92px)" }}
+      className="fixed right-4 left-4 sm:left-auto sm:right-6 z-50 flex flex-col gap-2.5 pointer-events-none max-w-sm ml-auto"
     >
       {toasts.map((toast) => (
         <ToastCard key={toast.id} toast={toast} onClose={() => removeToast(toast.id)} />
@@ -48,9 +49,9 @@ function ToastCard({ toast, onClose }: { toast: ToastItem; onClose: () => void }
         type="button"
         onClick={onClose}
         aria-label="Tutup notifikasi"
-        className="p-1 rounded-lg text-[var(--t3)] hover:text-[var(--ink)]"
+        className="min-w-[44px] min-h-[44px] -mr-2 -my-2 flex items-center justify-center rounded-xl text-[var(--t3)] hover:text-[var(--ink)]"
       >
-        <X className="w-3.5 h-3.5" />
+        <X className="w-4 h-4" />
       </button>
     </div>
   );

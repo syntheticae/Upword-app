@@ -7,16 +7,29 @@ import { UserProgress } from '@/types/user';
 import { clsx } from 'clsx';
 
 export interface TracksViewProps {
+  initialTrackSlug?: string;
   onOpenLesson?: (trackSlug: string, lessonSlug: string) => void;
 }
 
-export function TracksView({ onOpenLesson }: TracksViewProps = {}) {
+export function TracksView({ initialTrackSlug, onOpenLesson }: TracksViewProps = {}) {
   const [selectedLevel, setSelectedLevel] = useState<string>('all');
   const [progress, setProgress] = useState<UserProgress | null>(null);
 
   useEffect(() => {
     progressRepository.getProgress().then(setProgress);
   }, []);
+
+  useEffect(() => {
+    if (!initialTrackSlug) return;
+    setSelectedLevel('all');
+    const timer = window.setTimeout(() => {
+      document.getElementById(initialTrackSlug)?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      });
+    }, 120);
+    return () => window.clearTimeout(timer);
+  }, [initialTrackSlug]);
 
   const completedSet = new Set(progress?.completedLessons || []);
   const bookmarkedSet = new Set(progress?.bookmarkedLessons || []);
@@ -47,28 +60,26 @@ export function TracksView({ onOpenLesson }: TracksViewProps = {}) {
           Jalur belajar terstruktur dari tingkatan paling mendasar hingga kesiapan ujian IELTS dan TOEFL iBT. Pilih topik yang ingin kamu kuasai hari ini.
         </p>
 
-        {/* Monochrome Level Filter Pills */}
-        <div className="pt-1">
-          <div className="apple-segmented-track">
-            {[
-              { id: 'all', label: 'Semua Track' },
-              { id: 'basic', label: 'Basic Fundamentals' },
-              { id: 'intermediate', label: 'Intermediate' },
-              { id: 'advanced', label: 'Advanced' },
-              { id: 'exam-prep', label: 'IELTS & TOEFL' },
-            ].map((lvl) => (
-              <button
-                key={lvl.id}
-                onClick={() => setSelectedLevel(lvl.id)}
-                className={clsx(
-                  'apple-segmented-btn',
-                  selectedLevel === lvl.id && 'apple-segmented-btn-active'
-                )}
-              >
-                {lvl.label}
-              </button>
-            ))}
-          </div>
+        {/* Horizontal Liquid Glass Level Filter Chips */}
+        <div className="chips-scroll" role="tablist" aria-label="Filter level jalur">
+          {[
+            { id: 'all', label: 'Semua Track' },
+            { id: 'basic', label: 'Basic' },
+            { id: 'intermediate', label: 'Intermediate' },
+            { id: 'advanced', label: 'Advanced' },
+            { id: 'exam-prep', label: 'IELTS & TOEFL' },
+          ].map((lvl) => (
+            <button
+              key={lvl.id}
+              type="button"
+              role="tab"
+              aria-selected={selectedLevel === lvl.id}
+              onClick={() => setSelectedLevel(lvl.id)}
+              className={`chip-pill${selectedLevel === lvl.id ? ' on' : ''}`}
+            >
+              {lvl.label}
+            </button>
+          ))}
         </div>
       </div>
 
@@ -108,7 +119,14 @@ export function TracksView({ onOpenLesson }: TracksViewProps = {}) {
                         {trackCompletedCount}/{track.totalLessons} ({trackPct}%)
                       </span>
                     </div>
-                    <div className="w-full bg-[var(--line)] rounded-full h-1.5 overflow-hidden">
+                    <div
+                      className="w-full bg-[var(--line)] rounded-full h-1.5 overflow-hidden"
+                      role="progressbar"
+                      aria-valuenow={trackPct}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-label={`Progres ${track.title}`}
+                    >
                       <div
                         style={{ width: `${trackPct}%` }}
                         className="h-full rounded-full transition-all bg-[var(--accent)]"

@@ -4,8 +4,16 @@ import { UserRoadmapProgress, RoadmapTargetId } from '@/types/roadmap';
 import {
   generateRoadmap,
   markRoadmapTaskCompleted,
+  toggleRoadmapTask as toggleRoadmapTaskEngine,
   syncRoadmapWithExternalActivity,
 } from '@/lib/roadmapEngine';
+import { addDaysLocalISO, toLocalISO } from '@/lib/dateUtils';
+import { emitStudyVaultDirty } from '@/lib/storageKeys';
+import {
+  advanceMistakeReview,
+  recordMistakes,
+  removeMistakeItem,
+} from '@/lib/mistakeBankService';
 
 export const STORAGE_KEYS = {
   PROGRESS: 'upword_english_user_progress_v2',
@@ -105,15 +113,19 @@ class LocalProgressRepository {
         return migrated;
       }
 
-      // — Fresh start —
+      // — Fresh start (keep in memory until user makes a real mutation so cold boot never clobbers cloud sync) —
       const fresh = { ...DEFAULT_USER_PROGRESS };
-      // Absorb any existing legacy topics key even without v1
+      let shouldPersist = false;
       if (legacyTopics) {
         fresh.completedTopics = JSON.parse(legacyTopics);
         localStorage.removeItem(LEGACY_TOPICS_KEY);
+        shouldPersist = true;
       }
       fresh.roadmap = generateRoadmap('foundation-30', fresh.level);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
+      if (shouldPersist) {
+        fresh.updatedAt = new Date().toISOString();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
+      }
       this._cache = fresh;
       return fresh;
     } catch (e) {
@@ -123,10 +135,12 @@ class LocalProgressRepository {
   }
 
   private saveLocalData(data: UserProgress): void {
-    this._cache = data;
+    const stamped: UserProgress = { ...data, updatedAt: new Date().toISOString() };
+    this._cache = stamped;
     if (typeof window === 'undefined') return;
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(stamped));
+      emitStudyVaultDirty();
     } catch (e) {
       console.warn('[Storage] Could not save user progress', e);
     }
@@ -190,11 +204,31 @@ class LocalProgressRepository {
 
   // ─── Vault (Unified Mistake Bank) ─────────────────────────────────────────
 
-  async addToVault(items: Omit<VaultItem, 'id' | 'addedAt' | 'reviewCount'>[]): Promise<UserProgress> {
+  async addToVault(
+    items: Array<
+      Omit<VaultItem, 'id' | 'addedAt' | 'reviewCount'> & {
+        options?: string[];
+        explanation?: string;
+      }
+    >,
+  ): Promise<UserProgress> {
     const data = this.getLocalData();
     const now = new Date().toISOString();
+    const canonicalInputs = items
+      .filter((item) => item.sourceType !== 'flashcard')
+      .map((item) => ({
+        sourceType: (item.sourceType === 'module-quiz' ? 'module' : 'quiz') as 'module' | 'quiz',
+        question: item.question,
+        options: item.options,
+        correctAnswer: item.correctAnswer,
+        userAnswer: item.userAnswer,
+        explanation: item.explanation,
+        ruleCategory: item.topicTitle,
+      }));
+    if (canonicalInputs.length > 0) {
+      recordMistakes(canonicalInputs);
+    }
     for (const item of items) {
-      // Avoid duplicates by question text
       const exists = data.vaultItems.some((v) => v.question === item.question && v.correctAnswer === item.correctAnswer);
       if (!exists) {
         data.vaultItems.unshift({
@@ -210,6 +244,7 @@ class LocalProgressRepository {
   }
 
   async removeFromVault(vaultItemId: string): Promise<UserProgress> {
+    removeMistakeItem(vaultItemId);
     const data = this.getLocalData();
     data.vaultItems = data.vaultItems.filter((v) => v.id !== vaultItemId);
     this.saveLocalData(data);
@@ -217,6 +252,7 @@ class LocalProgressRepository {
   }
 
   async markVaultItemReviewed(vaultItemId: string): Promise<UserProgress> {
+    advanceMistakeReview(vaultItemId, true, false);
     const data = this.getLocalData();
     const item = data.vaultItems.find((v) => v.id === vaultItemId);
     if (item) {
@@ -388,10 +424,48 @@ class LocalProgressRepository {
     if (!data.roadmap) {
       data.roadmap = generateRoadmap('foundation-30', data.level);
     }
-    data.roadmap = markRoadmapTaskCompleted(data.roadmap, taskId);
-    data.stats.totalExercisesCompleted += 1;
-    this.updateStreakInternal(data);
+    const alreadyDone = data.roadmap.days.some((d) =>
+      d.tasks.some((t) => t.id === taskId && t.completed),
+    );
+    if (!alreadyDone) {
+      data.roadmap = markRoadmapTaskCompleted(data.roadmap, taskId);
+      data.stats.totalExercisesCompleted += 1;
+      this.updateStreakInternal(data);
+      this.saveLocalData(data);
+    }
+    return Promise.resolve(data);
+  }
+
+  async toggleRoadmapTask(taskId: string): Promise<UserProgress> {
+    const data = this.getLocalData();
+    if (!data.roadmap) {
+      data.roadmap = generateRoadmap('foundation-30', data.level);
+    }
+    const { roadmap, becameCompleted } = toggleRoadmapTaskEngine(data.roadmap, taskId);
+    data.roadmap = roadmap;
+    if (becameCompleted) {
+      data.stats.totalExercisesCompleted += 1;
+      this.updateStreakInternal(data);
+    }
     this.saveLocalData(data);
+    return Promise.resolve(data);
+  }
+
+  async syncExternalRoadmapActivity(opts: {
+    topicId?: string;
+    practiceDone?: boolean;
+    flashcardDone?: boolean;
+  }): Promise<UserProgress> {
+    const data = this.getLocalData();
+    if (!data.roadmap) {
+      data.roadmap = generateRoadmap('foundation-30', data.level);
+    }
+    const nextRoadmap = syncRoadmapWithExternalActivity(data.roadmap, opts);
+    if (nextRoadmap !== data.roadmap) {
+      data.roadmap = nextRoadmap;
+      this.updateStreakInternal(data);
+      this.saveLocalData(data);
+    }
     return Promise.resolve(data);
   }
 
@@ -409,6 +483,14 @@ class LocalProgressRepository {
       Object.values(STORAGE_KEYS).forEach((key) => {
         localStorage.removeItem(key);
       });
+      const dynamicKeys: string[] = [];
+      for (let i = 0; i < localStorage.length; i += 1) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith(`${STORAGE_KEYS.WRITING_AUTOSAVE}_`)) {
+          dynamicKeys.push(k);
+        }
+      }
+      dynamicKeys.forEach((k) => localStorage.removeItem(k));
     } catch (e) {
       console.warn('[Storage] Could not clear all data', e);
     }
@@ -418,15 +500,15 @@ class LocalProgressRepository {
   // ─── Internal ───────────────────────────────────────────────────────────────
 
   private updateStreakInternal(data: UserProgress): void {
-    const today = new Date().toISOString().split('T')[0];
+    const today = toLocalISO();
     if (!data.streak.historyDates.includes(today)) {
       data.streak.historyDates.push(today);
     }
 
     const lastDate = data.streak.lastStudyDate;
-    if (lastDate === today) return; // Already studied today
+    if (lastDate === today) return;
 
-    const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+    const yesterday = addDaysLocalISO(-1);
     if (lastDate === yesterday) {
       data.streak.currentStreak += 1;
     } else {

@@ -10,7 +10,7 @@ import {
   RoadmapTask,
   UserRoadmapProgress,
 } from '@/types/roadmap';
-import { UPWORD_CURRICULUM } from '@/data/upword-curriculum';
+import { CURRICULUM_META as UPWORD_CURRICULUM } from '@/data/curriculumMeta';
 
 export const ROADMAP_PRESETS: RoadmapPresetMeta[] = [
   {
@@ -283,9 +283,9 @@ export function generateRoadmap(targetId: RoadmapTargetId, cefrLevel?: string): 
       });
     }
   } else {
-    // academic-writing-30: Stages 4, 5, 6, 7 & 10 (Complex sentences, Nominals, PEEL)
+    // academic-writing-30: Intermediate & Advanced modules (B1, B2, C1: Complex sentences, Nominals, PEEL)
     const writingModules = UPWORD_CURRICULUM.filter(
-      (m) => [4, 5, 6, 7, 10].includes(m.stageNumber)
+      (m) => m.cefrBand === 'B1' || m.cefrBand === 'B2' || m.cefrBand === 'C1'
     );
 
     for (let day = 1; day <= totalDays; day++) {
@@ -427,8 +427,60 @@ export function markRoadmapTaskCompleted(
 }
 
 /**
- * Automatically detects outside-roadmap progress (e.g. user read a topic in ModulesView)
- * and marks corresponding tasks completed.
+ * Toggles a specific task inside the roadmap without inflating completed stats.
+ */
+export function toggleRoadmapTask(
+  roadmap: UserRoadmapProgress,
+  taskId: string
+): { roadmap: UserRoadmapProgress; becameCompleted: boolean } {
+  let becameCompleted = false;
+  const updatedDays = roadmap.days.map((dayPlan) => {
+    const updatedTasks = dayPlan.tasks.map((task) => {
+      if (task.id === taskId) {
+        const nextDone = !task.completed;
+        becameCompleted = nextDone;
+        return {
+          ...task,
+          completed: nextDone,
+          completedAt: nextDone ? new Date().toISOString() : undefined,
+        };
+      }
+      return task;
+    });
+
+    const isAllTasksCompleted = updatedTasks.every((t) => t.completed);
+    return {
+      ...dayPlan,
+      tasks: updatedTasks,
+      isCompleted: isAllTasksCompleted,
+    };
+  });
+
+  let newCurrentDayIdx = roadmap.currentDayIndex;
+  const currentDay = updatedDays[newCurrentDayIdx];
+  if (currentDay && currentDay.isCompleted && newCurrentDayIdx + 1 < updatedDays.length) {
+    newCurrentDayIdx += 1;
+    updatedDays[newCurrentDayIdx].isUnlocked = true;
+  }
+
+  updatedDays.forEach((d, idx) => {
+    d.isCurrentDay = idx === newCurrentDayIdx;
+  });
+
+  return {
+    becameCompleted,
+    roadmap: {
+      ...roadmap,
+      days: updatedDays,
+      currentDayIndex: newCurrentDayIdx,
+      lastActiveDate: new Date().toISOString(),
+    },
+  };
+}
+
+/**
+ * Automatically detects outside-roadmap progress (e.g. user read a topic in ModulesView,
+ * finished a practice lab, or completed an Oxford 3000 SRS sprint) and marks matching tasks done.
  */
 export function syncRoadmapWithExternalActivity(
   roadmap: UserRoadmapProgress,
@@ -437,11 +489,24 @@ export function syncRoadmapWithExternalActivity(
   if (!opts.topicId && !opts.practiceDone && !opts.flashcardDone) return roadmap;
 
   let hasChanged = false;
-  const updatedDays = roadmap.days.map((dayPlan) => {
+  const updatedDays = roadmap.days.map((dayPlan, dayIdx) => {
+    const isActiveOrPast = dayIdx <= roadmap.currentDayIndex;
     const updatedTasks = dayPlan.tasks.map((task) => {
       if (task.completed) return task;
 
       if (opts.topicId && task.type === 'module' && task.targetOptions?.topicId === opts.topicId) {
+        hasChanged = true;
+        return { ...task, completed: true, completedAt: new Date().toISOString() };
+      }
+      if (
+        opts.practiceDone &&
+        isActiveOrPast &&
+        (task.type === 'lab' || task.type === 'practice')
+      ) {
+        hasChanged = true;
+        return { ...task, completed: true, completedAt: new Date().toISOString() };
+      }
+      if (opts.flashcardDone && isActiveOrPast && task.type === 'flashcard') {
         hasChanged = true;
         return { ...task, completed: true, completedAt: new Date().toISOString() };
       }

@@ -11,6 +11,8 @@ interface AppState {
 
   hasCompletedOnboarding: boolean;
   setHasCompletedOnboarding: (v: boolean) => void;
+
+  resetStore: () => void;
 }
 
 export const useAppStore = create<AppState>()(
@@ -25,6 +27,13 @@ export const useAppStore = create<AppState>()(
 
       hasCompletedOnboarding: false,
       setHasCompletedOnboarding: (v) => set({ hasCompletedOnboarding: v }),
+
+      resetStore: () =>
+        set({
+          lastViewedTopicId: "modul-00a-alphabet-phonetics",
+          vaultDirty: false,
+          hasCompletedOnboarding: false,
+        }),
     }),
     {
       name: "upword_app_state",

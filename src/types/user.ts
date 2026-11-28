@@ -70,4 +70,5 @@ export interface UserProgress {
   preferredDialect: 'en-US' | 'en-GB';
   hasCompletedOnboarding: boolean; // controls onboarding flow
   roadmap?: UserRoadmapProgress;   // smart personal roadmap
+  updatedAt?: string;              // ISO timestamp for non-destructive cloud merge
 }

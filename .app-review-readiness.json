@@ -14,9 +14,9 @@
     "upword_pro_lifetime"
   ],
   "legalUrls": {
-    "privacy": "https://upword-web.pages.dev/privacy",
-    "terms": "https://upword-web.pages.dev/terms",
-    "support": "https://upword-web.pages.dev/support",
+    "privacy": "https://upword-web.upword-web.workers.dev/privacy",
+    "terms": "https://upword-web.upword-web.workers.dev/terms",
+    "support": "https://upword-web.upword-web.workers.dev/support",
     "appleEula": "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/"
   },
   "checks": {

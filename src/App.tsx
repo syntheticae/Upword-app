@@ -1,7 +1,11 @@
 import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Award, BookOpen, FlaskConical, Home as HomeIcon, TrendingUp } from "lucide-react";
-import { UPWORD_CURRICULUM } from "./data/upword-curriculum";
+import {
+  CURRICULUM_MODULE_COUNT,
+  sampleCurriculumQuestionsAsync,
+} from "./data/curriculumMeta";
 import { progressRepository } from "./services/storage";
+import { setPreferredDialect, stopTextToSpeech } from "./services/speech";
 import { useAppStore } from "./stores/useAppStore";
 import { UpwordToast } from "./components/ui/UpwordToast";
 import {
@@ -13,7 +17,11 @@ import {
   supabase,
 } from "./lib/supabase";
 import { revenueCatService } from "./lib/revenueCatService";
-import { computeDailyQuotaStatus, formatTierBadge } from "./lib/tierAccess";
+import {
+  canStartMeteredSession,
+  computeDailyQuotaStatus,
+  formatTierBadge,
+} from "./lib/tierAccess";
 import {
   clearAllLocalUserSessionData,
   onboardedKeyForUser,
@@ -21,11 +29,39 @@ import {
   UPWORD_STORAGE_KEYS,
 } from "./lib/sessionCleanup";
 import {
+  emitStudyVaultDirty,
   pullStudyVault,
+  pushStudyVaultNow,
   scheduleStudyVaultPush,
   setStudyVaultOwner,
   VAULT_DIRTY_EVENT,
 } from "./lib/studyVaultSyncService";
+import {
+  getDueMistakes,
+  getMistakeCount,
+  MISTAKES_UPDATED_EVENT,
+  recordMistakes,
+} from "./lib/mistakeBankService";
+import {
+  completeDailyMissionByAction,
+  loadDailyMissions,
+  MISSIONS_UPDATED_EVENT,
+  toggleDailyMissionDone,
+} from "./lib/dailyMissions";
+import {
+  clearQuizDraft,
+  readQuizDraft,
+  type UpwordQuizDraft,
+} from "./lib/quizDraft";
+import {
+  enqueuePendingAttempt,
+  flushPendingAttempts,
+  loadCachedUserAttempts,
+  loadPendingAttempts,
+  mergeAttemptLists,
+  saveCachedUserAttempts,
+} from "./lib/offlineAttemptQueue";
+import { addDaysLocalISO, toLocalISO } from "./lib/dateUtils";
 import { buildWidgetSnapshot } from "./lib/widgetSnapshot";
 import { listenForWidgetRoutes, publishWidgetSnapshot } from "./lib/widgetBridge";
 import { syncDailyStudyReminder, syncSrsReviewNotification } from "./lib/notifications";
@@ -36,13 +72,13 @@ import type { ExamSubMode } from "./screens/ExamHubScreen";
 import type { ProgresSegment } from "./screens/ProgresScreen";
 import type { LabToolId } from "./screens/LanguageLabScreen";
 import type { UpwordQuizPreference } from "./components/QuizSetupSheet";
+import type { RoadmapTargetId } from "./types/roadmap";
 import type {
   ActiveView,
   AttemptRecord,
   ExamPlan,
   ProfileRecord,
   QuizFontSize,
-  QuizQuestionItem,
   QuizResultPayload,
   QuizSessionConfig,
   SmartDailyMission,
@@ -108,17 +144,75 @@ const DEFAULT_PROFILE: ProfileRecord = {
 };
 
 function defaultExamPlan(): ExamPlan {
-  const start = new Date();
-  const exam = new Date();
-  exam.setDate(exam.getDate() + 45);
   return {
-    examDate: exam.toISOString().slice(0, 10),
-    examStartDate: start.toISOString().slice(0, 10),
+    examDate: addDaysLocalISO(45),
+    examStartDate: toLocalISO(),
     dailyMinutesGoal: 25,
     weeklyGoal: 5,
     reminderTime: "07:00",
     reminderEnabled: true,
   };
+}
+
+function mapGoalToDefaults(englishGoal: string): {
+  targetBand: string;
+  roadmapTarget: RoadmapTargetId;
+} {
+  const low = englishGoal.toLowerCase();
+  if (low.includes("toefl")) {
+    return { targetBand: "Skor 100+", roadmapTarget: "toefl-60" };
+  }
+  if (low.includes("writing")) {
+    return { targetBand: "Band 7.5", roadmapTarget: "academic-writing-30" };
+  }
+  if (low.includes("ielts")) {
+    return { targetBand: "Band 7.5", roadmapTarget: "ielts-60" };
+  }
+  return { targetBand: "CEFR C1", roadmapTarget: "foundation-30" };
+}
+
+async function compressAvatarImage(
+  file: File,
+  maxDim = 512,
+  quality = 0.85,
+): Promise<{ blob: Blob; ext: string; contentType: string }> {
+  if (typeof document === "undefined" || typeof URL === "undefined") {
+    return { blob: file, ext: "jpg", contentType: file.type || "image/jpeg" };
+  }
+  let objectUrl = "";
+  try {
+    objectUrl = URL.createObjectURL(file);
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = reject;
+      el.src = objectUrl;
+    });
+    const scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
+    const targetW = Math.max(1, Math.round((img.width || 1) * scale));
+    const targetH = Math.max(1, Math.round((img.height || 1) * scale));
+    const canvas = document.createElement("canvas");
+    canvas.width = targetW;
+    canvas.height = targetH;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return { blob: file, ext: "jpg", contentType: "image/jpeg" };
+    ctx.drawImage(img, 0, 0, targetW, targetH);
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob((b) => resolve(b), "image/jpeg", quality),
+    );
+    if (!blob) return { blob: file, ext: "jpg", contentType: "image/jpeg" };
+    return { blob, ext: "jpg", contentType: "image/jpeg" };
+  } catch {
+    return { blob: file, ext: "jpg", contentType: file.type || "image/jpeg" };
+  } finally {
+    if (objectUrl) {
+      try {
+        URL.revokeObjectURL(objectUrl);
+      } catch {
+        // ignore
+      }
+    }
+  }
 }
 
 function loadJsonStorage<T>(key: string, fallback: T): T {
@@ -140,28 +234,6 @@ function loadArrayStorage<T>(key: string): T[] {
   } catch {
     return [];
   }
-}
-
-function sampleCurriculumQuestions(limit: number): QuizQuestionItem[] {
-  const pool: QuizQuestionItem[] = [];
-  for (const mod of UPWORD_CURRICULUM) {
-    for (const q of mod.questions || []) {
-      pool.push({
-        id: q.id,
-        question: q.question,
-        options: q.options,
-        correctAnswer: q.correctAnswer,
-        explanation: q.explanation,
-        category: mod.title,
-      });
-    }
-  }
-  const copy = [...pool];
-  for (let i = copy.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy.slice(0, Math.max(1, Math.min(limit, copy.length)));
 }
 
 const ScreenFallback = (
@@ -199,6 +271,7 @@ export function App() {
   const [needsOnboarding, setNeedsOnboarding] = useState(false);
 
   const [activeView, setActiveView] = useState<ActiveView>("home");
+  const [quizOriginView, setQuizOriginView] = useState<TabId>("home");
   const [learnMode, setLearnMode] = useState<LearnSubMode>("hub");
   const [learnTopicId, setLearnTopicId] = useState<string | undefined>(undefined);
   const [learnTrackSlug, setLearnTrackSlug] = useState<string | undefined>(undefined);
@@ -208,6 +281,10 @@ export function App() {
   const [progresSeg, setProgresSeg] = useState<ProgresSegment>("rencana");
 
   const [quizSession, setQuizSession] = useState<QuizSessionConfig | null>(null);
+  const [activeDraft, setActiveDraft] = useState<UpwordQuizDraft | null>(null);
+  const [pendingDraft, setPendingDraft] = useState<UpwordQuizDraft | null>(() =>
+    readQuizDraft("guest"),
+  );
   const [quizResult, setQuizResult] = useState<QuizResultPayload | null>(null);
   const [quizPref, setQuizPref] = useState<UpwordQuizPreference>(() =>
     loadJsonStorage<UpwordQuizPreference>(UPWORD_STORAGE_KEYS.quizPreferences, {
@@ -224,32 +301,36 @@ export function App() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [savingTarget, setSavingTarget] = useState(false);
 
-  const [missions, setMissions] = useState<SmartDailyMission[]>([
-    {
-      id: "m-module",
-      title: "Tuntaskan 1 Modul Tata Bahasa",
-      subtitle: "Kurikulum inti 40 modul A1-C1",
-      done: false,
-      action: "modules",
-    },
-    {
-      id: "m-srs",
-      title: "Review 10 Kartu Oxford 3000",
-      subtitle: "Pertahankan retensi kosakata harian",
-      done: false,
-      action: "flashcards",
-    },
-    {
-      id: "m-sprint",
-      title: "Pemanasan Sprint 5 Soal",
-      subtitle: "Cepat 3 menit bebas kuota",
-      done: false,
-      action: "sprint",
-    },
-  ]);
+  const [missions, setMissions] = useState<SmartDailyMission[]>(() => loadDailyMissions());
+  const [widgetTick, setWidgetTick] = useState(0);
 
   const setLastViewedTopicId = useAppStore((s) => s.setLastViewedTopicId);
   const bootstrappedRef = useRef(false);
+  const ownerId = userId || "guest";
+
+  // Refresh pending draft whenever owner or view returns to home
+  useEffect(() => {
+    if (activeView === "home") {
+      setPendingDraft(readQuizDraft(ownerId));
+    }
+  }, [activeView, ownerId]);
+
+  // Listen to cross-studio mission & mistake events
+  useEffect(() => {
+    const syncMissions = () => {
+      setMissions(loadDailyMissions());
+      setWidgetTick((t) => t + 1);
+    };
+    const syncMistakes = () => {
+      setWidgetTick((t) => t + 1);
+    };
+    window.addEventListener(MISSIONS_UPDATED_EVENT, syncMissions);
+    window.addEventListener(MISTAKES_UPDATED_EVENT, syncMistakes);
+    return () => {
+      window.removeEventListener(MISSIONS_UPDATED_EVENT, syncMissions);
+      window.removeEventListener(MISTAKES_UPDATED_EVENT, syncMistakes);
+    };
+  }, []);
 
   // Sync theme & quiz font DOM attributes
   useEffect(() => {
@@ -267,6 +348,27 @@ export function App() {
     localStorage.setItem(UPWORD_STORAGE_KEYS.quizFontSize, quizFontSize);
   }, [quizFontSize]);
 
+  // Keep focused inputs scrolled into view above iOS keyboard inside sheets
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const onResize = () => {
+      document.documentElement.style.setProperty("--keyboard-viewport-height", `${vv.height}px`);
+      const active = document.activeElement;
+      if (
+        active instanceof HTMLElement &&
+        (active.tagName === "INPUT" || active.tagName === "TEXTAREA") &&
+        active.closest(".sheet")
+      ) {
+        window.setTimeout(() => {
+          active.scrollIntoView({ behavior: "smooth", block: "center" });
+        }, 80);
+      }
+    };
+    vv.addEventListener("resize", onResize);
+    return () => vv.removeEventListener("resize", onResize);
+  }, []);
+
   // Cmd+K shortcut for SpotlightSearch
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -280,13 +382,27 @@ export function App() {
   }, []);
 
   const hydrateAuthenticatedUser = useCallback(async (uid: string, email?: string, metaName?: string) => {
+    const previousOwner = localStorage.getItem(UPWORD_STORAGE_KEYS.studyOwner);
+    if (previousOwner && previousOwner !== uid && previousOwner !== "guest") {
+      clearAllLocalUserSessionData({ preserveTheme: true, preserveAuthSession: true });
+    }
+    localStorage.setItem(UPWORD_STORAGE_KEYS.studyOwner, uid);
+
     setUserId(uid);
     setIsGuest(false);
     localStorage.removeItem(UPWORD_STORAGE_KEYS.guestMode);
     setStudyVaultOwner(uid);
 
     const onboardKey = onboardedKeyForUser(uid);
-    setNeedsOnboarding(localStorage.getItem(onboardKey) !== "1");
+    const localOnboarded = localStorage.getItem(onboardKey) === "1";
+    setNeedsOnboarding(!localOnboarded);
+
+    // Immediately show cached attempts while network fetches
+    const cached = loadCachedUserAttempts(uid);
+    const pending = loadPendingAttempts(uid);
+    if (cached.length > 0 || pending.length > 0) {
+      setAttempts(mergeAttemptLists(pending, cached));
+    }
 
     try {
       const [{ data: row }, { data: attemptRows }] = await Promise.all([
@@ -299,7 +415,17 @@ export function App() {
           .limit(60),
       ]);
 
+      const remoteAttempts = Array.isArray(attemptRows) ? (attemptRows as AttemptRecord[]) : [];
+      const mergedAttempts = mergeAttemptLists(pending, remoteAttempts, cached);
+      setAttempts(mergedAttempts);
+      saveCachedUserAttempts(uid, mergedAttempts);
+
+      if (pending.length > 0) {
+        void flushPendingAttempts(uid);
+      }
+
       if (row) {
+        const dialect = row.preferred_dialect === "en-GB" ? "en-GB" : "en-US";
         const mapped: ProfileRecord = {
           id: uid,
           name: (row.name as string) || metaName || "Pembelajar Upword",
@@ -309,16 +435,23 @@ export function App() {
           cefrLevel: (row.cefr_level as string) || "B1",
           targetBand: (row.target_band as string) || "Band 7.5",
           target_accuracy: Number(row.target_accuracy) || 80,
-          preferredDialect: row.preferred_dialect === "en-GB" ? "en-GB" : "en-US",
+          preferredDialect: dialect,
           tier: (row.tier as string) || "Starter",
           is_premium: Boolean(row.is_premium),
           premium_expiry_date: (row.premium_expiry_date as string | null) || null,
         };
         setProfile(mapped);
-        localStorage.setItem("upword_speech_dialect", mapped.preferredDialect);
-        if (row.english_goal) {
+        setPreferredDialect(dialect);
+
+        const isRemoteOnboarded =
+          Boolean((row as Record<string, unknown>).onboarded) ||
+          remoteAttempts.length > 0 ||
+          localOnboarded;
+        if (isRemoteOnboarded) {
           localStorage.setItem(onboardKey, "1");
           setNeedsOnboarding(false);
+        } else {
+          setNeedsOnboarding(true);
         }
       } else {
         setProfile({
@@ -329,12 +462,12 @@ export function App() {
         });
       }
 
-      if (Array.isArray(attemptRows)) {
-        setAttempts(attemptRows as AttemptRecord[]);
-      }
-
-      await pullStudyVault(uid);
+      const pulled = await pullStudyVault(uid);
       progressRepository.clearCache();
+      if (pulled?.examPlan && typeof pulled.examPlan.examDate === "string") {
+        setExamPlan((prev) => ({ ...prev, ...pulled.examPlan }));
+      }
+      setWidgetTick((t) => t + 1);
 
       await revenueCatService.initialize(uid);
       const ent = await revenueCatService.checkActiveProStatus();
@@ -351,7 +484,7 @@ export function App() {
     }
   }, []);
 
-  // Auth Bootstrap
+  // Auth Bootstrap (login handlers in supabase.ts / AuthSheetModal untouched)
   useEffect(() => {
     if (bootstrappedRef.current) return;
     bootstrappedRef.current = true;
@@ -373,6 +506,7 @@ export function App() {
           (activeUser.user_metadata?.name as string | undefined) || undefined,
         );
       } else if (localStorage.getItem(UPWORD_STORAGE_KEYS.guestMode) === "true") {
+        localStorage.setItem(UPWORD_STORAGE_KEYS.studyOwner, "guest");
         setIsGuest(true);
         setNeedsOnboarding(localStorage.getItem(onboardedKeyForUser("guest")) !== "1");
       }
@@ -399,23 +533,37 @@ export function App() {
     return () => sub.subscription.unsubscribe();
   }, [hydrateAuthenticatedUser]);
 
-  // Listen for vault dirty events -> push debounced to Supabase
+  // Cloud vault sync triggers + online/background flush
   useEffect(() => {
     if (!userId) return;
     const onDirty = () => scheduleStudyVaultPush(userId);
+    const onOnline = () => {
+      void flushPendingAttempts(userId);
+      void pushStudyVaultNow(userId);
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") {
+        void pushStudyVaultNow(userId);
+      }
+    };
     window.addEventListener(VAULT_DIRTY_EVENT, onDirty);
-    return () => window.removeEventListener(VAULT_DIRTY_EVENT, onDirty);
+    window.addEventListener("online", onOnline);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.removeEventListener(VAULT_DIRTY_EVENT, onDirty);
+      window.removeEventListener("online", onOnline);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
   }, [userId]);
 
-  // Publish WidgetKit snapshot whenever attempts/plan change
+  // Publish WidgetKit snapshot ONLY after authReady so cold boot never clobbers cloud progress
   useEffect(() => {
+    if (!authReady || (!userId && !isGuest)) return;
     let active = true;
     progressRepository.getProgress().then((progress) => {
       if (!active) return;
       const doneMissions = missions.filter((m) => m.done).length;
-      const mistakes = (progress.vaultItems || []).filter(
-        (v) => v.sourceType !== "flashcard",
-      ).length;
+      const mistakes = getMistakeCount();
       const snapshot = buildWidgetSnapshot({
         now: new Date(),
         examPlan,
@@ -424,7 +572,7 @@ export function App() {
         missionsDone: doneMissions,
         missionsTotal: missions.length,
         modulesDone: (progress.completedTopics || []).length,
-        modulesTotal: UPWORD_CURRICULUM.length,
+        modulesTotal: CURRICULUM_MODULE_COUNT,
         mistakeCount: mistakes,
       });
       void publishWidgetSnapshot(snapshot);
@@ -432,7 +580,23 @@ export function App() {
     return () => {
       active = false;
     };
-  }, [attempts, examPlan, missions, profile.target_accuracy]);
+  }, [authReady, userId, isGuest, attempts, examPlan, missions, profile.target_accuracy, widgetTick]);
+
+  const startSprintSession = useCallback(async () => {
+    void triggerSelectionHaptic();
+    const questions = await sampleCurriculumQuestionsAsync(5, profile.cefrLevel);
+    setQuizOriginView(activeView === "home" || activeView === "learn" || activeView === "stats" ? activeView : "home");
+    setActiveDraft(null);
+    setQuizSession({
+      source: "sprint",
+      category: "Sprint Grammar & Akademis",
+      title: "Sprint 5 Soal Kilat",
+      questions,
+      timeLimitMinutes: 4,
+      isDailySprint: true,
+    });
+    setActiveView("quiz");
+  }, [activeView, profile.cefrLevel]);
 
   // Deep link route listener from iOS WidgetKit
   useEffect(() => {
@@ -452,20 +616,12 @@ export function App() {
       } else if (route === "assessment") {
         setActiveView("assessment");
       } else if (route === "sprint") {
-        setQuizSession({
-          source: "sprint",
-          category: "Sprint Grammar & Akademis",
-          title: "Sprint 5 Soal Kilat",
-          questions: sampleCurriculumQuestions(5),
-          timeLimitMinutes: 4,
-          isDailySprint: true,
-        });
-        setActiveView("quiz");
+        void startSprintSession();
       } else {
         setActiveView("home");
       }
     });
-  }, []);
+  }, [startSprintSession]);
 
   const quotaStatus = useMemo(
     () =>
@@ -490,6 +646,23 @@ export function App() {
     [profile.tier, profile.is_premium, profile.premium_expiry_date, userId],
   );
 
+  const guardMeteredSession = useCallback(
+    (kind: "exercise" | "assessment", onAllowed: () => void) => {
+      const gate = canStartMeteredSession(quotaStatus, kind);
+      if (!gate.allowed) {
+        if (quotaStatus.isGuest) {
+          setAuthModalOpen(true);
+        } else {
+          setPaywallReason(gate.reason);
+          setPaywallOpen(true);
+        }
+        return;
+      }
+      onAllowed();
+    },
+    [quotaStatus],
+  );
+
   const recordAttempt = useCallback(
     async (payload: Omit<AttemptRecord, "id" | "created_at">) => {
       const record: AttemptRecord = {
@@ -497,22 +670,24 @@ export function App() {
         id:
           typeof crypto !== "undefined" && "randomUUID" in crypto
             ? crypto.randomUUID()
-            : `att-${Date.now()}`,
+            : `att-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         user_id: userId || undefined,
         created_at: new Date().toISOString(),
       };
 
       setAttempts((prev) => {
-        const next = [record, ...prev].slice(0, 100);
+        const next = mergeAttemptLists([record], prev);
         if (!userId) {
           localStorage.setItem(UPWORD_STORAGE_KEYS.guestAttempts, JSON.stringify(next));
+        } else {
+          saveCachedUserAttempts(userId, next);
         }
         return next;
       });
 
       if (userId) {
         try {
-          await supabase.from("user_attempts").insert({
+          const { error } = await supabase.from("user_attempts").insert({
             user_id: userId,
             attempt_type: payload.attempt_type,
             subject_category: payload.subject_category,
@@ -522,8 +697,11 @@ export function App() {
             time_taken_seconds: payload.time_taken_seconds,
             band_or_cefr: payload.band_or_cefr ?? null,
           });
+          if (error) {
+            enqueuePendingAttempt(userId, record);
+          }
         } catch {
-          // ignore network hiccup
+          enqueuePendingAttempt(userId, record);
         }
       }
 
@@ -534,47 +712,52 @@ export function App() {
     [userId, profile.target_accuracy, attempts.length],
   );
 
-  const startSprintSession = () => {
-    void triggerSelectionHaptic();
-    setQuizSession({
-      source: "sprint",
-      category: "Sprint Grammar & Akademis",
-      title: "Sprint 5 Soal Kilat",
-      questions: sampleCurriculumQuestions(5),
-      timeLimitMinutes: 4,
-      isDailySprint: true,
+  const startQuickDrillSession = useCallback(() => {
+    guardMeteredSession("exercise", () => {
+      void (async () => {
+        void triggerSelectionHaptic();
+        const questions = await sampleCurriculumQuestionsAsync(
+          quizPref.questionLimit,
+          profile.cefrLevel,
+        );
+        setQuizOriginView(
+          activeView === "home" || activeView === "learn" || activeView === "stats"
+            ? activeView
+            : "learn",
+        );
+        setActiveDraft(null);
+        setQuizSession({
+          source: "exercise",
+          category: "Latihan Tata Bahasa",
+          title: `Drill ${quizPref.questionLimit} Soal Terukur`,
+          questions,
+          timeLimitMinutes: quizPref.timeLimitMinutes,
+        });
+        setActiveView("quiz");
+      })();
     });
-    setActiveView("quiz");
-  };
-
-  const startQuickDrillSession = () => {
-    void triggerSelectionHaptic();
-    setQuizSession({
-      source: "exercise",
-      category: "Latihan Tata Bahasa",
-      title: `Drill ${quizPref.questionLimit} Soal Terukur`,
-      questions: sampleCurriculumQuestions(quizPref.questionLimit),
-      timeLimitMinutes: quizPref.timeLimitMinutes,
-    });
-    setActiveView("quiz");
-  };
+  }, [activeView, guardMeteredSession, profile.cefrLevel, quizPref.questionLimit, quizPref.timeLimitMinutes]);
 
   const handleFinishQuiz = async (result: QuizResultPayload) => {
     void triggerSuccessHaptic();
     setQuizResult(result);
+    setActiveDraft(null);
+    setPendingDraft(null);
     setActiveView("results");
 
     if (result.wrongItems.length > 0) {
-      await progressRepository.addToVault(
+      recordMistakes(
         result.wrongItems.map((wrong) => ({
-          sourceType: "practice",
+          id: wrong.id,
+          sourceType: result.isDiagnostic ? "diagnostic" : "quiz",
           question: wrong.question,
+          options: wrong.options,
           correctAnswer: wrong.correctAnswer,
           userAnswer: wrong.userAnswer,
-          topicTitle: wrong.category || result.category,
+          explanation: wrong.explanation,
+          ruleCategory: wrong.category || result.category,
         })),
       );
-      window.dispatchEvent(new CustomEvent(VAULT_DIRTY_EVENT));
     }
 
     await recordAttempt({
@@ -588,17 +771,46 @@ export function App() {
     });
 
     if (result.isDailySprint) {
-      setMissions((prev) =>
-        prev.map((m) => (m.id === "m-sprint" ? { ...m, done: true } : m)),
-      );
+      setMissions(completeDailyMissionByAction("sprint"));
     }
+    void progressRepository.syncExternalRoadmapActivity({ practiceDone: true });
   };
 
   const handleSwitchTab = (tab: TabId) => {
     void triggerSelectionHaptic();
-    setActiveView(tab);
+    stopTextToSpeech();
+    if (activeView === tab) {
+      // Standard iOS UITabBarController convention: tapping active tab pops to root hub
+      if (tab === "learn") setLearnMode("hub");
+      else if (tab === "assessment") setExamMode("hub");
+      else if (tab === "lab") setLabTool("hub");
+      else if (tab === "stats") setProgresSeg("rencana");
+    } else {
+      setActiveView(tab);
+    }
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
+
+  const handleCalibrateCefr = useCallback(
+    async (newCefr: string) => {
+      const next = { ...profile, cefrLevel: newCefr };
+      setProfile(next);
+      await progressRepository.updateProfile({ level: newCefr });
+      if (!userId) {
+        localStorage.setItem(UPWORD_STORAGE_KEYS.guestProfile, JSON.stringify(next));
+      } else {
+        try {
+          await supabase
+            .from("profiles")
+            .update({ cefr_level: newCefr, updated_at: new Date().toISOString() })
+            .eq("id", userId);
+        } catch {
+          // ignore network hiccup
+        }
+      }
+    },
+    [profile, userId],
+  );
 
   if (!authReady) {
     return (
@@ -619,7 +831,7 @@ export function App() {
     );
   }
 
-  // Show welcome auth if neither logged in nor guest
+  // Welcome auth screen (AuthSheetModal left completely untouched)
   if (authReady && !userId && !isGuest) {
     return (
       <div className="app-stage">
@@ -635,6 +847,7 @@ export function App() {
                 onSuccess={() => setAuthModalOpen(false)}
                 onContinueAsGuest={() => {
                   localStorage.setItem(UPWORD_STORAGE_KEYS.guestMode, "true");
+                  localStorage.setItem(UPWORD_STORAGE_KEYS.studyOwner, "guest");
                   setIsGuest(true);
                   setNeedsOnboarding(
                     localStorage.getItem(onboardedKeyForUser("guest")) !== "1",
@@ -666,8 +879,9 @@ export function App() {
                 onComplete={async (payload) => {
                   const key = onboardedKeyForUser(userId || "guest");
                   localStorage.setItem(key, "1");
-                  localStorage.setItem("upword_speech_dialect", payload.preferredDialect);
+                  setPreferredDialect(payload.preferredDialect);
 
+                  const goalDefaults = mapGoalToDefaults(payload.englishGoal);
                   const nextPlan: ExamPlan = {
                     ...examPlan,
                     examDate: payload.examDate,
@@ -679,25 +893,42 @@ export function App() {
                   const nextProfile: ProfileRecord = {
                     ...profile,
                     englishGoal: payload.englishGoal,
+                    targetBand: goalDefaults.targetBand,
                     target_accuracy: payload.targetAccuracy,
                     preferredDialect: payload.preferredDialect,
                   };
                   setProfile(nextProfile);
+
+                  await progressRepository.completeOnboarding({
+                    displayName: nextProfile.name,
+                    level: nextProfile.cefrLevel,
+                    dailyGoalMinutes: payload.dailyMinutesGoal,
+                    preferredDialect: payload.preferredDialect,
+                  });
+                  await progressRepository.switchRoadmapTarget(goalDefaults.roadmapTarget);
+                  emitStudyVaultDirty();
+
                   if (!userId) {
                     localStorage.setItem(
                       UPWORD_STORAGE_KEYS.guestProfile,
                       JSON.stringify(nextProfile),
                     );
                   } else {
-                    await supabase
-                      .from("profiles")
-                      .update({
-                        english_goal: payload.englishGoal,
-                        target_accuracy: payload.targetAccuracy,
-                        preferred_dialect: payload.preferredDialect,
-                        updated_at: new Date().toISOString(),
-                      })
-                      .eq("id", userId);
+                    try {
+                      await supabase
+                        .from("profiles")
+                        .update({
+                          english_goal: payload.englishGoal,
+                          target_band: goalDefaults.targetBand,
+                          target_accuracy: payload.targetAccuracy,
+                          preferred_dialect: payload.preferredDialect,
+                          onboarded: true,
+                          updated_at: new Date().toISOString(),
+                        })
+                        .eq("id", userId);
+                    } catch {
+                      // ignore transient failure
+                    }
                   }
                   setNeedsOnboarding(false);
                 }}
@@ -723,128 +954,409 @@ export function App() {
   ];
 
   const activeTabIndex = tabs.findIndex((t) => t.id === activeView);
-  const showTabbar = activeView !== "quiz" && activeView !== "results" && activeView !== "profile";
+  const inImmersiveSubMode =
+    (activeView === "assessment" &&
+      (examMode === "mock-ielts" || examMode === "mock-toefl" || examMode === "diagnostic")) ||
+    (activeView === "learn" && learnMode === "lesson");
+  const showTabbar =
+    activeView !== "quiz" &&
+    activeView !== "results" &&
+    activeView !== "profile" &&
+    !inImmersiveSubMode;
 
   return (
     <div className="app-stage">
       <div className="phone">
         <main>
-        <Suspense fallback={ScreenFallback}>
-          {activeView === "home" && (
-            <HomeScreen
-              profile={profile}
-              isGuest={!userId}
-              theme={theme}
-              tierLabel={tierLabel}
-              examPlan={examPlan}
-              attempts={attempts}
-              missions={missions}
-              onToggleMissionDone={(id) =>
-                setMissions((prev) =>
-                  prev.map((m) => (m.id === id ? { ...m, done: !m.done } : m)),
-                )
-              }
-              onTriggerMission={(m) => {
-                if (m.action === "sprint") startSprintSession();
-                else if (m.action === "flashcards") {
-                  setLabTool("flashcards");
-                  setActiveView("lab");
-                } else if (m.action === "roadmap") {
-                  setProgresSeg("rencana");
-                  setActiveView("stats");
-                } else {
+          <Suspense fallback={ScreenFallback}>
+            {activeView === "home" && (
+              <HomeScreen
+                profile={profile}
+                isGuest={!userId}
+                theme={theme}
+                tierLabel={tierLabel}
+                examPlan={examPlan}
+                attempts={attempts}
+                missions={missions}
+                pendingDraft={pendingDraft}
+                onResumeDraft={() => {
+                  if (!pendingDraft) return;
+                  setQuizOriginView("home");
+                  setQuizSession(pendingDraft.session);
+                  setActiveDraft(pendingDraft);
+                  setActiveView("quiz");
+                }}
+                onDiscardDraft={() => {
+                  clearQuizDraft();
+                  setPendingDraft(null);
+                }}
+                onToggleMissionDone={(id) => setMissions(toggleDailyMissionDone(id))}
+                onTriggerMission={(m) => {
+                  if (m.action === "sprint") void startSprintSession();
+                  else if (m.action === "flashcards") {
+                    setLabTool("flashcards");
+                    setActiveView("lab");
+                  } else if (m.action === "roadmap") {
+                    setProgresSeg("rencana");
+                    setActiveView("stats");
+                  } else {
+                    setLearnMode("modules");
+                    setActiveView("learn");
+                  }
+                }}
+                onToggleTheme={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
+                onOpenProfile={() => setActiveView("profile")}
+                onOpenSearch={() => setSearchOpen(true)}
+                onOpenTargetSettings={() => setTargetModalOpen(true)}
+                onStartDailySprint={() => void startSprintSession()}
+                onOpenModules={(topicId) => {
+                  if (topicId) {
+                    setLearnTopicId(topicId);
+                    setLastViewedTopicId(topicId);
+                  }
                   setLearnMode("modules");
                   setActiveView("learn");
-                }
-              }}
-              onToggleTheme={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
-              onOpenProfile={() => setActiveView("profile")}
-              onOpenSearch={() => setSearchOpen(true)}
-              onOpenTargetSettings={() => setTargetModalOpen(true)}
-              onStartDailySprint={startSprintSession}
-              onOpenModules={(topicId) => {
-                if (topicId) {
+                }}
+                onOpenLesson={(trackSlug, lessonSlug) => {
+                  setLearnTrackSlug(trackSlug);
+                  setLearnLessonSlug(lessonSlug);
+                  setLearnMode("lesson");
+                  setActiveView("learn");
+                }}
+                onOpenLabTool={(tool) => {
+                  setLabTool(tool);
+                  setActiveView("lab");
+                }}
+                onOpenProgresSegment={(seg) => {
+                  setProgresSeg(seg);
+                  setActiveView("stats");
+                }}
+              />
+            )}
+
+            {activeView === "learn" && (
+              <LearnScreen
+                quotaStatus={quotaStatus}
+                subMode={learnMode}
+                activeTopicId={learnTopicId}
+                activeTrackSlug={learnTrackSlug}
+                activeLessonSlug={learnLessonSlug}
+                onChangeSubMode={(mode, opts) => {
+                  setLearnMode(mode);
+                  if (opts?.topicId) setLearnTopicId(opts.topicId);
+                  if (opts?.trackSlug) setLearnTrackSlug(opts.trackSlug);
+                  if (opts?.lessonSlug) setLearnLessonSlug(opts.lessonSlug);
+                }}
+                onRecordAttempt={(att) => {
+                  void recordAttempt(att);
+                }}
+                onStartQuickDrill={startQuickDrillSession}
+                onOpenQuizSetup={() => setQuizSetupOpen(true)}
+                onOpenPaywall={(reason) => {
+                  setPaywallReason(reason);
+                  setPaywallOpen(true);
+                }}
+                onOpenAuth={() => setAuthModalOpen(true)}
+              />
+            )}
+
+            {activeView === "assessment" && (
+              <ExamHubScreen
+                quotaStatus={quotaStatus}
+                subMode={examMode}
+                onChangeSubMode={setExamMode}
+                onOpenLesson={(trackSlug, lessonSlug) => {
+                  setLearnTrackSlug(trackSlug);
+                  setLearnLessonSlug(lessonSlug);
+                  setLearnMode("lesson");
+                  setActiveView("learn");
+                }}
+                onRecordAttempt={(att) => {
+                  void recordAttempt(att);
+                }}
+                onCalibrateCefr={(lvl) => {
+                  void handleCalibrateCefr(lvl);
+                }}
+                onOpenPaywall={(reason) => {
+                  setPaywallReason(reason);
+                  setPaywallOpen(true);
+                }}
+                onOpenAuth={() => setAuthModalOpen(true)}
+              />
+            )}
+
+            {activeView === "stats" && (
+              <ProgresScreen
+                segment={progresSeg}
+                onChangeSegment={setProgresSeg}
+                attempts={attempts}
+                profile={profile}
+                onStartMistakeDrill={(config) => {
+                  setQuizOriginView("stats");
+                  setActiveDraft(null);
+                  setQuizSession(config);
+                  setActiveView("quiz");
+                }}
+                onNavigateRoadmapTask={(tabId, opts) => {
+                  if (
+                    tabId === "flashcards" ||
+                    tabId === "writing-pad" ||
+                    tabId === "phonetics" ||
+                    tabId === "syntax" ||
+                    tabId === "matrices" ||
+                    tabId === "collocations" ||
+                    tabId === "vocabulary"
+                  ) {
+                    setLabTool(tabId);
+                    setActiveView("lab");
+                  } else if (tabId === "vault") {
+                    setProgresSeg("khilaf");
+                    setActiveView("stats");
+                  } else if (tabId === "practice") {
+                    setLearnMode(opts?.subMode === "ielts" ? "ielts" : "doctor");
+                    setActiveView("learn");
+                  } else if (tabId === "exam") {
+                    setExamMode("hub");
+                    setActiveView("assessment");
+                  } else {
+                    if (opts?.topicId) setLearnTopicId(opts.topicId);
+                    setLearnMode("modules");
+                    setActiveView("learn");
+                  }
+                }}
+              />
+            )}
+
+            {activeView === "lab" && (
+              <LanguageLabScreen
+                activeTool={labTool}
+                onSelectTool={setLabTool}
+                onRecordAttempt={(att) => {
+                  void recordAttempt(att);
+                }}
+              />
+            )}
+
+            {activeView === "profile" && (
+              <ProfileScreen
+                profile={profile}
+                isGuest={!userId}
+                theme={theme}
+                quizFontSize={quizFontSize}
+                examPlan={examPlan}
+                onBack={() => setActiveView("home")}
+                onSetTheme={setTheme}
+                onSetQuizFontSize={setQuizFontSize}
+                onOpenTargetModal={() => setTargetModalOpen(true)}
+                onOpenAuth={() => setAuthModalOpen(true)}
+                onOpenPaywall={() => {
+                  setPaywallReason(undefined);
+                  setPaywallOpen(true);
+                }}
+                onSaveProfileDetails={async (updates) => {
+                  setPreferredDialect(updates.preferredDialect);
+                  const next = { ...profile, ...updates };
+                  setProfile(next);
+                  await progressRepository.updateProfile({
+                    displayName: updates.name,
+                    level: updates.cefrLevel,
+                    preferredDialect: updates.preferredDialect,
+                  });
+                  if (!userId) {
+                    localStorage.setItem(
+                      UPWORD_STORAGE_KEYS.guestProfile,
+                      JSON.stringify(next),
+                    );
+                  } else {
+                    const { error } = await supabase
+                      .from("profiles")
+                      .update({
+                        name: updates.name,
+                        english_goal: updates.englishGoal,
+                        cefr_level: updates.cefrLevel,
+                        target_band: updates.targetBand,
+                        preferred_dialect: updates.preferredDialect,
+                        updated_at: new Date().toISOString(),
+                      })
+                      .eq("id", userId);
+                    if (error) throw error;
+                  }
+                }}
+                onUploadAvatar={async (file) => {
+                  if (!userId) return;
+                  const { blob, ext, contentType } = await compressAvatarImage(file, 512, 0.85);
+                  const path = `${userId}/avatar.${ext}`;
+                  const { error } = await supabase.storage
+                    .from("avatars")
+                    .upload(path, blob, { upsert: true, contentType });
+                  if (error) throw error;
+                  const { data } = supabase.storage.from("avatars").getPublicUrl(path);
+                  const url = `${data.publicUrl}?t=${Date.now()}`;
+                  await supabase
+                    .from("profiles")
+                    .update({ avatar_url: url, updated_at: new Date().toISOString() })
+                    .eq("id", userId);
+                  setProfile((prev) => ({ ...prev, avatar_url: url }));
+                }}
+                onRestorePurchases={async () => {
+                  const ent = await revenueCatService.restorePurchases(userId);
+                  if (ent.isPro) {
+                    setProfile((prev) => ({
+                      ...prev,
+                      tier: ent.tier,
+                      is_premium: true,
+                      premium_expiry_date: ent.expiryDate,
+                    }));
+                    return true;
+                  }
+                  return false;
+                }}
+                onLogout={async () => {
+                  stopTextToSpeech();
+                  await signOutSupabase();
+                  await performSessionTeardown({ preserveTheme: true });
+                  setUserId(null);
+                  setIsGuest(false);
+                  setAttempts([]);
+                  setProfile(DEFAULT_PROFILE);
+                  setExamPlan(defaultExamPlan());
+                  setMissions(loadDailyMissions());
+                  setLearnMode("hub");
+                  setExamMode("hub");
+                  setLabTool("hub");
+                  setProgresSeg("rencana");
+                  setPendingDraft(null);
+                  setActiveView("home");
+                }}
+                onDeleteAccount={async () => {
+                  stopTextToSpeech();
+                  await deleteRemoteAccount();
+                  clearAllLocalUserSessionData({ preserveTheme: true });
+                  await performSessionTeardown({ preserveTheme: true });
+                  setUserId(null);
+                  setIsGuest(false);
+                  setAttempts([]);
+                  setProfile(DEFAULT_PROFILE);
+                  setExamPlan(defaultExamPlan());
+                  setMissions(loadDailyMissions());
+                  setLearnMode("hub");
+                  setExamMode("hub");
+                  setLabTool("hub");
+                  setProgresSeg("rencana");
+                  setPendingDraft(null);
+                  setActiveView("home");
+                }}
+              />
+            )}
+
+            {activeView === "quiz" && quizSession && (
+              <QuizScreen
+                session={quizSession}
+                ownerId={ownerId}
+                fontSize={quizFontSize}
+                initialDraft={activeDraft}
+                onBack={() => {
+                  setPendingDraft(readQuizDraft(ownerId));
+                  setActiveView(quizOriginView);
+                }}
+                onFinish={handleFinishQuiz}
+              />
+            )}
+
+            {activeView === "results" && quizResult && (
+              <QuizResultsScreen
+                result={quizResult}
+                onRetry={() => {
+                  if (quizResult.isDailySprint) void startSprintSession();
+                  else startQuickDrillSession();
+                }}
+                onOpenModule={(topicId) => {
                   setLearnTopicId(topicId);
-                  setLastViewedTopicId(topicId);
-                }
+                  setLearnMode("modules");
+                  setActiveView("learn");
+                }}
+                onClose={() => setActiveView(quizOriginView)}
+              />
+            )}
+          </Suspense>
+        </main>
+
+        {/* Floating 5-Tab Liquid Glass Bottom Dock */}
+        {showTabbar && (
+          <>
+            <div className="tabbar-scrim" aria-hidden="true" />
+            <nav
+              className="glass tabbar"
+              aria-label="Navigasi utama"
+              style={{ "--i": Math.max(0, activeTabIndex) } as React.CSSProperties}
+            >
+              <span className="thumb" aria-hidden="true" />
+              {tabs.map((t) => {
+                const Icon = t.icon;
+                const isOn = activeView === t.id;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    className={isOn ? "on" : undefined}
+                    aria-label={t.label}
+                    aria-current={isOn ? "page" : undefined}
+                    onClick={() => handleSwitchTab(t.id)}
+                  >
+                    <Icon className="nav-ico" />
+                  </button>
+                );
+              })}
+            </nav>
+          </>
+        )}
+
+        {/* Spotlight Search & Modals */}
+        {searchOpen && (
+          <Suspense fallback={null}>
+            <SpotlightSearch
+              isOpen={searchOpen}
+              onClose={() => setSearchOpen(false)}
+              onSelectTopic={(topicId) => {
+                setLearnTopicId(topicId);
                 setLearnMode("modules");
                 setActiveView("learn");
               }}
-              onOpenLesson={(trackSlug, lessonSlug) => {
-                setLearnTrackSlug(trackSlug);
-                setLearnLessonSlug(lessonSlug);
-                setLearnMode("lesson");
-                setActiveView("learn");
-              }}
-              onOpenLabTool={(tool) => {
-                setLabTool(tool);
-                setActiveView("lab");
-              }}
-              onOpenProgresSegment={(seg) => {
-                setProgresSeg(seg);
-                setActiveView("stats");
-              }}
-            />
-          )}
-
-          {activeView === "learn" && (
-            <LearnScreen
-              quotaStatus={quotaStatus}
-              subMode={learnMode}
-              activeTopicId={learnTopicId}
-              activeTrackSlug={learnTrackSlug}
-              activeLessonSlug={learnLessonSlug}
-              onChangeSubMode={(mode, opts) => {
-                setLearnMode(mode);
-                if (opts?.topicId) setLearnTopicId(opts.topicId);
-                if (opts?.trackSlug) setLearnTrackSlug(opts.trackSlug);
-                if (opts?.lessonSlug) setLearnLessonSlug(opts.lessonSlug);
-              }}
-              onStartQuickDrill={startQuickDrillSession}
-              onOpenQuizSetup={() => setQuizSetupOpen(true)}
-              onOpenPaywall={(reason) => {
-                setPaywallReason(reason);
-                setPaywallOpen(true);
-              }}
-              onOpenAuth={() => setAuthModalOpen(true)}
-            />
-          )}
-
-          {activeView === "assessment" && (
-            <ExamHubScreen
-              quotaStatus={quotaStatus}
-              subMode={examMode}
-              onChangeSubMode={setExamMode}
-              onOpenLesson={(trackSlug, lessonSlug) => {
-                setLearnTrackSlug(trackSlug);
-                setLearnLessonSlug(lessonSlug);
-                setLearnMode("lesson");
-                setActiveView("learn");
-              }}
-              onRecordAttempt={(att) => {
-                void recordAttempt(att);
-              }}
-              onOpenPaywall={(reason) => {
-                setPaywallReason(reason);
-                setPaywallOpen(true);
-              }}
-              onOpenAuth={() => setAuthModalOpen(true)}
-            />
-          )}
-
-          {activeView === "stats" && (
-            <ProgresScreen
-              segment={progresSeg}
-              onChangeSegment={setProgresSeg}
-              attempts={attempts}
-              profile={profile}
-              onNavigateRoadmapTask={(tabId, opts) => {
-                if (tabId === "flashcards" || tabId === "writing-pad" || tabId === "phonetics" || tabId === "matrices" || tabId === "collocations" || tabId === "vocabulary") {
+              onNavigateTab={(tabId, opts) => {
+                if (tabId === "roadmap") {
+                  setProgresSeg("rencana");
+                  setActiveView("stats");
+                } else if (tabId === "vault") {
+                  setProgresSeg("khilaf");
+                  setActiveView("stats");
+                } else if (
+                  tabId === "matrices" ||
+                  tabId === "writing-pad" ||
+                  tabId === "flashcards" ||
+                  tabId === "phonetics" ||
+                  tabId === "collocations" ||
+                  tabId === "syntax" ||
+                  tabId === "vocabulary"
+                ) {
                   setLabTool(tabId);
                   setActiveView("lab");
-                } else if (tabId === "exam") {
-                  setExamMode("hub");
+                } else if (tabId === "diagnostic") {
+                  setExamMode("diagnostic");
                   setActiveView("assessment");
+                } else if (tabId === "exam") {
+                  if (opts?.examType === "toefl" || opts?.examType === "ielts") {
+                    guardMeteredSession("assessment", () => {
+                      setExamMode(opts.examType === "toefl" ? "mock-toefl" : "mock-ielts");
+                      setActiveView("assessment");
+                    });
+                  } else {
+                    setExamMode("blueprint");
+                    setActiveView("assessment");
+                  }
+                } else if (tabId === "tracks") {
+                  if (opts?.trackSlug) setLearnTrackSlug(opts.trackSlug);
+                  setLearnMode("tracks");
+                  setActiveView("learn");
                 } else {
                   if (opts?.topicId) setLearnTopicId(opts.topicId);
                   setLearnMode("modules");
@@ -852,306 +1364,143 @@ export function App() {
                 }
               }}
             />
-          )}
+          </Suspense>
+        )}
 
-          {activeView === "lab" && (
-            <LanguageLabScreen activeTool={labTool} onSelectTool={setLabTool} />
-          )}
-
-          {activeView === "profile" && (
-            <ProfileScreen
-              profile={profile}
-              isGuest={!userId}
+        {authModalOpen && (
+          <Suspense fallback={null}>
+            <AuthSheetModal
+              isOpen={authModalOpen}
               theme={theme}
-              quizFontSize={quizFontSize}
-              examPlan={examPlan}
-              onBack={() => setActiveView("home")}
-              onSetTheme={setTheme}
-              onSetQuizFontSize={setQuizFontSize}
-              onOpenTargetModal={() => setTargetModalOpen(true)}
-              onOpenAuth={() => setAuthModalOpen(true)}
-              onOpenPaywall={() => {
-                setPaywallReason(undefined);
-                setPaywallOpen(true);
-              }}
-              onSaveProfileDetails={async (updates) => {
-                localStorage.setItem("upword_speech_dialect", updates.preferredDialect);
-                const next = { ...profile, ...updates };
-                setProfile(next);
-                if (userId) {
-                  const { error } = await supabase
-                    .from("profiles")
-                    .update({
-                      name: updates.name,
-                      english_goal: updates.englishGoal,
-                      cefr_level: updates.cefrLevel,
-                      target_band: updates.targetBand,
-                      preferred_dialect: updates.preferredDialect,
-                      updated_at: new Date().toISOString(),
-                    })
-                    .eq("id", userId);
-                  if (error) throw error;
-                }
-              }}
-              onUploadAvatar={async (file) => {
-                if (!userId) return;
-                const ext = file.name.split(".").pop() || "jpg";
-                const path = `${userId}/avatar.${ext}`;
-                const { error } = await supabase.storage
-                  .from("avatars")
-                  .upload(path, file, { upsert: true });
-                if (error) throw error;
-                const { data } = supabase.storage.from("avatars").getPublicUrl(path);
-                const url = `${data.publicUrl}?t=${Date.now()}`;
-                await supabase
-                  .from("profiles")
-                  .update({ avatar_url: url, updated_at: new Date().toISOString() })
-                  .eq("id", userId);
-                setProfile((prev) => ({ ...prev, avatar_url: url }));
-              }}
-              onRestorePurchases={async () => {
-                const ent = await revenueCatService.restorePurchases(userId);
-                if (ent.isPro) {
-                  setProfile((prev) => ({
-                    ...prev,
-                    tier: ent.tier,
-                    is_premium: true,
-                    premium_expiry_date: ent.expiryDate,
-                  }));
-                  return true;
-                }
-                return false;
-              }}
-              onLogout={async () => {
-                await signOutSupabase();
-                await performSessionTeardown({ preserveTheme: true });
-                setUserId(null);
-                setIsGuest(false);
-                setAttempts([]);
-                setProfile(DEFAULT_PROFILE);
-                setActiveView("home");
-              }}
-              onDeleteAccount={async () => {
-                await deleteRemoteAccount();
-                clearAllLocalUserSessionData({ preserveTheme: true });
-                await performSessionTeardown({ preserveTheme: true });
-                setUserId(null);
-                setIsGuest(false);
-                setAttempts([]);
-                setProfile(DEFAULT_PROFILE);
-                setActiveView("home");
+              onToggleTheme={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
+              onClose={() => setAuthModalOpen(false)}
+              onSuccess={() => setAuthModalOpen(false)}
+              onContinueAsGuest={() => {
+                localStorage.setItem(UPWORD_STORAGE_KEYS.guestMode, "true");
+                localStorage.setItem(UPWORD_STORAGE_KEYS.studyOwner, "guest");
+                setIsGuest(true);
+                setAuthModalOpen(false);
               }}
             />
-          )}
+          </Suspense>
+        )}
 
-          {activeView === "quiz" && quizSession && (
-            <QuizScreen
-              session={quizSession}
-              fontSize={quizFontSize}
-              onBack={() => setActiveView("learn")}
-              onFinish={handleFinishQuiz}
-            />
-          )}
-
-          {activeView === "results" && quizResult && (
-            <QuizResultsScreen
-              result={quizResult}
-              onRetry={() => {
-                if (quizResult.isDailySprint) startSprintSession();
-                else startQuickDrillSession();
+        {paywallOpen && (
+          <Suspense fallback={null}>
+            <PaywallSheetModal
+              isOpen={paywallOpen}
+              userId={userId}
+              currentTier={profile.tier}
+              quotaStatus={quotaStatus}
+              quotaReason={paywallReason as undefined}
+              onClose={() => setPaywallOpen(false)}
+              onOpenAuth={() => {
+                setPaywallOpen(false);
+                setAuthModalOpen(true);
               }}
-              onClose={() => setActiveView("home")}
-            />
-          )}
-        </Suspense>
-      </main>
-
-      {/* Floating 5-Tab Liquid Glass Bottom Dock */}
-      {showTabbar && (
-        <>
-          <div className="tabbar-scrim" aria-hidden="true" />
-          <nav
-            className="glass tabbar"
-            aria-label="Navigasi utama"
-            style={{ "--i": Math.max(0, activeTabIndex) } as React.CSSProperties}
-          >
-            <span className="thumb" aria-hidden="true" />
-            {tabs.map((t) => {
-              const Icon = t.icon;
-              const isOn = activeView === t.id;
-              return (
-                <button
-                  key={t.id}
-                  type="button"
-                  className={isOn ? "on" : undefined}
-                  aria-label={t.label}
-                  aria-current={isOn ? "page" : undefined}
-                  onClick={() => handleSwitchTab(t.id)}
-                >
-                  <Icon className="nav-ico" />
-                </button>
-              );
-            })}
-          </nav>
-        </>
-      )}
-
-      {/* Spotlight Search & Modals */}
-      {searchOpen && (
-        <Suspense fallback={null}>
-          <SpotlightSearch
-            isOpen={searchOpen}
-            onClose={() => setSearchOpen(false)}
-            onSelectTopic={(topicId) => {
-              setLearnTopicId(topicId);
-              setLearnMode("modules");
-              setActiveView("learn");
-            }}
-            onNavigateTab={(tabId, opts) => {
-              if (tabId === "roadmap") {
-                setProgresSeg("rencana");
-                setActiveView("stats");
-              } else if (tabId === "matrices" || tabId === "writing-pad" || tabId === "flashcards") {
-                setLabTool(tabId);
-                setActiveView("lab");
-              } else if (tabId === "exam") {
-                setExamMode(opts?.examType === "toefl" ? "mock-toefl" : "blueprint");
-                setActiveView("assessment");
-              } else if (tabId === "tracks") {
-                setLearnMode("tracks");
-                setActiveView("learn");
-              } else {
-                if (opts?.topicId) setLearnTopicId(opts.topicId);
-                setLearnMode("modules");
-                setActiveView("learn");
-              }
-            }}
-          />
-        </Suspense>
-      )}
-
-      {authModalOpen && (
-        <Suspense fallback={null}>
-          <AuthSheetModal
-            isOpen={authModalOpen}
-            theme={theme}
-            onToggleTheme={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
-            onClose={() => setAuthModalOpen(false)}
-            onSuccess={() => setAuthModalOpen(false)}
-            onContinueAsGuest={() => {
-              localStorage.setItem(UPWORD_STORAGE_KEYS.guestMode, "true");
-              setIsGuest(true);
-              setAuthModalOpen(false);
-            }}
-          />
-        </Suspense>
-      )}
-
-      {paywallOpen && (
-        <Suspense fallback={null}>
-          <PaywallSheetModal
-            isOpen={paywallOpen}
-            userId={userId}
-            currentTier={profile.tier}
-            quotaStatus={quotaStatus}
-            quotaReason={paywallReason as undefined}
-            onClose={() => setPaywallOpen(false)}
-            onOpenAuth={() => {
-              setPaywallOpen(false);
-              setAuthModalOpen(true);
-            }}
-            onPurchaseCompleted={(tier, isPremium, expiryDate) => {
-              setProfile((prev) => ({
-                ...prev,
-                tier,
-                is_premium: isPremium,
-                premium_expiry_date: expiryDate,
-              }));
-              setPaywallOpen(false);
-            }}
-          />
-        </Suspense>
-      )}
-
-      {targetModalOpen && (
-        <Suspense fallback={null}>
-          <TargetSettingsSheet
-            isOpen={targetModalOpen}
-            englishGoal={profile.englishGoal}
-            targetAccuracy={profile.target_accuracy}
-            examPlan={examPlan}
-            saving={savingTarget}
-            onClose={() => setTargetModalOpen(false)}
-            onSave={async (payload) => {
-              setSavingTarget(true);
-              try {
-                const nextPlan: ExamPlan = {
-                  ...examPlan,
-                  examDate: payload.examDate,
-                  dailyMinutesGoal: payload.dailyMinutesGoal,
-                  weeklyGoal: payload.weeklyGoal,
-                  reminderEnabled: payload.reminderEnabled,
-                  reminderTime: payload.reminderTime,
-                };
-                setExamPlan(nextPlan);
-                localStorage.setItem(UPWORD_STORAGE_KEYS.examPlan, JSON.stringify(nextPlan));
-
+              onPurchaseCompleted={(tier, isPremium, expiryDate) => {
                 setProfile((prev) => ({
                   ...prev,
-                  englishGoal: payload.englishGoal,
-                  target_accuracy: payload.targetAccuracy,
+                  tier,
+                  is_premium: isPremium,
+                  premium_expiry_date: expiryDate,
                 }));
+                setPaywallOpen(false);
+              }}
+            />
+          </Suspense>
+        )}
 
-                if (userId) {
-                  await supabase
-                    .from("profiles")
-                    .update({
-                      english_goal: payload.englishGoal,
-                      target_accuracy: payload.targetAccuracy,
-                      updated_at: new Date().toISOString(),
-                    })
-                    .eq("id", userId);
+        {targetModalOpen && (
+          <Suspense fallback={null}>
+            <TargetSettingsSheet
+              isOpen={targetModalOpen}
+              englishGoal={profile.englishGoal}
+              targetAccuracy={profile.target_accuracy}
+              examPlan={examPlan}
+              saving={savingTarget}
+              onClose={() => setTargetModalOpen(false)}
+              onSave={async (payload) => {
+                setSavingTarget(true);
+                try {
+                  const goalDefaults = mapGoalToDefaults(payload.englishGoal);
+                  const nextPlan: ExamPlan = {
+                    ...examPlan,
+                    examDate: payload.examDate,
+                    dailyMinutesGoal: payload.dailyMinutesGoal,
+                    weeklyGoal: payload.weeklyGoal,
+                    reminderEnabled: payload.reminderEnabled,
+                    reminderTime: payload.reminderTime,
+                  };
+                  setExamPlan(nextPlan);
+                  localStorage.setItem(UPWORD_STORAGE_KEYS.examPlan, JSON.stringify(nextPlan));
+                  emitStudyVaultDirty();
+
+                  const nextProfile: ProfileRecord = {
+                    ...profile,
+                    englishGoal: payload.englishGoal,
+                    targetBand: goalDefaults.targetBand,
+                    target_accuracy: payload.targetAccuracy,
+                  };
+                  setProfile(nextProfile);
+
+                  if (!userId) {
+                    localStorage.setItem(
+                      UPWORD_STORAGE_KEYS.guestProfile,
+                      JSON.stringify(nextProfile),
+                    );
+                  } else {
+                    await supabase
+                      .from("profiles")
+                      .update({
+                        english_goal: payload.englishGoal,
+                        target_band: goalDefaults.targetBand,
+                        target_accuracy: payload.targetAccuracy,
+                        updated_at: new Date().toISOString(),
+                      })
+                      .eq("id", userId);
+                  }
+
+                  const dueCount = getDueMistakes().length;
+                  await Promise.all([
+                    syncDailyStudyReminder(
+                      payload.reminderEnabled,
+                      payload.reminderTime,
+                      payload.englishGoal,
+                    ),
+                    syncSrsReviewNotification(
+                      dueCount,
+                      payload.reminderEnabled,
+                      payload.reminderTime,
+                    ),
+                  ]);
+
+                  setTargetModalOpen(false);
+                } finally {
+                  setSavingTarget(false);
                 }
+              }}
+            />
+          </Suspense>
+        )}
 
-                await Promise.all([
-                  syncDailyStudyReminder(
-                    payload.reminderEnabled,
-                    payload.reminderTime,
-                    payload.englishGoal,
-                  ),
-                  syncSrsReviewNotification(
-                    0,
-                    payload.reminderEnabled,
-                    payload.reminderTime,
-                  ),
-                ]);
+        {quizSetupOpen && (
+          <Suspense fallback={null}>
+            <QuizSetupSheet
+              source="exercise"
+              preference={quizPref}
+              onClose={() => setQuizSetupOpen(false)}
+              onSave={(next) => {
+                const updated = next || { questionLimit: 10, timeLimitMinutes: 10 };
+                setQuizPref(updated);
+                localStorage.setItem(UPWORD_STORAGE_KEYS.quizPreferences, JSON.stringify(updated));
+                setQuizSetupOpen(false);
+              }}
+            />
+          </Suspense>
+        )}
 
-                setTargetModalOpen(false);
-              } finally {
-                setSavingTarget(false);
-              }
-            }}
-          />
-        </Suspense>
-      )}
-
-      {quizSetupOpen && (
-        <Suspense fallback={null}>
-          <QuizSetupSheet
-            source="exercise"
-            preference={quizPref}
-            onClose={() => setQuizSetupOpen(false)}
-            onSave={(next) => {
-              const updated = next || { questionLimit: 10, timeLimitMinutes: 10 };
-              setQuizPref(updated);
-              localStorage.setItem(UPWORD_STORAGE_KEYS.quizPreferences, JSON.stringify(updated));
-              setQuizSetupOpen(false);
-            }}
-          />
-        </Suspense>
-      )}
-
-      <UpwordToast />
+        <UpwordToast />
       </div>
     </div>
   );

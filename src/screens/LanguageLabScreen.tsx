@@ -47,6 +47,8 @@ const VocabularyView = React.lazy(() =>
   })),
 );
 
+import type { AttemptRecord } from "../types";
+
 export type LabToolId =
   | "hub"
   | "flashcards"
@@ -60,6 +62,7 @@ export type LabToolId =
 interface LanguageLabScreenProps {
   activeTool: LabToolId;
   onSelectTool: (tool: LabToolId) => void;
+  onRecordAttempt?: (attempt: Omit<AttemptRecord, "id" | "created_at">) => void;
 }
 
 const LAB_TOOLS: Array<{
@@ -100,18 +103,18 @@ const LAB_TOOLS: Array<{
   },
   {
     id: "syntax",
-    title: "Syntax Blueprint",
-    subtitle: "Diagram klausa, kalimat majemuk bertingkat & inversi.",
-    badge: "CLAUSE MAP",
+    title: "Syntax & Paraphrase Lab",
+    subtitle: "Latihan parafrase akademis, nominalisasi, klausa kompleks & inversi.",
+    badge: "PARAPHRASE",
     surfaceClass: "glass sol",
     iconAccent: "ico-mauve",
     icon: GitBranch,
   },
   {
     id: "matrices",
-    title: "16 Master Matrices",
-    subtitle: "200+ Irregular Verbs, 12 Tenses & Subjunctive Matrix.",
-    badge: "16 MATRIKS",
+    title: "6 Master Matrices",
+    subtitle: "200+ Irregular Verbs, 12 Tenses, Punctuation & Clause X-Ray.",
+    badge: "6 MATRIKS",
     surfaceClass: "sol c-graphite",
     icon: Table2,
   },
@@ -137,6 +140,7 @@ const LAB_TOOLS: Array<{
 export const LanguageLabScreen: React.FC<LanguageLabScreenProps> = ({
   activeTool,
   onSelectTool,
+  onRecordAttempt,
 }) => {
   if (activeTool !== "hub") {
     const meta = LAB_TOOLS.find((t) => t.id === activeTool);
@@ -167,8 +171,8 @@ export const LanguageLabScreen: React.FC<LanguageLabScreenProps> = ({
             </div>
           }
         >
-          {activeTool === "flashcards" && <FlashcardsView />}
-          {activeTool === "writing-pad" && <WritingPadView />}
+          {activeTool === "flashcards" && <FlashcardsView onRecordAttempt={onRecordAttempt} />}
+          {activeTool === "writing-pad" && <WritingPadView onRecordAttempt={onRecordAttempt} />}
           {activeTool === "phonetics" && <PhoneticsView />}
           {activeTool === "syntax" && <SyntaxView />}
           {activeTool === "matrices" && <MatricesView />}

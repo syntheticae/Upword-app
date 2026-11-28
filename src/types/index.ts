@@ -69,8 +69,20 @@ export interface QuizSessionConfig {
   timeLimitMinutes: number;
   isDailySprint?: boolean;
   isDiagnostic?: boolean;
+  isMistakeDrill?: boolean;
   examType?: "ielts" | "toefl";
   examId?: string;
+}
+
+export interface QuizResultReviewItem {
+  id: string;
+  question: string;
+  options?: string[];
+  userAnswer: string;
+  correctAnswer: string;
+  isCorrect: boolean;
+  explanation?: string;
+  category?: string;
 }
 
 export interface QuizResultPayload {
@@ -84,9 +96,12 @@ export interface QuizResultPayload {
   bandOrCefr?: string;
   isDailySprint?: boolean;
   isDiagnostic?: boolean;
+  isMistakeDrill?: boolean;
+  allItems?: QuizResultReviewItem[];
   wrongItems: Array<{
     id: string;
     question: string;
+    options?: string[];
     userAnswer: string;
     correctAnswer: string;
     explanation?: string;

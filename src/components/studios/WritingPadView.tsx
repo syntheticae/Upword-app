@@ -1,8 +1,12 @@
 
-import React, { useState } from 'react';
-import { PenTool, Sparkles, Clock, BookOpen, Award, CheckCircle, FileText } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { PenTool, History, X, FileText } from 'lucide-react';
 import { WritingRubric } from '@/components/exercises/WritingRubric';
+import { SheetPortal } from '@/components/SheetPortal';
 import { WritingRubricExercise } from '@/types/exercise';
+import type { AttemptRecord } from '@/types';
+import type { WritingSubmission } from '@/types/user';
+import { progressRepository } from '@/services/storage';
 
 const WRITING_PROMPTS: WritingRubricExercise[] = [
   // 1. IELTS Task 2: Discuss Both Views
@@ -499,51 +503,400 @@ Following membrane filtration, the purified water undergoes post-treatment disin
   },
 ];
 
-export function WritingPadView() {
+interface WritingPadViewProps {
+  onRecordAttempt?: (attempt: Omit<AttemptRecord, 'id' | 'created_at'>) => void;
+}
+
+function RenewableEnergyLineGraph() {
+  // Years: 2010, 2015, 2018, 2020, 2025 -> x = 50, 145, 202, 240, 335
+  // Y scale: 0% -> 180, 50% -> 20 (3.2px per 1%)
+  const y = (pct: number) => 180 - pct * 3.2;
+  const hydroPts = `50,${y(40)} 145,${y(37)} 202,${y(36)} 240,${y(35)} 335,${y(35)}`;
+  const windPts = `50,${y(12)} 145,${y(18)} 202,${y(22)} 240,${y(24)} 335,${y(28)}`;
+  const solarPts = `50,${y(5)} 145,${y(12)} 202,${y(18)} 240,${y(26)} 335,${y(44)}`;
+
+  return (
+    <div className="p-4 rounded-2xl apple-sub-box border border-[var(--line)] space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--text-primary)]">
+          Data Visual · Electricity Generation by Renewable Source (%)
+        </span>
+        <div className="flex flex-wrap items-center gap-3 text-[11px] font-mono">
+          <span className="inline-flex items-center gap-1.5 text-[var(--text-primary)]">
+            <span className="w-2.5 h-2.5 rounded-full" style={{ background: '#b81d18' }} /> Solar (5%→44%)
+          </span>
+          <span className="inline-flex items-center gap-1.5 text-[var(--text-primary)]">
+            <span className="w-2.5 h-2.5 rounded-full" style={{ background: '#2563eb' }} /> Hydro (40%→35%)
+          </span>
+          <span className="inline-flex items-center gap-1.5 text-[var(--text-primary)]">
+            <span className="w-2.5 h-2.5 rounded-full" style={{ background: '#15803d' }} /> Wind (12%→28%)
+          </span>
+        </div>
+      </div>
+
+      <svg
+        viewBox="0 0 380 210"
+        role="img"
+        aria-label="Grafik garis proporsi listrik energi terbarukan 2010 hingga 2025: Solar naik dari 5% ke 44%, Hydro stabil dari 40% ke 35%, dan Wind naik dari 12% ke 28%"
+        className="w-full h-auto max-h-[240px]"
+      >
+        {[0, 10, 20, 30, 40, 50].map((tick) => (
+          <g key={tick}>
+            <line
+              x1="46"
+              y1={y(tick)}
+              x2="352"
+              y2={y(tick)}
+              stroke="currentColor"
+              strokeOpacity="0.14"
+              strokeDasharray="3 3"
+            />
+            <text
+              x="40"
+              y={y(tick) + 4}
+              textAnchor="end"
+              fontSize="10"
+              fill="currentColor"
+              opacity="0.65"
+            >
+              {tick}%
+            </text>
+          </g>
+        ))}
+
+        {[
+          { x: 50, label: '2010' },
+          { x: 145, label: '2015' },
+          { x: 202, label: '2018' },
+          { x: 240, label: '2020' },
+          { x: 335, label: '2025' },
+        ].map((yr) => (
+          <text
+            key={yr.label}
+            x={yr.x}
+            y="198"
+            textAnchor="middle"
+            fontSize="10"
+            fill="currentColor"
+            opacity="0.7"
+          >
+            {yr.label}
+          </text>
+        ))}
+
+        <polyline fill="none" stroke="#2563eb" strokeWidth="2.6" points={hydroPts} />
+        <polyline fill="none" stroke="#15803d" strokeWidth="2.6" points={windPts} />
+        <polyline fill="none" stroke="#b81d18" strokeWidth="3" points={solarPts} />
+
+        {/* Key Milestone Dots */}
+        <circle cx="50" cy={y(40)} r="3.5" fill="#2563eb" />
+        <circle cx="335" cy={y(35)} r="3.5" fill="#2563eb" />
+        <circle cx="50" cy={y(12)} r="3.5" fill="#15803d" />
+        <circle cx="335" cy={y(28)} r="3.5" fill="#15803d" />
+        <circle cx="50" cy={y(5)} r="3.5" fill="#b81d18" />
+        <circle cx="202" cy={y(18)} r="3.5" fill="#b81d18" />
+        <circle cx="335" cy={y(44)} r="4" fill="#b81d18" />
+
+        <text x="342" y={y(44) + 3} fontSize="10" fontWeight="700" fill="#b81d18">44%</text>
+        <text x="342" y={y(35) + 3} fontSize="10" fontWeight="700" fill="#2563eb">35%</text>
+        <text x="342" y={y(28) + 3} fontSize="10" fontWeight="700" fill="#15803d">28%</text>
+      </svg>
+    </div>
+  );
+}
+
+function DesalinationProcessFlowchart() {
+  const steps = [
+    { num: '01', title: 'Coastal Intake & Pre-Filter', desc: 'Raw seawater passes coarse screens to remove algae & solids.' },
+    { num: '02', title: 'High-Pressure RO Membrane', desc: 'Turbines force brine through semi-permeable membranes.' },
+    { num: '03', title: 'Remineralization & Treatment', desc: 'Calcium, magnesium & disinfection restore potability.' },
+    { num: '04', title: 'Municipal Storage & Grid', desc: 'Purified potable water is pumped to urban silos & homes.' },
+  ];
+
+  return (
+    <div className="p-4 rounded-2xl apple-sub-box border border-[var(--line)] space-y-3">
+      <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--text-primary)] block">
+        Diagram Proses · Reverse-Osmosis Seawater Desalination
+      </span>
+
+      <svg
+        viewBox="0 0 640 175"
+        role="img"
+        aria-label="Diagram alur 4 tahap desalinasi air laut reverse osmosis: intake dan filtrasi awal, membran bertekanan tinggi dengan saluran kembali air garam pekat ke laut, remineralisasi, lalu penyimpanan dan distribusi kota"
+        className="w-full h-auto"
+      >
+        <defs>
+          <marker id="upw-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+            <path d="M0,0 L8,4 L0,8 Z" fill="currentColor" opacity="0.65" />
+          </marker>
+        </defs>
+
+        {steps.map((st, idx) => {
+          const x = 10 + idx * 158;
+          return (
+            <g key={st.num}>
+              <rect
+                x={x}
+                y="14"
+                width="142"
+                height="96"
+                rx="14"
+                fill="currentColor"
+                fillOpacity="0.06"
+                stroke="currentColor"
+                strokeOpacity="0.22"
+                strokeWidth="1.2"
+              />
+              <text x={x + 12} y="34" fontSize="10" fontWeight="700" fill="#b81d18">
+                STAGE {st.num}
+              </text>
+              <text x={x + 12} y="52" fontSize="10.5" fontWeight="700" fill="currentColor">
+                {st.title.slice(0, 19)}
+              </text>
+              <text x={x + 12} y="66" fontSize="9.5" fill="currentColor" opacity="0.78">
+                {st.title.slice(19).trim() || st.desc.slice(0, 22)}
+              </text>
+              <text x={x + 12} y="82" fontSize="9" fill="currentColor" opacity="0.72">
+                {st.desc.slice(0, 22)}
+              </text>
+              <text x={x + 12} y="95" fontSize="9" fill="currentColor" opacity="0.72">
+                {st.desc.slice(22, 44)}
+              </text>
+              {idx < steps.length - 1 && (
+                <line
+                  x1={x + 144}
+                  y1="62"
+                  x2={x + 156}
+                  y2="62"
+                  stroke="currentColor"
+                  strokeOpacity="0.65"
+                  strokeWidth="1.8"
+                  markerEnd="url(#upw-arrow)"
+                />
+              )}
+            </g>
+          );
+        })}
+
+        {/* Brine Effluent Return Loop from Stage 02 back to Ocean */}
+        <path
+          d="M 238 110 L 238 144 L 82 144 L 82 114"
+          fill="none"
+          stroke="#b81d18"
+          strokeWidth="1.8"
+          strokeDasharray="4 3"
+          markerEnd="url(#upw-arrow)"
+        />
+        <text x="160" y="160" textAnchor="middle" fontSize="10" fontWeight="600" fill="#b81d18">
+          Concentrated Salt Brine Effluent → Returned to Ocean
+        </text>
+      </svg>
+    </div>
+  );
+}
+
+export function WritingPadView({ onRecordAttempt }: WritingPadViewProps) {
   const [selectedPromptIndex, setSelectedPromptIndex] = useState(0);
+  const [savedEssays, setSavedEssays] = useState<WritingSubmission[]>([]);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [viewingEssay, setViewingEssay] = useState<WritingSubmission | null>(null);
+
+  const loadHistory = () => {
+    progressRepository.getProgress().then((p) => {
+      setSavedEssays(p.writingSubmissions || []);
+    });
+  };
+
+  useEffect(() => {
+    loadHistory();
+  }, []);
 
   const currentExercise = WRITING_PROMPTS[selectedPromptIndex];
 
+  const visualSlot =
+    currentExercise.id === 'wp-ielts-task1-1' ? (
+      <RenewableEnergyLineGraph />
+    ) : currentExercise.id === 'wp-ielts-task1-2' ? (
+      <DesalinationProcessFlowchart />
+    ) : undefined;
+
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* Header */}
-      <div className="space-y-3 max-w-3xl">
-        <div className="flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-[var(--accent)]" />
-          <span className="font-mono text-xs text-[var(--text-primary)] uppercase tracking-widest font-bold">
-            Academic Linter &amp; Assessment Pad
-          </span>
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div className="space-y-2 max-w-2xl">
+          <div className="flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-[var(--accent)]" />
+            <span className="font-mono text-xs text-[var(--text-primary)] uppercase tracking-widest font-bold">
+              Academic Linter &amp; Assessment Pad
+            </span>
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-serif text-[var(--text-primary)] font-bold">
+            Simulasi Penulisan Esai &amp; Evaluasi Mandiri
+          </h1>
+          <p className="text-[var(--text-secondary)] text-xs sm:text-sm leading-relaxed font-sans">
+            Ruang menulis bebas distraksi dengan timer waktu nyata, live word counter, 1-tap academic linter, dan rubrik resmi Cambridge &amp; ETS.
+          </p>
         </div>
-        <h1 className="text-2xl sm:text-3xl font-serif text-[var(--text-primary)] font-bold">
-          Simulasi Penulisan Esai &amp; Evaluasi Mandiri
-        </h1>
-        <p className="text-[var(--text-secondary)] text-xs sm:text-sm leading-relaxed font-sans">
-          Ruang menulis bebas distraksi dengan timer waktu nyata, live word counter, analitik ritme kalimat, dan rubrik evaluasi standar Cambridge &amp; ETS.
-        </p>
+
+        <button
+          type="button"
+          onClick={() => {
+            loadHistory();
+            setViewingEssay(null);
+            setHistoryOpen(true);
+          }}
+          className="px-4 py-2.5 min-h-[44px] rounded-2xl apple-sub-box border border-[var(--line)] text-xs font-mono font-bold text-[var(--text-primary)] flex items-center gap-2 self-start sm:self-auto shrink-0 cursor-pointer"
+        >
+          <History className="w-4 h-4" />
+          <span>Riwayat Esai ({savedEssays.length})</span>
+        </button>
       </div>
 
-      {/* Prompt Selector Pills */}
-      <div className="flex flex-wrap items-center gap-2">
+      {/* Horizontal Prompt Selector Pills */}
+      <div className="chips-scroll" role="tablist" aria-label="Pilih topik esai">
         {WRITING_PROMPTS.map((prompt, idx) => (
           <button
             key={prompt.id}
+            type="button"
+            role="tab"
+            aria-selected={selectedPromptIndex === idx}
             onClick={() => setSelectedPromptIndex(idx)}
-            className={`px-3.5 py-2 rounded-xl text-xs font-mono transition-all flex items-center gap-2 tactile-btn cursor-pointer ${
+            className={`px-3.5 py-2.5 min-h-[44px] rounded-2xl text-xs font-mono transition-all flex items-center gap-2 shrink-0 cursor-pointer ${
               selectedPromptIndex === idx
                 ? 'bg-[var(--accent)] text-[var(--accent-ink)] font-bold shadow-xs'
-                : 'apple-card hover:bg-[#F8FAFC] dark:hover:bg-[#1C1C1C] text-[var(--text-tertiary)] hover:text-[var(--text-primary)] dark:hover:text-[#FFFFFF] border border-[var(--line)] shadow-xs'
+                : 'apple-card text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--line)]'
             }`}
           >
-            <PenTool className="w-3.5 h-3.5" />
-            <span className="truncate max-w-[200px] sm:max-w-none">{prompt.title}</span>
+            <PenTool className="w-3.5 h-3.5 shrink-0" />
+            <span className="whitespace-nowrap">{prompt.title}</span>
           </button>
         ))}
       </div>
 
       {/* Main Writing Pad Component */}
       <div className="p-4 sm:p-6 rounded-3xl apple-card">
-        <WritingRubric key={currentExercise.id} exercise={currentExercise} />
+        <WritingRubric
+          key={currentExercise.id}
+          exercise={currentExercise}
+          visualSlot={visualSlot}
+          onSubmitted={(score, meta) => {
+            loadHistory();
+            const maxScale = currentExercise.taskType.startsWith('TOEFL') ? 5 : 9;
+            const normalizedPct = Math.min(100, Math.max(20, Math.round((score / maxScale) * 100)));
+            onRecordAttempt?.({
+              attempt_type: 'exercise',
+              subject_category: currentExercise.title,
+              score: normalizedPct,
+              total_questions: currentExercise.criteria.length,
+              correct_answers: Math.round((normalizedPct / 100) * currentExercise.criteria.length),
+              time_taken_seconds: meta?.timeSpentSeconds || 60,
+              band_or_cefr: currentExercise.taskType.startsWith('TOEFL')
+                ? `Score ${score.toFixed(1)}/5`
+                : `Band ${score.toFixed(1)}`,
+            });
+          }}
+        />
       </div>
+
+      {/* Saved Essays Sheet */}
+      {historyOpen && (
+        <SheetPortal>
+          <div
+            className="shade"
+            onClick={() => {
+              setHistoryOpen(false);
+              setViewingEssay(null);
+            }}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Riwayat Esai Tersimpan"
+          >
+            <div className="sheet" onClick={(e) => e.stopPropagation()}>
+              <div className="sheet-handle" aria-hidden="true" />
+              <div className="between" style={{ alignItems: 'center', marginBottom: 14 }}>
+                <h2 style={{ margin: 0, fontSize: 19, fontWeight: 650 }}>
+                  {viewingEssay ? viewingEssay.promptTitle : 'Riwayat Esai Tersimpan'}
+                </h2>
+                <button
+                  type="button"
+                  className="sf round"
+                  aria-label="Tutup riwayat esai"
+                  onClick={() => {
+                    if (viewingEssay) setViewingEssay(null);
+                    else setHistoryOpen(false);
+                  }}
+                >
+                  <X className="i" />
+                </button>
+              </div>
+
+              {viewingEssay ? (
+                <div style={{ display: 'grid', gap: 12 }}>
+                  <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+                    <span className="tag">Skor {viewingEssay.overallScore}</span>
+                    <span className="tag">{viewingEssay.wordCount} kata</span>
+                    <span className="tag">{viewingEssay.taskType}</span>
+                  </div>
+                  <div
+                    className="apple-sub-box"
+                    style={{
+                      padding: 14,
+                      fontSize: 14,
+                      lineHeight: 1.6,
+                      whiteSpace: 'pre-wrap',
+                      maxHeight: '50vh',
+                      overflowY: 'auto',
+                    }}
+                  >
+                    {viewingEssay.submittedText}
+                  </div>
+                  <button
+                    type="button"
+                    className="cta-soft"
+                    onClick={() => setViewingEssay(null)}
+                  >
+                    Kembali ke Daftar Esai
+                  </button>
+                </div>
+              ) : savedEssays.length === 0 ? (
+                <div style={{ textAlign: 'center', padding: '20px 8px' }}>
+                  <FileText className="w-8 h-8 mx-auto opacity-45 mb-2" />
+                  <p className="mut" style={{ fontSize: 13.5, margin: 0 }}>
+                    Belum ada esai tersimpan. Tulis esai pertamamu lalu klik "Simpan Esai".
+                  </p>
+                </div>
+              ) : (
+                <div className="sf list" style={{ maxHeight: '55vh', overflowY: 'auto' }}>
+                  {savedEssays.map((essay) => (
+                    <button
+                      key={essay.id}
+                      type="button"
+                      className="it"
+                      onClick={() => setViewingEssay(essay)}
+                      style={{
+                        width: '100%',
+                        background: 'none',
+                        border: 0,
+                        textAlign: 'left',
+                        color: 'inherit',
+                      }}
+                    >
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <b>{essay.promptTitle}</b>
+                        <small>
+                          {essay.wordCount} kata · {new Date(essay.submittedAt).toLocaleDateString('id-ID')}
+                        </small>
+                      </div>
+                      <strong style={{ fontSize: 15 }}>{essay.overallScore}</strong>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </SheetPortal>
+      )}
     </div>
   );
 }

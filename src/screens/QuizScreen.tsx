@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
+  Bookmark,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
@@ -9,40 +10,82 @@ import {
   Volume2,
   X,
 } from "lucide-react";
-import { playTextToSpeech } from "../services/speech";
+import {
+  getPreferredDialect,
+  playTextToSpeech,
+  stopTextToSpeech,
+} from "../services/speech";
 import { triggerSelectionHaptic } from "../lib/haptics";
 import { SheetPortal } from "../components/SheetPortal";
-import type { QuizFontSize, QuizResultPayload, QuizSessionConfig } from "../types";
+import { ConfirmSheetModal } from "../components/ConfirmSheetModal";
+import {
+  isQuestionBookmarked,
+  toggleQuestionBookmark,
+} from "../lib/mistakeBankService";
+import {
+  clearQuizDraft,
+  writeQuizDraft,
+  type UpwordQuizDraft,
+} from "../lib/quizDraft";
+import type {
+  QuizFontSize,
+  QuizResultPayload,
+  QuizResultReviewItem,
+  QuizSessionConfig,
+} from "../types";
 
 interface QuizScreenProps {
   session: QuizSessionConfig;
+  ownerId: string;
   fontSize: QuizFontSize;
+  initialDraft?: UpwordQuizDraft | null;
   onBack: () => void;
   onFinish: (result: QuizResultPayload) => void;
 }
 
 export const QuizScreen: React.FC<QuizScreenProps> = ({
   session,
+  ownerId,
   fontSize,
+  initialDraft,
   onBack,
   onFinish,
 }) => {
-  const [idx, setIdx] = useState(0);
-  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const questions = session.questions;
+  const [idx, setIdx] = useState(initialDraft?.currentIndex ?? 0);
+  const [answers, setAnswers] = useState<Record<string, string>>(() => {
+    if (!initialDraft) return {};
+    const map: Record<string, string> = {};
+    questions.forEach((q, i) => {
+      const a = initialDraft.answers[i];
+      if (a) map[q.id] = a;
+    });
+    return map;
+  });
   const [lockedQuestions, setLockedQuestions] = useState<Record<string, boolean>>({});
-  const [flagged, setFlagged] = useState<Set<number>>(new Set());
+  const [flagged, setFlagged] = useState<Set<number>>(
+    () => new Set(initialDraft?.flagged ?? []),
+  );
   const [instantCoach, setInstantCoach] = useState<boolean>(
     session.source !== "assessment",
   );
   const [navOpen, setNavOpen] = useState(false);
+  const [confirmExitOpen, setConfirmExitOpen] = useState(false);
+  const isTimed = session.timeLimitMinutes > 0;
   const [secondsLeft, setSecondsLeft] = useState(
-    session.timeLimitMinutes > 0 ? session.timeLimitMinutes * 60 : 0,
+    initialDraft?.timeLeftSeconds ?? (isTimed ? session.timeLimitMinutes * 60 : 0),
   );
   const [finished, setFinished] = useState(false);
   const [speaking, setSpeaking] = useState(false);
+  const [bookmarkTick, setBookmarkTick] = useState(0);
 
-  const isTimed = session.timeLimitMinutes > 0;
-  const questions = session.questions;
+  const startedAtRef = useRef<number>(initialDraft?.startedAt ?? Date.now());
+  const answersRef = useRef(answers);
+  answersRef.current = answers;
+  const secondsLeftRef = useRef(secondsLeft);
+  secondsLeftRef.current = secondsLeft;
+  const finishedRef = useRef(false);
+
   const current = questions[idx];
 
   useEffect(() => {
@@ -50,35 +93,60 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
   }, [fontSize]);
 
   useEffect(() => {
-    if (!isTimed || finished || secondsLeft <= 0) return;
-    const t = window.setInterval(() => {
-      setSecondsLeft((prev) => {
-        if (prev <= 1) {
-          window.clearInterval(t);
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-    return () => window.clearInterval(t);
-  }, [isTimed, finished, secondsLeft]);
+    return () => {
+      stopTextToSpeech();
+    };
+  }, []);
+
+  // Auto-save quiz draft so paused/interrupted sessions can be resumed
+  useEffect(() => {
+    if (finished || questions.length === 0) return;
+    writeQuizDraft({
+      ownerId,
+      session,
+      currentIndex: idx,
+      answers: questions.map((q) => answers[q.id] ?? null),
+      flagged: Array.from(flagged),
+      startedAt: startedAtRef.current,
+      timeLeftSeconds: isTimed ? secondsLeft : null,
+      savedAt: Date.now(),
+    });
+  }, [answers, finished, flagged, idx, isTimed, ownerId, questions, secondsLeft, session]);
 
   const handleSubmit = () => {
-    if (finished) return;
+    if (finishedRef.current) return;
+    finishedRef.current = true;
     setFinished(true);
+    clearQuizDraft();
+    stopTextToSpeech();
+
+    const latestAnswers = answersRef.current;
     let correctCount = 0;
+    const allItems: QuizResultReviewItem[] = [];
     const wrongItems: QuizResultPayload["wrongItems"] = [];
 
     for (const q of questions) {
-      const userAns = answers[q.id] || "";
+      const userAns = latestAnswers[q.id] || "";
       const isRight =
         userAns.trim().toLowerCase() === q.correctAnswer.trim().toLowerCase();
+      allItems.push({
+        id: q.id,
+        question: q.question,
+        options: q.options,
+        userAnswer: userAns || "(Tidak dijawab)",
+        correctAnswer: q.correctAnswer,
+        isCorrect: isRight,
+        explanation: q.explanation,
+        category: q.category || session.category,
+      });
+
       if (isRight) {
         correctCount += 1;
       } else {
         wrongItems.push({
           id: q.id,
           question: q.question,
+          options: q.options,
           userAnswer: userAns || "(Tidak dijawab)",
           correctAnswer: q.correctAnswer,
           explanation: q.explanation,
@@ -89,8 +157,11 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
 
     const total = Math.max(1, questions.length);
     const score = Math.round((correctCount / total) * 100);
+    const elapsedSec = Math.max(1, Math.round((Date.now() - startedAtRef.current) / 1000));
     const totalSec = session.timeLimitMinutes * 60;
-    const taken = isTimed ? Math.max(1, totalSec - secondsLeft) : Math.max(15, questions.length * 18);
+    const taken = isTimed
+      ? Math.max(1, Math.min(totalSec, totalSec - secondsLeftRef.current))
+      : elapsedSec;
 
     onFinish({
       source: session.source,
@@ -102,16 +173,32 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
       timeTakenSeconds: taken,
       isDailySprint: session.isDailySprint,
       isDiagnostic: session.isDiagnostic,
+      isMistakeDrill: session.isMistakeDrill,
+      allItems,
       wrongItems,
     });
   };
 
   useEffect(() => {
-    if (isTimed && secondsLeft === 0 && !finished) {
+    if (!isTimed || finished) return;
+    const t = window.setInterval(() => {
+      setSecondsLeft((prev) => {
+        if (prev <= 1) {
+          window.clearInterval(t);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(t);
+  }, [isTimed, finished]);
+
+  useEffect(() => {
+    if (isTimed && secondsLeft === 0 && !finishedRef.current) {
       handleSubmit();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isTimed, secondsLeft, finished]);
+  }, [isTimed, secondsLeft]);
 
   if (!current) {
     return (
@@ -136,6 +223,7 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
   const isCorrectNow =
     selected !== undefined &&
     selected.trim().toLowerCase() === current.correctAnswer.trim().toLowerCase();
+  const isBookmarked = bookmarkTick >= 0 && isQuestionBookmarked(current.question, current.correctAnswer);
 
   const handleSelectOption = (opt: string) => {
     if (instantCoach && isLocked) return;
@@ -156,10 +244,25 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
     });
   };
 
-  const handleSpeak = (text: string, lang: "en-US" | "en-GB" = "en-US") => {
+  const handleToggleBookmark = () => {
+    void triggerSelectionHaptic();
+    toggleQuestionBookmark({
+      id: current.id,
+      sourceType: "quiz",
+      question: current.question,
+      options: current.options,
+      correctAnswer: current.correctAnswer,
+      userAnswer: selected || "",
+      explanation: current.explanation,
+      ruleCategory: current.category || session.category,
+    });
+    setBookmarkTick((t) => t + 1);
+  };
+
+  const handleSpeak = (text: string, lang?: "en-US" | "en-GB") => {
     setSpeaking(true);
     playTextToSpeech(text, {
-      lang,
+      lang: lang || getPreferredDialect(),
       rate: 0.92,
       onEnd: () => setSpeaking(false),
       onError: () => setSpeaking(false),
@@ -173,7 +276,7 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
         <button
           type="button"
           className="glass round"
-          onClick={onBack}
+          onClick={() => setConfirmExitOpen(true)}
           aria-label="Keluar dari sesi"
         >
           <X className="i" />
@@ -203,7 +306,7 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
           <button
             type="button"
             className={`chip-pill${instantCoach ? " on" : ""}`}
-            style={{ minHeight: 34, padding: "0 13px", fontSize: 12, display: "inline-flex", alignItems: "center", gap: 6 }}
+            style={{ minHeight: 42, padding: "0 13px", fontSize: 12, display: "inline-flex", alignItems: "center", gap: 6 }}
             onClick={() => setInstantCoach((v) => !v)}
           >
             <Sparkles className="i" style={{ width: 13, height: 13 }} />
@@ -219,7 +322,7 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
           <button
             type="button"
             className={`chip-pill${speaking ? " on" : ""}`}
-            style={{ minHeight: 34, padding: "0 11px", fontSize: 12, display: "inline-flex", alignItems: "center", gap: 5 }}
+            style={{ minHeight: 42, padding: "0 12px", fontSize: 12, display: "inline-flex", alignItems: "center", gap: 5 }}
             onClick={() => handleSpeak(current.question, "en-US")}
             aria-label="Dengarkan soal aksen Amerika"
           >
@@ -229,7 +332,7 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
           <button
             type="button"
             className="chip-pill"
-            style={{ minHeight: 34, padding: "0 11px", fontSize: 12, display: "inline-flex", alignItems: "center", gap: 5 }}
+            style={{ minHeight: 42, padding: "0 12px", fontSize: 12, display: "inline-flex", alignItems: "center", gap: 5 }}
             onClick={() => handleSpeak(current.question, "en-GB")}
             aria-label="Dengarkan soal aksen Inggris"
           >
@@ -257,15 +360,28 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
             {current.category || session.category} · {idx + 1} dari {questions.length}
           </span>
 
-          <button
-            type="button"
-            className={`flag${isFlagged ? " on" : ""}`}
-            onClick={handleToggleFlag}
-            aria-pressed={isFlagged}
-          >
-            <Flag style={{ width: 13, height: 13 }} />
-            <span>Ragu-ragu</span>
-          </button>
+          <div className="row" style={{ gap: 6, flex: "none" }}>
+            <button
+              type="button"
+              className={`flag${isBookmarked ? " on" : ""}`}
+              style={{ minHeight: 40, padding: "0 10px" }}
+              onClick={handleToggleBookmark}
+              aria-pressed={isBookmarked}
+              aria-label={isBookmarked ? "Hapus bookmark soal" : "Simpan bookmark soal"}
+            >
+              <Bookmark style={{ width: 13, height: 13, fill: isBookmarked ? "currentColor" : "none" }} />
+            </button>
+            <button
+              type="button"
+              className={`flag${isFlagged ? " on" : ""}`}
+              style={{ minHeight: 40 }}
+              onClick={handleToggleFlag}
+              aria-pressed={isFlagged}
+            >
+              <Flag style={{ width: 13, height: 13 }} />
+              <span>Ragu</span>
+            </button>
+          </div>
         </div>
 
         {current.passageText && (
@@ -326,7 +442,7 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
       {/* Instant Coach Explanation Card (.expl) */}
       {instantCoach && isLocked && (
         <div className="expl" style={{ marginBottom: 14 }}>
-          <div className="between" style={{ alignItems: "center", marginBottom: 6 }}>
+          <div className="between" style={{ alignItems: "center", gap: 8, marginBottom: 6 }}>
             <strong
               style={{
                 fontSize: 13.5,
@@ -340,23 +456,29 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
             <button
               type="button"
               className="chip-pill"
-              style={{ minHeight: 28, padding: "0 10px", fontSize: 11, display: "inline-flex", alignItems: "center", gap: 4 }}
-              onClick={() => handleSpeak(current.correctAnswer, "en-US")}
+              style={{ minHeight: 40, padding: "0 12px", fontSize: 12, display: "inline-flex", alignItems: "center", gap: 4, flex: "none" }}
+              onClick={() => handleSpeak(current.correctAnswer)}
+              aria-label="Dengarkan jawaban benar"
             >
-              <Volume2 className="i" style={{ width: 12, height: 12 }} />
+              <Volume2 className="i" style={{ width: 13, height: 13 }} />
               <span>Dengar</span>
             </button>
           </div>
+          {!isCorrectNow && selected && (
+            <p style={{ margin: "0 0 6px", fontSize: 12.5, color: "var(--mut)" }}>
+              Pilihanmu ({selected}) belum sesuai dengan konteks atau kaidah kalimat. Bandingkan dengan kunci benar di atas.
+            </p>
+          )}
           {current.explanation && (
-            <p style={{ margin: 0, color: "var(--ink)", opacity: 0.9 }}>
+            <p style={{ margin: 0, color: "var(--ink)", opacity: 0.92 }}>
               {current.explanation}
             </p>
           )}
         </div>
       )}
 
-      {/* Bottom Navigation Row */}
-      <div className="two" style={{ marginTop: 14 }}>
+      {/* Safe-Area Bottom Navigation Row */}
+      <div className="two" style={{ marginTop: "auto", paddingTop: 14 }}>
         <button
           type="button"
           className="cta-soft"
@@ -441,6 +563,8 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
                     <button
                       key={q.id}
                       type="button"
+                      aria-label={`Soal nomor ${qIndex + 1}`}
+                      aria-current={isCurrent ? "step" : undefined}
                       className={`quiz-status-glass${hasAnswer ? " is-green" : ""}${isCurrent ? " cur" : ""}${isMarked ? " flg" : ""}`}
                       onClick={() => {
                         setIdx(qIndex);
@@ -467,6 +591,20 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
           </div>
         </SheetPortal>
       )}
+
+      <ConfirmSheetModal
+        isOpen={confirmExitOpen}
+        title="Jeda Sesi Latihan?"
+        message="Progres jawabanmu otomatis tersimpan sebagai sesi tertunda di Beranda sehingga bisa dilanjutkan kapan saja."
+        confirmLabel="Simpan & Keluar"
+        cancelLabel="Lanjut Mengerjakan"
+        onCancel={() => setConfirmExitOpen(false)}
+        onConfirm={() => {
+          setConfirmExitOpen(false);
+          stopTextToSpeech();
+          onBack();
+        }}
+      />
     </section>
   );
 };

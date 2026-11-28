@@ -538,11 +538,11 @@ async function updateAndSubmit(
   const reviewNotes = [
     "Thank you for reviewing Upword.",
     "",
-    "1. Guideline 4 & Latest 1.0.1 Release Updates:",
-    `In build ${marketingVersion} (${buildNumber}), the app renders as a native full-bleed responsive layout across iPhone, iPad Air 11-inch, and iPad Pro 13-inch in both Portrait and Landscape orientations (with centered modal sheets and 2064 x 2752 px iPad screenshots). This build also includes CPNS 2026 regulation alignment (TWK Bahasa Indonesia, multi-track SKD passing grades, and 40%/60% score calculator), Kraepelin endurance lab, Cloud Study Vault sync, and metered freemium daily access (3 exercises + 1 CAT simulation/day, unlimited CV Studio & Weekend Tryout).`,
+    "1. Guideline 4 & Universal Responsive Layout:",
+    `In build ${marketingVersion} (${buildNumber}), Upword renders as a native full-bleed Liquid Glass layout across iPhone, iPad Air 11-inch, and iPad Pro 13-inch in both Portrait and Landscape orientations. Core features include 40 CEFR A1-C1 grammar modules, 8 specialization tracks, Adaptive 15-question CEFR placement diagnostic, IELTS Academic & TOEFL iBT mock simulations, Oxford 3000 spaced repetition flashcards, PEEL Academic Writing studio, IPA Phonetics & Shadowing lab, and unified Mistake Bank SRS synced to iCloud/Supabase and Home/Lock Screen WidgetKit.`,
     "",
-    "2. Demo & Account Access:",
-    "No login is required to explore the core experience. Tap 'Lanjutkan Mode Tamu' on the welcome screen to enter Guest Mode directly and test Beranda, Rencana Belajar, Latihan, Tryout, Statistik, and Pustaka / Galeri CV. Sign in with Apple, Google, or Email plus permanent in-app Account Deletion are available in Profil.",
+    "2. Demo & Guest Access:",
+    "No login is required to explore the core experience. Tap 'Lanjutkan Mode Tamu' on the welcome screen to enter Guest Mode directly and test Beranda, Latihan, Ujian, Progres (Roadmap, Statistik, Bank Khilaf), and Lab Bahasa. Sign in with Apple, Email, plus permanent self-service in-app Account Deletion are available in Profil.",
     "",
     "3. In-App Purchases & Subscriptions:",
     "Upword Pro Bulanan, Upword Pro Tahunan, and Upword Pro Selamanya use StoreKit 2 via RevenueCat. Restore Purchases, Manage Subscription, Privacy Policy, Terms of Service, and Apple Standard EULA links are visible in the Paywall and Profil.",
@@ -680,16 +680,16 @@ async function main() {
   const keyId = env("APPSTORE_API_KEY_ID");
   const issuerId = env("APPSTORE_API_ISSUER_ID");
   const rawKey = env("APPSTORE_API_KEY_BASE64");
-  const appId = env("ASC_APP_ID", "6837918250");
+  const appId = env("ASC_APP_ID", "6840259212");
   const mode = env("ASC_MODE", "inspect");
   const buildNumber = env("ASC_BUILD_NUMBER", "");
-  const marketingVersion = env("ASC_MARKETING_VERSION", "1.0.1");
+  const marketingVersion = env("ASC_MARKETING_VERSION", "1.0");
   const uploadScreenshots = env("ASC_UPLOAD_IPAD_SCREENSHOTS", "true") === "true";
   const submitForReview = env("ASC_SUBMIT_FOR_REVIEW", "true") === "true";
   const cancelActiveReview = env("ASC_CANCEL_ACTIVE_REVIEW", "false") === "true";
   const whatsNewText = env(
     "ASC_WHATS_NEW",
-    "Pembaruan versi 1.0.1 menghadirkan penyempurnaan tampilan pada iPad dan iPhone, penyesuaian tata letak dialog paket agar informasi ketentuan lebih mudah dibaca, serta peningkatan stabilitas dan responsivitas di seluruh layar.",
+    "Rilis perdana Upword untuk iPhone dan iPad menghadirkan 40 modul kurikulum CEFR A1-C1, tes penempatan adaptif, simulasi IELTS/TOEFL, Oxford 3000 SRS, Studio Writing PEEL, Lab Fonetik IPA, Bank Khilaf terpadu, serta Widget iOS.",
   );
 
   if (!keyId || !issuerId || !rawKey) {

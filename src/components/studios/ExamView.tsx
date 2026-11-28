@@ -1,50 +1,60 @@
-
 import React, { useState } from 'react';
 import { CheckCircle2, ArrowRight } from 'lucide-react';
 import { calculateIELTSBand, calculateTOEFLScore } from '@/data/mock-exams';
+import { calculateOfficialIeltsOverall } from '@/lib/adaptiveDiagnosticEngine';
 
 export interface ExamViewProps {
   onStartMock?: (examType: 'ielts' | 'toefl') => void;
   onOpenLesson?: (trackSlug: string, lessonSlug: string) => void;
 }
 
+const BAND_STEPS = [4.0, 4.5, 5.0, 5.5, 6.0, 6.5, 7.0, 7.5, 8.0, 8.5, 9.0];
+
 export function ExamView({ onStartMock, onOpenLesson }: ExamViewProps = {}) {
   const [ieltsRawInput, setIeltsRawInput] = useState<number>(32);
   const [toeflRawInput, setToeflRawInput] = useState<number>(24);
 
+  // 4-Skill Official Composite Calculator
+  const [ieltsL, setIeltsL] = useState<number>(7.0);
+  const [ieltsR, setIeltsR] = useState<number>(7.5);
+  const [ieltsW, setIeltsW] = useState<number>(6.5);
+  const [ieltsS, setIeltsS] = useState<number>(7.0);
+
+  const [toeflR, setToeflR] = useState<number>(25);
+  const [toeflL, setToeflL] = useState<number>(25);
+  const [toeflS, setToeflS] = useState<number>(23);
+  const [toeflW, setToeflW] = useState<number>(24);
+
   const ieltsBandResult = calculateIELTSBand(ieltsRawInput);
   const toeflResult = calculateTOEFLScore(toeflRawInput, 30);
+  const ieltsOverall = calculateOfficialIeltsOverall(ieltsL, ieltsR, ieltsW, ieltsS);
+  const toeflComposite = toeflR + toeflL + toeflS + toeflW;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* Header */}
-      <div className="space-y-4 max-w-3xl">
-        <div className="flex items-center gap-2">
-          <span className="w-2.5 h-2.5 rounded-full bg-[var(--accent)]" />
-          <span className="font-mono text-xs text-[var(--text-secondary)] uppercase tracking-widest font-semibold">
-            International Examination Hub
-          </span>
-        </div>
-        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-serif text-[var(--text-primary)] font-bold">
-          Pusat Persiapan IELTS Academic &amp; TOEFL iBT
+      <div className="space-y-2">
+        <span className="eyebrow">International Examination Hub</span>
+        <h1 className="text-2xl sm:text-3xl font-serif text-[var(--text-primary)] font-bold m-0">
+          Blueprint &amp; Kalkulator IELTS / TOEFL
         </h1>
-        <p className="text-[var(--text-secondary)] text-sm sm:text-base leading-relaxed font-sans">
-          Pahami perbedaan format kedua ujian bahasa Inggris terpopuler di dunia, konversikan target skormu, dan ikuti simulasi diagnostik waktu nyata.
+        <p className="text-[var(--text-secondary)] text-sm leading-relaxed m-0">
+          Pahami anatomi kedua ujian global, simulasikan skor 4-skill resmi, dan mulai CBT waktu nyata.
         </p>
       </div>
 
-      {/* IELTS vs TOEFL Comparison Grid (5-Gradient Cards) */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      {/* IELTS vs TOEFL Comparison Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* IELTS Card (.c-crimson) */}
-        <div className="c-crimson p-6 sm:p-8 space-y-6 flex flex-col justify-between">
-          <div className="space-y-4">
+        <div className="c-crimson p-5 sm:p-6 space-y-5 flex flex-col justify-between">
+          <div className="space-y-3.5">
             <div className="flex items-center justify-between pb-3 border-b border-white/20">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-2xl bg-white/15 border border-white/25 text-white flex items-center justify-center font-serif font-bold text-lg">
                   I
                 </div>
                 <div>
-                  <h2 className="text-2xl font-serif font-bold">IELTS Academic</h2>
+                  <h2 className="text-xl font-serif font-bold m-0">IELTS Academic</h2>
                   <span className="text-xs opacity-85">Cambridge / British Council / IDP</span>
                 </div>
               </div>
@@ -53,11 +63,7 @@ export function ExamView({ onStartMock, onOpenLesson }: ExamViewProps = {}) {
               </span>
             </div>
 
-            <p className="text-xs sm:text-sm opacity-90 leading-relaxed">
-              Format standar internasional paling luas untuk studi di Inggris Raya, Australia, Selandia Baru, Eropa, dan Kanada.
-            </p>
-
-            <ul className="space-y-2.5 text-xs">
+            <ul className="space-y-2 text-xs">
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 shrink-0" />
                 <span><strong>Listening:</strong> 30 menit (4 sesi aksen British/Aus/US).</span>
@@ -81,7 +87,7 @@ export function ExamView({ onStartMock, onOpenLesson }: ExamViewProps = {}) {
             <button
               type="button"
               onClick={() => onStartMock?.('ielts')}
-              className="w-full py-3 rounded-full bg-white text-[#0b0b0d] hover:opacity-90 text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer"
+              className="w-full min-h-[44px] py-3 rounded-full bg-white text-[#0b0b0d] hover:opacity-90 text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer"
             >
               <span>Mulai Simulasi IELTS Mock Test</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -89,7 +95,7 @@ export function ExamView({ onStartMock, onOpenLesson }: ExamViewProps = {}) {
             <button
               type="button"
               onClick={() => onOpenLesson?.('ielts-prep', 'ielts-anatomy-and-band-descriptors')}
-              className="w-full py-2.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 text-center text-xs text-white font-semibold block transition-all cursor-pointer"
+              className="w-full min-h-[44px] py-2.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 text-center text-xs text-white font-semibold block transition-all cursor-pointer"
             >
               Pelajari Materi &amp; Silabus IELTS
             </button>
@@ -97,15 +103,15 @@ export function ExamView({ onStartMock, onOpenLesson }: ExamViewProps = {}) {
         </div>
 
         {/* TOEFL Card (.c-dune) */}
-        <div className="c-dune p-6 sm:p-8 space-y-6 flex flex-col justify-between">
-          <div className="space-y-4">
+        <div className="c-dune p-5 sm:p-6 space-y-5 flex flex-col justify-between">
+          <div className="space-y-3.5">
             <div className="flex items-center justify-between pb-3 border-b border-white/15">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-2xl bg-white/15 border border-white/20 flex items-center justify-center font-serif font-bold text-lg">
                   T
                 </div>
                 <div>
-                  <h2 className="text-2xl font-serif font-bold">TOEFL iBT</h2>
+                  <h2 className="text-xl font-serif font-bold m-0">TOEFL iBT</h2>
                   <span className="text-xs opacity-85">Educational Testing Service (ETS)</span>
                 </div>
               </div>
@@ -114,11 +120,7 @@ export function ExamView({ onStartMock, onOpenLesson }: ExamViewProps = {}) {
               </span>
             </div>
 
-            <p className="text-xs sm:text-sm opacity-90 leading-relaxed">
-              Format standar akademis Amerika Utara (USA &amp; Canada) berbasis komputer ringkas ~2 jam.
-            </p>
-
-            <ul className="space-y-2.5 text-xs">
+            <ul className="space-y-2 text-xs">
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 shrink-0" />
                 <span><strong>Reading:</strong> 35 menit (2 teks bacaan universitas, 20 soal).</span>
@@ -142,7 +144,7 @@ export function ExamView({ onStartMock, onOpenLesson }: ExamViewProps = {}) {
             <button
               type="button"
               onClick={() => onStartMock?.('toefl')}
-              className="w-full py-3 rounded-full bg-white text-[#0b0b0d] hover:opacity-90 text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer"
+              className="w-full min-h-[44px] py-3 rounded-full bg-white text-[#0b0b0d] hover:opacity-90 text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer"
             >
               <span>Mulai Simulasi TOEFL Mock Test</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -150,7 +152,7 @@ export function ExamView({ onStartMock, onOpenLesson }: ExamViewProps = {}) {
             <button
               type="button"
               onClick={() => onOpenLesson?.('toefl-prep', 'toefl-ibt-structure-and-scoring')}
-              className="w-full py-2.5 rounded-full bg-black/15 hover:bg-black/25 border border-white/20 text-center text-xs font-semibold block transition-all cursor-pointer"
+              className="w-full min-h-[44px] py-2.5 rounded-full bg-black/15 hover:bg-black/25 border border-white/20 text-center text-xs font-semibold block transition-all cursor-pointer"
             >
               Pelajari Materi &amp; Silabus TOEFL
             </button>
@@ -158,26 +160,94 @@ export function ExamView({ onStartMock, onOpenLesson }: ExamViewProps = {}) {
         </div>
       </div>
 
-      {/* Interactive Band & Score Estimator Calculator */}
-      <section className="space-y-6">
-        <div className="space-y-1">
-          <span className="font-mono text-xs text-[var(--text-primary)] uppercase tracking-wider font-semibold">
-            Live Score Estimator
-          </span>
-          <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[var(--text-primary)]">
-            Kalkulator Konversi Skor Resmi (Raw to Scaled)
+      {/* 4-Skill Official Composite Calculator */}
+      <section className="space-y-4">
+        <div>
+          <span className="eyebrow">4-Skill Official Simulator</span>
+          <h2 className="text-xl sm:text-2xl font-serif font-bold text-[var(--text-primary)] mt-1 mb-0">
+            Kalkulator Komposit 4-Skill Resmi
           </h2>
-          <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
-            Geser slider jumlah jawaban benar untuk melihat estimasi Band Score IELTS dan CEFR Level.
-          </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {/* IELTS Converter */}
-          <div className="p-6 rounded-3xl apple-card space-y-4">
-            <div className="flex items-center justify-between font-mono text-xs">
-              <span className="font-serif font-bold text-sm text-[var(--text-primary)]">IELTS Reading (40 Soal)</span>
-              <span className="font-bold text-[var(--text-primary)]">{ieltsRawInput} / 40 Benar</span>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {/* Official 4-Skill IELTS */}
+          <div className="p-5 rounded-3xl apple-card space-y-4">
+            <div className="between">
+              <strong className="text-sm">IELTS Overall Band (Pembulatan 0.25 / 0.75)</strong>
+              <span className="px-3 py-1 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold">
+                Band {ieltsOverall.toFixed(1)}
+              </span>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              {[
+                { label: 'Listening', val: ieltsL, set: setIeltsL },
+                { label: 'Reading', val: ieltsR, set: setIeltsR },
+                { label: 'Writing', val: ieltsW, set: setIeltsW },
+                { label: 'Speaking', val: ieltsS, set: setIeltsS },
+              ].map((s) => (
+                <label key={s.label} className="block text-xs">
+                  <span className="mut font-semibold">{s.label}</span>
+                  <select
+                    className="glass-input text-base"
+                    value={s.val}
+                    onChange={(e) => s.set(Number(e.target.value))}
+                    aria-label={`Skor IELTS ${s.label}`}
+                  >
+                    {BAND_STEPS.map((b) => (
+                      <option key={b} value={b}>
+                        Band {b.toFixed(1)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ))}
+            </div>
+          </div>
+
+          {/* Official 4-Skill TOEFL iBT */}
+          <div className="p-5 rounded-3xl apple-card space-y-4">
+            <div className="between">
+              <strong className="text-sm">TOEFL iBT Composite (0 – 120)</strong>
+              <span className="px-3 py-1 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold">
+                {toeflComposite} / 120
+              </span>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              {[
+                { label: 'Reading (0-30)', val: toeflR, set: setToeflR },
+                { label: 'Listening (0-30)', val: toeflL, set: setToeflL },
+                { label: 'Speaking (0-30)', val: toeflS, set: setToeflS },
+                { label: 'Writing (0-30)', val: toeflW, set: setToeflW },
+              ].map((s) => (
+                <label key={s.label} className="block text-xs">
+                  <span className="mut font-semibold">{s.label}</span>
+                  <input
+                    type="number"
+                    min={0}
+                    max={30}
+                    className="glass-input text-base"
+                    value={s.val}
+                    onChange={(e) =>
+                      s.set(Math.max(0, Math.min(30, Number(e.target.value) || 0)))
+                    }
+                    aria-label={`Skor TOEFL ${s.label}`}
+                  />
+                </label>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Raw to Scaled Reading Converters */}
+      <section className="space-y-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="p-5 rounded-3xl apple-card space-y-3">
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-serif font-bold text-sm text-[var(--text-primary)]">
+                Konversi Raw IELTS Reading (40 Soal)
+              </span>
+              <span className="font-bold text-[var(--text-primary)]">{ieltsRawInput} / 40</span>
             </div>
             <input
               type="range"
@@ -185,26 +255,35 @@ export function ExamView({ onStartMock, onOpenLesson }: ExamViewProps = {}) {
               max={40}
               value={ieltsRawInput}
               onChange={(e) => setIeltsRawInput(Number(e.target.value))}
-              className="w-full accent-[#b81d18] cursor-pointer"
+              className="w-full min-h-[44px] cursor-pointer"
+              style={{ accentColor: 'var(--red)' }}
               aria-label="Skor mentah IELTS Reading"
+              aria-valuetext={`${ieltsRawInput} benar, Band ${ieltsBandResult.bandScore.toFixed(1)}`}
             />
             <div className="p-4 rounded-2xl apple-sub-box flex items-center justify-between">
               <div>
-                <span className="text-[10px] font-mono text-[var(--text-tertiary)] uppercase block font-semibold">Estimasi Band Score:</span>
-                <span className="text-3xl font-serif font-bold text-[var(--text-primary)]">Band {ieltsBandResult.bandScore.toFixed(1)}</span>
+                <span className="text-[11px] text-[var(--text-tertiary)] uppercase block font-semibold">
+                  Estimasi Band Score
+                </span>
+                <span className="text-2xl font-serif font-bold text-[var(--text-primary)]">
+                  Band {ieltsBandResult.bandScore.toFixed(1)}
+                </span>
               </div>
-              <span className="px-3 py-1 rounded-xl bg-[var(--ctrl)] text-[var(--text-primary)] border border-[var(--accent)]/35 font-mono text-xs font-bold">
+              <span className="px-3 py-1 rounded-full bg-[var(--ctrl)] text-[var(--text-primary)] border border-[var(--line-strong)] text-xs font-bold">
                 CEFR {ieltsBandResult.cefrLevel}
               </span>
             </div>
-            <p className="text-xs text-[var(--text-secondary)] leading-relaxed">{ieltsBandResult.description}</p>
+            <p className="text-xs text-[var(--text-secondary)] leading-relaxed m-0">
+              {ieltsBandResult.description}
+            </p>
           </div>
 
-          {/* TOEFL Converter */}
-          <div className="p-6 rounded-3xl apple-card space-y-4">
-            <div className="flex items-center justify-between font-mono text-xs">
-              <span className="font-serif font-bold text-sm text-[var(--text-primary)]">TOEFL Section Accuracy (30 Soal)</span>
-              <span className="font-bold text-[var(--text-primary)]">{toeflRawInput} / 30 Benar</span>
+          <div className="p-5 rounded-3xl apple-card space-y-3">
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-serif font-bold text-sm text-[var(--text-primary)]">
+                Konversi Raw TOEFL Reading (30 Soal)
+              </span>
+              <span className="font-bold text-[var(--text-primary)]">{toeflRawInput} / 30</span>
             </div>
             <input
               type="range"
@@ -212,19 +291,27 @@ export function ExamView({ onStartMock, onOpenLesson }: ExamViewProps = {}) {
               max={30}
               value={toeflRawInput}
               onChange={(e) => setToeflRawInput(Number(e.target.value))}
-              className="w-full accent-[#4a0606] cursor-pointer"
+              className="w-full min-h-[44px] cursor-pointer"
+              style={{ accentColor: 'var(--navy)' }}
               aria-label="Akurasi bagian TOEFL iBT"
+              aria-valuetext={`${toeflRawInput} benar, proyeksi ${toeflResult.scoreOutOf120} dari 120`}
             />
             <div className="p-4 rounded-2xl apple-sub-box flex items-center justify-between">
               <div>
-                <span className="text-[10px] font-mono text-[var(--text-tertiary)] uppercase block font-semibold">Proyeksi Total Skor iBT:</span>
-                <span className="text-3xl font-serif font-bold text-[var(--text-primary)]">{toeflResult.scoreOutOf120} / 120</span>
+                <span className="text-[11px] text-[var(--text-tertiary)] uppercase block font-semibold">
+                  Proyeksi Total Skor iBT
+                </span>
+                <span className="text-2xl font-serif font-bold text-[var(--text-primary)]">
+                  {toeflResult.scoreOutOf120} / 120
+                </span>
               </div>
-              <span className="px-3 py-1 rounded-xl bg-[var(--ctrl)] text-[var(--text-primary)] border border-[var(--accent)]/35 font-mono text-xs font-bold">
+              <span className="px-3 py-1 rounded-full bg-[var(--ctrl)] text-[var(--text-primary)] border border-[var(--line-strong)] text-xs font-bold">
                 CEFR {toeflResult.cefr}
               </span>
             </div>
-            <p className="text-xs text-[var(--text-secondary)] leading-relaxed">{toeflResult.evaluation}</p>
+            <p className="text-xs text-[var(--text-secondary)] leading-relaxed m-0">
+              {toeflResult.evaluation}
+            </p>
           </div>
         </div>
       </section>

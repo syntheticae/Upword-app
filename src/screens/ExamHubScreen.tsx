@@ -1,10 +1,18 @@
-import React, { useMemo, useState } from "react";
+import React, { Suspense, useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, Lock } from "lucide-react";
-import { DiagnosticView } from "../components/studios/DiagnosticView";
-import { ExamView } from "../components/studios/ExamView";
-import { MockExamView } from "../components/studios/MockExamView";
+import { ConfirmSheetModal } from "../components/ConfirmSheetModal";
 import { canStartMeteredSession, type DailyQuotaStatus } from "../lib/tierAccess";
 import type { AttemptRecord } from "../types";
+
+const DiagnosticView = React.lazy(() =>
+  import("../components/studios/DiagnosticView").then((m) => ({ default: m.DiagnosticView })),
+);
+const ExamView = React.lazy(() =>
+  import("../components/studios/ExamView").then((m) => ({ default: m.ExamView })),
+);
+const MockExamView = React.lazy(() =>
+  import("../components/studios/MockExamView").then((m) => ({ default: m.MockExamView })),
+);
 
 export type ExamSubMode = "hub" | "diagnostic" | "mock-ielts" | "mock-toefl" | "blueprint";
 type ExamFilter = "all" | "diagnostic" | "ielts" | "toefl" | "blueprint";
@@ -15,6 +23,7 @@ interface ExamHubScreenProps {
   onChangeSubMode: (mode: ExamSubMode) => void;
   onOpenLesson: (trackSlug: string, lessonSlug: string) => void;
   onRecordAttempt: (attempt: Omit<AttemptRecord, "id" | "created_at">) => void;
+  onCalibrateCefr?: (cefrLevel: string) => void;
   onOpenPaywall: (reason?: string) => void;
   onOpenAuth: () => void;
 }
@@ -25,10 +34,12 @@ export const ExamHubScreen: React.FC<ExamHubScreenProps> = ({
   onChangeSubMode,
   onOpenLesson,
   onRecordAttempt,
+  onCalibrateCefr,
   onOpenPaywall,
   onOpenAuth,
 }) => {
   const [filter, setFilter] = useState<ExamFilter>("all");
+  const [confirmExitOpen, setConfirmExitOpen] = useState(false);
 
   const assessmentGate = useMemo(
     () => canStartMeteredSession(quotaStatus, "assessment"),
@@ -57,13 +68,25 @@ export const ExamHubScreen: React.FC<ExamHubScreenProps> = ({
             ? "TOEFL iBT CBT"
             : "Blueprint & Kalkulator";
 
+    const isImmersiveExam =
+      subMode === "mock-ielts" || subMode === "mock-toefl" || subMode === "diagnostic";
+
     return (
-      <section className="screen" aria-label="Simulasi dan Diagnostik">
+      <section
+        className={isImmersiveExam ? "screen screen-full" : "screen"}
+        aria-label="Simulasi dan Diagnostik"
+      >
         <div className="qtop" style={{ marginBottom: 14 }}>
           <button
             type="button"
             className="glass round"
-            onClick={() => onChangeSubMode("hub")}
+            onClick={() => {
+              if (subMode === "mock-ielts" || subMode === "mock-toefl") {
+                setConfirmExitOpen(true);
+              } else {
+                onChangeSubMode("hub");
+              }
+            }}
             aria-label="Kembali ke Pusat Ujian"
           >
             <ArrowLeft className="i" />
@@ -75,34 +98,64 @@ export const ExamHubScreen: React.FC<ExamHubScreenProps> = ({
           <span style={{ width: 44 }} />
         </div>
 
-        {subMode === "diagnostic" && <DiagnosticView />}
-        {subMode === "blueprint" && (
-          <ExamView
-            onStartMock={handleStartMock}
-            onOpenLesson={onOpenLesson}
-          />
-        )}
-        {(subMode === "mock-ielts" || subMode === "mock-toefl") && (
-          <MockExamView
-            examType={subMode === "mock-toefl" ? "toefl" : "ielts"}
-            onBack={() => onChangeSubMode("hub")}
-            onComplete={(res) => {
-              const pct = res.totalCount
-                ? Math.round((res.correctCount / res.totalCount) * 100)
-                : 0;
-              onRecordAttempt({
-                attempt_type: "assessment",
-                subject_category:
-                  res.examType === "toefl" ? "TOEFL iBT Mock" : "IELTS Academic Mock",
-                score: pct,
-                total_questions: res.totalCount,
-                correct_answers: res.correctCount,
-                time_taken_seconds: res.timeTakenSeconds,
-                band_or_cefr: `${res.bandOrScore} (${res.cefr})`,
-              });
-            }}
-          />
-        )}
+        <Suspense
+          fallback={
+            <div className="sf sol" style={{ padding: 24, textAlign: "center" }}>
+              <span className="mut" style={{ fontSize: 13 }}>
+                Memuat {subTitle}...
+              </span>
+            </div>
+          }
+        >
+          {subMode === "diagnostic" && (
+            <DiagnosticView
+              onRecordAttempt={onRecordAttempt}
+              onCalibrateCefr={onCalibrateCefr}
+            />
+          )}
+          {subMode === "blueprint" && (
+            <ExamView
+              onStartMock={handleStartMock}
+              onOpenLesson={onOpenLesson}
+            />
+          )}
+          {(subMode === "mock-ielts" || subMode === "mock-toefl") && (
+            <MockExamView
+              examType={subMode === "mock-toefl" ? "toefl" : "ielts"}
+              hideInnerBack
+              onBack={() => onChangeSubMode("hub")}
+              onComplete={(res) => {
+                const pct = res.totalCount
+                  ? Math.round((res.correctCount / res.totalCount) * 100)
+                  : 0;
+                onRecordAttempt({
+                  attempt_type: "assessment",
+                  subject_category:
+                    res.examType === "toefl" ? "TOEFL iBT Mock" : "IELTS Academic Mock",
+                  score: pct,
+                  total_questions: res.totalCount,
+                  correct_answers: res.correctCount,
+                  time_taken_seconds: res.timeTakenSeconds,
+                  band_or_cefr: `${res.bandOrScore} (${res.cefr})`,
+                });
+              }}
+            />
+          )}
+        </Suspense>
+
+        <ConfirmSheetModal
+          isOpen={confirmExitOpen}
+          title="Keluar dari Simulasi?"
+          message="Jawaban pada sesi simulasi yang belum dikumpulkan akan hilang. Yakin ingin kembali ke Pusat Ujian?"
+          confirmLabel="Keluar Simulasi"
+          cancelLabel="Lanjut Ujian"
+          isDestructive
+          onCancel={() => setConfirmExitOpen(false)}
+          onConfirm={() => {
+            setConfirmExitOpen(false);
+            onChangeSubMode("hub");
+          }}
+        />
       </section>
     );
   }

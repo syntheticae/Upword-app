@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
+import { SheetPortal } from "./SheetPortal";
 
 export interface UpwordQuizPreference {
   questionLimit: number;
@@ -29,7 +30,8 @@ export function QuizSetupSheet({
   }, [onClose]);
 
   return (
-    <div className="shade" onClick={onClose} role="dialog" aria-modal="true" aria-labelledby="quiz-setup-title">
+    <SheetPortal>
+      <div className="shade" onClick={onClose} role="dialog" aria-modal="true" aria-labelledby="quiz-setup-title">
       <div className="sheet" onClick={(event) => event.stopPropagation()}>
         <div className="sheet-handle" aria-hidden="true" />
         <div className="between quiz-setup-header">
@@ -92,5 +94,6 @@ export function QuizSetupSheet({
         </form>
       </div>
     </div>
+    </SheetPortal>
   );
 }

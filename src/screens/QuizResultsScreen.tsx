@@ -1,28 +1,52 @@
-import React, { useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   ArrowLeft,
   Award,
+  BookOpen,
   CheckCircle2,
   RotateCcw,
   Volume2,
   XCircle,
 } from "lucide-react";
-import { playTextToSpeech } from "../services/speech";
-import type { QuizResultPayload } from "../types";
+import { playTextToSpeech, stopTextToSpeech } from "../services/speech";
+import { CURRICULUM_META } from "../data/curriculumMeta";
+import type { QuizResultPayload, QuizResultReviewItem } from "../types";
 
 interface QuizResultsScreenProps {
   result: QuizResultPayload;
   onRetry: () => void;
+  onOpenModule?: (topicId: string) => void;
   onClose: () => void;
 }
 
 export const QuizResultsScreen: React.FC<QuizResultsScreenProps> = ({
   result,
   onRetry,
+  onOpenModule,
   onClose,
 }) => {
-  const [filter, setFilter] = useState<"all" | "wrong">("all");
+  const [filter, setFilter] = useState<"all" | "wrong">(
+    result.wrongItems.length > 0 ? "wrong" : "all",
+  );
   const [speakingId, setSpeakingId] = useState<string | null>(null);
+
+  useEffect(() => {
+    return () => {
+      stopTextToSpeech();
+    };
+  }, []);
+
+  const allReviewItems: QuizResultReviewItem[] = useMemo(() => {
+    if (result.allItems && result.allItems.length > 0) return result.allItems;
+    return result.wrongItems.map((w) => ({ ...w, isCorrect: false }));
+  }, [result.allItems, result.wrongItems]);
+
+  const displayedItems = useMemo(() => {
+    if (filter === "wrong") {
+      return allReviewItems.filter((item) => !item.isCorrect);
+    }
+    return allReviewItems;
+  }, [allReviewItems, filter]);
 
   const tone =
     result.score >= 80
@@ -43,11 +67,18 @@ export const QuizResultsScreen: React.FC<QuizResultsScreenProps> = ({
   const handlePlayAnswer = (id: string, text: string) => {
     setSpeakingId(id);
     playTextToSpeech(text, {
-      lang: "en-US",
       rate: 0.92,
       onEnd: () => setSpeakingId(null),
       onError: () => setSpeakingId(null),
     });
+  };
+
+  const findRelatedModuleId = (category?: string): string | undefined => {
+    if (!category) return undefined;
+    const low = category.toLowerCase();
+    return CURRICULUM_META.find(
+      (m) => m.title.toLowerCase() === low || m.title.toLowerCase().includes(low),
+    )?.id;
   };
 
   return (
@@ -104,8 +135,8 @@ export const QuizResultsScreen: React.FC<QuizResultsScreenProps> = ({
         </div>
       </div>
 
-      {/* Filter Pills */}
-      {result.wrongItems.length > 0 && (
+      {/* Functional Filter Pills */}
+      {allReviewItems.length > 0 && (
         <div className="chips-scroll" role="tablist" aria-label="Filter pembahasan">
           <button
             type="button"
@@ -114,7 +145,7 @@ export const QuizResultsScreen: React.FC<QuizResultsScreenProps> = ({
             className={`chip-pill${filter === "all" ? " on" : ""}`}
             onClick={() => setFilter("all")}
           >
-            Ringkasan &amp; Pembahasan ({result.wrongItems.length})
+            Semua Soal ({allReviewItems.length})
           </button>
           <button
             type="button"
@@ -123,51 +154,81 @@ export const QuizResultsScreen: React.FC<QuizResultsScreenProps> = ({
             className={`chip-pill${filter === "wrong" ? " on" : ""}`}
             onClick={() => setFilter("wrong")}
           >
-            Fokus Perlu Diperbaiki ({result.wrongItems.length})
+            Perlu Diperbaiki ({result.wrongItems.length})
           </button>
         </div>
       )}
 
-      {result.wrongItems.length > 0 ? (
+      {displayedItems.length > 0 ? (
         <>
-          <h2 className="sec">Pembahasan Butir Keliru</h2>
+          <h2 className="sec">
+            {filter === "wrong" ? "Pembahasan Butir Keliru" : "Ringkasan Seluruh Pembahasan"}
+          </h2>
           <div style={{ display: "grid", gap: 12 }}>
-            {result.wrongItems.map((item) => (
-              <div key={item.id} className="sf sol" style={{ padding: 18 }}>
-                <div className="between" style={{ alignItems: "flex-start", gap: 10, marginBottom: 10 }}>
-                  <p style={{ margin: 0, fontWeight: 600, fontSize: 14.5, lineHeight: 1.45, flex: 1 }}>
-                    {item.question}
-                  </p>
-                  <button
-                    type="button"
-                    className={`chip-pill${speakingId === item.id ? " on" : ""}`}
-                    style={{ minHeight: 32, padding: "0 10px", fontSize: 11.5, display: "inline-flex", alignItems: "center", gap: 4, flex: "none" }}
-                    onClick={() => handlePlayAnswer(item.id, item.correctAnswer)}
-                    aria-label="Putar pengucapan jawaban benar"
-                  >
-                    <Volume2 className="i" style={{ width: 13, height: 13 }} />
-                    <span>Dengar</span>
-                  </button>
-                </div>
+            {displayedItems.map((item) => {
+              const relatedModId = findRelatedModuleId(item.category);
+              return (
+                <div key={item.id} className="sf sol" style={{ padding: 18 }}>
+                  <div className="between" style={{ alignItems: "flex-start", gap: 10, marginBottom: 10 }}>
+                    <p style={{ margin: 0, fontWeight: 600, fontSize: 14.5, lineHeight: 1.45, flex: 1 }}>
+                      {item.question}
+                    </p>
+                    <button
+                      type="button"
+                      className={`chip-pill${speakingId === item.id ? " on" : ""}`}
+                      style={{ minHeight: 42, padding: "0 12px", fontSize: 12, display: "inline-flex", alignItems: "center", gap: 5, flex: "none" }}
+                      onClick={() => handlePlayAnswer(item.id, item.correctAnswer)}
+                      aria-label="Putar pengucapan jawaban benar"
+                    >
+                      <Volume2 className="i" style={{ width: 14, height: 14 }} />
+                      <span>Dengar</span>
+                    </button>
+                  </div>
 
-                <div style={{ display: "grid", gap: 6, fontSize: 13 }}>
-                  <div className="row" style={{ gap: 7, color: "var(--bad)" }}>
-                    <XCircle className="i" style={{ width: 15, height: 15, flex: "none" }} />
-                    <span>Jawaban Anda: {item.userAnswer}</span>
+                  <div style={{ display: "grid", gap: 6, fontSize: 13 }}>
+                    {!item.isCorrect && (
+                      <div className="row" style={{ gap: 7, color: "var(--bad)" }}>
+                        <XCircle className="i" style={{ width: 15, height: 15, flex: "none" }} />
+                        <span>Jawaban Anda: {item.userAnswer}</span>
+                      </div>
+                    )}
+                    <div className="row" style={{ gap: 7, color: "var(--ok)", fontWeight: 600 }}>
+                      <CheckCircle2 className="i" style={{ width: 15, height: 15, flex: "none" }} />
+                      <span>
+                        {item.isCorrect ? "Jawaban Tepat: " : "Kunci Benar: "}
+                        {item.correctAnswer}
+                      </span>
+                    </div>
                   </div>
-                  <div className="row" style={{ gap: 7, color: "var(--ok)", fontWeight: 600 }}>
-                    <CheckCircle2 className="i" style={{ width: 15, height: 15, flex: "none" }} />
-                    <span>Kunci Benar: {item.correctAnswer}</span>
-                  </div>
-                </div>
 
-                {item.explanation && (
-                  <div className="expl" style={{ marginTop: 12 }}>
-                    {item.explanation}
-                  </div>
-                )}
-              </div>
-            ))}
+                  {item.explanation && (
+                    <div className="expl" style={{ marginTop: 12 }}>
+                      {item.explanation}
+                    </div>
+                  )}
+
+                  {!item.isCorrect && relatedModId && onOpenModule && (
+                    <button
+                      type="button"
+                      className="chip-pill"
+                      style={{
+                        marginTop: 10,
+                        minHeight: 40,
+                        padding: "0 13px",
+                        fontSize: 12,
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 6,
+                      }}
+                      onClick={() => onOpenModule(relatedModId)}
+                    >
+                      <BookOpen className="i" style={{ width: 13, height: 13 }} />
+                      <span>Pelajari Modul Terkait</span>
+                    </button>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </>
       ) : (

@@ -1,103 +1,130 @@
-
-import React, { useState } from 'react';
-import { Volume2, Sparkles, Filter, RotateCw, CheckCircle2, Search, ArrowRight } from 'lucide-react';
-import { GlassCard } from '@/components/ui/GlassCard';
-import { Badge } from '@/components/ui/Badge';
-import { vocabularyCards, VocabularyCard } from '@/data/lessons/vocabulary';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Volume2, RotateCw, CheckCircle2, Search, EyeOff, Eye } from 'lucide-react';
+import { vocabularyCards } from '@/data/lessons/vocabulary';
 import { playTextToSpeech } from '@/services/speech';
 import { progressRepository } from '@/services/storage';
+import { UPWORD_STORAGE_KEYS, emitStudyVaultDirty } from '@/lib/storageKeys';
 import { clsx } from 'clsx';
 
 export function VocabularyView() {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [hideMastered, setHideMastered] = useState<boolean>(false);
   const [flippedCards, setFlippedCards] = useState<Record<string, boolean>>({});
   const [masteredWords, setMasteredWords] = useState<Record<string, boolean>>({});
 
-  const categories = ['all', 'Research & Academics', 'Argumentation', 'Decision Making', 'Society & Technology', 'Cause & Effect', 'Logic & Reasoning', 'Health & Society'];
+  const categories = [
+    'all',
+    'Research & Academics',
+    'Argumentation',
+    'Decision Making',
+    'Society & Technology',
+    'Cause & Effect',
+    'Logic & Reasoning',
+    'Health & Society',
+  ];
 
-  React.useEffect(() => {
+  useEffect(() => {
     try {
-      const stored = localStorage.getItem('upword_mastered_vocab');
+      const stored = localStorage.getItem(UPWORD_STORAGE_KEYS.masteredVocab);
       if (stored) setMasteredWords(JSON.parse(stored));
-    } catch (e) {
-      console.warn('Could not load mastered vocab', e);
+    } catch {
+      // ignore
     }
   }, []);
 
-  const filteredCards = vocabularyCards.filter((card) => {
-    const matchesCategory = selectedCategory === 'all' || card.category === selectedCategory;
-    const matchesSearch =
-      card.word.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      card.definitionEn.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      card.definitionId.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesCategory && matchesSearch;
-  });
+  const masteredCount = useMemo(
+    () => Object.values(masteredWords).filter(Boolean).length,
+    [masteredWords],
+  );
+
+  const filteredCards = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return vocabularyCards.filter((card) => {
+      const matchesCategory = selectedCategory === 'all' || card.category === selectedCategory;
+      const matchesSearch =
+        !q ||
+        card.word.toLowerCase().includes(q) ||
+        card.definitionEn.toLowerCase().includes(q) ||
+        card.definitionId.toLowerCase().includes(q);
+      const matchesMastery = !hideMastered || !masteredWords[card.id];
+      return matchesCategory && matchesSearch && matchesMastery;
+    });
+  }, [hideMastered, masteredWords, searchQuery, selectedCategory]);
 
   const toggleFlip = (id: string) => {
-    setFlippedCards((prev) => ({
-      ...prev,
-      [id]: !prev[id],
-    }));
+    setFlippedCards((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
-  const toggleMastered = (id: string, e: React.MouseEvent) => {
-    e.stopPropagation();
+  const toggleMastered = (id: string) => {
     setMasteredWords((prev) => {
       const next = { ...prev, [id]: !prev[id] };
       try {
-        localStorage.setItem('upword_mastered_vocab', JSON.stringify(next));
+        localStorage.setItem(UPWORD_STORAGE_KEYS.masteredVocab, JSON.stringify(next));
         const count = Object.values(next).filter(Boolean).length;
-        progressRepository.updateVocabularyMasteredCount(count);
-      } catch (err) {}
+        void progressRepository.updateVocabularyMasteredCount(count);
+        emitStudyVaultDirty();
+      } catch {
+        // ignore
+      }
       return next;
     });
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 pb-10">
       {/* Page Header */}
-      <div className="space-y-4 max-w-3xl">
+      <div className="space-y-3 max-w-3xl">
         <div className="flex items-center gap-2">
-          <span className="w-2.5 h-2.5 rounded-full bg-[var(--accent)] text-[var(--accent-ink)]" />
+          <span className="w-2.5 h-2.5 rounded-full bg-[var(--accent)]" />
           <span className="font-mono text-xs text-[var(--text-secondary)] uppercase tracking-widest font-semibold">
-            Lexical Resource &amp; Academic Word List
+            Lexical Resource &amp; Academic Word List · {masteredCount}/{vocabularyCards.length} Dikuasai
           </span>
         </div>
-        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-serif text-[var(--text-primary)] font-bold">
-          Vocabulary Vault &amp; Interactive Flashcards
+        <h1 className="text-2xl sm:text-3xl font-serif text-[var(--text-primary)] font-bold">
+          Register Upgrade Vault &amp; Academic Lexis
         </h1>
-        <p className="text-[var(--text-secondary)] text-sm sm:text-base leading-relaxed font-sans">
-          Kuasai kosakata akademis berbobot tinggi (Oxford 3000 &amp; Academic Word List) lengkap dengan pelafalan asli, terjemahan, dan kolokasi esensial.
+        <p className="text-[var(--text-secondary)] text-xs sm:text-sm leading-relaxed font-sans">
+          Naikkan kosakata sehari-hari menjadi diksi akademis berbobot tinggi lengkap dengan audio pelafalan, kalimat contoh, dan kolokasi resmi.
         </p>
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="flex flex-col md:flex-row items-center justify-between gap-4 p-4 rounded-3xl apple-card">
-        {/* Search */}
-        <div className="relative w-full md:w-80">
-          <Search className="w-4 h-4 text-[var(--text-tertiary)] absolute left-3.5 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Cari kata atau arti..."
-            className="w-full pl-10 pr-4 py-2 text-base sm:text-xs rounded-xl apple-sub-box text-[var(--text-primary)] placeholder:text-[#475569] outline-hidden focus:border-[var(--accent)]"
-          />
+      <div className="space-y-3 p-4 rounded-3xl apple-card">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          <div className="relative flex-1">
+            <Search className="w-4 h-4 text-[var(--text-tertiary)] absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Cari kata atau arti..."
+              className="w-full pl-10 pr-4 py-2.5 text-base sm:text-sm rounded-xl apple-sub-box text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] outline-none focus:border-[var(--accent)]"
+            />
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setHideMastered((h) => !h)}
+            className={clsx(
+              'px-3.5 py-2.5 min-h-[44px] rounded-xl text-xs font-mono font-bold inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer',
+              hideMastered
+                ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
+                : 'apple-sub-box text-[var(--text-primary)] border border-[var(--line)]',
+            )}
+          >
+            {hideMastered ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
+            <span>{hideMastered ? 'Tampilkan Semua' : 'Sembunyikan Dikuasai'}</span>
+          </button>
         </div>
 
-        {/* Category Pills */}
-        <div className="flex flex-wrap items-center gap-1.5 w-full md:w-auto">
+        <div className="chips-scroll">
           {categories.map((cat) => (
             <button
               key={cat}
+              type="button"
               onClick={() => setSelectedCategory(cat)}
-              className={clsx(
-                'px-3.5 py-1.5 rounded-xl text-xs font-mono transition-all tactile-btn',
-                selectedCategory === cat
-                  ? 'bg-[var(--accent)] text-[var(--accent-ink)] shadow-xs font-bold'
-                  : 'apple-sub-box text-[var(--text-tertiary)] hover:text-[var(--text-primary)] dark:hover:text-white hover:bg-[var(--ctrl)]'
-              )}
+              className={clsx('chip-pill', selectedCategory === cat && 'on')}
             >
               {cat === 'all' ? 'Semua Kategori' : cat}
             </button>
@@ -106,47 +133,49 @@ export function VocabularyView() {
       </div>
 
       {/* Flashcards Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {filteredCards.map((card) => {
-          const isFlipped = flippedCards[card.id] || false;
-          const isMastered = masteredWords[card.id] || false;
+      {filteredCards.length === 0 ? (
+        <div className="p-10 text-center rounded-3xl apple-card text-sm text-[var(--text-secondary)]">
+          Tidak ada kartu kosakata yang cocok dengan filter saat ini.
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {filteredCards.map((card) => {
+            const isFlipped = flippedCards[card.id] || false;
+            const isMastered = masteredWords[card.id] || false;
 
-          return (
-            <div
-              key={card.id}
-              onClick={() => toggleFlip(card.id)}
-              className="cursor-pointer group select-none min-h-[280px]"
-            >
+            return (
               <div
+                key={card.id}
                 className={clsx(
-                  'h-full p-5 sm:p-6 rounded-3xl border transition-all duration-300 flex flex-col justify-between shadow-xs hover:border-[var(--accent)]/50',
+                  'min-h-[280px] p-5 sm:p-6 rounded-3xl border transition-all duration-300 flex flex-col justify-between shadow-xs',
                   isMastered
-                    ? 'apple-sub-box border-2 border-[var(--accent)]/50'
-                    : 'apple-card border-[var(--line)]'
+                    ? 'apple-sub-box border-2 border-emerald-500/45'
+                    : 'apple-card border-[var(--line)] hover:border-[var(--accent)]/50',
                 )}
               >
                 {!isFlipped ? (
-                  // Front Face
-                  <div className="space-y-4">
+                  <div className="space-y-4 flex flex-col justify-between flex-1">
                     <div className="flex items-center justify-between">
                       <span className="font-mono text-xs px-2.5 py-0.5 rounded-full apple-sub-box text-[var(--text-primary)] font-bold">
                         {card.level}
                       </span>
                       <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          playTextToSpeech(card.word);
-                        }}
-                        className="p-2 rounded-xl apple-sub-box hover:bg-[var(--ctrl)] border border-[var(--line)] text-[var(--text-primary)] transition-colors tactile-btn"
-                        title="Dengarkan pengucapan"
+                        type="button"
+                        onClick={() => playTextToSpeech(card.word)}
+                        className="p-2 min-h-[40px] min-w-[40px] rounded-xl apple-sub-box hover:bg-[var(--ctrl)] border border-[var(--line)] text-[var(--text-primary)] flex items-center justify-center cursor-pointer"
                         aria-label={`Dengarkan pengucapan kata ${card.word}`}
                       >
                         <Volume2 className="w-4 h-4" />
                       </button>
                     </div>
 
-                    <div className="space-y-1 text-center py-6">
-                      <h3 className="text-3xl font-serif font-bold text-[var(--text-primary)] group-hover:opacity-80 group-hover:opacity-80 transition-colors">
+                    <button
+                      type="button"
+                      aria-expanded={false}
+                      onClick={() => toggleFlip(card.id)}
+                      className="flex-1 flex flex-col items-center justify-center py-4 text-center space-y-2 cursor-pointer"
+                    >
+                      <h3 className="text-3xl font-serif font-bold text-[var(--text-primary)]">
                         {card.word}
                       </h3>
                       <div className="font-mono text-xs text-[var(--text-tertiary)] flex items-center justify-center gap-2">
@@ -154,31 +183,38 @@ export function VocabularyView() {
                         <span>·</span>
                         <span className="text-[var(--text-primary)] font-semibold">{card.ipa}</span>
                       </div>
-                    </div>
-
-                    <p className="text-xs text-center text-[var(--text-tertiary)] font-mono flex items-center justify-center gap-1">
-                      <RotateCw className="w-3 h-3" />
-                      <span>Klik kartu untuk melihat arti &amp; contoh</span>
-                    </p>
+                      <span className="text-xs text-[var(--text-tertiary)] font-mono inline-flex items-center gap-1 pt-3">
+                        <RotateCw className="w-3.5 h-3.5" />
+                        <span>Ketuk untuk arti &amp; contoh</span>
+                      </span>
+                    </button>
                   </div>
                 ) : (
-                  // Back Face
-                  <div className="space-y-4 animate-in fade-in duration-200">
-                    <div className="flex items-center justify-between">
-                      <span className="font-mono text-xs text-[var(--text-primary)] font-bold">
-                        {card.word} ({card.partOfSpeech})
-                      </span>
+                  <div className="space-y-3.5 flex flex-col justify-between flex-1">
+                    <div className="flex items-center justify-between gap-2">
                       <button
-                        onClick={(e) => toggleMastered(card.id, e)}
+                        type="button"
+                        aria-expanded={true}
+                        onClick={() => toggleFlip(card.id)}
+                        className="font-mono text-xs text-[var(--text-primary)] font-bold text-left inline-flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <RotateCw className="w-3.5 h-3.5 opacity-70" />
+                        <span>
+                          {card.word} ({card.partOfSpeech})
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => toggleMastered(card.id)}
                         className={clsx(
-                          'px-2.5 py-1 rounded-xl text-[10px] font-mono flex items-center gap-1 transition-colors',
+                          'px-3 py-1.5 min-h-[36px] rounded-xl text-[11px] font-mono flex items-center gap-1 transition-colors cursor-pointer shrink-0',
                           isMastered
-                            ? 'bg-[var(--accent)] text-[var(--accent-ink)] font-bold'
-                            : 'apple-sub-box text-[var(--text-tertiary)] hover:bg-[var(--ctrl)]'
+                            ? 'bg-emerald-600 text-white font-bold'
+                            : 'apple-sub-box text-[var(--text-primary)] border border-[var(--line)]',
                         )}
                       >
-                        <CheckCircle2 className="w-3 h-3" />
-                        <span>{isMastered ? 'Dikuasai' : 'Tandai Dikuasai'}</span>
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        <span>{isMastered ? 'Dikuasai' : 'Tandai'}</span>
                       </button>
                     </div>
 
@@ -193,19 +229,27 @@ export function VocabularyView() {
                       </div>
                     </div>
 
-                    <div className="p-3 rounded-2xl apple-sub-box text-xs text-[var(--text-primary)] italic">
-                      "{card.exampleSentence}"
+                    <div className="p-3 rounded-2xl apple-sub-box text-xs text-[var(--text-primary)] italic flex items-start justify-between gap-2">
+                      <span>"{card.exampleSentence}"</span>
+                      <button
+                        type="button"
+                        onClick={() => playTextToSpeech(card.exampleSentence)}
+                        aria-label={`Dengarkan kalimat contoh ${card.word}`}
+                        className="p-1.5 rounded-lg text-[var(--text-primary)] shrink-0 cursor-pointer"
+                      >
+                        <Volume2 className="w-3.5 h-3.5" />
+                      </button>
                     </div>
 
                     <div className="pt-2 border-t border-[var(--line)]">
-                      <span className="font-mono text-[10px] text-[var(--text-tertiary)] uppercase tracking-wider block mb-1 font-semibold">
+                      <span className="font-mono text-[10px] text-[var(--text-tertiary)] uppercase tracking-wider block mb-1.5 font-semibold">
                         High-Yield Collocations:
                       </span>
-                      <div className="flex flex-wrap gap-1">
+                      <div className="flex flex-wrap gap-1.5">
                         {card.collocations.map((c, i) => (
                           <span
                             key={i}
-                            className="text-[10px] font-mono apple-sub-box px-2 py-0.5 rounded-md border border-[var(--line)] text-[var(--text-primary)]"
+                            className="text-[11px] font-mono apple-sub-box px-2 py-0.5 rounded-md border border-[var(--line)] text-[var(--text-primary)]"
                           >
                             {c}
                           </span>
@@ -215,10 +259,10 @@ export function VocabularyView() {
                   </div>
                 )}
               </div>
-            </div>
-          );
-        })}
-      </div>
-      </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
   );
 }

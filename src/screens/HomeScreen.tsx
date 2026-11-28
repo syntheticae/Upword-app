@@ -15,12 +15,17 @@ import {
   Volume2,
   Zap,
 } from "lucide-react";
-import { UPWORD_CURRICULUM } from "../data/upword-curriculum";
-import { TRACKS } from "../data/tracks";
+import {
+  CURRICULUM_META,
+  CURRICULUM_MODULE_COUNT,
+  TRACK_PREVIEWS,
+} from "../data/curriculumMeta";
 import { progressRepository } from "../services/storage";
-import { playTextToSpeech } from "../services/speech";
-import { UPWORD_STORAGE_KEYS } from "../lib/sessionCleanup";
+import { playTextToSpeech, stopTextToSpeech } from "../services/speech";
+import { UPWORD_STORAGE_KEYS } from "../lib/storageKeys";
+import { getMistakeCount, MISTAKES_UPDATED_EVENT } from "../lib/mistakeBankService";
 import { toLocalISO, studyMinutes } from "../lib/widgetSnapshot";
+import type { UpwordQuizDraft } from "../lib/quizDraft";
 import type {
   AttemptRecord,
   ExamPlan,
@@ -38,6 +43,9 @@ interface HomeScreenProps {
   examPlan: ExamPlan;
   attempts: AttemptRecord[];
   missions: SmartDailyMission[];
+  pendingDraft?: UpwordQuizDraft | null;
+  onResumeDraft?: () => void;
+  onDiscardDraft?: () => void;
   onToggleMissionDone: (missionId: SmartDailyMission["id"]) => void;
   onTriggerMission: (mission: SmartDailyMission) => void;
   onToggleTheme: () => void;
@@ -142,6 +150,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   examPlan,
   attempts,
   missions,
+  pendingDraft,
+  onResumeDraft,
+  onDiscardDraft,
   onToggleMissionDone,
   onTriggerMission,
   onToggleTheme,
@@ -155,45 +166,66 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   onOpenProgresSegment,
 }) => {
   const [completedTopicsCount, setCompletedTopicsCount] = useState(0);
+  const [completedLessonIds, setCompletedLessonIds] = useState<string[]>([]);
   const [nextIncompleteTopicId, setNextIncompleteTopicId] = useState<string>(
-    UPWORD_CURRICULUM[0]?.id || "modul-00a-alphabet-phonetics",
+    CURRICULUM_META[0]?.id || "modul-00a-alphabet-phonetics",
   );
   const [mistakeCount, setMistakeCount] = useState(0);
-  const [dueWordsCount, setDueWordsCount] = useState(0);
-  const [boosterIdx, setBoosterIdx] = useState(0);
+  const [dueWordsCount, setDueWordsCount] = useState(10);
+  const [boosterIdx, setBoosterIdx] = useState(() => {
+    const daySeed = new Date().getDate();
+    return daySeed % QUICK_BOOSTERS.length;
+  });
   const [showBoosterBreakdown, setShowBoosterBreakdown] = useState(false);
   const [speakingAccent, setSpeakingAccent] = useState<"US" | "UK" | null>(null);
 
   useEffect(() => {
+    return () => {
+      stopTextToSpeech();
+    };
+  }, []);
+
+  useEffect(() => {
     let active = true;
-    progressRepository.getProgress().then((progress) => {
-      if (!active) return;
-      const doneSet = new Set(progress.completedTopics || []);
-      setCompletedTopicsCount(doneSet.size);
-      const nextMod =
-        UPWORD_CURRICULUM.find((m) => !doneSet.has(m.id)) || UPWORD_CURRICULUM[0];
-      if (nextMod) setNextIncompleteTopicId(nextMod.id);
-      setMistakeCount(
-        (progress.vaultItems || []).filter((v) => v.sourceType !== "flashcard").length,
-      );
-    });
+    const syncLocalCounts = () => {
+      progressRepository.getProgress().then((progress) => {
+        if (!active) return;
+        const doneSet = new Set(progress.completedTopics || []);
+        setCompletedTopicsCount(doneSet.size);
+        setCompletedLessonIds(progress.completedLessons || []);
+        const nextMod =
+          CURRICULUM_META.find((m) => !doneSet.has(m.id)) || CURRICULUM_META[0];
+        if (nextMod) setNextIncompleteTopicId(nextMod.id);
+        setMistakeCount(getMistakeCount());
+      });
 
-    try {
-      const raw = localStorage.getItem(UPWORD_STORAGE_KEYS.srsDeck);
-      if (raw) {
-        const parsed = JSON.parse(raw) as Record<string, { nextReviewDate?: number }>;
-        const nowMs = Date.now();
-        const due = Object.values(parsed).filter(
-          (w) => !w.nextReviewDate || w.nextReviewDate <= nowMs,
-        ).length;
-        setDueWordsCount(due);
+      try {
+        const raw = localStorage.getItem(UPWORD_STORAGE_KEYS.srsDeck);
+        if (raw) {
+          const parsed = JSON.parse(raw) as Record<string, { nextReviewDate?: number }>;
+          const entries = Object.values(parsed);
+          if (entries.length === 0) {
+            setDueWordsCount(10);
+          } else {
+            const nowMs = Date.now();
+            const due = entries.filter(
+              (w) => !w.nextReviewDate || w.nextReviewDate <= nowMs,
+            ).length;
+            setDueWordsCount(due > 0 ? due : 10);
+          }
+        } else {
+          setDueWordsCount(10);
+        }
+      } catch {
+        setDueWordsCount(10);
       }
-    } catch {
-      setDueWordsCount(0);
-    }
+    };
 
+    syncLocalCounts();
+    window.addEventListener(MISTAKES_UPDATED_EVENT, syncLocalCounts);
     return () => {
       active = false;
+      window.removeEventListener(MISTAKES_UPDATED_EVENT, syncLocalCounts);
     };
   }, [attempts.length]);
 
@@ -255,20 +287,27 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
   const nextModule = useMemo(
     () =>
-      UPWORD_CURRICULUM.find((m) => m.id === nextIncompleteTopicId) ||
-      UPWORD_CURRICULUM[0],
+      CURRICULUM_META.find((m) => m.id === nextIncompleteTopicId) ||
+      CURRICULUM_META[0],
     [nextIncompleteTopicId],
   );
 
   const featuredLesson = useMemo(() => {
-    const isToefl = profile.englishGoal.toLowerCase().includes("toefl");
+    const goal = profile.englishGoal.toLowerCase();
+    const targetSlug = goal.includes("toefl")
+      ? "toefl-prep"
+      : goal.includes("writing")
+        ? "reading-writing-workshop"
+        : goal.includes("speaking") || goal.includes("fluency")
+          ? "conversation-english"
+          : "ielts-prep";
     const targetTrack =
-      TRACKS.find((t) =>
-        isToefl ? t.slug === "toefl-prep" : t.slug === "ielts-prep",
-      ) || TRACKS[0];
-    const lesson = targetTrack.lessons[0];
+      TRACK_PREVIEWS.find((t) => t.slug === targetSlug) || TRACK_PREVIEWS[0];
+    const doneLessons = new Set(completedLessonIds);
+    const lesson =
+      targetTrack.lessons.find((l) => !doneLessons.has(l.id)) || targetTrack.lessons[0];
     return { track: targetTrack, lesson };
-  }, [profile.englishGoal]);
+  }, [profile.englishGoal, completedLessonIds]);
 
   const currentBooster = QUICK_BOOSTERS[boosterIdx % QUICK_BOOSTERS.length];
 
@@ -287,7 +326,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   const doneMissions = missions.filter((m) => m.done).length;
   const completedSegments = Math.min(
     7,
-    Math.round((completedTopicsCount / Math.max(1, UPWORD_CURRICULUM.length)) * 7),
+    Math.round((completedTopicsCount / Math.max(1, CURRICULUM_MODULE_COUNT)) * 7),
   );
 
   return (
@@ -374,17 +413,18 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             onClick={onOpenTargetSettings}
             aria-label="Atur target ujian"
             style={{
-              width: 34,
-              height: 34,
+              width: 44,
+              height: 44,
               borderRadius: "50%",
               background: "rgba(255,255,255,0.18)",
               border: "1px solid rgba(255,255,255,0.26)",
               color: "#ffffff",
               display: "grid",
               placeItems: "center",
+              flex: "none",
             }}
           >
-            <Settings2 className="i" style={{ width: 15, height: 15 }} />
+            <Settings2 className="i" style={{ width: 17, height: 17 }} />
           </button>
         </div>
 
@@ -409,7 +449,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           <div className="row" style={{ gap: 8, marginTop: 14, flexWrap: "wrap" }}>
             <span className="chip">Akurasi {stats.avgAccuracy}%</span>
             <span className="chip">
-              Modul {completedTopicsCount}/{UPWORD_CURRICULUM.length}
+              Modul {completedTopicsCount}/{CURRICULUM_MODULE_COUNT}
             </span>
             <span className="chip">{stats.weeklySessions} sesi pekan ini</span>
           </div>
@@ -447,6 +487,55 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         </div>
       </div>
 
+      {/* Resumable Paused Quiz Draft Card */}
+      {pendingDraft && onResumeDraft && (
+        <div
+          className="glass"
+          style={{
+            marginTop: 12,
+            padding: "14px 16px",
+            borderRadius: 24,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 10,
+          }}
+        >
+          <div style={{ minWidth: 0, flex: 1 }}>
+            <span className="eyebrow" style={{ display: "block", marginBottom: 2 }}>
+              Sesi Tertunda
+            </span>
+            <strong style={{ display: "block", fontSize: 14, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+              {pendingDraft.session.title}
+            </strong>
+            <span className="mut" style={{ fontSize: 12 }}>
+              Soal {pendingDraft.currentIndex + 1}/{pendingDraft.session.questions.length} ·{" "}
+              {pendingDraft.answers.filter(Boolean).length} terjawab
+            </span>
+          </div>
+          <div className="row" style={{ gap: 6, flex: "none" }}>
+            {onDiscardDraft && (
+              <button
+                type="button"
+                className="chip-pill"
+                style={{ minHeight: 40, padding: "0 12px", fontSize: 12 }}
+                onClick={onDiscardDraft}
+              >
+                Buang
+              </button>
+            )}
+            <button
+              type="button"
+              className="chip-pill on"
+              style={{ minHeight: 40, padding: "0 14px", fontSize: 12 }}
+              onClick={onResumeDraft}
+            >
+              Lanjutkan
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Interactive 1-Minute English Booster (Frosted Liquid Glass) */}
       <div
         className="glass"
@@ -476,20 +565,20 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               type="button"
               onClick={() => handlePlayBooster("US")}
               className={`chip-pill${speakingAccent === "US" ? " on" : ""}`}
-              style={{ minHeight: 32, padding: "0 10px", fontSize: 11.5, display: "inline-flex", alignItems: "center", gap: 4 }}
+              style={{ minHeight: 42, padding: "0 12px", fontSize: 12, display: "inline-flex", alignItems: "center", gap: 4 }}
               aria-label="Putar pelafalan Amerika"
             >
-              <Volume2 className="i" style={{ width: 13, height: 13 }} />
+              <Volume2 className="i" style={{ width: 14, height: 14 }} />
               US
             </button>
             <button
               type="button"
               onClick={() => handlePlayBooster("UK")}
               className={`chip-pill${speakingAccent === "UK" ? " on" : ""}`}
-              style={{ minHeight: 32, padding: "0 10px", fontSize: 11.5, display: "inline-flex", alignItems: "center", gap: 4 }}
+              style={{ minHeight: 42, padding: "0 12px", fontSize: 12, display: "inline-flex", alignItems: "center", gap: 4 }}
               aria-label="Putar pelafalan Inggris"
             >
-              <Volume2 className="i" style={{ width: 13, height: 13 }} />
+              <Volume2 className="i" style={{ width: 14, height: 14 }} />
               UK
             </button>
           </div>
@@ -536,14 +625,14 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           </div>
         )}
 
-        <div className="between" style={{ alignItems: "center", marginTop: 12 }}>
+        <div className="between" style={{ alignItems: "center", marginTop: 12, gap: 8 }}>
           <button
             type="button"
             onClick={() => setShowBoosterBreakdown((prev) => !prev)}
             className="chip-pill"
-            style={{ minHeight: 34, padding: "0 12px", fontSize: 12, display: "inline-flex", alignItems: "center", gap: 5 }}
+            style={{ minHeight: 42, padding: "0 13px", fontSize: 12, display: "inline-flex", alignItems: "center", gap: 5 }}
           >
-            <span>{showBoosterBreakdown ? "Sembunyikan Rumus" : "Lihat Arti & Rumus Cepat"}</span>
+            <span>{showBoosterBreakdown ? "Sembunyikan Rumus" : "Lihat Arti & Rumus"}</span>
             {showBoosterBreakdown ? (
               <ChevronUp className="i" style={{ width: 14, height: 14 }} />
             ) : (
@@ -558,7 +647,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               setShowBoosterBreakdown(false);
             }}
             className="chip-pill"
-            style={{ minHeight: 34, padding: "0 12px", fontSize: 12, display: "inline-flex", alignItems: "center", gap: 5 }}
+            style={{ minHeight: 42, padding: "0 13px", fontSize: 12, display: "inline-flex", alignItems: "center", gap: 5 }}
           >
             <RefreshCw className="i" style={{ width: 13, height: 13 }} />
             <span>Pola Lain</span>
@@ -584,11 +673,11 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           <span className="home-next-copy">
             <strong>{nextModule.title}</strong>
             <small>
-              {nextModule.stageName} · {nextModule.subtitle}
+              CEFR {nextModule.cefrBand} · {nextModule.subtitle}
             </small>
           </span>
           <span className="home-card-cta">
-            Lanjutkan Kurikulum ({completedTopicsCount}/{UPWORD_CURRICULUM.length}){" "}
+            Lanjutkan Kurikulum ({completedTopicsCount}/{CURRICULUM_MODULE_COUNT}){" "}
             <ArrowRight className="i" aria-hidden="true" />
           </span>
         </button>
@@ -608,7 +697,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           <span className="home-shortcut-copy">
             <strong>Rencana Adaptif</strong>
             <small className="mut">
-              {completedTopicsCount}/{UPWORD_CURRICULUM.length} modul ·{" "}
+              {completedTopicsCount}/{CURRICULUM_MODULE_COUNT} modul ·{" "}
               {mistakeCount > 0 ? `${mistakeCount} khilaf` : "Kurikulum harian"}
             </small>
           </span>

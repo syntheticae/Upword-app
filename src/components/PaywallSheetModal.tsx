@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { Capacitor } from "@capacitor/core";
 import { Check, ExternalLink, RotateCw, ShieldCheck, Sparkles, X } from "lucide-react";
+import { SheetPortal } from "./SheetPortal";
 import {
   getPlanPeriodSuffix,
   openAppleSubscriptionManagement,
@@ -46,10 +47,10 @@ const COMPARISON_ROWS: PlanComparisonRow[] = [
 
 function getPlanValueHint(planId: SubscriptionPlanOption["id"]): { badge: string; hint: string } {
   if (planId === "upword_pro_yearly") {
-    return { badge: "Paling Hemat · Hemat 57%", hint: "~Rp20.750/bulan · akses penuh 1 tahun" };
+    return { badge: "Paling Hemat · Hemat 57%", hint: "Ditagih tahunan · akses penuh 12 bulan" };
   }
   if (planId === "upword_pro_monthly") {
-    return { badge: "Populer Persiapan Ujian", hint: "Fleksibel bulanan · batal kapan saja" };
+    return { badge: "Populer Persiapan Ujian", hint: "Fleksibel bulanan · batal kapan saja di App Store" };
   }
   return { badge: "Sekali Bayar", hint: "Bayar sekali untuk akses penuh selamanya" };
 }
@@ -67,9 +68,20 @@ export const PaywallSheetModal: React.FC<PaywallSheetModalProps> = ({
   const [selectedPlan, setSelectedPlan] =
     useState<SubscriptionPlanOption["id"]>("upword_pro_yearly");
   const [livePrices, setLivePrices] = useState<Record<string, string>>({});
+  const [loadingPrices, setLoadingPrices] = useState(false);
   const [loading, setLoading] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const loadStorePrices = useCallback(async () => {
+    setLoadingPrices(true);
+    try {
+      const prices = await revenueCatService.getRupiahPrices();
+      setLivePrices(prices);
+    } finally {
+      setLoadingPrices(false);
+    }
+  }, []);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -85,14 +97,8 @@ export const PaywallSheetModal: React.FC<PaywallSheetModalProps> = ({
   useEffect(() => {
     if (!isOpen) return;
     setLivePrices({});
-    let mounted = true;
-    revenueCatService.getRupiahPrices().then((prices) => {
-      if (mounted) setLivePrices(prices);
-    });
-    return () => {
-      mounted = false;
-    };
-  }, [isOpen]);
+    void loadStorePrices();
+  }, [isOpen, loadStorePrices]);
 
   if (!isOpen) return null;
 
@@ -141,14 +147,17 @@ export const PaywallSheetModal: React.FC<PaywallSheetModalProps> = ({
     }
   };
 
+  const selectedStorePriceMissing = isNative && !livePrices[selectedPlan];
+
   return (
-    <div
-      className="subs-popup-backdrop"
-      onClick={() => !loading && onClose()}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="paywall-sheet-title"
-    >
+    <SheetPortal>
+      <div
+        className="subs-popup-backdrop"
+        onClick={() => !loading && onClose()}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="paywall-sheet-title"
+      >
       <div className="subs-popup-card" onClick={(e) => e.stopPropagation()}>
         <div className="between" style={{ alignItems: "flex-start", gap: 12, marginBottom: 14 }}>
           <div>
@@ -281,9 +290,21 @@ export const PaywallSheetModal: React.FC<PaywallSheetModalProps> = ({
           </div>
         )}
 
-        <button type="button" className="cta" style={{ marginTop: 0 }} disabled={loading} onClick={handlePurchase}>
-          {loading ? "Memproses StoreKit..." : "Aktifkan Upword Pro"}
-        </button>
+        {selectedStorePriceMissing ? (
+          <button
+            type="button"
+            className="cta"
+            style={{ marginTop: 0 }}
+            disabled={loadingPrices}
+            onClick={() => void loadStorePrices()}
+          >
+            {loadingPrices ? "Memuat Harga App Store..." : "Muat Ulang Harga App Store"}
+          </button>
+        ) : (
+          <button type="button" className="cta" style={{ marginTop: 0 }} disabled={loading} onClick={handlePurchase}>
+            {loading ? "Memproses StoreKit..." : "Aktifkan Upword Pro"}
+          </button>
+        )}
 
         {isGuest && onOpenAuth && (
           <button type="button" className="cta-soft" style={{ marginTop: 8 }} onClick={onOpenAuth}>
@@ -348,5 +369,6 @@ export const PaywallSheetModal: React.FC<PaywallSheetModalProps> = ({
         </p>
       </div>
     </div>
+    </SheetPortal>
   );
 };

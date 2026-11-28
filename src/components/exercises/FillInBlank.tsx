@@ -1,7 +1,5 @@
-'use client';
-
 import React, { useState, useEffect } from 'react';
-import { CheckCircle2, XCircle, HelpCircle, RefreshCw, Volume2, Check } from 'lucide-react';
+import { XCircle, HelpCircle, RefreshCw, Volume2, Check } from 'lucide-react';
 import { FillBlankExercise } from '@/types/exercise';
 import { playNativeAudio } from '@/services/speech';
 import { clsx } from 'clsx';
@@ -12,9 +10,7 @@ interface Props {
 }
 
 export function FillInBlank({ exercise, onAnswerChecked }: Props) {
-  const [userInputs, setUserInputs] = useState<string[]>(
-    exercise.targets.map(() => '')
-  );
+  const [userInputs, setUserInputs] = useState<string[]>(exercise.targets.map(() => ''));
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [showHint, setShowHint] = useState(false);
 
@@ -22,17 +18,16 @@ export function FillInBlank({ exercise, onAnswerChecked }: Props) {
     setUserInputs(exercise.targets.map(() => ''));
     setIsSubmitted(false);
     setShowHint(false);
-  }, [exercise.id]);
+  }, [exercise.id, exercise.targets]);
 
-  const normalize = (s: string) => {
-    return (s || '')
+  const normalize = (s: string) =>
+    (s || '')
       .trim()
       .toLowerCase()
       .replace(/[\u2018\u2019]/g, "'")
       .replace(/[\u201C\u201D]/g, '"')
       .replace(/[.,!?;:]+$/g, '')
       .replace(/\s+/g, ' ');
-  };
 
   const handleInputChange = (index: number, val: string) => {
     const next = [...userInputs];
@@ -70,23 +65,41 @@ export function FillInBlank({ exercise, onAnswerChecked }: Props) {
     setShowHint(false);
   };
 
-  // Render sentence with input targets replacing [___]
   const sentenceParts = exercise.sentence.split(/\[___\]/);
+
+  const handlePlaySentence = () => {
+    if (isSubmitted) {
+      // Speak the complete natural sentence once checked
+      let idx = 0;
+      const completed = exercise.sentence.replace(/\[___\]/g, () => {
+        const ans = exercise.targets[idx]?.correctAnswers[0] || '';
+        idx += 1;
+        return ans;
+      });
+      playNativeAudio(completed);
+    } else {
+      playNativeAudio(exercise.sentence.replace(/\[___\]/g, ' blank '));
+    }
+  };
+
+  const availableHints = exercise.targets
+    .map((t, i) => ({ index: i + 1, hint: t.hint }))
+    .filter((item): item is { index: number; hint: string } => Boolean(item.hint));
 
   return (
     <form onSubmit={handleCheck} className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-2">
         <span className="font-mono text-xs text-[var(--text-tertiary)] uppercase tracking-wider font-bold">
           Isian Rumpang (Cloze) · {exercise.points} Pts
         </span>
         <button
           type="button"
-          onClick={() => playNativeAudio(exercise.sentence.replace(/\[___\]/g, '... '))}
-          className="flex items-center gap-1.5 text-xs text-[var(--text-primary)] hover:text-[var(--text-primary)] transition-colors font-mono font-bold tactile-btn cursor-pointer"
+          onClick={handlePlaySentence}
+          className="flex items-center gap-1.5 px-3 py-1.5 min-h-[40px] rounded-xl apple-sub-box text-xs text-[var(--text-primary)] font-mono font-bold cursor-pointer"
         >
           <Volume2 className="w-3.5 h-3.5" />
-          <span>Audio Kalimat</span>
+          <span>{isSubmitted ? 'Dengar Kalimat Lengkap' : 'Audio Kalimat'}</span>
         </button>
       </div>
 
@@ -95,7 +108,7 @@ export function FillInBlank({ exercise, onAnswerChecked }: Props) {
       </p>
 
       {/* Sentence Box */}
-      <div className="p-6 rounded-3xl bg-white dark:bg-[#1C1C1C] border border-[var(--line)] shadow-xs leading-loose text-base sm:text-lg text-[var(--text-primary)] font-serif">
+      <div className="p-5 sm:p-6 rounded-3xl apple-sub-box border border-[var(--line)] leading-loose text-base sm:text-lg text-[var(--text-primary)] font-serif">
         {sentenceParts.map((part, index) => (
           <React.Fragment key={index}>
             <span>{part}</span>
@@ -103,17 +116,20 @@ export function FillInBlank({ exercise, onAnswerChecked }: Props) {
               <span className="inline-block mx-1.5 my-1 align-baseline">
                 <input
                   type="text"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
                   aria-label={`Isian kata ke-${index + 1}`}
                   value={userInputs[index] || ''}
                   onChange={(e) => handleInputChange(index, e.target.value)}
-                  placeholder="ketik di sini..."
+                  placeholder="ketik..."
                   className={clsx(
-                    'px-3 py-1.5 text-base rounded-xl border font-sans font-medium outline-none focus:ring-2 focus:ring-[#b81d18] transition-all text-center min-w-[140px]',
+                    'px-3 py-1.5 text-base rounded-xl border font-sans font-medium outline-none transition-all text-center min-w-[136px]',
                     isSubmitted
                       ? isTargetCorrect(index)
-                        ? 'bg-[var(--ctrl)] border-2 border-[var(--accent)]/50 text-[var(--text-primary)] dark:text-[#FFFFFF] font-bold shadow-xs'
-                        : 'bg-rose-500/10 dark:bg-rose-500/20 border-2 border-rose-400 text-rose-700 dark:text-rose-400 font-semibold'
-                      : 'bg-[#F8FAFC] dark:bg-[#000000] border-[var(--line)] text-[var(--text-primary)] focus:border-[var(--accent)]'
+                        ? 'bg-emerald-500/15 border-2 border-emerald-600 text-[var(--text-primary)] font-bold'
+                        : 'bg-rose-500/15 border-2 border-rose-500 text-rose-700 dark:text-rose-300 font-semibold'
+                      : 'apple-card border-[var(--line)] text-[var(--text-primary)] focus:border-[var(--accent)]',
                   )}
                 />
               </span>
@@ -122,11 +138,11 @@ export function FillInBlank({ exercise, onAnswerChecked }: Props) {
         ))}
       </div>
 
-      {/* Word Bank if available */}
+      {/* Word Bank */}
       {exercise.wordBank && exercise.wordBank.length > 0 && (
-        <div className="space-y-2 p-4 rounded-2xl apple-sub-box shadow-2xs">
+        <div className="space-y-2 p-4 rounded-2xl apple-sub-box">
           <span className="font-mono text-[11px] text-[var(--text-tertiary)] uppercase tracking-wider block font-bold">
-            Bank Kata (Klik untuk memasukkan):
+            Bank Kata (Ketuk untuk memasukkan):
           </span>
           <div className="flex flex-wrap gap-2">
             {exercise.wordBank.map((word) => (
@@ -134,7 +150,7 @@ export function FillInBlank({ exercise, onAnswerChecked }: Props) {
                 key={word}
                 type="button"
                 onClick={() => handleWordBankClick(word)}
-                className="px-3.5 py-1.5 rounded-xl text-xs font-mono font-semibold bg-white dark:bg-[#000000] hover:bg-[var(--accent)] hover:text-white border border-[var(--line)] text-[var(--text-primary)] transition-all tactile-btn shadow-2xs cursor-pointer"
+                className="px-3.5 py-2 min-h-[40px] rounded-xl text-xs font-mono font-semibold apple-card hover:bg-[var(--accent)] hover:text-[var(--accent-ink)] border border-[var(--line)] text-[var(--text-primary)] transition-all cursor-pointer"
               >
                 {word}
               </button>
@@ -144,37 +160,48 @@ export function FillInBlank({ exercise, onAnswerChecked }: Props) {
       )}
 
       {/* Hints & Action Buttons */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-        <button
-          type="button"
-          onClick={() => setShowHint(!showHint)}
-          className="flex items-center gap-1.5 text-xs text-[var(--text-tertiary)] hover:text-[var(--text-primary)] dark:hover:text-[#FFFFFF] transition-colors font-mono font-semibold tactile-btn cursor-pointer"
-        >
-          <HelpCircle className="w-3.5 h-3.5 text-[var(--text-primary)]" />
-          <span>{showHint ? 'Sembunyikan Petunjuk' : 'Lihat Petunjuk'}</span>
-        </button>
+      <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+        {availableHints.length > 0 && (
+          <button
+            type="button"
+            onClick={() => setShowHint(!showHint)}
+            className="flex items-center gap-1.5 min-h-[44px] px-2 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-mono font-semibold cursor-pointer"
+          >
+            <HelpCircle className="w-4 h-4 text-[var(--text-primary)]" />
+            <span>{showHint ? 'Sembunyikan Petunjuk' : 'Lihat Petunjuk'}</span>
+          </button>
+        )}
 
         <div className="flex items-center gap-2 ml-auto">
           <button
             type="button"
             onClick={handleReset}
-            className="p-2.5 rounded-2xl border border-[var(--line)] apple-sub-box hover:bg-[var(--ctrl)] text-[var(--text-tertiary)] hover:text-[var(--text-primary)] dark:hover:text-[#FFFFFF] transition-colors tactile-btn min-h-[44px] cursor-pointer"
-            title="Reset Isian"
+            aria-label="Reset isian"
+            className="p-2.5 min-h-[44px] min-w-[44px] rounded-2xl border border-[var(--line)] apple-sub-box text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center justify-center cursor-pointer"
           >
             <RefreshCw className="w-4 h-4" />
           </button>
           <button
             type="submit"
-            className="px-6 py-2.5 rounded-2xl bg-[var(--accent)] text-[var(--accent-ink)] hover:opacity-90 font-bold text-xs font-mono transition-all shadow-xs tactile-btn min-h-[44px] cursor-pointer"
+            className="px-6 py-2.5 min-h-[44px] rounded-2xl bg-[var(--accent)] text-[var(--accent-ink)] hover:opacity-90 font-bold text-xs font-mono transition-all shadow-xs cursor-pointer"
           >
             Periksa Jawaban
           </button>
         </div>
       </div>
 
-      {showHint && exercise.targets[0]?.hint && (
-        <div className="p-4 rounded-2xl apple-sub-box text-[var(--text-primary)] text-xs shadow-2xs">
-          <strong className="text-[var(--text-primary)]">Petunjuk:</strong> {exercise.targets[0].hint}
+      {/* Show hints for ALL blanks */}
+      {showHint && availableHints.length > 0 && (
+        <div className="p-4 rounded-2xl apple-sub-box text-[var(--text-primary)] text-xs space-y-1.5">
+          <strong className="block font-mono uppercase text-[11px] text-[var(--text-tertiary)]">
+            Petunjuk Isian:
+          </strong>
+          {availableHints.map((h) => (
+            <p key={h.index} className="leading-relaxed">
+              {availableHints.length > 1 && <strong>Isian #{h.index}: </strong>}
+              {h.hint}
+            </p>
+          ))}
         </div>
       )}
 
@@ -184,23 +211,23 @@ export function FillInBlank({ exercise, onAnswerChecked }: Props) {
           role="status"
           aria-live="polite"
           className={clsx(
-            'p-5 rounded-2xl border transition-all space-y-2 animate-in fade-in duration-200 shadow-2xs',
+            'p-5 rounded-2xl border transition-all space-y-2',
             allCorrect
-              ? 'bg-[var(--ctrl)] border-[var(--accent)]/35 dark:border-white/25 text-[var(--text-primary)]'
-              : 'bg-rose-500/10 dark:bg-rose-500/20 border-rose-300 dark:border-rose-800 text-[var(--text-primary)]'
+              ? 'bg-emerald-500/10 border-emerald-500/40 text-[var(--text-primary)]'
+              : 'bg-rose-500/10 border-rose-500/35 text-[var(--text-primary)]',
           )}
         >
           <div className="flex items-center gap-2 font-bold text-sm">
             {allCorrect ? (
               <>
-                <Check className="w-5 h-5 text-[var(--text-primary)]" />
-                <span className="text-[var(--text-primary)]">Luar biasa! Seluruh kata yang diisikan tepat. (+{exercise.points} Pts)</span>
+                <Check className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                <span>Luar biasa! Seluruh kata yang diisikan tepat. (+{exercise.points} Pts)</span>
               </>
             ) : (
               <>
-                <XCircle className="w-5 h-5 text-rose-600 dark:text-rose-400" />
-                <span className="text-rose-700 dark:text-rose-400">
-                  Kunci jawaban baku:{' '}
+                <XCircle className="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0" />
+                <span className="text-rose-700 dark:text-rose-300">
+                  Kunci baku:{' '}
                   <span className="font-mono font-bold underline">
                     {exercise.targets.map((t) => t.correctAnswers[0]).join(', ')}
                   </span>

@@ -11,6 +11,7 @@ const FORBIDDEN_PATTERNS = [
   "sb_sec" + "ret_",
   "sbp_" + "fc80",
   "AuthKey" + "_",
+  "-----BEGIN " + "PRIVATE KEY-----",
   "CvStu" + "dio",
   "Krae" + "pelin",
   "mer" + "aki",
@@ -36,15 +37,22 @@ describe("Upword-app repository hygiene & secret scan", () => {
   it("contains zero legacy cross-brand strings or embedded credentials", () => {
     const files = [
       ...walkFiles(path.join(APP_ROOT, "src"), new Set([".ts", ".tsx", ".css", ".json"])),
+      ...walkFiles(path.join(APP_ROOT, "scripts"), new Set([".mjs", ".js", ".ts", ".py"])),
+      ...walkFiles(path.join(APP_ROOT, ".github"), new Set([".yml", ".yaml", ".json"])),
       path.join(APP_ROOT, "index.html"),
       path.join(APP_ROOT, "capacitor.config.ts"),
     ];
 
+    const ALLOWED_EMAIL = "dewan" + "taraproject.id@gmail.com";
+    const ALLOWED_CI_KEY_TEMPLATE = ("authkey" + "_${appstore_api_key_id}.p8").toLowerCase();
     const violations: string[] = [];
     for (const file of files) {
       if (!fs.existsSync(file)) continue;
       const content = fs.readFileSync(file, "utf8");
-      const lower = content.toLowerCase();
+      const lower = content
+        .toLowerCase()
+        .replaceAll(ALLOWED_EMAIL, "")
+        .replaceAll(ALLOWED_CI_KEY_TEMPLATE, "");
       for (const token of FORBIDDEN_PATTERNS) {
         if (lower.includes(token.toLowerCase())) {
           violations.push(`${path.relative(APP_ROOT, file)} -> ${token}`);

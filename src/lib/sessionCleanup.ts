@@ -1,26 +1,13 @@
 import { revenueCatService } from "./revenueCatService";
 import { clearAgendaReminders, syncSrsReviewNotification } from "./notifications";
 import { setStudyVaultOwner } from "./studyVaultSyncService";
+import { publishWidgetSnapshot } from "./widgetBridge";
+import { resetMistakeBankMigrationFlag } from "./mistakeBankService";
+import { progressRepository } from "../services/storage";
+import { useAppStore } from "../stores/useAppStore";
+import { UPWORD_STORAGE_KEYS } from "./storageKeys";
 
-export const UPWORD_STORAGE_KEYS = {
-  theme: "upword_theme",
-  quizFontSize: "upword_quiz_font_size",
-  reviewPrompt: "upword_review_prompt_v1",
-  guestMode: "upword_guest_mode",
-  onboarded: "upword_onboarded_v1",
-  examPlan: "upword_exam_plan",
-  guestProfile: "upword_guest_profile",
-  guestAttempts: "upword_guest_attempts",
-  progress: "upword_english_user_progress_v2",
-  srsDeck: "upword_srs_deck",
-  masteredVocab: "upword_mastered_vocab",
-  diagnosticAnswers: "upword_diagnostic_answers",
-  diagnosticSubmitted: "upword_diagnostic_submitted",
-  mistakeVault: "upword_mistake_vault",
-  writingAutosave: "upword_writing_autosave",
-  quizPreferences: "upword_quiz_preferences_v1",
-  linkedWebSessions: "upword_linked_web_sessions_v1",
-} as const;
+export { UPWORD_STORAGE_KEYS };
 
 export function onboardedKeyForUser(userId?: string | null): string {
   const clean = userId && userId !== "guest" ? userId : "guest";
@@ -34,7 +21,7 @@ export function clearAllLocalUserSessionData(options?: {
 }): void {
   if (typeof window === "undefined" || !window.localStorage) return;
 
-  const preservedKeys = new Set<string>();
+  const preservedKeys = new Set<string>([UPWORD_STORAGE_KEYS.reviewPrompt]);
   if (options?.preserveTheme !== false) {
     preservedKeys.add(UPWORD_STORAGE_KEYS.theme);
     preservedKeys.add(UPWORD_STORAGE_KEYS.quizFontSize);
@@ -68,6 +55,10 @@ export function clearAllLocalUserSessionData(options?: {
   } catch {
     // ignore
   }
+
+  progressRepository.clearCache();
+  resetMistakeBankMigrationFlag();
+  useAppStore.getState().resetStore();
 }
 
 export async function performSessionTeardown(options?: {
@@ -79,5 +70,6 @@ export async function performSessionTeardown(options?: {
     revenueCatService.logOut(),
     syncSrsReviewNotification(0, false, ""),
     clearAgendaReminders(),
+    publishWidgetSnapshot(null),
   ]);
 }

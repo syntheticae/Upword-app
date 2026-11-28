@@ -92,8 +92,8 @@ jobs:
           VITE_REVENUECAT_APPLE_KEY: ${{ secrets.VITE_REVENUECAT_APPLE_KEY }}
           VITE_GOOGLE_IOS_CLIENT_ID: ${{ secrets.VITE_GOOGLE_IOS_CLIENT_ID || '' }}
           VITE_GOOGLE_SERVER_CLIENT_ID: ${{ secrets.VITE_GOOGLE_SERVER_CLIENT_ID || '' }}
-          VITE_PRIVACY_POLICY_URL: ${{ vars.VITE_PRIVACY_POLICY_URL || 'https://upword-web.pages.dev/privacy' }}
-          VITE_TERMS_URL: ${{ vars.VITE_TERMS_URL || 'https://upword-web.pages.dev/terms' }}
+          VITE_PRIVACY_POLICY_URL: ${{ vars.VITE_PRIVACY_POLICY_URL || 'https://upword-web.upword-web.workers.dev/privacy' }}
+          VITE_TERMS_URL: ${{ vars.VITE_TERMS_URL || 'https://upword-web.upword-web.workers.dev/terms' }}
         run: npm run build
 
       - name: Verify App Icon HIG Compliance (1024x1024 Non-Alpha RGB)

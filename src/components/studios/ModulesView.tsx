@@ -19,20 +19,33 @@ import {
 } from "lucide-react";
 import { UPWORD_CURRICULUM, LearningTopic } from "@/data/upword-curriculum";
 import { progressRepository } from "@/services/storage";
-import { playTextToSpeech } from "@/services/speech";
+import {
+  getPreferredDialect,
+  playTextToSpeech,
+  setPreferredDialect,
+  stopTextToSpeech,
+} from "@/services/speech";
+import { completeDailyMissionByAction } from "@/lib/dailyMissions";
+import { SheetPortal } from "@/components/SheetPortal";
 import { useAppStore } from "@/stores/useAppStore";
+import type { AttemptRecord } from "@/types";
 import { clsx } from "clsx";
 
 interface ModulesViewProps {
   initialTopicId?: string;
   onTopicChange?: (topicId: string) => void;
+  onRecordAttempt?: (attempt: Omit<AttemptRecord, "id" | "created_at">) => void;
 }
 
 type ModuleViewTab = "quick" | "logic" | "practice";
 
 const STAGE_PALETTE = ["c-crimson", "c-dune", "c-mauve", "c-rose", "c-graphite"] as const;
 
-export function ModulesView({ initialTopicId, onTopicChange }: ModulesViewProps) {
+export function ModulesView({
+  initialTopicId,
+  onTopicChange,
+  onRecordAttempt,
+}: ModulesViewProps) {
   const [selectedTopicId, setSelectedTopicId] = useState<string>(
     initialTopicId || "modul-00a-alphabet-phonetics",
   );
@@ -40,13 +53,20 @@ export function ModulesView({ initialTopicId, onTopicChange }: ModulesViewProps)
   const [isModuleSelectorOpen, setIsModuleSelectorOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<ModuleViewTab>("quick");
   const [showTranslations, setShowTranslations] = useState(true);
-  const [dialect, setDialect] = useState<"en-US" | "en-GB">("en-US");
+  const [dialect, setDialect] = useState<"en-US" | "en-GB">(() => getPreferredDialect());
   const [userAnswers, setUserAnswers] = useState<Record<string, string>>({});
   const [submittedQuiz, setSubmittedQuiz] = useState<Record<string, boolean>>({});
   const [revealedFixes, setRevealedFixes] = useState<Record<string, boolean>>({});
+  const [spottedTokens, setSpottedTokens] = useState<Record<string, string>>({});
   const [quizFinished, setQuizFinished] = useState(false);
 
   const setLastViewedTopicId = useAppStore((s) => s.setLastViewedTopicId);
+
+  useEffect(() => {
+    return () => {
+      stopTextToSpeech();
+    };
+  }, []);
 
   useEffect(() => {
     progressRepository.getProgress().then((p) => {
@@ -98,6 +118,7 @@ export function ModulesView({ initialTopicId, onTopicChange }: ModulesViewProps)
     } else {
       const updated = await progressRepository.markTopicComplete(currentTopic.id);
       setCompletedTopicIds(updated.completedTopics ?? []);
+      completeDailyMissionByAction("modules");
     }
   };
 
@@ -112,18 +133,35 @@ export function ModulesView({ initialTopicId, onTopicChange }: ModulesViewProps)
     const allAnswered = allQuestions.every((q) => newSubmitted[q.id]);
     if (allAnswered && allQuestions.length > 0) {
       setQuizFinished(true);
+      const correctCount = allQuestions.filter((q) => newAnswers[q.id] === q.correctAnswer).length;
+      const pct = Math.round((correctCount / allQuestions.length) * 100);
       const wrongItems = allQuestions
         .filter((q) => newAnswers[q.id] !== q.correctAnswer)
         .map((q) => ({
           sourceType: "module-quiz" as const,
           question: q.question,
+          options: q.options,
           correctAnswer: q.correctAnswer,
           userAnswer: newAnswers[q.id],
+          explanation: q.explanation,
           topicTitle: currentTopic.title,
         }));
       if (wrongItems.length > 0) {
         await progressRepository.addToVault(wrongItems);
       }
+      if (pct >= 80 && !isCurrentCompleted) {
+        const updated = await progressRepository.markTopicComplete(currentTopic.id);
+        setCompletedTopicIds(updated.completedTopics ?? []);
+        completeDailyMissionByAction("modules");
+      }
+      onRecordAttempt?.({
+        attempt_type: "exercise",
+        subject_category: `Modul ${currentTopic.moduleNumber}: ${currentTopic.title}`,
+        score: pct,
+        total_questions: allQuestions.length,
+        correct_answers: correctCount,
+        time_taken_seconds: Math.max(45, allQuestions.length * 20),
+      });
     }
   };
 
@@ -184,7 +222,10 @@ export function ModulesView({ initialTopicId, onTopicChange }: ModulesViewProps)
               <button
                 key={acc}
                 type="button"
-                onClick={() => setDialect(acc)}
+                onClick={() => {
+                  setDialect(acc);
+                  setPreferredDialect(acc);
+                }}
                 className={clsx(
                   "apple-segmented-btn",
                   dialect === acc && "apple-segmented-btn-active",
@@ -545,9 +586,14 @@ export function ModulesView({ initialTopicId, onTopicChange }: ModulesViewProps)
                     <button
                       type="button"
                       onClick={() => speak(rung.text)}
-                      className="self-start px-3 py-1 rounded-full bg-white/20 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                      className={clsx(
+                        "self-start px-3.5 min-h-[40px] rounded-full text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer",
+                        rung.cardClass === "apple-sub-box"
+                          ? "apple-card text-[var(--text-primary)]"
+                          : "bg-white/20 text-white",
+                      )}
                     >
-                      <Volume2 className="w-3 h-3" /> Dengarkan
+                      <Volume2 className="w-3.5 h-3.5" /> Dengarkan
                     </button>
                   </div>
                 ))}
@@ -787,43 +833,67 @@ export function ModulesView({ initialTopicId, onTopicChange }: ModulesViewProps)
                 <div className="space-y-3">
                   {currentTopic.errorCorrectionTasks.map((task, idx) => {
                     const revealed = Boolean(revealedFixes[task.id]);
+                    const pickedToken = spottedTokens[task.id];
+                    const words = task.flawedSentence.split(/\s+/);
                     return (
                       <div key={task.id} className="p-4 rounded-2xl apple-sub-box space-y-3">
                         <div className="flex items-start justify-between gap-2">
                           <div>
                             <span className="text-[11px] font-bold text-[var(--text-tertiary)]">
-                              Kasus #{idx + 1} · Fokus: {task.flawLocation}
+                              Kasus #{idx + 1} · Ketuk kata yang terasa salah ({task.flawLocation})
                             </span>
-                            <p className="text-sm font-semibold text-rose-600 dark:text-rose-400 mt-1">
-                              &ldquo;{task.flawedSentence}&rdquo;
-                            </p>
+                            <div className="flex flex-wrap gap-1.5 mt-2">
+                              {words.map((word, wIdx) => {
+                                const tokKey = `${wIdx}:${word}`;
+                                const isPicked = pickedToken === tokKey;
+                                return (
+                                  <button
+                                    key={tokKey}
+                                    type="button"
+                                    onClick={() => {
+                                      setSpottedTokens((prev) => ({ ...prev, [task.id]: tokKey }));
+                                      setRevealedFixes((prev) => ({ ...prev, [task.id]: true }));
+                                    }}
+                                    className={clsx(
+                                      "px-2.5 min-h-[38px] rounded-xl text-sm font-semibold transition-all border cursor-pointer",
+                                      isPicked
+                                        ? "bg-rose-500/20 border-rose-500 text-rose-700 dark:text-rose-300"
+                                        : "apple-card border-[var(--line)] text-[var(--text-primary)]",
+                                    )}
+                                  >
+                                    {word}
+                                  </button>
+                                );
+                              })}
+                            </div>
                           </div>
                           <button
                             type="button"
                             onClick={() =>
                               setRevealedFixes((prev) => ({ ...prev, [task.id]: !prev[task.id] }))
                             }
-                            className="px-3.5 py-1.5 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold shrink-0 cursor-pointer"
+                            className="px-4 min-h-[42px] rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold shrink-0 cursor-pointer"
                           >
-                            {revealed ? "Tutup" : "Lihat Perbaikan"}
+                            {revealed ? "Tutup" : "Periksa"}
                           </button>
                         </div>
 
                         {revealed && (
-                          <div className="p-3.5 rounded-2xl apple-card space-y-1.5 text-xs">
+                          <div className="p-3.5 rounded-2xl apple-card space-y-2 text-xs">
                             <div className="flex items-center justify-between gap-2">
-                              <strong className="text-emerald-700 dark:text-emerald-400">
+                              <strong className="text-emerald-700 dark:text-emerald-400 text-sm">
                                 ✓ {task.correctedSentence}
                               </strong>
                               <button
                                 type="button"
                                 onClick={() => speak(task.correctedSentence)}
-                                className="px-2.5 py-0.5 rounded-full apple-sub-box text-[10.5px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                                className="px-3 min-h-[40px] rounded-full apple-sub-box text-xs font-bold inline-flex items-center gap-1 cursor-pointer shrink-0"
+                                aria-label="Dengarkan kalimat perbaikan"
                               >
-                                <Volume2 className="w-3 h-3" /> Dengar
+                                <Volume2 className="w-3.5 h-3.5" /> Dengar
                               </button>
                             </div>
-                            <p className="text-[var(--text-secondary)] leading-relaxed">
+                            <p className="text-[var(--text-secondary)] leading-relaxed m-0">
                               {task.linguisticExplanation}
                             </p>
                           </div>
@@ -864,80 +934,84 @@ export function ModulesView({ initialTopicId, onTopicChange }: ModulesViewProps)
         )}
       </div>
 
-      {/* Module Selector Modal */}
+      {/* Module Selector Sheet (SheetPortal) */}
       {isModuleSelectorOpen && (
-        <div
-          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex items-center justify-center p-4"
-          onClick={() => setIsModuleSelectorOpen(false)}
-        >
+        <SheetPortal>
           <div
+            className="shade"
+            onClick={() => setIsModuleSelectorOpen(false)}
             role="dialog"
             aria-modal="true"
             aria-label="Katalog 40 Modul Pembelajaran"
-            className="w-full max-w-3xl max-h-[85vh] rounded-[28px] apple-card shadow-2xl flex flex-col overflow-hidden"
-            onClick={(e) => e.stopPropagation()}
           >
-            <div className="p-4 sm:p-5 border-b border-[var(--line)] flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <BookOpen className="w-4 h-4 text-[var(--text-primary)]" aria-hidden="true" />
-                <h3 className="font-serif text-lg font-bold text-[var(--text-primary)]">
-                  Katalog 40 Modul Pembelajaran
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsModuleSelectorOpen(false)}
-                aria-label="Tutup katalog modul"
-                className="w-10 h-10 rounded-full apple-sub-box text-[var(--text-primary)] cursor-pointer flex items-center justify-center"
-              >
-                <X className="w-4 h-4" aria-hidden="true" />
-              </button>
-            </div>
-
-            <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6 no-scrollbar">
-              {stageGroups.map(({ stageName, topics }, sIdx) => (
-                <div key={stageName} className="space-y-2">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-tertiary)] block">
-                    Tahap {sIdx}: {stageName}
-                  </span>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {topics.map((t) => {
-                      const isSelected = t.id === selectedTopicId;
-                      const isCompleted = completedTopicIds.includes(t.id);
-
-                      return (
-                        <button
-                          key={t.id}
-                          type="button"
-                          onClick={() => {
-                            handleSelectTopic(t.id);
-                            setIsModuleSelectorOpen(false);
-                          }}
-                          className={clsx(
-                            "px-3.5 py-3 rounded-2xl border text-left text-xs transition-all flex items-center justify-between gap-2 cursor-pointer",
-                            isSelected
-                              ? "bg-[var(--accent)] text-[var(--accent-ink)] font-bold border-transparent"
-                              : "apple-sub-box text-[var(--text-primary)]",
-                          )}
-                        >
-                          <div className="truncate">
-                            <span className="opacity-70 mr-1.5">
-                              [{String(t.moduleNumber).padStart(2, "0")}]
-                            </span>
-                            <span>{t.title}</span>
-                          </div>
-                          {isCompleted && (
-                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
+            <div
+              className="sheet flex flex-col overflow-hidden"
+              style={{ maxWidth: 680 }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="sheet-handle" aria-hidden="true" />
+              <div className="pb-4 border-b border-[var(--line)] flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <BookOpen className="w-4 h-4 text-[var(--text-primary)]" aria-hidden="true" />
+                  <h3 className="font-serif text-lg font-bold text-[var(--text-primary)] m-0">
+                    Katalog 40 Modul Pembelajaran
+                  </h3>
                 </div>
-              ))}
+                <button
+                  type="button"
+                  onClick={() => setIsModuleSelectorOpen(false)}
+                  aria-label="Tutup katalog modul"
+                  className="sf round"
+                >
+                  <X className="w-4 h-4" aria-hidden="true" />
+                </button>
+              </div>
+
+              <div className="flex-1 overflow-y-auto pt-4 space-y-5 no-scrollbar max-h-[62vh]">
+                {stageGroups.map(({ stageName, topics }, sIdx) => (
+                  <div key={stageName} className="space-y-2">
+                    <span className="eyebrow block">
+                      Tahap {sIdx}: {stageName}
+                    </span>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      {topics.map((t) => {
+                        const isSelected = t.id === selectedTopicId;
+                        const isCompleted = completedTopicIds.includes(t.id);
+
+                        return (
+                          <button
+                            key={t.id}
+                            type="button"
+                            onClick={() => {
+                              handleSelectTopic(t.id);
+                              setIsModuleSelectorOpen(false);
+                            }}
+                            className={clsx(
+                              "px-3.5 min-h-[46px] py-2.5 rounded-2xl border text-left text-xs transition-all flex items-center justify-between gap-2 cursor-pointer",
+                              isSelected
+                                ? "bg-[var(--accent)] text-[var(--accent-ink)] font-bold border-transparent"
+                                : "apple-sub-box text-[var(--text-primary)]",
+                            )}
+                          >
+                            <div className="truncate">
+                              <span className="opacity-70 mr-1.5">
+                                [{String(t.moduleNumber).padStart(2, "0")}]
+                              </span>
+                              <span>{t.title}</span>
+                            </div>
+                            {isCompleted && (
+                              <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
-        </div>
+        </SheetPortal>
       )}
     </div>
   );

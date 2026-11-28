@@ -180,7 +180,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   };
 
   return (
-    <section className="screen" aria-label="Profil Upword">
+    <section className="screen screen-full" id="profile" aria-label="Profil Upword">
       {/* Header */}
       <div className="between page-actions" style={{ marginBottom: 14 }}>
         <button
@@ -194,25 +194,21 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
         <h1 className="page-title" style={{ fontSize: 26 }}>
           Profil
         </h1>
-        {!isGuest ? (
-          <button
-            type="button"
-            className="glass round"
-            onClick={() => {
-              setNameInput(profile.name || "");
-              setGoalInput(profile.englishGoal || "IELTS Academic");
-              setCefrInput(profile.cefrLevel || "B1");
-              setBandInput(profile.targetBand || "Band 7.5");
-              setDialectInput(profile.preferredDialect || "en-US");
-              setEditing((prev) => !prev);
-            }}
-            aria-label="Ubah profil"
-          >
-            <Edit3 className="i" />
-          </button>
-        ) : (
-          <div style={{ width: 42 }} />
-        )}
+        <button
+          type="button"
+          className="glass round"
+          onClick={() => {
+            setNameInput(profile.name || "");
+            setGoalInput(profile.englishGoal || "IELTS Academic");
+            setCefrInput(profile.cefrLevel || "B1");
+            setBandInput(profile.targetBand || "Band 7.5");
+            setDialectInput(profile.preferredDialect || "en-US");
+            setEditing((prev) => !prev);
+          }}
+          aria-label="Ubah profil dan preferensi"
+        >
+          <Edit3 className="i" />
+        </button>
       </div>
 
       {feedback && (
@@ -608,7 +604,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                 key={mode}
                 type="button"
                 className={`chip-pill${theme === mode ? " on" : ""}`}
-                style={{ minHeight: 34, padding: "0 12px" }}
+                style={{ minHeight: 42, padding: "0 14px" }}
                 onClick={() => onSetTheme(mode)}
               >
                 {mode === "light" ? "Terang" : "Gelap"}
@@ -632,7 +628,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                   key={sz.id}
                   type="button"
                   className={`chip-pill${quizFontSize === sz.id ? " on" : ""}`}
-                  style={{ minHeight: 32, padding: "0 12px" }}
+                  style={{ minHeight: 42, minWidth: 42, padding: "0 12px" }}
                   onClick={() => onSetQuizFontSize(sz.id)}
                 >
                   {sz.label}
@@ -814,6 +810,13 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           try {
             await onDeleteAccount();
             setDeleteOpen(false);
+          } catch (err) {
+            setDeleteOpen(false);
+            setFeedback(
+              err instanceof Error && err.message
+                ? `Gagal menghapus akun: ${err.message}`
+                : "Gagal menghapus akun. Periksa koneksi internet Anda lalu coba lagi.",
+            );
           } finally {
             setActionBusy(false);
           }

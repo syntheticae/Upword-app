@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { Suspense, useEffect, useMemo, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -10,14 +10,23 @@ import {
   Sparkles,
   Stethoscope,
 } from "lucide-react";
-import { ModulesView } from "../components/studios/ModulesView";
-import { TracksView } from "../components/studios/TracksView";
-import { LessonView } from "../components/studios/LessonView";
-import { PracticeView } from "../components/studios/PracticeView";
-import { UPWORD_CURRICULUM } from "../data/upword-curriculum";
-import { TRACKS } from "../data/tracks";
+import { CURRICULUM_MODULE_COUNT, TRACK_COUNT } from "../data/curriculumMeta";
 import { progressRepository } from "../services/storage";
 import { canStartMeteredSession, type DailyQuotaStatus } from "../lib/tierAccess";
+import type { AttemptRecord } from "../types";
+
+const ModulesView = React.lazy(() =>
+  import("../components/studios/ModulesView").then((m) => ({ default: m.ModulesView })),
+);
+const TracksView = React.lazy(() =>
+  import("../components/studios/TracksView").then((m) => ({ default: m.TracksView })),
+);
+const LessonView = React.lazy(() =>
+  import("../components/studios/LessonView").then((m) => ({ default: m.LessonView })),
+);
+const PracticeView = React.lazy(() =>
+  import("../components/studios/PracticeView").then((m) => ({ default: m.PracticeView })),
+);
 
 export type LearnSubMode = "hub" | "modules" | "tracks" | "lesson" | "doctor" | "ielts";
 type FilterPill = "all" | "modules" | "tracks" | "drill" | "doctor" | "ielts";
@@ -32,6 +41,7 @@ interface LearnScreenProps {
     mode: LearnSubMode,
     opts?: { topicId?: string; trackSlug?: string; lessonSlug?: string },
   ) => void;
+  onRecordAttempt?: (attempt: Omit<AttemptRecord, "id" | "created_at">) => void;
   onStartQuickDrill: () => void;
   onOpenQuizSetup: () => void;
   onOpenPaywall: (reason?: string) => void;
@@ -45,6 +55,7 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
   activeTrackSlug,
   activeLessonSlug,
   onChangeSubMode,
+  onRecordAttempt,
   onStartQuickDrill,
   onOpenQuizSetup,
   onOpenPaywall,
@@ -88,8 +99,10 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
               ? "Grammar Doctor"
               : "IELTS Reading";
 
+    const isFullScreen = subMode === "lesson";
+
     return (
-      <section className="screen" aria-label="Studio Latihan Upword">
+      <section className={isFullScreen ? "screen screen-full" : "screen"} aria-label="Studio Latihan Upword">
         <div className="qtop" style={{ marginBottom: 14 }}>
           <button
             type="button"
@@ -110,32 +123,73 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
           <span style={{ width: 44 }} />
         </div>
 
-        {subMode === "modules" && <ModulesView initialTopicId={activeTopicId} />}
-        {subMode === "tracks" && (
-          <TracksView
-            onOpenLesson={(trackSlug, lessonSlug) =>
-              onChangeSubMode("lesson", { trackSlug, lessonSlug })
-            }
-          />
-        )}
-        {subMode === "lesson" && activeTrackSlug && activeLessonSlug && (
-          <LessonView
-            trackSlug={activeTrackSlug}
-            lessonSlug={activeLessonSlug}
-            onBack={() => onChangeSubMode("tracks")}
-            onSelectLesson={(trackSlug, lessonSlug) =>
-              onChangeSubMode("lesson", { trackSlug, lessonSlug })
-            }
-          />
-        )}
-        {subMode === "doctor" && <PracticeView initialMode="doctor" />}
-        {subMode === "ielts" && <PracticeView initialMode="ielts" />}
+        <Suspense
+          fallback={
+            <div className="sf sol" style={{ padding: 24, textAlign: "center" }}>
+              <span className="mut" style={{ fontSize: 13 }}>
+                Memuat {subTitle}...
+              </span>
+            </div>
+          }
+        >
+          {subMode === "modules" && (
+            <ModulesView initialTopicId={activeTopicId} onRecordAttempt={onRecordAttempt} />
+          )}
+          {subMode === "tracks" && (
+            <TracksView
+              initialTrackSlug={activeTrackSlug}
+              onOpenLesson={(trackSlug, lessonSlug) =>
+                onChangeSubMode("lesson", { trackSlug, lessonSlug })
+              }
+            />
+          )}
+          {subMode === "lesson" && activeTrackSlug && activeLessonSlug && (
+            <LessonView
+              trackSlug={activeTrackSlug}
+              lessonSlug={activeLessonSlug}
+              hideTopBack
+              onBack={() => onChangeSubMode("tracks")}
+              onRecordAttempt={onRecordAttempt}
+              onSelectLesson={(trackSlug, lessonSlug) =>
+                onChangeSubMode("lesson", { trackSlug, lessonSlug })
+              }
+            />
+          )}
+          {subMode === "doctor" && (
+            <PracticeView
+              initialMode="doctor"
+              onRecordAttempt={onRecordAttempt}
+              onCheckQuota={() => {
+                if (!exerciseGate.allowed) {
+                  if (quotaStatus.isGuest) onOpenAuth();
+                  else onOpenPaywall(exerciseGate.reason);
+                  return false;
+                }
+                return true;
+              }}
+            />
+          )}
+          {subMode === "ielts" && (
+            <PracticeView
+              initialMode="ielts"
+              onRecordAttempt={onRecordAttempt}
+              onCheckQuota={() => {
+                if (!exerciseGate.allowed) {
+                  if (quotaStatus.isGuest) onOpenAuth();
+                  else onOpenPaywall(exerciseGate.reason);
+                  return false;
+                }
+                return true;
+              }}
+            />
+          )}
+        </Suspense>
       </section>
     );
   }
 
   const modulePct = Math.round(
-    (completedTopics / Math.max(1, UPWORD_CURRICULUM.length)) * 100,
+    (completedTopics / Math.max(1, CURRICULUM_MODULE_COUNT)) * 100,
   );
 
   const cards = [
@@ -144,7 +198,7 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
       pill: "modules" as FilterPill,
       tone: "c-crimson",
       statusText: `${modulePct}%`,
-      tags: ["Gratis", `${completedTopics}/${UPWORD_CURRICULUM.length} Modul`, "A1 - C1"],
+      tags: ["Gratis", `${completedTopics}/${CURRICULUM_MODULE_COUNT} Modul`, "A1 - C1"],
       title: "40 Modul Tata Bahasa & Akademis",
       desc: "Fondasi A1 hingga C1: Tenses, Subjunctive, Inversion, Cleft Sentences, Hedging, audio contoh, & kuis interaktif.",
       icon: BookOpen,
@@ -155,7 +209,7 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
       id: "tracks",
       pill: "tracks" as FilterPill,
       tone: "c-dune",
-      statusText: `${TRACKS.length} Jalur`,
+      statusText: `${TRACK_COUNT} Jalur`,
       tags: ["Terstruktur", "IELTS & TOEFL", "Speaking & Writing"],
       title: "8 Jalur Spesialisasi Terarah",
       desc: "Rute terpadu dari Basic Fundamentals hingga kesiapan penuh IELTS Academic, TOEFL iBT, dan Academic Writing.",
