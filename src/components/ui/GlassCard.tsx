@@ -27,8 +27,8 @@ export function GlassCard({
   return (
     <div
       className={clsx(
-        'glass-panel rounded-2xl relative overflow-hidden transition-all duration-300',
-        hoverEffect && 'glass-panel-hover',
+        'apple-card rounded-[26px] relative overflow-hidden transition-all duration-300',
+        hoverEffect && 'hover:-translate-y-0.5',
         paddingMap,
         className
       )}

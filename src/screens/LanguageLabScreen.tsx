@@ -67,16 +67,17 @@ const LAB_TOOLS: Array<{
   title: string;
   subtitle: string;
   badge: string;
-  tone: string;
+  surfaceClass: string;
+  iconAccent?: string;
   icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }>;
   wide?: boolean;
 }> = [
   {
     id: "flashcards",
     title: "Oxford 3000 SRS",
-    subtitle: "3.000+ kosakata A1-C1 dengan Leitner Spaced Repetition & pengecekan arti.",
+    subtitle: "3.000+ kosakata A1-C1 dengan Leitner Spaced Repetition, audio US/UK, & pengecekan arti.",
     badge: "3.000+ WORDS",
-    tone: "c-rose",
+    surfaceClass: "sol c-rose",
     icon: Layers,
     wide: true,
   },
@@ -85,7 +86,7 @@ const LAB_TOOLS: Array<{
     title: "Academic Writing Pad",
     subtitle: "Esai Task 1/2, live word count & IELTS/TOEFL linter.",
     badge: "RUBRIK PEEL",
-    tone: "c-crimson",
+    surfaceClass: "sol c-crimson",
     icon: PenTool,
   },
   {
@@ -93,7 +94,8 @@ const LAB_TOOLS: Array<{
     title: "Phonetics & IPA Lab",
     subtitle: "Minimal pairs, stres suku kata, & shadowing aksen US/UK.",
     badge: "44 IPA SOUNDS",
-    tone: "c-dune",
+    surfaceClass: "glass sol",
+    iconAccent: "ico-dune",
     icon: AudioLines,
   },
   {
@@ -101,7 +103,8 @@ const LAB_TOOLS: Array<{
     title: "Syntax Blueprint",
     subtitle: "Diagram klausa, kalimat majemuk bertingkat & inversi.",
     badge: "CLAUSE MAP",
-    tone: "c-mauve",
+    surfaceClass: "glass sol",
+    iconAccent: "ico-mauve",
     icon: GitBranch,
   },
   {
@@ -109,7 +112,7 @@ const LAB_TOOLS: Array<{
     title: "16 Master Matrices",
     subtitle: "200+ Irregular Verbs, 12 Tenses & Subjunctive Matrix.",
     badge: "16 MATRIKS",
-    tone: "c-graphite",
+    surfaceClass: "sol c-graphite",
     icon: Table2,
   },
   {
@@ -117,7 +120,7 @@ const LAB_TOOLS: Array<{
     title: "Academic Collocations",
     subtitle: "Pasangan kata alami untuk skor Lexical Resource Band 8+.",
     badge: "BAND 8+ LEXIS",
-    tone: "c-dune",
+    surfaceClass: "sol c-dune",
     icon: Link2,
   },
   {
@@ -125,7 +128,8 @@ const LAB_TOOLS: Array<{
     title: "Register Upgrade Vault",
     subtitle: "Naikkan diksi sehari-hari menjadi ungkapan akademis formal.",
     badge: "AWL VAULT",
-    tone: "c-rose",
+    surfaceClass: "glass sol",
+    iconAccent: "ico-rose",
     icon: BookA,
   },
 ];
@@ -138,41 +142,25 @@ export const LanguageLabScreen: React.FC<LanguageLabScreenProps> = ({
     const meta = LAB_TOOLS.find((t) => t.id === activeTool);
     return (
       <section className="screen" aria-label={meta?.title || "Studio Lab Bahasa"}>
-        <div
-          className="sf"
-          style={{
-            padding: "10px 14px",
-            marginBottom: 14,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-          }}
-        >
+        <div className="qtop" style={{ marginBottom: 14 }}>
           <button
             type="button"
+            className="glass round"
             onClick={() => onSelectTool("hub")}
-            className="row"
-            style={{
-              gap: 8,
-              background: "none",
-              border: 0,
-              color: "var(--ink)",
-              fontWeight: 600,
-              fontSize: 13.5,
-              cursor: "pointer",
-            }}
+            aria-label="Kembali ke Lab Bahasa"
           >
-            <ArrowLeft className="i" style={{ width: 16, height: 16 }} />
-            <span>Kembali ke Lab Bahasa</span>
+            <ArrowLeft className="i" />
           </button>
-          <span className="mut" style={{ fontSize: 11.5, fontWeight: 600 }}>
-            {meta?.title}
+          <span className="glass pill">
+            <b className="dot" />
+            <span>{meta?.title || "Studio Bahasa"}</span>
           </span>
+          <span style={{ width: 44 }} />
         </div>
 
         <Suspense
           fallback={
-            <div className="sf" style={{ padding: 24, textAlign: "center" }}>
+            <div className="sf sol" style={{ padding: 24, textAlign: "center" }}>
               <span className="mut" style={{ fontSize: 13 }}>
                 Memuat studio {meta?.title}...
               </span>
@@ -211,28 +199,29 @@ export const LanguageLabScreen: React.FC<LanguageLabScreenProps> = ({
         </h1>
       </div>
 
-      <div className="sf" style={{ padding: "12px 15px", marginBottom: 14 }}>
-        <strong style={{ display: "block", fontSize: 13.5 }}>
-          Semua 7 Studio Terbuka Gratis
-        </strong>
-        <span className="mut" style={{ fontSize: 12 }}>
-          Kosakata Oxford 3000, Writing Linter, Fonetik IPA, Sintaks, Matriks, &amp; Kolokasi bebas dipakai setiap hari.
-        </span>
+      <div className="quota-strip" role="region" aria-label="Status akses lab bahasa">
+        <div className="quota-strip__info">
+          <span className="quota-strip__title">Semua 7 Studio Terbuka Gratis</span>
+          <span className="quota-strip__sub">
+            Oxford 3000 SRS, Writing Linter, Fonetik IPA, Sintaks, Matriks, &amp; Kolokasi bebas dipakai setiap hari.
+          </span>
+        </div>
       </div>
 
       <div className="bento" style={{ gap: 11 }}>
         {LAB_TOOLS.map((tool) => {
           const Icon = tool.icon;
+          const isFrosted = tool.surfaceClass.includes("glass");
           return (
             <button
               key={tool.id}
               type="button"
-              className={`sol ${tool.tone} bc home-action`}
+              className={`${tool.surfaceClass} bc home-action`}
               onClick={() => onSelectTool(tool.id)}
               style={{
                 gridColumn: tool.wide ? "1 / -1" : undefined,
                 textAlign: "left",
-                minHeight: tool.wide ? 132 : 148,
+                minHeight: tool.wide ? 136 : 154,
                 display: "flex",
                 flexDirection: "column",
                 justifyContent: "space-between",
@@ -240,16 +229,28 @@ export const LanguageLabScreen: React.FC<LanguageLabScreenProps> = ({
               }}
             >
               <div className="between" style={{ alignItems: "center", gap: 6 }}>
-                <span className="chip" style={{ fontSize: 10.5, padding: "4px 9px" }}>
-                  {tool.badge}
-                </span>
-                <Icon className="i" style={{ width: 17, height: 17 }} />
+                {isFrosted ? (
+                  <span className={`home-card-icon ${tool.iconAccent || ""}`}>
+                    <Icon className="i" />
+                  </span>
+                ) : (
+                  <span className="chip" style={{ fontSize: 10.5, padding: "4px 9px" }}>
+                    {tool.badge}
+                  </span>
+                )}
+                {isFrosted ? (
+                  <span className="mut" style={{ fontSize: 10.5, fontWeight: 700 }}>
+                    {tool.badge}
+                  </span>
+                ) : (
+                  <Icon className="i" style={{ width: 17, height: 17 }} />
+                )}
               </div>
 
               <div style={{ marginTop: 10 }}>
                 <div
                   style={{
-                    fontSize: tool.wide ? 19 : 16.5,
+                    fontSize: tool.wide ? 19 : 16,
                     fontWeight: 700,
                     letterSpacing: "-0.02em",
                     lineHeight: 1.18,
@@ -258,7 +259,10 @@ export const LanguageLabScreen: React.FC<LanguageLabScreenProps> = ({
                 >
                   {tool.title}
                 </div>
-                <p style={{ margin: 0, fontSize: 12, lineHeight: 1.4, opacity: 0.88 }}>
+                <p
+                  className={isFrosted ? "mut" : undefined}
+                  style={{ margin: 0, fontSize: 12, lineHeight: 1.4, opacity: isFrosted ? 1 : 0.88 }}
+                >
                   {tool.subtitle}
                 </p>
               </div>

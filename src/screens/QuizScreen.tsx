@@ -1,5 +1,17 @@
 import React, { useEffect, useState } from "react";
-import { ArrowLeft, CheckCircle2, Clock, Flag, HelpCircle } from "lucide-react";
+import {
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Flag,
+  LayoutGrid,
+  Sparkles,
+  Volume2,
+  X,
+} from "lucide-react";
+import { playTextToSpeech } from "../services/speech";
+import { triggerSelectionHaptic } from "../lib/haptics";
+import { SheetPortal } from "../components/SheetPortal";
 import type { QuizFontSize, QuizResultPayload, QuizSessionConfig } from "../types";
 
 interface QuizScreenProps {
@@ -17,9 +29,19 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
 }) => {
   const [idx, setIdx] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
-  const [secondsLeft, setSecondsLeft] = useState(session.timeLimitMinutes * 60);
+  const [lockedQuestions, setLockedQuestions] = useState<Record<string, boolean>>({});
+  const [flagged, setFlagged] = useState<Set<number>>(new Set());
+  const [instantCoach, setInstantCoach] = useState<boolean>(
+    session.source !== "assessment",
+  );
+  const [navOpen, setNavOpen] = useState(false);
+  const [secondsLeft, setSecondsLeft] = useState(
+    session.timeLimitMinutes > 0 ? session.timeLimitMinutes * 60 : 0,
+  );
   const [finished, setFinished] = useState(false);
+  const [speaking, setSpeaking] = useState(false);
 
+  const isTimed = session.timeLimitMinutes > 0;
   const questions = session.questions;
   const current = questions[idx];
 
@@ -28,7 +50,7 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
   }, [fontSize]);
 
   useEffect(() => {
-    if (finished || secondsLeft <= 0) return;
+    if (!isTimed || finished || secondsLeft <= 0) return;
     const t = window.setInterval(() => {
       setSecondsLeft((prev) => {
         if (prev <= 1) {
@@ -39,7 +61,7 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
       });
     }, 1000);
     return () => window.clearInterval(t);
-  }, [finished, secondsLeft]);
+  }, [isTimed, finished, secondsLeft]);
 
   const handleSubmit = () => {
     if (finished) return;
@@ -68,7 +90,7 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
     const total = Math.max(1, questions.length);
     const score = Math.round((correctCount / total) * 100);
     const totalSec = session.timeLimitMinutes * 60;
-    const taken = Math.max(1, totalSec - secondsLeft);
+    const taken = isTimed ? Math.max(1, totalSec - secondsLeft) : Math.max(15, questions.length * 18);
 
     onFinish({
       source: session.source,
@@ -85,16 +107,16 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
   };
 
   useEffect(() => {
-    if (secondsLeft === 0 && !finished) {
+    if (isTimed && secondsLeft === 0 && !finished) {
       handleSubmit();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [secondsLeft, finished]);
+  }, [isTimed, secondsLeft, finished]);
 
   if (!current) {
     return (
-      <section className="screen quiz-layout">
-        <div className="sf" style={{ padding: 24, textAlign: "center" }}>
+      <section className="screen screen-full quiz-layout">
+        <div className="sf sol" style={{ padding: 24, textAlign: "center" }}>
           <p className="mut">Soal belum tersedia untuk sesi ini.</p>
           <button type="button" className="cta" onClick={onBack}>
             Kembali
@@ -106,69 +128,154 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
 
   const mm = Math.floor(secondsLeft / 60);
   const ss = secondsLeft % 60;
-  const pct = Math.round(((idx + 1) / questions.length) * 100);
+  const pct = Math.round(((idx + 1) / Math.max(1, questions.length)) * 100);
   const selected = answers[current.id];
+  const isLocked = Boolean(lockedQuestions[current.id]);
+  const isFlagged = flagged.has(idx);
+  const answeredCount = Object.keys(answers).length;
+  const isCorrectNow =
+    selected !== undefined &&
+    selected.trim().toLowerCase() === current.correctAnswer.trim().toLowerCase();
+
+  const handleSelectOption = (opt: string) => {
+    if (instantCoach && isLocked) return;
+    void triggerSelectionHaptic();
+    setAnswers((prev) => ({ ...prev, [current.id]: opt }));
+    if (instantCoach) {
+      setLockedQuestions((prev) => ({ ...prev, [current.id]: true }));
+    }
+  };
+
+  const handleToggleFlag = () => {
+    void triggerSelectionHaptic();
+    setFlagged((prev) => {
+      const next = new Set(prev);
+      if (next.has(idx)) next.delete(idx);
+      else next.add(idx);
+      return next;
+    });
+  };
+
+  const handleSpeak = (text: string, lang: "en-US" | "en-GB" = "en-US") => {
+    setSpeaking(true);
+    playTextToSpeech(text, {
+      lang,
+      rate: 0.92,
+      onEnd: () => setSpeaking(false),
+      onError: () => setSpeaking(false),
+    });
+  };
 
   return (
-    <section className="screen quiz-layout" aria-label={session.title}>
-      {/* Top Bar */}
-      <div
-        className="sf"
-        style={{
-          padding: "10px 14px",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: 10,
-        }}
-      >
+    <section className="screen screen-full quiz-layout" id="quiz" aria-label={session.title}>
+      {/* Floating Top Bar (.qtop) */}
+      <div className="qtop">
         <button
           type="button"
-          className="sf round"
+          className="glass round"
           onClick={onBack}
-          aria-label="Keluar sesi kuis"
+          aria-label="Keluar dari sesi"
         >
-          <ArrowLeft className="i" />
+          <X className="i" />
         </button>
 
-        <div style={{ textAlign: "center", minWidth: 0 }}>
-          <strong style={{ display: "block", fontSize: 13.5, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-            {session.title}
-          </strong>
-          <span className="mut" style={{ fontSize: 11.5 }}>
-            Soal {idx + 1} dari {questions.length}
-          </span>
-        </div>
-
-        <span
-          className="chip"
-          style={{
-            background: "var(--ctrl)",
-            color: "var(--ink)",
-            border: "1px solid var(--line-strong)",
-            fontVariantNumeric: "tabular-nums",
-          }}
-        >
-          <Clock className="i" style={{ width: 13, height: 13 }} />
-          {mm}:{ss < 10 ? `0${ss}` : ss}
+        <span className="glass pill" aria-label="Sisa waktu">
+          <b className="dot" />
+          <span>{isTimed ? `${mm}:${ss < 10 ? `0${ss}` : ss}` : "Santai"}</span>
         </span>
+
+        <button
+          type="button"
+          className="glass round"
+          onClick={() => setNavOpen(true)}
+          aria-label="Buka peta nomor soal"
+        >
+          <LayoutGrid className="i" />
+        </button>
+      </div>
+
+      {/* Mode Pelatih Instan + Audio Bar */}
+      <div
+        className="between"
+        style={{ alignItems: "center", gap: 8, marginBottom: 12, flexWrap: "wrap" }}
+      >
+        {session.source !== "assessment" ? (
+          <button
+            type="button"
+            className={`chip-pill${instantCoach ? " on" : ""}`}
+            style={{ minHeight: 34, padding: "0 13px", fontSize: 12, display: "inline-flex", alignItems: "center", gap: 6 }}
+            onClick={() => setInstantCoach((v) => !v)}
+          >
+            <Sparkles className="i" style={{ width: 13, height: 13 }} />
+            <span>{instantCoach ? "Pelatih Instan: Aktif" : "Mode Ujian"}</span>
+          </button>
+        ) : (
+          <span className="mut" style={{ fontSize: 12, fontWeight: 600 }}>
+            Simulasi CBT Resmi
+          </span>
+        )}
+
+        <div className="row" style={{ gap: 6 }}>
+          <button
+            type="button"
+            className={`chip-pill${speaking ? " on" : ""}`}
+            style={{ minHeight: 34, padding: "0 11px", fontSize: 12, display: "inline-flex", alignItems: "center", gap: 5 }}
+            onClick={() => handleSpeak(current.question, "en-US")}
+            aria-label="Dengarkan soal aksen Amerika"
+          >
+            <Volume2 className="i" style={{ width: 13, height: 13 }} />
+            <span>US</span>
+          </button>
+          <button
+            type="button"
+            className="chip-pill"
+            style={{ minHeight: 34, padding: "0 11px", fontSize: 12, display: "inline-flex", alignItems: "center", gap: 5 }}
+            onClick={() => handleSpeak(current.question, "en-GB")}
+            aria-label="Dengarkan soal aksen Inggris"
+          >
+            <Volume2 className="i" style={{ width: 13, height: 13 }} />
+            <span>UK</span>
+          </button>
+        </div>
       </div>
 
       {/* Progress Hairline */}
-      <div className="hair" style={{ margin: "12px 0", background: "var(--track)" }}>
-        <i style={{ width: `${pct}%`, background: "var(--acc)" }} />
+      <div className="hair">
+        <i style={{ width: `${pct}%` }} />
       </div>
 
-      {/* Question Card */}
-      <div className="sf" style={{ padding: 20, marginBottom: 14 }}>
+      {/* Question Stage Liquid Glass Card (.q-stage) */}
+      <div className="q-stage">
+        <div className="qn">
+          <span
+            style={{
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              whiteSpace: "nowrap",
+            }}
+          >
+            {current.category || session.category} · {idx + 1} dari {questions.length}
+          </span>
+
+          <button
+            type="button"
+            className={`flag${isFlagged ? " on" : ""}`}
+            onClick={handleToggleFlag}
+            aria-pressed={isFlagged}
+          >
+            <Flag style={{ width: 13, height: 13 }} />
+            <span>Ragu-ragu</span>
+          </button>
+        </div>
+
         {current.passageText && (
           <div
             style={{
               padding: 14,
-              borderRadius: 14,
+              borderRadius: 18,
               background: "var(--ctrl)",
               border: "1px solid var(--line)",
-              marginBottom: 14,
+              marginTop: 12,
               fontSize: "var(--quiz-opt-size)",
               lineHeight: 1.55,
             }}
@@ -182,121 +289,183 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
           </div>
         )}
 
-        <div className="between" style={{ marginBottom: 10 }}>
-          <span className="mut" style={{ fontSize: 12, fontWeight: 600 }}>
-            {current.category || session.category}
-          </span>
-          <HelpCircle className="i mut" style={{ width: 15, height: 15 }} />
-        </div>
-
-        <p
-          style={{
-            margin: 0,
-            fontSize: "var(--quiz-q-size)",
-            fontWeight: 600,
-            lineHeight: 1.48,
-          }}
-        >
-          {current.question}
-        </p>
+        <p className="q">{current.question}</p>
       </div>
 
-      {/* Answer Options */}
-      <div style={{ display: "grid", gap: 10, marginBottom: 18 }}>
+      {/* Rounded Liquid Glass Answer Options (.opt) */}
+      <div>
         {current.options.map((opt, optionIdx) => {
           const isPicked = selected === opt;
+          const isRightOption =
+            opt.trim().toLowerCase() === current.correctAnswer.trim().toLowerCase();
           const letter = String.fromCharCode(65 + optionIdx);
+
+          let stateClass = "";
+          if (instantCoach && isLocked) {
+            if (isRightOption) stateClass = " ok";
+            else if (isPicked) stateClass = " no";
+          } else if (isPicked) {
+            stateClass = " sel";
+          }
+
           return (
             <button
-              key={opt}
+              key={`${current.id}-${optionIdx}`}
               type="button"
-              onClick={() =>
-                setAnswers((prev) => ({
-                  ...prev,
-                  [current.id]: opt,
-                }))
-              }
-              className="sf"
-              style={{
-                padding: "14px 16px",
-                textAlign: "left",
-                display: "flex",
-                alignItems: "center",
-                gap: 12,
-                borderColor: isPicked ? "var(--ink)" : "var(--gbd)",
-                background: isPicked ? "var(--accs)" : undefined,
-                cursor: "pointer",
-              }}
+              onClick={() => handleSelectOption(opt)}
+              aria-pressed={isPicked}
+              className={`opt${stateClass}`}
             >
-              <span
-                style={{
-                  width: 28,
-                  height: 28,
-                  borderRadius: 9,
-                  background: isPicked ? "var(--cta)" : "var(--ctrl)",
-                  color: isPicked ? "var(--ctat)" : "var(--ink)",
-                  display: "grid",
-                  placeItems: "center",
-                  fontSize: 12.5,
-                  fontWeight: 700,
-                  flex: "none",
-                }}
-              >
-                {letter}
-              </span>
-              <span style={{ fontSize: "var(--quiz-opt-size)", lineHeight: 1.4 }}>
-                {opt}
-              </span>
+              <span className="badge">{letter}</span>
+              <span style={{ flex: 1 }}>{opt}</span>
             </button>
           );
         })}
       </div>
 
-      {/* Navigation Footer */}
-      <div className="between" style={{ gap: 10 }}>
+      {/* Instant Coach Explanation Card (.expl) */}
+      {instantCoach && isLocked && (
+        <div className="expl" style={{ marginBottom: 14 }}>
+          <div className="between" style={{ alignItems: "center", marginBottom: 6 }}>
+            <strong
+              style={{
+                fontSize: 13.5,
+                color: isCorrectNow ? "var(--ok)" : "var(--bad)",
+              }}
+            >
+              {isCorrectNow
+                ? "Tepat! Struktur & logika bahasa sudah pas."
+                : `Jawaban tepat: ${current.correctAnswer}`}
+            </strong>
+            <button
+              type="button"
+              className="chip-pill"
+              style={{ minHeight: 28, padding: "0 10px", fontSize: 11, display: "inline-flex", alignItems: "center", gap: 4 }}
+              onClick={() => handleSpeak(current.correctAnswer, "en-US")}
+            >
+              <Volume2 className="i" style={{ width: 12, height: 12 }} />
+              <span>Dengar</span>
+            </button>
+          </div>
+          {current.explanation && (
+            <p style={{ margin: 0, color: "var(--ink)", opacity: 0.9 }}>
+              {current.explanation}
+            </p>
+          )}
+        </div>
+      )}
+
+      {/* Bottom Navigation Row */}
+      <div className="two" style={{ marginTop: 14 }}>
         <button
           type="button"
           className="cta-soft"
           disabled={idx === 0}
           onClick={() => setIdx((p) => Math.max(0, p - 1))}
         >
-          Sebelumnya
+          <ChevronLeft className="i" style={{ width: 16, height: 16 }} />
+          <span>Sebelumnya</span>
         </button>
 
         {idx < questions.length - 1 ? (
           <button
             type="button"
             className="cta"
+            style={{ marginTop: 0 }}
             onClick={() => setIdx((p) => Math.min(questions.length - 1, p + 1))}
           >
-            Berikutnya
+            <span>Selanjutnya</span>
+            <ChevronRight className="i" style={{ width: 16, height: 16 }} />
           </button>
         ) : (
           <button
             type="button"
             className="cta"
+            style={{ marginTop: 0 }}
             onClick={handleSubmit}
           >
-            <span className="row" style={{ gap: 6, justifyContent: "center" }}>
-              <CheckCircle2 className="i" style={{ width: 16, height: 16 }} />
-              Selesai ({Object.keys(answers).length}/{questions.length})
-            </span>
+            <CheckCircle2 className="i" style={{ width: 16, height: 16 }} />
+            <span>Selesaikan Sesi</span>
           </button>
         )}
       </div>
 
-      {Object.keys(answers).length === questions.length && idx < questions.length - 1 && (
-        <button
-          type="button"
-          className="cta-soft"
-          style={{ marginTop: 10 }}
-          onClick={handleSubmit}
-        >
-          <span className="row" style={{ gap: 6, justifyContent: "center" }}>
-            <Flag className="i" style={{ width: 15, height: 15 }} />
-            Kumpulkan Sekarang
-          </span>
-        </button>
+      {/* Bottom Sheet Question Navigator (.shade > .sheet > .grid-num) */}
+      {navOpen && (
+        <SheetPortal>
+          <div
+            className="shade"
+            onClick={() => setNavOpen(false)}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Peta nomor soal"
+          >
+            <div className="sheet" onClick={(e) => e.stopPropagation()}>
+              <div className="sheet-handle" aria-hidden="true" />
+              <div className="between" style={{ alignItems: "center" }}>
+                <div>
+                  <span className="mut" style={{ fontSize: 12, fontWeight: 600 }}>
+                    Navigasi Cepat
+                  </span>
+                  <h2 style={{ margin: "2px 0 0", fontSize: 20, fontWeight: 600 }}>
+                    {answeredCount}/{questions.length} Soal Terjawab
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  className="sf round"
+                  onClick={() => setNavOpen(false)}
+                  aria-label="Tutup peta soal"
+                >
+                  <X className="i" />
+                </button>
+              </div>
+
+              <div className="sheet-stats">
+                <span className="sheet-stat-pill">
+                  <span className="quiz-status-dot quiz-status-glass is-green" />
+                  Terjawab ({answeredCount})
+                </span>
+                <span className="sheet-stat-pill">
+                  <span className="quiz-status-dot quiz-flag-dot" />
+                  Ragu-ragu ({flagged.size})
+                </span>
+              </div>
+
+              <div className="grid-num">
+                {questions.map((q, qIndex) => {
+                  const hasAnswer = Boolean(answers[q.id]);
+                  const isCurrent = qIndex === idx;
+                  const isMarked = flagged.has(qIndex);
+                  return (
+                    <button
+                      key={q.id}
+                      type="button"
+                      className={`quiz-status-glass${hasAnswer ? " is-green" : ""}${isCurrent ? " cur" : ""}${isMarked ? " flg" : ""}`}
+                      onClick={() => {
+                        setIdx(qIndex);
+                        setNavOpen(false);
+                      }}
+                    >
+                      {qIndex + 1}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <button
+                type="button"
+                className="cta"
+                onClick={() => {
+                  setNavOpen(false);
+                  handleSubmit();
+                }}
+              >
+                Kumpulkan &amp; Lihat Pembahasan
+              </button>
+            </div>
+          </div>
+        </SheetPortal>
       )}
     </section>
   );

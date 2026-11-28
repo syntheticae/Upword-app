@@ -4,7 +4,7 @@ const config: CapacitorConfig = {
   appId: "com.syntheticae.upword",
   appName: "Upword",
   webDir: "dist",
-  backgroundColor: "#07080a",
+  backgroundColor: "#ededf2",
   ios: {
     contentInset: "never",
     preferredContentMode: "mobile",
@@ -24,7 +24,7 @@ const config: CapacitorConfig = {
     SplashScreen: {
       launchShowDuration: 1200,
       launchAutoHide: true,
-      backgroundColor: "#07080a",
+      backgroundColor: "#ededf2",
       showSpinner: false,
     },
   },

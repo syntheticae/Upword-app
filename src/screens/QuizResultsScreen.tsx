@@ -1,5 +1,13 @@
-import React from "react";
-import { Award, CheckCircle2, RotateCcw, XCircle } from "lucide-react";
+import React, { useState } from "react";
+import {
+  ArrowLeft,
+  Award,
+  CheckCircle2,
+  RotateCcw,
+  Volume2,
+  XCircle,
+} from "lucide-react";
+import { playTextToSpeech } from "../services/speech";
 import type { QuizResultPayload } from "../types";
 
 interface QuizResultsScreenProps {
@@ -13,6 +21,9 @@ export const QuizResultsScreen: React.FC<QuizResultsScreenProps> = ({
   onRetry,
   onClose,
 }) => {
+  const [filter, setFilter] = useState<"all" | "wrong">("all");
+  const [speakingId, setSpeakingId] = useState<string | null>(null);
+
   const tone =
     result.score >= 80
       ? "c-dune"
@@ -20,81 +31,162 @@ export const QuizResultsScreen: React.FC<QuizResultsScreenProps> = ({
         ? "c-mauve"
         : "c-crimson";
 
+  const estimatedCefr =
+    result.score >= 90
+      ? "C1 · Advanced"
+      : result.score >= 75
+        ? "B2 · Upper-Int"
+        : result.score >= 55
+          ? "B1 · Intermediate"
+          : "A2 · Elementary";
+
+  const handlePlayAnswer = (id: string, text: string) => {
+    setSpeakingId(id);
+    playTextToSpeech(text, {
+      lang: "en-US",
+      rate: 0.92,
+      onEnd: () => setSpeakingId(null),
+      onError: () => setSpeakingId(null),
+    });
+  };
+
   return (
-    <section className="screen quiz-layout" aria-label="Hasil Sesi">
-      <div className={`sol ${tone} hc`} style={{ minHeight: 210 }}>
-        <div className="between" style={{ alignItems: "center" }}>
+    <section className="screen screen-full quiz-layout" id="results" aria-label="Hasil Sesi">
+      {/* Floating Top Bar */}
+      <div className="between" style={{ alignItems: "center", marginBottom: 16 }}>
+        <button
+          type="button"
+          className="glass round"
+          onClick={onClose}
+          aria-label="Kembali ke Beranda"
+        >
+          <ArrowLeft className="i" />
+        </button>
+        <span style={{ fontSize: 15, fontWeight: 600, letterSpacing: "-0.01em" }}>
+          {result.source === "assessment" ? "Hasil Simulasi" : "Hasil Latihan"}
+        </span>
+        <span style={{ width: 44 }} />
+      </div>
+
+      {/* Hero Score Card (.sol.<tone>.hc) */}
+      <div className={`sol ${tone} hc`} style={{ minHeight: 224 }}>
+        <div className="between" style={{ alignItems: "center", gap: 8 }}>
           <span className="chip">{result.category}</span>
-          <Award className="i" style={{ width: 18, height: 18 }} />
+          <span className="chip">{result.bandOrCefr || estimatedCefr}</span>
         </div>
 
         <div style={{ marginTop: 14 }}>
-          <div className="row" style={{ alignItems: "flex-end", gap: 10 }}>
-            <div className="big">{result.score}%</div>
-            <div style={{ paddingBottom: 6 }}>
-              <strong style={{ display: "block", fontSize: 16 }}>{result.title}</strong>
-              <span style={{ fontSize: 13, opacity: 0.88 }}>
-                {result.correctCount} dari {result.totalQuestions} benar ·{" "}
-                {Math.max(1, Math.round(result.timeTakenSeconds / 60))} mnt
-              </span>
+          <div className="between" style={{ alignItems: "flex-end", gap: 10 }}>
+            <div className="score" style={{ margin: 0 }}>
+              <div className="big">{result.score}</div>
+              <span>%</span>
             </div>
+            <Award className="i" style={{ width: 26, height: 26, opacity: 0.85, marginBottom: 10 }} />
           </div>
 
-          {result.wrongItems.length > 0 && (
-            <p style={{ margin: "12px 0 0", fontSize: 12.5, opacity: 0.9 }}>
-              {result.wrongItems.length} butir keliru otomatis disimpan ke Bank Khilaf untuk diulas ulang.
-            </p>
-          )}
+          <strong style={{ display: "block", fontSize: 16, marginTop: 4 }}>
+            {result.title}
+          </strong>
+
+          <div className="row" style={{ gap: 8, marginTop: 10, flexWrap: "wrap" }}>
+            <span className="chip">
+              {result.correctCount}/{result.totalQuestions} benar
+            </span>
+            <span className="chip">
+              {Math.max(1, Math.round(result.timeTakenSeconds / 60))} mnt
+            </span>
+            {result.wrongItems.length > 0 && (
+              <span className="chip">
+                {result.wrongItems.length} tersimpan ke Bank Khilaf
+              </span>
+            )}
+          </div>
         </div>
       </div>
+
+      {/* Filter Pills */}
+      {result.wrongItems.length > 0 && (
+        <div className="chips-scroll" role="tablist" aria-label="Filter pembahasan">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={filter === "all"}
+            className={`chip-pill${filter === "all" ? " on" : ""}`}
+            onClick={() => setFilter("all")}
+          >
+            Ringkasan &amp; Pembahasan ({result.wrongItems.length})
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={filter === "wrong"}
+            className={`chip-pill${filter === "wrong" ? " on" : ""}`}
+            onClick={() => setFilter("wrong")}
+          >
+            Fokus Perlu Diperbaiki ({result.wrongItems.length})
+          </button>
+        </div>
+      )}
 
       {result.wrongItems.length > 0 ? (
         <>
           <h2 className="sec">Pembahasan Butir Keliru</h2>
-          <div style={{ display: "grid", gap: 10 }}>
+          <div style={{ display: "grid", gap: 12 }}>
             {result.wrongItems.map((item) => (
-              <div key={item.id} className="sf" style={{ padding: 16 }}>
-                <p style={{ margin: "0 0 10px", fontWeight: 600, fontSize: 14, lineHeight: 1.45 }}>
-                  {item.question}
-                </p>
-                <div style={{ display: "grid", gap: 6, fontSize: 12.5 }}>
-                  <div className="row" style={{ gap: 6, color: "var(--bad)" }}>
-                    <XCircle className="i" style={{ width: 14, height: 14 }} />
+              <div key={item.id} className="sf sol" style={{ padding: 18 }}>
+                <div className="between" style={{ alignItems: "flex-start", gap: 10, marginBottom: 10 }}>
+                  <p style={{ margin: 0, fontWeight: 600, fontSize: 14.5, lineHeight: 1.45, flex: 1 }}>
+                    {item.question}
+                  </p>
+                  <button
+                    type="button"
+                    className={`chip-pill${speakingId === item.id ? " on" : ""}`}
+                    style={{ minHeight: 32, padding: "0 10px", fontSize: 11.5, display: "inline-flex", alignItems: "center", gap: 4, flex: "none" }}
+                    onClick={() => handlePlayAnswer(item.id, item.correctAnswer)}
+                    aria-label="Putar pengucapan jawaban benar"
+                  >
+                    <Volume2 className="i" style={{ width: 13, height: 13 }} />
+                    <span>Dengar</span>
+                  </button>
+                </div>
+
+                <div style={{ display: "grid", gap: 6, fontSize: 13 }}>
+                  <div className="row" style={{ gap: 7, color: "var(--bad)" }}>
+                    <XCircle className="i" style={{ width: 15, height: 15, flex: "none" }} />
                     <span>Jawaban Anda: {item.userAnswer}</span>
                   </div>
-                  <div className="row" style={{ gap: 6, color: "var(--ok)" }}>
-                    <CheckCircle2 className="i" style={{ width: 14, height: 14 }} />
+                  <div className="row" style={{ gap: 7, color: "var(--ok)", fontWeight: 600 }}>
+                    <CheckCircle2 className="i" style={{ width: 15, height: 15, flex: "none" }} />
                     <span>Kunci Benar: {item.correctAnswer}</span>
                   </div>
                 </div>
+
                 {item.explanation && (
-                  <p className="mut" style={{ margin: "10px 0 0", fontSize: 12.5, lineHeight: 1.5 }}>
+                  <div className="expl" style={{ marginTop: 12 }}>
                     {item.explanation}
-                  </p>
+                  </div>
                 )}
               </div>
             ))}
           </div>
         </>
       ) : (
-        <div className="sf" style={{ padding: 18, marginTop: 14, textAlign: "center" }}>
+        <div className="sf sol" style={{ padding: 22, marginTop: 14, textAlign: "center" }}>
           <CheckCircle2
             className="i"
-            style={{ width: 28, height: 28, color: "var(--ok)", margin: "0 auto 8px" }}
+            style={{ width: 32, height: 32, color: "var(--ok)", margin: "0 auto 8px" }}
           />
-          <strong style={{ display: "block", fontSize: 15 }}>Sempurna 100%</strong>
-          <p className="mut" style={{ margin: "4px 0 0", fontSize: 13 }}>
-            Semua pertanyaan dijawab tepat tanpa catatan kesalahan.
+          <strong style={{ display: "block", fontSize: 16 }}>Sempurna 100%</strong>
+          <p className="mut" style={{ margin: "6px 0 0", fontSize: 13.5, lineHeight: 1.45 }}>
+            Semua pertanyaan dijawab tepat tanpa catatan kesalahan. Siap lanjut ke level berikutnya!
           </p>
         </div>
       )}
 
       <div style={{ display: "grid", gap: 10, marginTop: 18 }}>
         <button type="button" className="cta" onClick={onRetry}>
-          <span className="row" style={{ gap: 6, justifyContent: "center" }}>
-            <RotateCcw className="i" style={{ width: 16, height: 16 }} />
-            Ulangi Sesi Baru
-          </span>
+          <RotateCcw className="i" style={{ width: 16, height: 16 }} />
+          <span>Ulangi Sesi Baru</span>
         </button>
         <button type="button" className="cta-soft" onClick={onClose}>
           Kembali ke Beranda

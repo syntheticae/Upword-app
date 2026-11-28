@@ -164,7 +164,7 @@ export const ProgresScreen: React.FC<ProgresScreenProps> = ({
           </div>
 
           {/* 7-Day Activity Bar Chart */}
-          <div className="sf" style={{ padding: 18 }}>
+          <div className="sf sol" style={{ padding: 18 }}>
             <div className="between" style={{ alignItems: "center", marginBottom: 14 }}>
               <div>
                 <strong style={{ display: "block", fontSize: 15 }}>Aktivitas 7 Hari Terakhir</strong>
@@ -224,7 +224,7 @@ export const ProgresScreen: React.FC<ProgresScreenProps> = ({
           </div>
 
           {/* Stage Mastery Bars */}
-          <div className="sf" style={{ padding: 18 }}>
+          <div className="sf sol" style={{ padding: 18 }}>
             <strong style={{ display: "block", fontSize: 15, marginBottom: 12 }}>
               Penguasaan Tahapan Kurikulum
             </strong>
@@ -253,20 +253,18 @@ export const ProgresScreen: React.FC<ProgresScreenProps> = ({
           {/* Recent Attempts */}
           <h2 className="sec">Riwayat Sesi &amp; Simulasi</h2>
           {attempts.length === 0 ? (
-            <div className="sf" style={{ padding: 18 }}>
+            <div className="sf sol" style={{ padding: 18 }}>
               <p className="mut" style={{ margin: 0, fontSize: 13.5 }}>
                 Belum ada riwayat kuis atau simulasi. Mulai dari Sprint 5 Soal atau Latihan.
               </p>
             </div>
           ) : (
-            <div className="sf lgrp">
+            <div className="sf list">
               {attempts.slice(0, 8).map((att) => (
-                <div key={att.id} className="lrow">
+                <div key={att.id} className="it">
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <strong style={{ display: "block", fontSize: 14 }}>
-                      {att.subject_category}
-                    </strong>
-                    <small className="mut" style={{ fontSize: 12 }}>
+                    <b>{att.subject_category}</b>
+                    <small>
                       {att.correct_answers}/{att.total_questions} benar
                       {att.band_or_cefr ? ` · ${att.band_or_cefr}` : ""}
                     </small>
@@ -281,7 +279,7 @@ export const ProgresScreen: React.FC<ProgresScreenProps> = ({
 
           {/* Writing & Mock Exam Summary */}
           {(analytics.writingHistory.length > 0 || analytics.mockHistory.length > 0) && (
-            <div className="sf" style={{ padding: 16 }}>
+            <div className="sf sol" style={{ padding: 18 }}>
               <strong style={{ display: "block", fontSize: 14.5, marginBottom: 8 }}>
                 Arsip Evaluasi Menulis &amp; Mock Ujian
               </strong>

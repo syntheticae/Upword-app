@@ -597,32 +597,54 @@ export function App() {
   const handleSwitchTab = (tab: TabId) => {
     void triggerSelectionHaptic();
     setActiveView(tab);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
+
+  if (!authReady) {
+    return (
+      <div className="app-stage">
+        <div className="phone">
+          <section
+            className="screen screen-full"
+            style={{ display: "grid", placeItems: "center" }}
+            aria-label="Menyiapkan Upword"
+          >
+            <div className="glass pill">
+              <b className="dot" />
+              <span>Menyiapkan Upword...</span>
+            </div>
+          </section>
+        </div>
+      </div>
+    );
+  }
 
   // Show welcome auth if neither logged in nor guest
   if (authReady && !userId && !isGuest) {
     return (
-      <div className="app">
-        <main>
-          <Suspense fallback={ScreenFallback}>
-            <AuthSheetModal
-              isOpen
-              asScreen
-              theme={theme}
-              onToggleTheme={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
-              onClose={() => {}}
-              onSuccess={() => setAuthModalOpen(false)}
-              onContinueAsGuest={() => {
-                localStorage.setItem(UPWORD_STORAGE_KEYS.guestMode, "true");
-                setIsGuest(true);
-                setNeedsOnboarding(
-                  localStorage.getItem(onboardedKeyForUser("guest")) !== "1",
-                );
-              }}
-            />
-          </Suspense>
-        </main>
-        <UpwordToast />
+      <div className="app-stage">
+        <div className="phone">
+          <main>
+            <Suspense fallback={ScreenFallback}>
+              <AuthSheetModal
+                isOpen
+                asScreen
+                theme={theme}
+                onToggleTheme={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
+                onClose={() => {}}
+                onSuccess={() => setAuthModalOpen(false)}
+                onContinueAsGuest={() => {
+                  localStorage.setItem(UPWORD_STORAGE_KEYS.guestMode, "true");
+                  setIsGuest(true);
+                  setNeedsOnboarding(
+                    localStorage.getItem(onboardedKeyForUser("guest")) !== "1",
+                  );
+                }}
+              />
+            </Suspense>
+          </main>
+          <UpwordToast />
+        </div>
       </div>
     );
   }
@@ -630,58 +652,60 @@ export function App() {
   // First-time Onboarding
   if (authReady && needsOnboarding) {
     return (
-      <div className="app">
-        <main>
-          <Suspense fallback={ScreenFallback}>
-            <OnboardingScreen
-              initialGoal={profile.englishGoal}
-              initialAccuracy={profile.target_accuracy}
-              initialDialect={profile.preferredDialect}
-              initialPlan={examPlan}
-              theme={theme}
-              onToggleTheme={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
-              onComplete={async (payload) => {
-                const key = onboardedKeyForUser(userId || "guest");
-                localStorage.setItem(key, "1");
-                localStorage.setItem("upword_speech_dialect", payload.preferredDialect);
+      <div className="app-stage">
+        <div className="phone">
+          <main>
+            <Suspense fallback={ScreenFallback}>
+              <OnboardingScreen
+                initialGoal={profile.englishGoal}
+                initialAccuracy={profile.target_accuracy}
+                initialDialect={profile.preferredDialect}
+                initialPlan={examPlan}
+                theme={theme}
+                onToggleTheme={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
+                onComplete={async (payload) => {
+                  const key = onboardedKeyForUser(userId || "guest");
+                  localStorage.setItem(key, "1");
+                  localStorage.setItem("upword_speech_dialect", payload.preferredDialect);
 
-                const nextPlan: ExamPlan = {
-                  ...examPlan,
-                  examDate: payload.examDate,
-                  dailyMinutesGoal: payload.dailyMinutesGoal,
-                };
-                setExamPlan(nextPlan);
-                localStorage.setItem(UPWORD_STORAGE_KEYS.examPlan, JSON.stringify(nextPlan));
+                  const nextPlan: ExamPlan = {
+                    ...examPlan,
+                    examDate: payload.examDate,
+                    dailyMinutesGoal: payload.dailyMinutesGoal,
+                  };
+                  setExamPlan(nextPlan);
+                  localStorage.setItem(UPWORD_STORAGE_KEYS.examPlan, JSON.stringify(nextPlan));
 
-                const nextProfile: ProfileRecord = {
-                  ...profile,
-                  englishGoal: payload.englishGoal,
-                  target_accuracy: payload.targetAccuracy,
-                  preferredDialect: payload.preferredDialect,
-                };
-                setProfile(nextProfile);
-                if (!userId) {
-                  localStorage.setItem(
-                    UPWORD_STORAGE_KEYS.guestProfile,
-                    JSON.stringify(nextProfile),
-                  );
-                } else {
-                  await supabase
-                    .from("profiles")
-                    .update({
-                      english_goal: payload.englishGoal,
-                      target_accuracy: payload.targetAccuracy,
-                      preferred_dialect: payload.preferredDialect,
-                      updated_at: new Date().toISOString(),
-                    })
-                    .eq("id", userId);
-                }
-                setNeedsOnboarding(false);
-              }}
-            />
-          </Suspense>
-        </main>
-        <UpwordToast />
+                  const nextProfile: ProfileRecord = {
+                    ...profile,
+                    englishGoal: payload.englishGoal,
+                    target_accuracy: payload.targetAccuracy,
+                    preferredDialect: payload.preferredDialect,
+                  };
+                  setProfile(nextProfile);
+                  if (!userId) {
+                    localStorage.setItem(
+                      UPWORD_STORAGE_KEYS.guestProfile,
+                      JSON.stringify(nextProfile),
+                    );
+                  } else {
+                    await supabase
+                      .from("profiles")
+                      .update({
+                        english_goal: payload.englishGoal,
+                        target_accuracy: payload.targetAccuracy,
+                        preferred_dialect: payload.preferredDialect,
+                        updated_at: new Date().toISOString(),
+                      })
+                      .eq("id", userId);
+                  }
+                  setNeedsOnboarding(false);
+                }}
+              />
+            </Suspense>
+          </main>
+          <UpwordToast />
+        </div>
       </div>
     );
   }
@@ -702,8 +726,9 @@ export function App() {
   const showTabbar = activeView !== "quiz" && activeView !== "results" && activeView !== "profile";
 
   return (
-    <div className="app">
-      <main>
+    <div className="app-stage">
+      <div className="phone">
+        <main>
         <Suspense fallback={ScreenFallback}>
           {activeView === "home" && (
             <HomeScreen
@@ -1127,6 +1152,7 @@ export function App() {
       )}
 
       <UpwordToast />
+      </div>
     </div>
   );
 }

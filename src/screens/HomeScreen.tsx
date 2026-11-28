@@ -3,17 +3,22 @@ import {
   ArrowRight,
   Award,
   BookOpen,
+  CalendarDays,
+  ChevronDown,
+  ChevronUp,
   Flame,
   Layers,
-  PenTool,
+  RefreshCw,
   Search,
   Settings2,
   Sparkles,
+  Volume2,
   Zap,
 } from "lucide-react";
 import { UPWORD_CURRICULUM } from "../data/upword-curriculum";
 import { TRACKS } from "../data/tracks";
 import { progressRepository } from "../services/storage";
+import { playTextToSpeech } from "../services/speech";
 import { UPWORD_STORAGE_KEYS } from "../lib/sessionCleanup";
 import { toLocalISO, studyMinutes } from "../lib/widgetSnapshot";
 import type {
@@ -45,6 +50,73 @@ interface HomeScreenProps {
   onOpenLabTool: (toolId: "flashcards" | "writing-pad") => void;
   onOpenProgresSegment: (segment: "rencana" | "khilaf" | "statistik") => void;
 }
+
+interface QuickEnglishBooster {
+  cefr: string;
+  tag: string;
+  pattern: string;
+  sentence: string;
+  meaningId: string;
+  formulaId: string;
+  avoidId: string;
+}
+
+const QUICK_BOOSTERS: QuickEnglishBooster[] = [
+  {
+    cefr: "B2 · IELTS 7.5",
+    tag: "Pola Inversi",
+    pattern: "Not only ... but also",
+    sentence: "Not only does daily reading expand vocabulary, but it also sharpens writing flow.",
+    meaningId: "Tidak hanya membaca harian memperluas kosakata, tetapi juga menajamkan alur tulisan.",
+    formulaId: "Awali dengan 'Not only + aux (does/did/has) + Subjek + Verb' agar terasa akademis.",
+    avoidId: "Hindari: 'Not only daily reading expands...' tanpa kata bantu 'does'.",
+  },
+  {
+    cefr: "B2 · Academic",
+    tag: "Kolokasi Kuat",
+    pattern: "Mitigate the impact of",
+    sentence: "Urban tree canopies significantly mitigate the impact of rising summer temperatures.",
+    meaningId: "Kanopi pepohonan kota secara signifikan meredam dampak kenaikan suhu musim panas.",
+    formulaId: "Ganti frasa umum 'reduce the bad effect' dengan 'mitigate the impact of + Noun'.",
+    avoidId: "Hindari: 'mitigate about the impact' (tidak perlu preposisi 'about').",
+  },
+  {
+    cefr: "C1 · Band 8.0+",
+    tag: "Conditional C1",
+    pattern: "Had it not been for ...",
+    sentence: "Had it not been for early public funding, the transit project would have stalled.",
+    meaningId: "Seandainya bukan karena pendanaan publik sejak dini, proyek transit itu pasti terhenti.",
+    formulaId: "Bentuk formal dari 'If it had not been for + Noun, S + would have + V3'.",
+    avoidId: "Hindari menggabungkan 'If' dan 'Had' bersamaan ('If had it not been...').",
+  },
+  {
+    cefr: "B2 · Lexical",
+    tag: "Diksi Elegan",
+    pattern: "A myriad of ...",
+    sentence: "Graduates today navigate a myriad of remote career paths across borders.",
+    meaningId: "Lulusan masa kini menavigasi beragam jalur karier jarak jauh lintas negara.",
+    formulaId: "Pakai 'a myriad of + Plural Noun' untuk mengganti kata 'a lot of' di esai formal.",
+    avoidId: "Hindari memakai bentuk tunggal setelahnya ('a myriad of option' salah).",
+  },
+  {
+    cefr: "B1+ · Fluency",
+    tag: "Esai & Speaking",
+    pattern: "Play a pivotal role in",
+    sentence: "Consistent feedback plays a pivotal role in accelerating language mastery.",
+    meaningId: "Umpan balik yang konsisten memainkan peran kunci dalam mempercepat penguasaan bahasa.",
+    formulaId: "Struktur: 'Subject + play a pivotal role in + Verb-ing / Noun'.",
+    avoidId: "Hindari diikuti 'to + V1' ('play a role to accelerate' kurang alami).",
+  },
+  {
+    cefr: "C1 · Argument",
+    tag: "Kohesi Formal",
+    pattern: "On the grounds that ...",
+    sentence: "The proposal was revised on the grounds that rural schools lacked reliable bandwidth.",
+    meaningId: "Proposal tersebut direvisi dengan alasan bahwa sekolah pedesaan kekurangan koneksi andal.",
+    formulaId: "Pengganti akademis kelas atas untuk kata 'because' sebelum klausa lengkap.",
+    avoidId: "Selalu ikuti dengan Subjek + Verb lengkap setelah kata 'that'.",
+  },
+];
 
 function getGreetingText(hour: number): string {
   if (hour >= 4 && hour < 11) return "Selamat pagi,";
@@ -88,6 +160,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   );
   const [mistakeCount, setMistakeCount] = useState(0);
   const [dueWordsCount, setDueWordsCount] = useState(0);
+  const [boosterIdx, setBoosterIdx] = useState(0);
+  const [showBoosterBreakdown, setShowBoosterBreakdown] = useState(false);
+  const [speakingAccent, setSpeakingAccent] = useState<"US" | "UK" | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -141,7 +216,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     const span = Math.max(86400000, safeExamMs - safeStartMs);
     const progressPct = Math.min(
       100,
-      Math.max(4, Math.round(((todayMs - safeStartMs) / span) * 100)),
+      Math.max(6, Math.round(((todayMs - safeStartMs) / span) * 100)),
     );
 
     return {
@@ -195,9 +270,25 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     return { track: targetTrack, lesson };
   }, [profile.englishGoal]);
 
+  const currentBooster = QUICK_BOOSTERS[boosterIdx % QUICK_BOOSTERS.length];
+
+  const handlePlayBooster = (accent: "US" | "UK") => {
+    setSpeakingAccent(accent);
+    playTextToSpeech(currentBooster.sentence, {
+      lang: accent === "UK" ? "en-GB" : "en-US",
+      rate: 0.92,
+      onEnd: () => setSpeakingAccent(null),
+      onError: () => setSpeakingAccent(null),
+    });
+  };
+
   const ringCirc = 226.2;
   const ringOffset = Math.min(218, ringCirc * (1 - stats.avgAccuracy / 100)).toFixed(1);
   const doneMissions = missions.filter((m) => m.done).length;
+  const completedSegments = Math.min(
+    7,
+    Math.round((completedTopicsCount / Math.max(1, UPWORD_CURRICULUM.length)) * 7),
+  );
 
   return (
     <section className="screen" id="home" aria-label="Beranda Upword">
@@ -244,7 +335,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               {firstName}
             </p>
             <span className="mut" style={{ fontSize: 11.5, fontWeight: 600 }}>
-              {tierLabel} · {profile.cefrLevel || "B1"}
+              {tierLabel} · {profile.cefrLevel || "B1"} · {profile.englishGoal}
             </span>
           </div>
         </div>
@@ -286,8 +377,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               width: 34,
               height: 34,
               borderRadius: "50%",
-              background: "rgba(255,255,255,0.16)",
-              border: "1px solid rgba(255,255,255,0.22)",
+              background: "rgba(255,255,255,0.18)",
+              border: "1px solid rgba(255,255,255,0.26)",
               color: "#ffffff",
               display: "grid",
               placeItems: "center",
@@ -326,7 +417,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           <div className="hair" style={{ marginTop: 14 }}>
             <i style={{ width: `${countdown.progressPct}%` }} />
           </div>
-          <div className="between" style={{ fontSize: 11.5, marginTop: 6, opacity: 0.85 }}>
+          <div className="between" style={{ fontSize: 11.5, marginTop: 6, opacity: 0.88 }}>
             <span>{countdown.startLabel}</span>
             <span>{countdown.examLabel}</span>
           </div>
@@ -337,8 +428,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             style={{
               marginTop: 16,
               width: "100%",
-              padding: "13px 16px",
-              borderRadius: 14,
+              padding: "13px 18px",
+              borderRadius: 999,
               border: 0,
               background: "#ffffff",
               color: "#0b0b0d",
@@ -356,56 +447,126 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         </div>
       </div>
 
-      {/* Quick Start 2-Col Bento */}
-      <div className="bento" style={{ marginTop: 12 }}>
-        <button
-          type="button"
-          className="sf bc home-action"
-          onClick={onStartDailySprint}
-          style={{ textAlign: "left" }}
-        >
-          <span className="between home-card-top">
-            <span className="home-card-icon home-trophy">
-              <Flame className="i" aria-hidden="true" />
+      {/* Interactive 1-Minute English Booster (Frosted Liquid Glass) */}
+      <div
+        className="glass"
+        style={{
+          marginTop: 12,
+          padding: 18,
+          borderRadius: 28,
+        }}
+      >
+        <div className="between" style={{ alignItems: "center", marginBottom: 10 }}>
+          <div className="row" style={{ gap: 8 }}>
+            <span className="home-card-icon ico-crimson" style={{ width: 30, height: 30, borderRadius: 10 }}>
+              <Sparkles className="i" style={{ width: 15, height: 15 }} aria-hidden="true" />
             </span>
-            <span className="mut" style={{ fontSize: 11.5, fontWeight: 700 }}>
-              GRATIS
-            </span>
-          </span>
-          <div style={{ marginTop: 10 }}>
-            <strong style={{ display: "block", fontSize: 15.5, fontWeight: 700 }}>
-              Sprint 5 Soal Kilat
-            </strong>
-            <small className="mut" style={{ fontSize: 12.5 }}>
-              Pemanasan grammar &amp; struktur 3 menit
-            </small>
+            <div>
+              <strong style={{ display: "block", fontSize: 13.5, lineHeight: 1.15 }}>
+                1-Menit Paham Inggris
+              </strong>
+              <span className="mut" style={{ fontSize: 11, fontWeight: 600 }}>
+                {currentBooster.cefr} · {currentBooster.tag}
+              </span>
+            </div>
           </div>
-        </button>
 
-        <button
-          type="button"
-          className="sol c-rose bc home-action"
-          onClick={() => onOpenLabTool("flashcards")}
-          style={{ textAlign: "left" }}
-        >
-          <span className="between home-card-top">
-            <span className="home-card-icon home-cv-icon">
-              <Layers className="i" aria-hidden="true" />
-            </span>
-            <span className="chip">SRS</span>
-          </span>
-          <div style={{ marginTop: 10 }}>
-            <strong style={{ display: "block", fontSize: 15.5, fontWeight: 700 }}>
-              Oxford 3000 SRS
-            </strong>
-            <small style={{ fontSize: 12.5, opacity: 0.88 }}>
-              {dueWordsCount > 0 ? `${dueWordsCount} kata siap diulang` : "Kartu memori Leitner"}
-            </small>
+          <div className="row" style={{ gap: 6 }}>
+            <button
+              type="button"
+              onClick={() => handlePlayBooster("US")}
+              className={`chip-pill${speakingAccent === "US" ? " on" : ""}`}
+              style={{ minHeight: 32, padding: "0 10px", fontSize: 11.5, display: "inline-flex", alignItems: "center", gap: 4 }}
+              aria-label="Putar pelafalan Amerika"
+            >
+              <Volume2 className="i" style={{ width: 13, height: 13 }} />
+              US
+            </button>
+            <button
+              type="button"
+              onClick={() => handlePlayBooster("UK")}
+              className={`chip-pill${speakingAccent === "UK" ? " on" : ""}`}
+              style={{ minHeight: 32, padding: "0 10px", fontSize: 11.5, display: "inline-flex", alignItems: "center", gap: 4 }}
+              aria-label="Putar pelafalan Inggris"
+            >
+              <Volume2 className="i" style={{ width: 13, height: 13 }} />
+              UK
+            </button>
           </div>
-        </button>
+        </div>
+
+        <div
+          style={{
+            fontFamily: "var(--font-serif-editorial)",
+            fontSize: 20,
+            fontWeight: 600,
+            lineHeight: 1.2,
+            marginBottom: 6,
+          }}
+        >
+          {currentBooster.pattern}
+        </div>
+        <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.48, color: "var(--ink)" }}>
+          &ldquo;{currentBooster.sentence}&rdquo;
+        </p>
+
+        {showBoosterBreakdown && (
+          <div
+            style={{
+              marginTop: 12,
+              padding: "12px 14px",
+              borderRadius: 18,
+              background: "var(--ctrl)",
+              border: "1px solid var(--line)",
+              display: "grid",
+              gap: 6,
+              fontSize: 12.5,
+              lineHeight: 1.45,
+            }}
+          >
+            <div>
+              <strong>Arti:</strong> <span className="mut">{currentBooster.meaningId}</span>
+            </div>
+            <div>
+              <strong>Rumus Cepat:</strong> <span className="mut">{currentBooster.formulaId}</span>
+            </div>
+            <div style={{ color: "var(--bad)", fontSize: 12 }}>
+              <strong>Perhatian:</strong> {currentBooster.avoidId}
+            </div>
+          </div>
+        )}
+
+        <div className="between" style={{ alignItems: "center", marginTop: 12 }}>
+          <button
+            type="button"
+            onClick={() => setShowBoosterBreakdown((prev) => !prev)}
+            className="chip-pill"
+            style={{ minHeight: 34, padding: "0 12px", fontSize: 12, display: "inline-flex", alignItems: "center", gap: 5 }}
+          >
+            <span>{showBoosterBreakdown ? "Sembunyikan Rumus" : "Lihat Arti & Rumus Cepat"}</span>
+            {showBoosterBreakdown ? (
+              <ChevronUp className="i" style={{ width: 14, height: 14 }} />
+            ) : (
+              <ChevronDown className="i" style={{ width: 14, height: 14 }} />
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setBoosterIdx((prev) => prev + 1);
+              setShowBoosterBreakdown(false);
+            }}
+            className="chip-pill"
+            style={{ minHeight: 34, padding: "0 12px", fontSize: 12, display: "inline-flex", alignItems: "center", gap: 5 }}
+          >
+            <RefreshCw className="i" style={{ width: 13, height: 13 }} />
+            <span>Pola Lain</span>
+          </button>
+        </div>
       </div>
 
-      {/* Primary Curriculum Continuation Card (.c-dune) */}
+      {/* Primary Adaptive Continuation (.c-dune) + 2 Frosted Liquid Glass Shortcuts */}
       <div className="home-preparation-grid">
         <button
           type="button"
@@ -432,56 +593,56 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           </span>
         </button>
 
-        {/* Shortcut 1: Writing Pad (.c-graphite) */}
+        {/* Frosted Liquid Glass Shortcut 1: Rencana Adaptif */}
         <button
           type="button"
-          className="sol c-graphite bc home-action"
-          onClick={() => onOpenLabTool("writing-pad")}
-          style={{ textAlign: "left" }}
+          className="glass home-shortcut home-action"
+          onClick={() => onOpenProgresSegment("rencana")}
         >
           <span className="between home-card-top">
-            <span className="home-card-icon home-trend-icon">
-              <PenTool className="i" aria-hidden="true" />
+            <span className="home-card-icon ico-rose">
+              <CalendarDays className="i" aria-hidden="true" />
             </span>
-            <ArrowRight className="i" aria-hidden="true" />
+            <ArrowRight className="i mut" aria-hidden="true" />
           </span>
-          <div style={{ marginTop: 8 }}>
-            <strong style={{ display: "block", fontSize: 15, fontWeight: 700 }}>
-              Writing Pad
-            </strong>
-            <small style={{ fontSize: 12.2, opacity: 0.84 }}>
-              Linter esai &amp; rubrik PEEL
+          <span className="home-shortcut-copy">
+            <strong>Rencana Adaptif</strong>
+            <small className="mut">
+              {completedTopicsCount}/{UPWORD_CURRICULUM.length} modul ·{" "}
+              {mistakeCount > 0 ? `${mistakeCount} khilaf` : "Kurikulum harian"}
             </small>
-          </div>
+          </span>
+          <span className="home-day-progress" aria-hidden="true">
+            {Array.from({ length: 7 }, (_, i) => (
+              <i key={i} data-done={i < completedSegments} />
+            ))}
+          </span>
         </button>
 
-        {/* Shortcut 2: Bank Khilaf (.c-mauve) */}
+        {/* Frosted Liquid Glass Shortcut 2: Oxford 3000 SRS */}
         <button
           type="button"
-          className="sol c-mauve bc home-action"
-          onClick={() => onOpenProgresSegment("khilaf")}
-          style={{ textAlign: "left" }}
+          className="glass home-shortcut home-action"
+          onClick={() => onOpenLabTool("flashcards")}
         >
           <span className="between home-card-top">
-            <span className="home-card-icon home-cv-icon">
-              <Sparkles className="i" aria-hidden="true" />
+            <span className="home-card-icon ico-mauve">
+              <Layers className="i" aria-hidden="true" />
             </span>
-            <ArrowRight className="i" aria-hidden="true" />
+            <ArrowRight className="i mut" aria-hidden="true" />
           </span>
-          <div style={{ marginTop: 8 }}>
-            <strong style={{ display: "block", fontSize: 15, fontWeight: 700 }}>
-              Bank Khilaf
-            </strong>
-            <small style={{ fontSize: 12.2, opacity: 0.86 }}>
-              {mistakeCount > 0 ? `${mistakeCount} catatan evaluasi` : "Tinjau pola kesalahan"}
+          <span className="home-shortcut-copy">
+            <strong>Oxford 3000 SRS</strong>
+            <small className="mut">
+              {dueWordsCount > 0 ? `${dueWordsCount} kata siap diulang` : "Kartu memori Leitner A1-C1"}
             </small>
-          </div>
+          </span>
         </button>
       </div>
 
-      {/* Editorial Readiness & Featured Lesson */}
-      <div className="bento" style={{ marginTop: 12 }}>
-        <div className="sf bc">
+      {/* 2-Col Bento: Frosted Readiness Ring + Mauve Sprint Card */}
+      <div className="bento">
+        <div className="sf sol bc">
           <span className="lb">Kesiapan</span>
           <div className="readiness-ring">
             <svg width="86" height="86" viewBox="0 0 86 86" aria-hidden="true">
@@ -508,61 +669,46 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             </svg>
             <b>{stats.avgAccuracy}</b>
           </div>
-          <span className="lb">Target {profile.target_accuracy}% · {stats.todayMinutes} mnt hari ini</span>
+          <span className="lb">
+            Target {profile.target_accuracy}% · {stats.todayMinutes} mnt hari ini
+          </span>
         </div>
 
         <button
           type="button"
-          className="sf bc home-action"
-          onClick={() =>
-            onOpenLesson(featuredLesson.track.slug, featuredLesson.lesson.slug)
-          }
+          className="sol c-mauve bc home-action"
+          onClick={onStartDailySprint}
           style={{ textAlign: "left" }}
         >
           <span className="between home-card-top">
-            <span className="lb">{featuredLesson.track.badgeText}</span>
-            <Award className="i" style={{ width: 15, height: 15 }} aria-hidden="true" />
+            <span className="home-card-icon home-cv-icon">
+              <Flame className="i" aria-hidden="true" />
+            </span>
+            <span className="chip">GRATIS</span>
           </span>
           <div>
-            <div
-              style={{
-                fontFamily: "var(--font-serif-editorial)",
-                fontStyle: "italic",
-                fontSize: 17.5,
-                lineHeight: 1.2,
-                marginBottom: 4,
-              }}
-            >
-              {featuredLesson.lesson.title}
-            </div>
-            <span className="mut" style={{ fontSize: 12 }}>
-              {featuredLesson.lesson.readTimeMin} menit · Baca panduan strategis
-            </span>
+            <strong style={{ display: "block", fontSize: 16, fontWeight: 700, marginBottom: 4 }}>
+              Sprint 5 Soal Kilat
+            </strong>
+            <small style={{ fontSize: 12.5, opacity: 0.88, lineHeight: 1.35, display: "block" }}>
+              Pemanasan grammar &amp; kosakata 3 menit bebas kuota
+            </small>
           </div>
         </button>
       </div>
 
-      {/* Daily Missions */}
+      {/* Daily Missions (.sf.list + .it + .chk) */}
       <h2 className="sec">
         Misi Harian · {doneMissions}/{missions.length} selesai
       </h2>
-      <div className="sf lgrp">
+      <div className="sf list">
         {missions.map((mission) => (
-          <div key={mission.id} className="lrow">
+          <div key={mission.id} className="it" style={{ padding: "12px 0" }}>
             <button
               type="button"
               onClick={() => onToggleMissionDone(mission.id)}
               aria-label={`Tandai ${mission.title}`}
-              className="sf round"
-              style={{
-                width: 28,
-                height: 28,
-                minHeight: 28,
-                minWidth: 28,
-                background: mission.done ? "var(--ok)" : "var(--ctrl)",
-                color: mission.done ? "#ffffff" : "var(--mut)",
-                border: "1px solid var(--line-strong)",
-              }}
+              className={`chk${mission.done ? " on" : ""}`}
             >
               {mission.done ? "✓" : ""}
             </button>
@@ -580,24 +726,43 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 cursor: "pointer",
               }}
             >
-              <strong
+              <b
                 style={{
-                  display: "block",
-                  fontSize: 14,
                   textDecoration: mission.done ? "line-through" : "none",
                   opacity: mission.done ? 0.6 : 1,
                 }}
               >
                 {mission.title}
-              </strong>
-              <small className="mut" style={{ fontSize: 12 }}>
-                {mission.subtitle}
-              </small>
+              </b>
+              <small>{mission.subtitle}</small>
             </button>
-            <BookOpen className="i mut" style={{ width: 15, height: 15 }} aria-hidden="true" />
+            <BookOpen className="i mut" style={{ width: 15, height: 15, flex: "none" }} aria-hidden="true" />
           </div>
         ))}
       </div>
+
+      {/* Featured Strategic Editorial Guide (.glass.home-editorial) */}
+      <h2 className="sec">Panduan Strategis Pilihan</h2>
+      <button
+        type="button"
+        className="glass home-editorial home-action"
+        style={{ width: "100%", borderRadius: 26 }}
+        onClick={() =>
+          onOpenLesson(featuredLesson.track.slug, featuredLesson.lesson.slug)
+        }
+      >
+        <div className="between home-card-top">
+          <div className="row">
+            <Award className="i" aria-hidden="true" />
+            <span>{featuredLesson.track.badgeText}</span>
+          </div>
+          <small>{featuredLesson.lesson.readTimeMin} menit baca</small>
+        </div>
+        <div className="home-editorial-title">{featuredLesson.lesson.title}</div>
+        <p className="home-editorial-summary" style={{ margin: 0 }}>
+          {featuredLesson.lesson.summary}
+        </p>
+      </button>
     </section>
   );
 };

@@ -20,7 +20,7 @@ import { progressRepository } from "../services/storage";
 import { canStartMeteredSession, type DailyQuotaStatus } from "../lib/tierAccess";
 
 export type LearnSubMode = "hub" | "modules" | "tracks" | "lesson" | "doctor" | "ielts";
-type FilterPill = "all" | "modules" | "tracks" | "doctor" | "ielts";
+type FilterPill = "all" | "modules" | "tracks" | "drill" | "doctor" | "ielts";
 
 interface LearnScreenProps {
   quotaStatus: DailyQuotaStatus;
@@ -28,7 +28,10 @@ interface LearnScreenProps {
   activeTopicId?: string;
   activeTrackSlug?: string;
   activeLessonSlug?: string;
-  onChangeSubMode: (mode: LearnSubMode, opts?: { topicId?: string; trackSlug?: string; lessonSlug?: string }) => void;
+  onChangeSubMode: (
+    mode: LearnSubMode,
+    opts?: { topicId?: string; trackSlug?: string; lessonSlug?: string },
+  ) => void;
   onStartQuickDrill: () => void;
   onOpenQuizSetup: () => void;
   onOpenPaywall: (reason?: string) => void;
@@ -74,53 +77,37 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
   };
 
   if (subMode !== "hub") {
+    const subTitle =
+      subMode === "modules"
+        ? "40 Modul Inti"
+        : subMode === "tracks"
+          ? "8 Jalur Spesialisasi"
+          : subMode === "lesson"
+            ? "Materi Pelajaran"
+            : subMode === "doctor"
+              ? "Grammar Doctor"
+              : "IELTS Reading";
+
     return (
       <section className="screen" aria-label="Studio Latihan Upword">
-        <div
-          className="sf"
-          style={{
-            padding: "10px 14px",
-            marginBottom: 14,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: 10,
-          }}
-        >
+        <div className="qtop" style={{ marginBottom: 14 }}>
           <button
             type="button"
+            className="glass round"
             onClick={() =>
               subMode === "lesson"
                 ? onChangeSubMode("tracks")
                 : onChangeSubMode("hub")
             }
-            className="row"
-            style={{
-              gap: 8,
-              background: "none",
-              border: 0,
-              color: "var(--ink)",
-              fontWeight: 600,
-              fontSize: 13.5,
-              cursor: "pointer",
-            }}
+            aria-label={subMode === "lesson" ? "Kembali ke Tracks" : "Kembali ke Latihan"}
           >
-            <ArrowLeft className="i" style={{ width: 16, height: 16 }} />
-            <span>
-              {subMode === "lesson" ? "Kembali ke Tracks" : "Kembali ke Latihan"}
-            </span>
+            <ArrowLeft className="i" />
           </button>
-          <span className="mut" style={{ fontSize: 11.5, fontWeight: 600 }}>
-            {subMode === "modules"
-              ? "40 Modul Inti"
-              : subMode === "tracks"
-                ? "8 Jalur Spesialisasi"
-                : subMode === "lesson"
-                  ? "Materi Pelajaran"
-                  : subMode === "doctor"
-                    ? "Grammar Doctor"
-                    : "IELTS Reading"}
+          <span className="glass pill">
+            <b className="dot" />
+            <span>{subTitle}</span>
           </span>
+          <span style={{ width: 44 }} />
         </div>
 
         {subMode === "modules" && <ModulesView initialTopicId={activeTopicId} />}
@@ -147,36 +134,45 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
     );
   }
 
+  const modulePct = Math.round(
+    (completedTopics / Math.max(1, UPWORD_CURRICULUM.length)) * 100,
+  );
+
   const cards = [
     {
       id: "modules",
       pill: "modules" as FilterPill,
       tone: "c-crimson",
-      badge: `GRATIS · ${completedTopics}/${UPWORD_CURRICULUM.length} SELESAI`,
+      statusText: `${modulePct}%`,
+      tags: ["Gratis", `${completedTopics}/${UPWORD_CURRICULUM.length} Modul`, "A1 - C1"],
       title: "40 Modul Tata Bahasa & Akademis",
-      desc: "Fondasi A1 hingga C1: Tenses, Subjunctive, Inversion, Cleft Sentences, Hedging, & Kuis Interaktif.",
+      desc: "Fondasi A1 hingga C1: Tenses, Subjunctive, Inversion, Cleft Sentences, Hedging, audio contoh, & kuis interaktif.",
       icon: BookOpen,
+      locked: false,
       onClick: () => onChangeSubMode("modules", { topicId: activeTopicId }),
     },
     {
       id: "tracks",
       pill: "tracks" as FilterPill,
       tone: "c-dune",
-      badge: `${TRACKS.length} JALUR SPESIALISASI`,
-      title: "Jalur Kurikulum Terstruktur",
-      desc: "Rute terarah untuk IELTS Academic, TOEFL iBT, Business English, hingga Academic Writing.",
+      statusText: `${TRACKS.length} Jalur`,
+      tags: ["Terstruktur", "IELTS & TOEFL", "Speaking & Writing"],
+      title: "8 Jalur Spesialisasi Terarah",
+      desc: "Rute terpadu dari Basic Fundamentals hingga kesiapan penuh IELTS Academic, TOEFL iBT, dan Academic Writing.",
       icon: Compass,
+      locked: false,
       onClick: () => onChangeSubMode("tracks"),
     },
     {
       id: "drill",
-      pill: "modules" as FilterPill,
+      pill: "drill" as FilterPill,
       tone: "c-mauve",
-      badge: quotaStatus.isPro
-        ? "PRO · TANPA BATAS"
-        : `TERUKUR · SISA ${quotaStatus.exerciseRemaining ?? 0}/${quotaStatus.exerciseLimit ?? 3}`,
-      title: "Drill Soal Cepat Terukur",
-      desc: "Set latihan pilihan ganda adaptif dengan timer, pembahasan mendalam, & tangkapan Bank Khilaf.",
+      statusText: quotaStatus.isPro
+        ? "Pro"
+        : `${quotaStatus.exerciseRemaining ?? 0}/${quotaStatus.exerciseLimit ?? 3}`,
+      tags: ["Pelatih Instan", "Audio US/UK", "Bank Khilaf"],
+      title: "Drill Soal Cepat Adaptif",
+      desc: "Set latihan pilihan ganda dengan mode Pelatih Instan, pembahasan rumus langsung, dan pengucapan audio.",
       icon: Sparkles,
       locked: !exerciseGate.allowed,
       onClick: handleLaunchDrill,
@@ -185,20 +181,24 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
       id: "doctor",
       pill: "doctor" as FilterPill,
       tone: "c-rose",
-      badge: "DIAGNOSIS KALIMAT",
+      statusText: "Bebas",
+      tags: ["Diagnosis Kalimat", "Bedah Kesalahan"],
       title: "Grammar Doctor (Bedah Kalimat)",
-      desc: "Temukan dan perbaiki cacat gramatika pada kalimat akademis secara presisi.",
+      desc: "Temukan dan perbaiki cacat gramatika pada kalimat akademis secara presisi dengan alasan linguistik jelas.",
       icon: Stethoscope,
+      locked: false,
       onClick: () => onChangeSubMode("doctor"),
     },
     {
       id: "ielts",
       pill: "ielts" as FilterPill,
       tone: "c-graphite",
-      badge: "T/F/NG · HEADINGS",
+      statusText: "Band 8+",
+      tags: ["T/F/NG", "Matching Headings", "Academic"],
       title: "IELTS Academic Reading Passages",
       desc: "Latihan wacana ilmiah panjang: True/False/Not Given, Matching Headings, & Summary Completion.",
       icon: FileSearch,
+      locked: false,
       onClick: () => onChangeSubMode("ielts"),
     },
   ];
@@ -208,13 +208,8 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
 
   return (
     <section className="screen" aria-label="Latihan dan Kurikulum">
-      <div className="between page-actions" style={{ marginBottom: 10 }}>
-        <div>
-          <p className="mut" style={{ margin: "0 0 2px", fontSize: 13 }}>
-            Kurikulum Bahasa Inggris
-          </p>
-          <h1 className="page-title">Latihan</h1>
-        </div>
+      <div className="between page-actions">
+        <h1 className="page-title">Latihan</h1>
         <button
           type="button"
           className="glass round"
@@ -225,47 +220,13 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
         </button>
       </div>
 
-      {/* Metered Quota Strip */}
-      <div
-        className="sf"
-        style={{
-          padding: "12px 15px",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: 12,
-        }}
-      >
-        <div style={{ minWidth: 0 }}>
-          <strong style={{ display: "block", fontSize: 13.5 }}>
-            {quotaStatus.isPro
-              ? "Upword Pro · Akses Penuh Tanpa Batas"
-              : quotaStatus.isGuest
-                ? `Mode Tamu · Sisa ${quotaStatus.exerciseRemaining ?? 0}/1 drill hari ini`
-                : `Starter · Sisa ${quotaStatus.exerciseRemaining ?? 0}/${quotaStatus.exerciseLimit ?? 3} drill hari ini`}
-          </strong>
-          <span className="mut" style={{ fontSize: 12 }}>
-            40 Modul, 8 Tracks, Grammar Doctor, &amp; Reading selalu bebas diakses.
-          </span>
-        </div>
-        {!quotaStatus.isPro && (
-          <button
-            type="button"
-            className="cta-soft"
-            style={{ width: "auto", padding: "8px 14px", fontSize: 12.5, flex: "none" }}
-            onClick={() => onOpenPaywall()}
-          >
-            Upgrade Pro
-          </button>
-        )}
-      </div>
-
-      {/* Filter Chips */}
+      {/* Horizontal Filter Chips */}
       <div className="chips-scroll" role="tablist" aria-label="Filter materi latihan">
         {[
-          { id: "all" as FilterPill, label: "Semua" },
-          { id: "modules" as FilterPill, label: "40 Modul & Drill" },
-          { id: "tracks" as FilterPill, label: "8 Tracks" },
+          { id: "all" as FilterPill, label: `Semua (${cards.length})` },
+          { id: "modules" as FilterPill, label: "40 Modul Inti" },
+          { id: "tracks" as FilterPill, label: "8 Jalur Tracks" },
+          { id: "drill" as FilterPill, label: "Drill Adaptif" },
           { id: "doctor" as FilterPill, label: "Grammar Doctor" },
           { id: "ielts" as FilterPill, label: "IELTS Reading" },
         ].map((item) => (
@@ -282,47 +243,77 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
         ))}
       </div>
 
-      {/* Stacked 5-Gradient Cards */}
-      <div style={{ display: "grid", gap: 12, marginTop: 6 }}>
-        {visibleCards.map((card) => {
-          const Icon = card.icon;
-          return (
-            <button
-              key={card.id}
-              type="button"
-              className={`sol ${card.tone} stk`}
-              onClick={card.onClick}
-              style={{ textAlign: "left", width: "100%", cursor: "pointer" }}
-            >
-              <div className="between" style={{ alignItems: "center", marginBottom: 14 }}>
-                <span className="chip">{card.badge}</span>
-                {card.locked ? (
-                  <Lock className="i" style={{ width: 17, height: 17 }} />
-                ) : (
-                  <Icon className="i" style={{ width: 18, height: 18 }} />
-                )}
-              </div>
-              <div
+      {/* Metered Quota Strip (.quota-strip) */}
+      {!quotaStatus.isPro && (
+        <div className="quota-strip" role="region" aria-label="Kuota latihan harian">
+          <div className="quota-strip__info">
+            <span className="quota-strip__title">
+              {quotaStatus.isGuest
+                ? `Mode Tamu · Sisa ${quotaStatus.exerciseRemaining ?? 0}/1 drill hari ini`
+                : `Starter · Sisa ${quotaStatus.exerciseRemaining ?? 0}/${quotaStatus.exerciseLimit ?? 3} drill hari ini`}
+            </span>
+            <span className="quota-strip__sub">
+              40 Modul, 8 Tracks, Grammar Doctor, &amp; Reading selalu bebas diakses.
+            </span>
+          </div>
+          <button
+            type="button"
+            className="quota-strip__btn"
+            onClick={() => (quotaStatus.isGuest ? onOpenAuth() : onOpenPaywall())}
+          >
+            {quotaStatus.isGuest ? "Masuk Akun" : "Tabel Paket"}
+          </button>
+        </div>
+      )}
+
+      {/* Apple Wallet Stacked Card Deck (.sol.stk in block flow) */}
+      <div style={{ marginTop: 6 }}>
+        {visibleCards.map((card) => (
+          <button
+            key={card.id}
+            type="button"
+            className={`sol stk ${card.tone}`}
+            onClick={card.onClick}
+          >
+            <div className="between" style={{ alignItems: "flex-start" }}>
+              <span className="tc" style={{ fontSize: 23 }}>
+                {card.title}
+              </span>
+              <span
                 style={{
-                  fontSize: 20,
-                  fontWeight: 700,
-                  letterSpacing: "-0.025em",
-                  lineHeight: 1.18,
-                  marginBottom: 6,
+                  fontSize: 13,
+                  fontWeight: 600,
+                  fontVariantNumeric: "tabular-nums",
+                  flex: "none",
+                  marginLeft: 10,
                 }}
               >
-                {card.title}
-              </div>
-              <p className="stk-desc" style={{ margin: "0 0 14px", fontSize: 13.5, opacity: 0.9 }}>
-                {card.desc}
-              </p>
-              <div className="row" style={{ gap: 6, fontSize: 13, fontWeight: 700 }}>
-                <span>{card.locked ? "Buka dengan Upword Pro" : "Buka Sekarang"}</span>
-                <ArrowRight className="i" style={{ width: 15, height: 15 }} />
-              </div>
-            </button>
-          );
-        })}
+                {card.locked ? <Lock className="i" style={{ width: 15, height: 15 }} /> : card.statusText}
+              </span>
+            </div>
+
+            <p
+              className="mut stk-desc"
+              style={{ fontSize: 13, margin: "8px 0 0", lineHeight: 1.42 }}
+            >
+              {card.desc}
+            </p>
+
+            <div
+              className="row"
+              style={{ gap: 8, marginTop: 16, flexWrap: "wrap", alignItems: "center" }}
+            >
+              {card.tags.map((tag) => (
+                <span key={tag} className="tag">
+                  {tag}
+                </span>
+              ))}
+              <span className="go" aria-hidden="true">
+                <ArrowRight className="i" />
+              </span>
+            </div>
+          </button>
+        ))}
       </div>
     </section>
   );
