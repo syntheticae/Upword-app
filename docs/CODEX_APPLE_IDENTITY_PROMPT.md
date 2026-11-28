@@ -35,8 +35,8 @@ Pastikan seluruh secret berikut terisi di **Settings -> Secrets and variables ->
 Opsional (default sudah tertanam aman di workflow):
 - `VITE_SUPABASE_URL` = `https://qzgztpmidwbkvukmsdsf.supabase.co`
 - `VITE_SUPABASE_ANON_KEY` (public anon key project `qzgztpmidwbkvukmsdsf`)
-- `VITE_PRIVACY_POLICY_URL` = `https://upword-web.pages.dev/privacy`
-- `VITE_TERMS_URL` = `https://upword-web.pages.dev/terms`
+- `VITE_PRIVACY_POLICY_URL` = `https://upword-web.upword-web.workers.dev/privacy`
+- `VITE_TERMS_URL` = `https://upword-web.upword-web.workers.dev/terms`
 
 ## 3. Produk In-App Purchase & RevenueCat
 - **RevenueCat Entitlement**: `upword_pro`
@@ -50,6 +50,6 @@ Opsional (default sudah tertanam aman di workflow):
 - **Sign in with Apple** tersedia sejajar dengan Google & Email OTP.
 - **Penghapusan Akun Permanen** (Guideline 5.1.1(v)) tersedia pada tab **Profil -> Hapus Akun Permanen** dengan konfirmasi ketik `hapus` (memanggil RPC `delete_user_account()` di Supabase).
 - Dukungan iPhone & iPad full-bleed (universal target).
-- Kebijakan Privasi: `https://upword-web.pages.dev/privacy`
-- Ketentuan Layanan: `https://upword-web.pages.dev/terms`
-- Pusat Dukungan: `https://upword-web.pages.dev/support`
+- Kebijakan Privasi: `https://upword-web.upword-web.workers.dev/privacy`
+- Ketentuan Layanan: `https://upword-web.upword-web.workers.dev/terms`
+- Pusat Dukungan: `https://upword-web.upword-web.workers.dev/support`

@@ -11,7 +11,7 @@ const DEFAULT_SUPABASE_ANON_KEY =
   "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InF6Z3p0cG1pZHdia3Z1a21zZHNmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4MjcyOTgsImV4cCI6MjExMTQwMzI5OH0.0klhkgf8lMaCzdRDwc7PF8VvZ106W3DTKKggx49Gs_w";
 
 export const UPWORD_BUNDLE_ID = "com.syntheticae.upword";
-export const UPWORD_WEB_URL = "https://upword-web.pages.dev";
+export const UPWORD_WEB_URL = "https://upword-web.upword-web.workers.dev";
 
 const envPrivacy = (import.meta.env.VITE_PRIVACY_POLICY_URL as string | undefined)?.trim();
 export const UPWORD_PRIVACY_URL = envPrivacy?.startsWith("https://")
