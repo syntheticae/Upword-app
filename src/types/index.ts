@@ -1,0 +1,115 @@
+import type { UserRoadmapProgress } from "./roadmap";
+
+export type ThemeMode = "light" | "dark";
+export type QuizFontSize = "sm" | "md" | "lg";
+export type TabId = "home" | "learn" | "assessment" | "stats" | "lab";
+export type ActiveView = TabId | "profile" | "quiz" | "results";
+
+export type EnglishGoal =
+  | "IELTS Academic"
+  | "TOEFL iBT"
+  | "Academic Writing"
+  | "General Fluency C1"
+  | "Speaking & Phonetics"
+  | "Vocabulary Mastery";
+
+export interface ProfileRecord {
+  id: string;
+  name: string;
+  email: string;
+  avatar_url?: string;
+  englishGoal: string;
+  cefrLevel: string;
+  targetBand: string;
+  target_accuracy: number;
+  preferredDialect: "en-US" | "en-GB";
+  tier: string;
+  is_premium: boolean;
+  premium_expiry_date: string | null;
+}
+
+export interface ExamPlan {
+  examDate: string;
+  examStartDate: string;
+  dailyMinutesGoal: number;
+  weeklyGoal: number;
+  reminderTime: string;
+  reminderEnabled: boolean;
+}
+
+export interface AttemptRecord {
+  id: string;
+  user_id?: string;
+  attempt_type: "exercise" | "assessment" | "diagnostic" | "sprint";
+  subject_category: string;
+  score: number;
+  total_questions: number;
+  correct_answers: number;
+  time_taken_seconds: number;
+  band_or_cefr?: string;
+  created_at: string;
+}
+
+export interface QuizQuestionItem {
+  id: string;
+  question: string;
+  options: string[];
+  correctAnswer: string;
+  explanation?: string;
+  category?: string;
+  passageTitle?: string;
+  passageText?: string;
+}
+
+export interface QuizSessionConfig {
+  source: "exercise" | "assessment" | "sprint" | "diagnostic";
+  category: string;
+  title: string;
+  questions: QuizQuestionItem[];
+  timeLimitMinutes: number;
+  isDailySprint?: boolean;
+  isDiagnostic?: boolean;
+  examType?: "ielts" | "toefl";
+  examId?: string;
+}
+
+export interface QuizResultPayload {
+  source: QuizSessionConfig["source"];
+  category: string;
+  title: string;
+  score: number;
+  correctCount: number;
+  totalQuestions: number;
+  timeTakenSeconds: number;
+  bandOrCefr?: string;
+  isDailySprint?: boolean;
+  isDiagnostic?: boolean;
+  wrongItems: Array<{
+    id: string;
+    question: string;
+    userAnswer: string;
+    correctAnswer: string;
+    explanation?: string;
+    category?: string;
+  }>;
+}
+
+export interface SubscriptionPlanOption {
+  id: "upword_pro_monthly" | "upword_pro_yearly" | "upword_pro_lifetime";
+  title: string;
+  subtitle: string;
+  priceFallback: string;
+  mappedTier: "Pro";
+  isLifetime: boolean;
+}
+
+export interface SmartDailyMission {
+  id: string;
+  title: string;
+  subtitle: string;
+  done: boolean;
+  action: "roadmap" | "modules" | "flashcards" | "sprint" | "vault";
+  topicId?: string;
+}
+
+export type { UserRoadmapProgress };

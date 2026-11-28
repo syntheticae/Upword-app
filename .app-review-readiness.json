@@ -1,0 +1,36 @@
+{
+  "appName": "Upword",
+  "bundleId": "com.syntheticae.upword",
+  "widgetBundleId": "com.syntheticae.upword.widgets",
+  "appGroup": "group.com.syntheticae.upword",
+  "teamId": "VU4PP3SY5B",
+  "certificateId": "4TV5SB8636",
+  "ascKeyId": "X4SX9VQZ44",
+  "supabaseProjectRef": "qzgztpmidwbkvukmsdsf",
+  "revenueCatEntitlement": "upword_pro",
+  "iapProducts": [
+    "upword_pro_monthly",
+    "upword_pro_yearly",
+    "upword_pro_lifetime"
+  ],
+  "legalUrls": {
+    "privacy": "https://upword-web.pages.dev/privacy",
+    "terms": "https://upword-web.pages.dev/terms",
+    "support": "https://upword-web.pages.dev/support",
+    "appleEula": "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/"
+  },
+  "checks": {
+    "guestModeAvailable": true,
+    "accountDeletionInAppRpc": "delete_user_account",
+    "signInWithAppleConfiguredInCode": true,
+    "appIcon1024NonAlphaRgbVerified": true,
+    "universalIpadFullBleed": true,
+    "unitTestsPassing": true,
+    "buildVerified": true,
+    "manualApplePortalStepsPending": [
+      "Bind group.com.syntheticae.upword App Group in Apple Developer Portal",
+      "Set Sign In with Apple as primary App ID on com.syntheticae.upword",
+      "Regenerate provisioning profiles and add GitHub Actions secrets"
+    ]
+  }
+}

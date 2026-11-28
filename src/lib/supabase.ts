@@ -1,0 +1,347 @@
+import { createClient, type Session, type User } from "@supabase/supabase-js";
+import { Capacitor } from "@capacitor/core";
+import {
+  SignInWithApple,
+  type SignInWithAppleResponse,
+} from "@capacitor-community/apple-sign-in";
+import { SocialLogin } from "@capgo/capacitor-social-login";
+
+const DEFAULT_SUPABASE_URL = "https://qzgztpmidwbkvukmsdsf.supabase.co";
+const DEFAULT_SUPABASE_ANON_KEY =
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InF6Z3p0cG1pZHdia3Z1a21zZHNmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4MjcyOTgsImV4cCI6MjExMTQwMzI5OH0.0klhkgf8lMaCzdRDwc7PF8VvZ106W3DTKKggx49Gs_w";
+
+export const UPWORD_BUNDLE_ID = "com.syntheticae.upword";
+export const UPWORD_WEB_URL = "https://upword-web.pages.dev";
+
+const envPrivacy = (import.meta.env.VITE_PRIVACY_POLICY_URL as string | undefined)?.trim();
+export const UPWORD_PRIVACY_URL = envPrivacy?.startsWith("https://")
+  ? envPrivacy
+  : `${UPWORD_WEB_URL}/privacy`;
+
+const envTerms = (import.meta.env.VITE_TERMS_URL as string | undefined)?.trim();
+export const UPWORD_TERMS_URL = envTerms?.startsWith("https://")
+  ? envTerms
+  : `${UPWORD_WEB_URL}/terms`;
+
+export const UPWORD_SUPPORT_URL = `${UPWORD_WEB_URL}/support`;
+export const UPWORD_APPLE_EULA_URL =
+  "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/";
+
+export const supabaseUrl =
+  (import.meta.env.VITE_SUPABASE_URL as string | undefined) ||
+  DEFAULT_SUPABASE_URL;
+const supabaseAnonKey =
+  (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined) ||
+  DEFAULT_SUPABASE_ANON_KEY;
+
+export const isSupabaseConfigured = Boolean(
+  supabaseUrl && supabaseAnonKey && !supabaseUrl.includes("placeholder"),
+);
+
+const authStorageKey = `sb-${new URL(supabaseUrl).hostname.split(".")[0]}-auth-token`;
+
+export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+  auth: {
+    storageKey: authStorageKey,
+    persistSession: true,
+    autoRefreshToken: true,
+    detectSessionInUrl: true,
+  },
+});
+
+export function readOfflineAuthUser(owner?: string): User | null {
+  if (!owner || typeof navigator === "undefined" || navigator.onLine !== false) return null;
+  try {
+    const session = JSON.parse(localStorage.getItem(authStorageKey) ?? "null") as Session | null;
+    return session?.refresh_token && session.user?.id === owner ? session.user : null;
+  } catch {
+    return null;
+  }
+}
+
+export function withTimeout<T>(
+  promise: Promise<T> | PromiseLike<T>,
+  ms = 12000,
+  timeoutMessage = "Permintaan jaringan melebihi batas waktu. Periksa koneksi internet Anda.",
+): Promise<T> {
+  let timer: ReturnType<typeof setTimeout>;
+  const timeoutPromise = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error(timeoutMessage)), ms);
+  });
+
+  return Promise.race([
+    Promise.resolve(promise).finally(() => clearTimeout(timer)),
+    timeoutPromise,
+  ]);
+}
+
+export async function withRetryTimeout<T>(
+  operation: () => Promise<T>,
+  ms = 12000,
+  maxRetries = 1,
+  timeoutMessage = "Permintaan jaringan melebihi batas waktu.",
+): Promise<T> {
+  let attempt = 0;
+  while (true) {
+    try {
+      return await withTimeout(operation(), ms, timeoutMessage);
+    } catch (err: unknown) {
+      attempt += 1;
+      const msg = err instanceof Error ? err.message.toLowerCase() : "";
+      const isRetryable =
+        msg.includes("batas waktu") ||
+        msg.includes("timed out") ||
+        msg.includes("network") ||
+        msg.includes("failed to fetch") ||
+        msg.includes("abort");
+
+      if (attempt <= maxRetries && isRetryable) {
+        await new Promise((r) => setTimeout(r, 300));
+        continue;
+      }
+      throw err;
+    }
+  }
+}
+
+export function getAuthRedirectUrl(): string {
+  if (typeof window === "undefined") return `${UPWORD_BUNDLE_ID}://auth/callback`;
+  if (Capacitor.isNativePlatform()) {
+    return `${UPWORD_BUNDLE_ID}://auth/callback`;
+  }
+  return window.location.origin.replace(/\/+$/, "");
+}
+
+export async function createLoginNonce(): Promise<{ nonce: string; digest: string }> {
+  const bytes = new Uint8Array(32);
+  crypto.getRandomValues(bytes);
+  const toHex = (arr: Uint8Array) =>
+    Array.from(arr, (b) => b.toString(16).padStart(2, "0")).join("");
+  const nonce = toHex(bytes);
+  const hashBuffer = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(nonce),
+  );
+  return { nonce, digest: toHex(new Uint8Array(hashBuffer)) };
+}
+
+export async function getSafeSession() {
+  try {
+    const { data, error } = await withTimeout(supabase.auth.getSession(), 8000);
+    if (error) return { session: null, user: null };
+    return { session: data.session, user: data.session?.user ?? null };
+  } catch {
+    return { session: null, user: null };
+  }
+}
+
+export async function signInWithEmailPassword(email: string, password: string) {
+  const { data, error } = await withRetryTimeout(
+    () =>
+      supabase.auth.signInWithPassword({
+        email: email.trim().toLowerCase(),
+        password,
+      }),
+    14000,
+    1,
+    "Masuk gagal karena koneksi lambat. Coba lagi.",
+  );
+  if (error) throw error;
+  return data;
+}
+
+export async function signUpWithEmailPassword(
+  email: string,
+  password: string,
+  fullName: string,
+) {
+  const { data, error } = await withRetryTimeout(
+    () =>
+      supabase.auth.signUp({
+        email: email.trim().toLowerCase(),
+        password,
+        options: {
+          emailRedirectTo: getAuthRedirectUrl(),
+          data: {
+            name: fullName.trim() || "Learner",
+          },
+        },
+      }),
+    14000,
+    1,
+    "Pendaftaran melebihi batas waktu. Coba lagi.",
+  );
+  if (error) throw error;
+  return data;
+}
+
+export async function verifyEmailSignupOtp(email: string, token: string) {
+  const { data, error } = await withTimeout(
+    supabase.auth.verifyOtp({
+      email: email.trim().toLowerCase(),
+      token: token.replace(/\s+/g, ""),
+      type: "signup",
+    }),
+    15000,
+  );
+  if (error) throw error;
+  return data;
+}
+
+export async function resendEmailSignupOtp(email: string) {
+  const { data, error } = await withTimeout(
+    supabase.auth.resend({
+      type: "signup",
+      email: email.trim().toLowerCase(),
+      options: {
+        emailRedirectTo: getAuthRedirectUrl(),
+      },
+    }),
+    15000,
+  );
+  if (error) throw error;
+  return data;
+}
+
+export async function sendPasswordReset(email: string) {
+  const { data, error } = await withTimeout(
+    supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
+      redirectTo: getAuthRedirectUrl(),
+    }),
+    15000,
+  );
+  if (error) throw error;
+  return data;
+}
+
+export async function signInWithAppleNative() {
+  if (Capacitor.isNativePlatform() && Capacitor.getPlatform() === "ios") {
+    try {
+      const { nonce, digest } = await createLoginNonce();
+      const result: SignInWithAppleResponse = await SignInWithApple.authorize({
+        clientId: UPWORD_BUNDLE_ID,
+        redirectURI: `${supabaseUrl}/auth/v1/callback`,
+        scopes: "email name",
+        nonce: digest,
+      });
+
+      const identityToken = result.response?.identityToken;
+      if (!identityToken) {
+        throw new Error("Token identitas Apple tidak ditemukan.");
+      }
+
+      const { data, error } = await withRetryTimeout(
+        () =>
+          supabase.auth.signInWithIdToken({
+            provider: "apple",
+            token: identityToken,
+            nonce,
+          }),
+        15000,
+        1,
+      );
+      if (error) throw error;
+
+      const appleFullName = [result.response?.givenName, result.response?.familyName]
+        .filter(Boolean)
+        .join(" ")
+        .trim();
+      if (appleFullName && data.user?.id) {
+        void supabase
+          .from("profiles")
+          .update({ name: appleFullName, updated_at: new Date().toISOString() })
+          .eq("id", data.user.id);
+      }
+      return data;
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message.toLowerCase() : "";
+      const code = (err as { code?: string | number })?.code;
+      if (
+        msg.includes("cancel") ||
+        msg.includes("1001") ||
+        code === 1001 ||
+        code === "1001"
+      ) {
+        return null;
+      }
+      throw err;
+    }
+  }
+
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: "apple",
+    options: { redirectTo: getAuthRedirectUrl() },
+  });
+  if (error) throw error;
+  return data;
+}
+
+export async function signInWithGoogleNative() {
+  if (Capacitor.isNativePlatform()) {
+    const iosClientId = (import.meta.env.VITE_GOOGLE_IOS_CLIENT_ID as string | undefined)?.trim();
+    const serverClientId = (import.meta.env.VITE_GOOGLE_SERVER_CLIENT_ID as string | undefined)?.trim();
+
+    if (iosClientId || serverClientId) {
+      try {
+        await SocialLogin.initialize({
+          google: {
+            iOSClientId: iosClientId,
+            iOSServerClientId: serverClientId,
+            webClientId: serverClientId,
+          },
+        });
+        const { nonce, digest } = await createLoginNonce();
+        const res = await SocialLogin.login({
+          provider: "google",
+          options: { scopes: ["email", "profile"], nonce: digest },
+        });
+        const idToken =
+          res.result && "idToken" in res.result
+            ? (res.result.idToken as string | null)
+            : null;
+        if (idToken) {
+          const { data, error } = await withRetryTimeout(
+            () =>
+              supabase.auth.signInWithIdToken({
+                provider: "google",
+                token: idToken,
+                nonce,
+              }),
+            15000,
+            1,
+          );
+          if (error) throw error;
+          return data;
+        }
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message.toLowerCase() : "";
+        if (msg.includes("cancel")) return null;
+        throw err;
+      }
+    }
+  }
+
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo: getAuthRedirectUrl() },
+  });
+  if (error) throw error;
+  return data;
+}
+
+export async function signOutSupabase() {
+  try {
+    await withTimeout(supabase.auth.signOut({ scope: "local" }), 5000);
+  } catch {
+    // ignore signout timeout
+  }
+}
+
+export async function deleteRemoteAccount(): Promise<void> {
+  const { error } = await withTimeout(
+    supabase.rpc("delete_user_account"),
+    15000,
+    "Penghapusan akun melebihi batas waktu. Coba lagi.",
+  );
+  if (error) throw error;
+}

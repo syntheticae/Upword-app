@@ -1,0 +1,16 @@
+node_modules/
+dist/
+build/
+.DS_Store
+Thumbs.db
+*.ipa
+*.xcarchive
+*.p12
+*.p8
+*.mobileprovision
+ios/App/Pods/
+ios/App/build/
+.env
+.env.*
+!.env.example
+supabase/.temp/

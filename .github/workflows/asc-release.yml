@@ -1,0 +1,79 @@
+name: App Store Connect Release Manager
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Operation mode (inspect or update_and_submit)"
+        required: true
+        type: choice
+        options:
+          - inspect
+          - update_and_submit
+        default: inspect
+      build_number:
+        description: "Build number to attach (required for update_and_submit)"
+        required: false
+        type: string
+        default: ""
+      marketing_version:
+        description: "App Store Connect version string (e.g. 1.0.1)"
+        required: false
+        type: string
+        default: "1.0.1"
+      upload_ipad_screenshots:
+        description: "Replace APP_IPAD_PRO_3GEN_129 screenshots from appstore-assets/ipad-13"
+        required: false
+        type: boolean
+        default: true
+      submit_for_review:
+        description: "Submit/resubmit the app version to App Review"
+        required: false
+        type: boolean
+        default: true
+      cancel_active_review:
+        description: "Cancel active WAITING_FOR_REVIEW/IN_REVIEW submission before updating build"
+        required: false
+        type: boolean
+        default: false
+      whats_new:
+        description: "Optional What's New release notes for update versions"
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  asc-release:
+    name: Manage App Store Connect Release
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Verify Script Syntax
+        run: node --check scripts/asc-manage.mjs
+
+      - name: Run App Store Connect Manager
+        env:
+          APPSTORE_API_KEY_BASE64: ${{ secrets.APPSTORE_API_KEY_BASE64 }}
+          APPSTORE_API_KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID || 'X4SX9VQZ44' }}
+          APPSTORE_API_ISSUER_ID: ${{ secrets.APPSTORE_API_ISSUER_ID || 'c32ee50b-c9f8-4532-898e-4c793cac57f6' }}
+          ASC_APP_ID: ""
+          ASC_MODE: ${{ github.event.inputs.mode }}
+          ASC_BUILD_NUMBER: ${{ github.event.inputs.build_number }}
+          ASC_MARKETING_VERSION: ${{ github.event.inputs.marketing_version }}
+          ASC_UPLOAD_IPAD_SCREENSHOTS: ${{ github.event.inputs.upload_ipad_screenshots }}
+          ASC_SUBMIT_FOR_REVIEW: ${{ github.event.inputs.submit_for_review }}
+          ASC_CANCEL_ACTIVE_REVIEW: ${{ github.event.inputs.cancel_active_review }}
+          ASC_WHATS_NEW: ${{ github.event.inputs.whats_new }}
+        run: node scripts/asc-manage.mjs

@@ -1,0 +1,57 @@
+import fs from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+
+const APP_ROOT = path.resolve(__dirname, "../../..");
+
+const FORBIDDEN_PATTERNS = [
+  "karir" + "fy",
+  "dewan" + "tara",
+  "bgcwkt" + "mkrhvwygwmruce",
+  "sb_sec" + "ret_",
+  "sbp_" + "fc80",
+  "AuthKey" + "_",
+  "CvStu" + "dio",
+  "Krae" + "pelin",
+  "mer" + "aki",
+];
+
+function walkFiles(dir: string, exts: Set<string>, out: string[] = []): string[] {
+  if (!fs.existsSync(dir)) return out;
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (entry.name === "node_modules" || entry.name === "dist" || entry.name === "__tests__") {
+      continue;
+    }
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      walkFiles(full, exts, out);
+    } else if (exts.has(path.extname(entry.name).toLowerCase())) {
+      out.push(full);
+    }
+  }
+  return out;
+}
+
+describe("Upword-app repository hygiene & secret scan", () => {
+  it("contains zero legacy cross-brand strings or embedded credentials", () => {
+    const files = [
+      ...walkFiles(path.join(APP_ROOT, "src"), new Set([".ts", ".tsx", ".css", ".json"])),
+      path.join(APP_ROOT, "index.html"),
+      path.join(APP_ROOT, "capacitor.config.ts"),
+    ];
+
+    const violations: string[] = [];
+    for (const file of files) {
+      if (!fs.existsSync(file)) continue;
+      const content = fs.readFileSync(file, "utf8");
+      const lower = content.toLowerCase();
+      for (const token of FORBIDDEN_PATTERNS) {
+        if (lower.includes(token.toLowerCase())) {
+          violations.push(`${path.relative(APP_ROOT, file)} -> ${token}`);
+        }
+      }
+    }
+
+    expect(violations).toEqual([]);
+  });
+});
