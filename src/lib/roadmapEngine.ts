@@ -21,7 +21,7 @@ export const ROADMAP_PRESETS: RoadmapPresetMeta[] = [
     estimatedHours: 15,
     description: 'Pola kalimat dasar, 16 tenses esensial, fonetik pengucapan IPA baku, dan 300 kosakata Oxford teratas.',
     targetAudience: 'Pemula atau pembelajar yang ingin memperbaiki dasar grammar & speaking dari nol.',
-    accentColor: '#00638E',
+    accentColor: '#b81d18',
   },
   {
     id: 'ielts-60',
@@ -31,7 +31,7 @@ export const ROADMAP_PRESETS: RoadmapPresetMeta[] = [
     estimatedHours: 35,
     description: 'Tata bahasa tingkat lanjut, Academic Collocations List (ACL), teknik esai Task 1 & 2, serta strategi soal.',
     targetAudience: 'Calon penerima beasiswa (LPDP, AAS, Chevening) & pendaftar universitas luar negeri.',
-    accentColor: '#004A6B',
+    accentColor: '#f7ffb8',
   },
   {
     id: 'toefl-60',
@@ -41,7 +41,7 @@ export const ROADMAP_PRESETS: RoadmapPresetMeta[] = [
     estimatedHours: 35,
     description: 'Struktur tata bahasa formal, Academic Discussion, Integrated Writing, dan penguatan reading speed.',
     targetAudience: 'Pendaftar studi lanjutan ke AS/Kanada atau sertifikasi kerja internasional.',
-    accentColor: '#0F172A',
+    accentColor: '#ff97ca',
   },
   {
     id: 'academic-writing-30',
@@ -51,7 +51,7 @@ export const ROADMAP_PRESETS: RoadmapPresetMeta[] = [
     estimatedHours: 18,
     description: 'Arsitektur paragraf PEEL, hedging language, nominalisasi, reduksi klausa, dan pemolesan esai.',
     targetAudience: 'Mahasiswa, akademisi, dan profesional yang perlu menulis laporan, jurnal, atau proposal bahasa Inggris.',
-    accentColor: '#8CB9CC',
+    accentColor: '#dbaaf4',
   },
 ];
 

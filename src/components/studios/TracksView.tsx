@@ -33,86 +33,85 @@ export function TracksView({ onOpenLesson }: TracksViewProps = {}) {
   return (
     <div className="space-y-8">
       {/* Header Intro Banner */}
-      <div className="p-6 sm:p-8 rounded-3xl bg-[#FFFFFF] dark:bg-[#141414] border border-[#CBD5E1] dark:border-white/10 shadow-xs space-y-3">
+      <div className="p-6 sm:p-8 rounded-3xl apple-card space-y-3">
         <div className="flex items-center gap-2">
-          <span className="w-2.5 h-2.5 rounded-full bg-[#00638E]" />
-          <span className="font-mono text-xs text-[#00638E] dark:text-[#8CB9CC] uppercase tracking-widest font-bold">
+          <span className="w-2.5 h-2.5 rounded-full bg-[var(--accent)]" />
+          <span className="font-mono text-xs text-[var(--text-primary)] uppercase tracking-widest font-bold">
             {TRACKS.length} Jalur Terstruktur
           </span>
         </div>
-        <h1 className="text-2xl sm:text-3xl font-serif text-[#0F172A] dark:text-[#FFFFFF] font-bold">
+        <h1 className="text-2xl sm:text-3xl font-serif text-[var(--text-primary)] font-bold">
           Peta Kurikulum &amp; Jalur Spesialisasi
         </h1>
-        <p className="text-[#334155] dark:text-[#8CB9CC] text-xs sm:text-sm leading-relaxed max-w-3xl">
+        <p className="text-[var(--text-secondary)] text-xs sm:text-sm leading-relaxed max-w-3xl">
           Jalur belajar terstruktur dari tingkatan paling mendasar hingga kesiapan ujian IELTS dan TOEFL iBT. Pilih topik yang ingin kamu kuasai hari ini.
         </p>
 
-        {/* Level Filters */}
-        <div className="pt-2 flex flex-wrap items-center gap-2">
-          {[
-            { id: 'all', label: 'Semua Track' },
-            { id: 'basic', label: 'Basic Fundamentals' },
-            { id: 'intermediate', label: 'Intermediate' },
-            { id: 'advanced', label: 'Advanced Writing/Reading' },
-            { id: 'exam-prep', label: 'IELTS & TOEFL Prep' },
-          ].map((lvl) => (
-            <button
-              key={lvl.id}
-              onClick={() => setSelectedLevel(lvl.id)}
-              className={clsx(
-                'px-3.5 py-1.5 rounded-xl text-xs font-mono transition-all tactile-btn cursor-pointer',
-                selectedLevel === lvl.id
-                  ? 'bg-[#00638E] text-white font-bold shadow-xs'
-                  : 'bg-[#F1F5F9] dark:bg-[#1C1C1C] border border-[#CBD5E1] dark:border-transparent text-[#334155] dark:text-[#8CB9CC] hover:text-[#0F172A] dark:hover:text-[#FFFFFF] hover:bg-[#E2E8F0] dark:hover:bg-[#2B2B2B]'
-              )}
-            >
-              {lvl.label}
-            </button>
-          ))}
+        {/* Monochrome Level Filter Pills */}
+        <div className="pt-1">
+          <div className="apple-segmented-track">
+            {[
+              { id: 'all', label: 'Semua Track' },
+              { id: 'basic', label: 'Basic Fundamentals' },
+              { id: 'intermediate', label: 'Intermediate' },
+              { id: 'advanced', label: 'Advanced' },
+              { id: 'exam-prep', label: 'IELTS & TOEFL' },
+            ].map((lvl) => (
+              <button
+                key={lvl.id}
+                onClick={() => setSelectedLevel(lvl.id)}
+                className={clsx(
+                  'apple-segmented-btn',
+                  selectedLevel === lvl.id && 'apple-segmented-btn-active'
+                )}
+              >
+                {lvl.label}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
-      {/* Tracks and Lessons Accordion/List */}
+      {/* Tracks and Lessons Accordion/List (5-Gradient Cards) */}
       <div className="space-y-8">
         {filteredTracks.map((track, trackIdx) => {
           const trackCompletedCount = track.lessons.filter((l) => completedSet.has(l.id)).length;
           const trackPct = Math.round((trackCompletedCount / track.totalLessons) * 100);
+          const gradientClasses = ['c-crimson', 'c-dune', 'c-graphite', 'c-rose', 'c-mauve'];
+          const gradientClass = gradientClasses[trackIdx % gradientClasses.length];
 
           return (
             <div key={track.id} id={track.slug} className="space-y-4">
               {/* Track Header Card */}
-              <div className="p-5 sm:p-6 rounded-3xl bg-[#FFFFFF] dark:bg-[#141414] border-l-4 border-l-[#00638E] border-y border-r border-[#CBD5E1] dark:border-white/10 shadow-xs space-y-3">
+              <div className="p-5 sm:p-6 apple-card space-y-3">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                   <div className="space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2.5">
-                      <span className="font-mono text-xs text-[#475569] dark:text-[#8CB9CC] font-bold">Track 0{trackIdx + 1}</span>
-                      <span className="font-mono text-[10px] px-2.5 py-0.5 rounded-md bg-[#F1F5F9] dark:bg-[#1C1C1C] border border-[#CBD5E1] dark:border-white/10 text-[#00638E] dark:text-[#8CB9CC] font-bold">
+                      <span className="text-xs text-[var(--text-tertiary)] font-bold">Track 0{trackIdx + 1}</span>
+                      <span className="text-[10px] px-2.5 py-0.5 rounded-full apple-sub-box text-[var(--text-primary)] font-bold">
                         {track.badgeText}
                       </span>
-                      <span className="font-mono text-[10px] text-[#475569] dark:text-[#8CB9CC]">~{track.estimatedHours} Jam Belajar</span>
+                      <span className="text-[11px] text-[var(--text-tertiary)]">~{track.estimatedHours} Jam Belajar</span>
                     </div>
-                    <h2 className="text-xl sm:text-2xl font-serif font-bold text-[#0F172A] dark:text-[#FFFFFF]">
+                    <h2 className="text-xl sm:text-2xl font-serif font-bold text-[var(--text-primary)]">
                       {track.title}
                     </h2>
-                    <p className="text-xs text-[#334155] dark:text-[#8CB9CC] max-w-2xl leading-relaxed">
+                    <p className="text-xs text-[var(--text-secondary)] max-w-2xl leading-relaxed">
                       {track.description}
                     </p>
                   </div>
 
-                  <div className="w-full md:w-52 space-y-1.5 bg-[#F8FAFC] dark:bg-[#1C1C1C] p-3.5 rounded-2xl border border-[#CBD5E1] dark:border-white/10 shrink-0">
-                    <div className="flex justify-between text-xs font-mono">
-                      <span className="text-[#475569] dark:text-[#8CB9CC] font-medium">Progres:</span>
-                      <span className="font-bold text-[#0F172A] dark:text-[#FFFFFF]">
+                  <div className="w-full md:w-52 space-y-1.5 apple-sub-box p-3.5 shrink-0">
+                    <div className="flex justify-between text-xs">
+                      <span className="text-[var(--text-tertiary)] font-medium">Progres:</span>
+                      <span className="font-bold text-[var(--text-primary)]">
                         {trackCompletedCount}/{track.totalLessons} ({trackPct}%)
                       </span>
                     </div>
-                    <div className="w-full bg-[#E2E8F0] dark:bg-white/10 rounded-full h-1.5 overflow-hidden">
+                    <div className="w-full bg-[var(--line)] rounded-full h-1.5 overflow-hidden">
                       <div
                         style={{ width: `${trackPct}%` }}
-                        className={clsx(
-                          'h-full rounded-full transition-all',
-                          track.level === 'exam-prep' ? 'bg-[#004A6B]' : 'bg-[#00638E]'
-                        )}
+                        className="h-full rounded-full transition-all bg-[var(--accent)]"
                       />
                     </div>
                   </div>
@@ -120,7 +119,7 @@ export function TracksView({ onOpenLesson }: TracksViewProps = {}) {
               </div>
 
               {/* Lesson Cards Grid */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
                 {track.lessons.map((lesson, lessonIdx) => {
                   const isDone = completedSet.has(lesson.id);
                   const isSaved = bookmarkedSet.has(lesson.id);
@@ -133,43 +132,41 @@ export function TracksView({ onOpenLesson }: TracksViewProps = {}) {
                       className="group text-left w-full cursor-pointer"
                     >
                       <div className={clsx(
-                        'h-full p-4 sm:p-5 rounded-2xl border transition-all duration-200 flex flex-col justify-between space-y-3 hover:border-[#00638E] shadow-xs',
-                        isDone
-                          ? 'bg-[#F1F5F9] dark:bg-[#1C1C1C] border-2 border-[#00638E]/50 dark:border-[#00638E]/40'
-                          : 'bg-[#FFFFFF] dark:bg-[#141414] border border-[#CBD5E1] dark:border-white/10'
+                        gradientClass,
+                        'h-full p-5 transition-all duration-200 flex flex-col justify-between space-y-3 hover:-translate-y-0.5'
                       )}>
                         <div className="space-y-2">
                           <div className="flex items-center justify-between">
-                            <span className="font-mono text-xs text-[#475569] dark:text-[#8CB9CC] font-semibold">
+                            <span className="text-[11px] font-bold uppercase tracking-wider opacity-85">
                               Modul {lessonIdx + 1 < 10 ? `0${lessonIdx + 1}` : lessonIdx + 1}
                             </span>
                             <div className="flex items-center gap-1.5">
-                              {isSaved && <Bookmark className="w-3.5 h-3.5 text-[#00638E] dark:text-[#8CB9CC] fill-[#00638E]" />}
+                              {isSaved && <Bookmark className="w-3.5 h-3.5 fill-current" />}
                               {isDone ? (
-                                <span className="flex items-center gap-1 text-[10px] font-mono text-[#004A6B] dark:text-[#BFD8E3] bg-[#00638E]/15 border border-[#00638E]/30 px-2 py-0.5 rounded-full font-bold">
+                                <span className="flex items-center gap-1 text-[10px] bg-white/20 px-2.5 py-0.5 rounded-full font-bold">
                                   <CheckCircle2 className="w-3 h-3" /> Selesai
                                 </span>
                               ) : (
-                                <span className="font-mono text-[10px] font-semibold text-[#475569] dark:text-[#8CB9CC] bg-[#F1F5F9] dark:bg-[#1C1C1C] border border-[#CBD5E1] dark:border-white/10 px-2 py-0.5 rounded-md">
+                                <span className="text-[10px] font-bold bg-black/15 px-2.5 py-0.5 rounded-full">
                                   {lesson.difficulty}
                                 </span>
                               )}
                             </div>
                           </div>
 
-                          <h3 className="font-serif text-base sm:text-lg font-bold text-[#0F172A] dark:text-[#FFFFFF] group-hover:text-[#00638E] dark:group-hover:text-[#8CB9CC] transition-colors leading-snug">
+                          <h3 className="font-serif text-base sm:text-lg font-bold leading-snug">
                             {lesson.title}
                           </h3>
-                          <p className="text-xs text-[#334155] dark:text-[#8CB9CC] line-clamp-2 leading-relaxed">
+                          <p className="text-xs opacity-85 line-clamp-2 leading-relaxed">
                             {lesson.summary}
                           </p>
                         </div>
 
-                        <div className="flex items-center justify-between pt-2.5 border-t border-[#CBD5E1] dark:border-white/10 text-xs font-mono text-[#475569] dark:text-[#8CB9CC]">
-                          <span className="flex items-center gap-1 font-medium">
-                            <Clock className="w-3 h-3 text-[#00638E]" /> {lesson.readTimeMin} mnt
+                        <div className="flex items-center justify-between pt-3 border-t border-white/15 text-xs">
+                          <span className="flex items-center gap-1 font-medium opacity-85">
+                            <Clock className="w-3.5 h-3.5" /> {lesson.readTimeMin} mnt
                           </span>
-                          <span className="flex items-center gap-1 text-[#0F172A] dark:text-[#FFFFFF] group-hover:text-[#00638E] dark:group-hover:text-[#8CB9CC] group-hover:translate-x-0.5 transition-all font-bold">
+                          <span className="px-3 py-1 rounded-full bg-white text-[#0b0b0d] flex items-center gap-1 font-bold text-[11px]">
                             Mulai <ChevronRight className="w-3.5 h-3.5" />
                           </span>
                         </div>

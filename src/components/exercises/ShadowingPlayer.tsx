@@ -73,39 +73,39 @@ export function ShadowingPlayer({ exercise, onCompleted }: Props) {
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <span className="font-mono text-xs text-[#475569] dark:text-[#8CB9CC] uppercase tracking-wider font-bold">
+        <span className="font-mono text-xs text-[var(--text-tertiary)] uppercase tracking-wider font-bold">
           Speaking & Shadowing Lab · {exercise.points} Pts
         </span>
-        <span className="font-mono text-xs text-[#00638E] dark:text-[#8CB9CC] bg-[#00638E]/10 dark:bg-[#00638E]/20 border border-[#00638E]/25 px-2.5 py-0.5 rounded-full font-semibold">
+        <span className="font-mono text-xs text-[var(--text-primary)] bg-[var(--ctrl)] border border-[var(--accent)]/50/25 px-2.5 py-0.5 rounded-full font-semibold">
           Self-Comparison Mode
         </span>
       </div>
 
-      <p className="text-sm text-[#334155] dark:text-[#8CB9CC] leading-relaxed">
+      <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
         {exercise.instruction}
       </p>
 
       {/* Target Shadowing Text Box */}
-      <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-[#1C1C1C] border border-[#CBD5E1] dark:border-white/10 shadow-xs space-y-4">
-        <p className="text-xl sm:text-2xl font-serif text-[#0F172A] dark:text-[#FFFFFF] leading-relaxed italic font-medium">
+      <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-[#1C1C1C] border border-[var(--line)] shadow-xs space-y-4">
+        <p className="text-xl sm:text-2xl font-serif text-[var(--text-primary)] leading-relaxed italic font-medium">
           "{exercise.textToShadow}"
         </p>
 
         {exercise.ipaPhonetic && (
-          <div className="font-mono text-xs text-[#004A6B] dark:text-[#8CB9CC] tracking-wider bg-[#00638E]/15 dark:bg-[#00638E]/25 border border-[#00638E]/30 px-3 py-1.5 rounded-xl inline-block font-bold">
+          <div className="font-mono text-xs text-[var(--text-primary)] tracking-wider bg-[var(--ctrl)] border border-[var(--accent)]/35 px-3 py-1.5 rounded-xl inline-block font-bold">
             IPA: {exercise.ipaPhonetic}
           </div>
         )}
 
         {exercise.translation && (
-          <p className="text-xs text-[#475569] dark:text-[#DFE5EA] italic border-t border-[#CBD5E1] dark:border-white/10 pt-3">
+          <p className="text-xs text-[#475569] dark:text-[#DFE5EA] italic border-t border-[var(--line)] pt-3">
             Arti: {exercise.translation}
           </p>
         )}
       </div>
 
       {/* Native Audio Model Controls */}
-      <div className="p-5 rounded-3xl bg-white dark:bg-[#141414] border border-[#CBD5E1] dark:border-white/10 shadow-xs space-y-4">
+      <div className="p-5 rounded-3xl apple-card space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <button
@@ -114,23 +114,23 @@ export function ShadowingPlayer({ exercise, onCompleted }: Props) {
               aria-label={isPlayingModel ? 'Jeda audio penutur asli' : 'Putar audio penutur asli'}
               className={clsx(
                 'w-12 h-12 rounded-full flex items-center justify-center text-white transition-all shadow-xs tactile-btn cursor-pointer',
-                isPlayingModel ? 'bg-[#00638E]' : 'bg-[#00638E] hover:bg-[#004A6B]'
+                isPlayingModel ? 'bg-[var(--accent)]' : 'bg-[var(--accent)] hover:opacity-90'
               )}
             >
               {isPlayingModel ? <Pause className="w-5 h-5" aria-hidden="true" /> : <Play className="w-5 h-5 ml-0.5" aria-hidden="true" />}
             </button>
             <div>
-              <h4 className="text-sm font-serif font-bold text-[#0F172A] dark:text-[#FFFFFF]">Native Model Audio</h4>
-              <p className="text-xs text-[#475569] dark:text-[#8CB9CC]">Dengarkan artikulasi dan ritme penutur asli</p>
+              <h4 className="text-sm font-serif font-bold text-[var(--text-primary)]">Native Model Audio</h4>
+              <p className="text-xs text-[var(--text-tertiary)]">Dengarkan artikulasi dan ritme penutur asli</p>
             </div>
           </div>
 
           {/* Speed Selector (Fix P4) */}
           <div className="flex items-center gap-2">
-            <span className="text-[10px] font-mono text-[#475569] dark:text-[#8CB9CC] uppercase font-bold">
+            <span className="text-[10px] font-mono text-[var(--text-tertiary)] uppercase font-bold">
               Kecepatan:
             </span>
-            <div className="flex items-center gap-1.5 bg-[#F1F5F9] dark:bg-[#1C1C1C] p-1.5 rounded-2xl border border-[#CBD5E1] dark:border-white/10" role="group" aria-label="Pilihan kecepatan putar audio">
+            <div className="flex items-center gap-1.5 apple-sub-box p-1.5 rounded-2xl border border-[var(--line)]" role="group" aria-label="Pilihan kecepatan putar audio">
               {[0.75, 0.9, 1.0].map((rate) => (
                 <button
                   key={rate}
@@ -140,8 +140,8 @@ export function ShadowingPlayer({ exercise, onCompleted }: Props) {
                   className={clsx(
                     'px-2.5 py-1 rounded-xl text-xs font-mono transition-colors tactile-btn cursor-pointer',
                     playbackSpeed === rate
-                      ? 'bg-[#00638E] text-white font-bold shadow-xs'
-                      : 'text-[#475569] dark:text-[#8CB9CC] hover:text-[#0F172A] dark:hover:text-white'
+                      ? 'bg-[var(--accent)] text-[var(--accent-ink)] font-bold shadow-xs'
+                      : 'text-[var(--text-tertiary)] hover:text-[var(--text-primary)] dark:hover:text-white'
                   )}
                 >
                   {rate}x
@@ -153,10 +153,10 @@ export function ShadowingPlayer({ exercise, onCompleted }: Props) {
       </div>
 
       {/* User Voice Recording Sandbox */}
-      <div className="p-6 rounded-3xl bg-white dark:bg-[#141414] border border-[#CBD5E1] dark:border-white/10 shadow-xs space-y-4">
+      <div className="p-6 rounded-3xl apple-card space-y-4">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 font-serif font-bold text-sm text-[#0F172A] dark:text-[#FFFFFF]">
-            <Mic className="w-4 h-4 text-[#00638E] dark:text-[#8CB9CC]" />
+          <div className="flex items-center gap-2 font-serif font-bold text-sm text-[var(--text-primary)]">
+            <Mic className="w-4 h-4 text-[var(--text-primary)]" />
             <span>Rekam & Bandingkan Suaramu</span>
           </div>
           {isRecording && (
@@ -189,7 +189,7 @@ export function ShadowingPlayer({ exercise, onCompleted }: Props) {
               'px-5 py-2.5 rounded-2xl font-mono text-xs font-bold flex items-center gap-2.5 transition-all shadow-xs tactile-btn cursor-pointer min-h-[44px]',
               isRecording
                 ? 'bg-rose-600 hover:bg-rose-700 text-white animate-pulse'
-                : 'bg-[#00638E] hover:bg-[#004A6B] text-white'
+                : 'bg-[var(--accent)] text-[var(--accent-ink)] hover:opacity-90'
             )}
           >
             {isRecording ? (
@@ -211,7 +211,7 @@ export function ShadowingPlayer({ exercise, onCompleted }: Props) {
               <button
                 type="button"
                 onClick={() => setUserAudioUrl(null)}
-                className="p-2 rounded-xl text-[#475569] dark:text-[#8CB9CC] hover:text-[#0F172A] dark:hover:text-white transition-colors cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
+                className="p-2 rounded-xl text-[var(--text-tertiary)] hover:text-[var(--text-primary)] dark:hover:text-white transition-colors cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
                 title="Hapus Rekaman & Coba Lagi"
                 aria-label="Hapus rekaman suara dan coba lagi"
               >
@@ -224,21 +224,21 @@ export function ShadowingPlayer({ exercise, onCompleted }: Props) {
 
       {/* Intonation Guide & Tips */}
       {exercise.keyIntonationPoints && exercise.keyIntonationPoints.length > 0 && (
-        <div className="p-5 rounded-3xl bg-[#F8FAFC] dark:bg-[#1C1C1C] border border-[#CBD5E1] dark:border-white/10 space-y-3 shadow-2xs">
-          <div className="flex items-center gap-2 font-mono text-xs text-[#00638E] dark:text-[#8CB9CC] font-bold uppercase">
+        <div className="p-5 rounded-3xl apple-sub-box space-y-3 shadow-2xs">
+          <div className="flex items-center gap-2 font-mono text-xs text-[var(--text-primary)] font-bold uppercase">
             <Sparkles className="w-3.5 h-3.5" />
             <span>Fokus Ritme & Intonasi:</span>
           </div>
-          <ul className="space-y-1.5 text-xs text-[#0F172A] dark:text-[#FFFFFF]">
+          <ul className="space-y-1.5 text-xs text-[var(--text-primary)]">
             {exercise.keyIntonationPoints.map((point, idx) => (
               <li key={idx} className="flex items-start gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#00638E] dark:bg-[#8CB9CC] mt-1.5 shrink-0" />
+                <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] dark:bg-white mt-1.5 shrink-0" />
                 <span>{point}</span>
               </li>
             ))}
           </ul>
           {exercise.tips && (
-            <p className="text-xs text-[#334155] dark:text-[#8CB9CC] pt-2 border-t border-[#CBD5E1] dark:border-white/10">
+            <p className="text-xs text-[var(--text-secondary)] pt-2 border-t border-[var(--line)]">
               <strong>Tip Tambahan: </strong> {exercise.tips}
             </p>
           )}
@@ -249,9 +249,9 @@ export function ShadowingPlayer({ exercise, onCompleted }: Props) {
         <div
           role="status"
           aria-live="polite"
-          className="p-4 rounded-2xl bg-[#00638E]/10 dark:bg-[#00638E]/20 border border-[#00638E]/30 dark:border-[#8CB9CC]/30 flex items-center gap-2.5 text-[#0F172A] dark:text-[#FFFFFF] text-xs font-mono font-bold"
+          className="p-4 rounded-2xl bg-[var(--ctrl)] border border-[var(--accent)]/35 border-[var(--line)] flex items-center gap-2.5 text-[var(--text-primary)] text-xs font-mono font-bold"
         >
-          <CheckCircle2 className="w-4 h-4 text-[#00638E] dark:text-[#8CB9CC] shrink-0" aria-hidden="true" />
+          <CheckCircle2 className="w-4 h-4 text-[var(--text-primary)] shrink-0" aria-hidden="true" />
           <span>Latihan Shadowing Selesai! Kamu telah berhasil membandingkan intonasi suaramu.</span>
         </div>
       )}

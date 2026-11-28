@@ -212,18 +212,18 @@ export function PracticeView({ initialMode, initialType }: PracticeViewProps = {
   return (
     <div className="space-y-6">
       {/* Mode Selector & Stats Header */}
-      <div className="p-6 rounded-3xl bg-white dark:bg-[#141414] border border-[#CBD5E1] dark:border-white/10 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="p-6 rounded-3xl apple-card flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#00638E]" />
-            <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#004A6B] dark:text-[#8CB9CC]">
+            <span className="w-2.5 h-2.5 rounded-full bg-[var(--accent)]" />
+            <span className="font-mono text-xs font-bold uppercase tracking-wider text-[var(--text-primary)]">
               Bank Latihan Terpadu
             </span>
           </div>
-          <h2 className="text-xl sm:text-2xl font-serif font-bold text-[#0F172A] dark:text-[#FFFFFF]">
+          <h2 className="text-xl sm:text-2xl font-serif font-bold text-[var(--text-primary)]">
             Uji Pemahaman & Analisis Kesalahan
           </h2>
-          <p className="text-xs text-[#475569] dark:text-[#7A8992]">
+          <p className="text-xs text-[var(--text-tertiary)]">
             Setiap jawaban keliru otomatis tersimpan ke Bank Khilaf untuk pengulangan berkala.
           </p>
         </div>
@@ -234,8 +234,8 @@ export function PracticeView({ initialMode, initialType }: PracticeViewProps = {
             className={clsx(
               'flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-mono font-bold transition-all tactile-btn cursor-pointer',
               activeMode === 'quiz'
-                ? 'bg-[#00638E] text-white shadow-xs'
-                : 'bg-[#F1F5F9] dark:bg-[#1C1C1C] border border-[#CBD5E1] dark:border-white/10 text-[#334155] dark:text-[#7A8992] hover:text-[#00638E] dark:hover:text-[#FFFFFF]'
+                ? 'bg-[var(--accent)] text-[var(--accent-ink)] shadow-xs'
+                : 'apple-sub-box text-[var(--text-secondary)] hover:text-[var(--text-primary)] dark:hover:text-[#FFFFFF]'
             )}
           >
             <ListCheck className="w-4 h-4" />
@@ -246,8 +246,8 @@ export function PracticeView({ initialMode, initialType }: PracticeViewProps = {
             className={clsx(
               'flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-mono font-bold transition-all tactile-btn cursor-pointer',
               activeMode === 'doctor'
-                ? 'bg-[#00638E] text-white shadow-xs'
-                : 'bg-[#F1F5F9] dark:bg-[#1C1C1C] border border-[#CBD5E1] dark:border-white/10 text-[#334155] dark:text-[#7A8992] hover:text-[#00638E] dark:hover:text-[#FFFFFF]'
+                ? 'bg-[var(--accent)] text-[var(--accent-ink)] shadow-xs'
+                : 'apple-sub-box text-[var(--text-secondary)] hover:text-[var(--text-primary)] dark:hover:text-[#FFFFFF]'
             )}
           >
             <Stethoscope className="w-4 h-4" />
@@ -258,8 +258,8 @@ export function PracticeView({ initialMode, initialType }: PracticeViewProps = {
             className={clsx(
               'flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-mono font-bold transition-all tactile-btn cursor-pointer',
               activeMode === 'ielts'
-                ? 'bg-[#00638E] text-white shadow-xs'
-                : 'bg-[#F1F5F9] dark:bg-[#1C1C1C] border border-[#CBD5E1] dark:border-white/10 text-[#334155] dark:text-[#7A8992] hover:text-[#00638E] dark:hover:text-[#FFFFFF]'
+                ? 'bg-[var(--accent)] text-[var(--accent-ink)] shadow-xs'
+                : 'apple-sub-box text-[var(--text-secondary)] hover:text-[var(--text-primary)] dark:hover:text-[#FFFFFF]'
             )}
           >
             <BookOpenCheck className="w-4 h-4" />
@@ -272,21 +272,21 @@ export function PracticeView({ initialMode, initialType }: PracticeViewProps = {
       {activeMode === 'quiz' && (
         <div className="space-y-4">
           {/* Controls Bar */}
-          <div className="p-4 rounded-2xl bg-white dark:bg-[#141414] border border-[#CBD5E1] dark:border-white/10 shadow-xs flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
+          <div className="p-4 rounded-2xl apple-card flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
             <div className="flex items-center gap-2 flex-1 min-w-[200px]">
-              <Search className="w-4 h-4 text-[#475569] dark:text-[#7A8992]" />
+              <Search className="w-4 h-4 text-[var(--text-tertiary)]" />
               <input
                 type="text"
                 placeholder="Cari topik atau kata kunci soal..."
                 aria-label="Cari topik atau kata kunci soal"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-transparent border-none outline-none focus:ring-2 focus:ring-[#00638E] focus:ring-offset-1 rounded-lg px-2 py-1 text-[#0F172A] dark:text-[#FFFFFF]"
+                className="w-full bg-transparent border-none outline-none focus:ring-2 focus:ring-[#b81d18] focus:ring-offset-1 rounded-lg px-2 py-1 text-[var(--text-primary)]"
               />
             </div>
             <div className="flex items-center gap-3">
-              <span className="text-[#475569] dark:text-[#7A8992]">
-                Skor: <strong className="text-[#00638E] dark:text-[#8CB9CC]">{score.correct}</strong>/{score.total}
+              <span className="text-[var(--text-tertiary)]">
+                Skor: <strong className="text-[var(--text-primary)]">{score.correct}</strong>/{score.total}
               </span>
               <button
                 onClick={() => {
@@ -294,7 +294,7 @@ export function PracticeView({ initialMode, initialType }: PracticeViewProps = {
                   setSubmittedQuiz({});
                   setScore({ correct: 0, total: 0 });
                 }}
-                className="flex items-center gap-1 text-[#475569] dark:text-[#7A8992] hover:text-[#00638E] cursor-pointer"
+                className="flex items-center gap-1 text-[var(--text-tertiary)] hover:text-[var(--text-primary)] cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Reset</span>
@@ -304,26 +304,26 @@ export function PracticeView({ initialMode, initialType }: PracticeViewProps = {
 
           {/* Question Card */}
           {currentQ ? (
-            <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-[#141414] border border-[#CBD5E1] dark:border-white/10 shadow-xs space-y-6">
-              <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#CBD5E1] dark:border-white/10 text-xs font-mono">
+            <div className="p-6 sm:p-8 rounded-3xl apple-card space-y-6">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[var(--line)] text-xs font-mono">
                 <div className="flex items-center gap-2">
-                  <span className="px-2.5 py-0.5 rounded-md bg-[#00638E]/15 text-[#004A6B] dark:text-[#8CB9CC] font-bold">
+                  <span className="px-2.5 py-0.5 rounded-md bg-[var(--ctrl)] text-[var(--text-primary)] font-bold">
                     Modul {String(currentQ.moduleNumber).padStart(2, '0')}
                   </span>
-                  <span className="text-[#475569] dark:text-[#7A8992]">
+                  <span className="text-[var(--text-tertiary)]">
                     {currentQ.topicTitle}
                   </span>
                 </div>
-                <span className="text-[#475569] dark:text-[#7A8992]">
+                <span className="text-[var(--text-tertiary)]">
                   Soal {currentQuizIndex + 1} dari {filteredQuestions.length}
                 </span>
               </div>
 
               <div className="space-y-2">
-                <span className="text-xs font-mono uppercase tracking-wider text-[#004A6B] dark:text-[#8CB9CC] font-bold">
+                <span className="text-xs font-mono uppercase tracking-wider text-[var(--text-primary)] font-bold">
                   Pertanyaan:
                 </span>
-                <p className="text-base sm:text-lg font-medium text-[#0F172A] dark:text-[#FFFFFF] leading-relaxed">
+                <p className="text-base sm:text-lg font-medium text-[var(--text-primary)] leading-relaxed">
                   {currentQ.question}
                 </p>
               </div>
@@ -334,17 +334,17 @@ export function PracticeView({ initialMode, initialType }: PracticeViewProps = {
                   const isAnswered = submittedQuiz[currentQ.id];
                   const isCorrect = opt === currentQ.correctAnswer;
 
-                  let style = 'bg-[#F8FAFC] dark:bg-[#1C1C1C] border-[#CBD5E1] dark:border-white/10 hover:border-[#00638E] text-[#0F172A] dark:text-[#FFFFFF] shadow-2xs';
+                  let style = 'apple-sub-box border-[var(--line)] hover:border-[var(--accent)]/50 text-[var(--text-primary)] shadow-2xs';
                   if (isAnswered) {
                     if (isCorrect) {
                       style = 'bg-emerald-50 border-emerald-500 text-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300 font-bold';
                     } else if (isSelected) {
                       style = 'bg-rose-50 border-rose-500 text-rose-900 dark:bg-rose-950/40 dark:text-rose-300';
                     } else {
-                      style = 'opacity-40 bg-[#F1F5F9] dark:bg-[#1C1C1C] border-[#CBD5E1]';
+                      style = 'opacity-40 apple-sub-box border-[var(--line)]';
                     }
                   } else if (isSelected) {
-                    style = 'bg-[#00638E] text-white border-[#00638E] font-bold shadow-xs';
+                    style = 'bg-[var(--accent)] text-[var(--accent-ink)] border-[var(--accent)]/50 font-bold shadow-xs';
                   }
 
                   return (
@@ -366,39 +366,39 @@ export function PracticeView({ initialMode, initialType }: PracticeViewProps = {
               </div>
 
               {submittedQuiz[currentQ.id] && (
-                <div className="p-4 rounded-2xl bg-[#F1F5F9] dark:bg-[#1C1C1C] border border-[#CBD5E1] dark:border-white/10 space-y-1.5 text-xs shadow-2xs">
+                <div className="p-4 rounded-2xl apple-sub-box space-y-1.5 text-xs shadow-2xs">
                   <div className="flex items-center gap-2">
-                    <Sparkles className="w-4 h-4 text-[#00638E] dark:text-[#8CB9CC]" />
-                    <span className="font-mono font-bold text-[#00638E] dark:text-[#8CB9CC]">
+                    <Sparkles className="w-4 h-4 text-[var(--text-primary)]" />
+                    <span className="font-mono font-bold text-[var(--text-primary)]">
                       Penjelasan & Logika Kaidah:
                     </span>
                   </div>
-                  <p className="text-[#334155] dark:text-[#7A8992] leading-relaxed pl-6">
+                  <p className="text-[var(--text-secondary)] leading-relaxed pl-6">
                     {currentQ.explanation}
                   </p>
                 </div>
               )}
 
               {/* Navigation buttons */}
-              <div className="flex items-center justify-between pt-4 border-t border-[#CBD5E1] dark:border-white/10">
+              <div className="flex items-center justify-between pt-4 border-t border-[var(--line)]">
                 <button
                   onClick={() => setCurrentQuizIndex((prev) => Math.max(0, prev - 1))}
                   disabled={currentQuizIndex === 0}
-                  className="px-4 py-2 rounded-xl bg-[#F1F5F9] dark:bg-[#1C1C1C] border border-[#CBD5E1] dark:border-white/10 text-[#0F172A] dark:text-[#FFFFFF] text-xs font-mono disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed hover:border-[#00638E]"
+                  className="px-4 py-2 rounded-xl apple-sub-box text-[var(--text-primary)] text-xs font-mono disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed hover:border-[var(--accent)]/50"
                 >
                   ← Soal Sebelumnya
                 </button>
                 <button
                   onClick={() => setCurrentQuizIndex((prev) => Math.min(filteredQuestions.length - 1, prev + 1))}
                   disabled={currentQuizIndex >= filteredQuestions.length - 1}
-                  className="px-5 py-2 rounded-xl bg-[#00638E] text-white text-xs font-mono font-bold hover:bg-[#004A6B] disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed shadow-xs"
+                  className="px-5 py-2 rounded-xl bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-mono font-bold hover:opacity-90 disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed shadow-xs"
                 >
                   Soal Berikutnya →
                 </button>
               </div>
             </div>
           ) : (
-            <div className="p-8 text-center text-xs font-mono text-[#475569] dark:text-[#7A8992]">
+            <div className="p-8 text-center text-xs font-mono text-[var(--text-tertiary)]">
               Tidak ada soal yang sesuai dengan filter pencarian.
             </div>
           )}
@@ -409,17 +409,17 @@ export function PracticeView({ initialMode, initialType }: PracticeViewProps = {
       {activeMode === 'doctor' && (
         <div className="space-y-4">
           {currentDoc && (
-            <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-[#141414] border border-[#CBD5E1] dark:border-white/10 shadow-xs space-y-6">
-              <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#CBD5E1] dark:border-white/10 text-xs font-mono">
+            <div className="p-6 sm:p-8 rounded-3xl apple-card space-y-6">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[var(--line)] text-xs font-mono">
                 <div className="flex items-center gap-2">
-                  <span className="px-2.5 py-0.5 rounded-md bg-[#00638E]/15 text-[#004A6B] dark:text-[#8CB9CC] font-bold">
+                  <span className="px-2.5 py-0.5 rounded-md bg-[var(--ctrl)] text-[var(--text-primary)] font-bold">
                     Modul {String(currentDoc.moduleNumber).padStart(2, '0')}
                   </span>
-                  <span className="text-[#475569] dark:text-[#7A8992]">
+                  <span className="text-[var(--text-tertiary)]">
                     {currentDoc.topicTitle}
                   </span>
                 </div>
-                <span className="text-[#475569] dark:text-[#7A8992]">
+                <span className="text-[var(--text-tertiary)]">
                   Kasus {currentDoctorIndex + 1} dari {allDoctorTasks.length}
                 </span>
               </div>
@@ -442,7 +442,7 @@ export function PracticeView({ initialMode, initialType }: PracticeViewProps = {
               {!doctorRevealed[currentDoc.id] ? (
                 <button
                   onClick={() => setDoctorRevealed((prev) => ({ ...prev, [currentDoc.id]: true }))}
-                  className="w-full py-3.5 rounded-2xl bg-[#00638E] hover:bg-[#004A6B] text-white text-xs font-mono font-bold transition-all shadow-xs cursor-pointer flex items-center justify-center gap-2"
+                  className="w-full py-3.5 rounded-2xl bg-[var(--accent)] text-[var(--accent-ink)] hover:opacity-90 text-xs font-mono font-bold transition-all shadow-xs cursor-pointer flex items-center justify-center gap-2"
                 >
                   <Stethoscope className="w-4 h-4" />
                   <span>Bedah Kalimat & Tampilkan Koreksi Kaidah</span>
@@ -461,29 +461,29 @@ export function PracticeView({ initialMode, initialType }: PracticeViewProps = {
                   </div>
 
                   {/* Linguistic Explanation */}
-                  <div className="p-5 rounded-2xl bg-[#F1F5F9] dark:bg-[#1C1C1C] border border-[#CBD5E1] dark:border-white/10 space-y-2 text-xs shadow-2xs">
-                    <span className="font-mono font-bold text-[#00638E] dark:text-[#8CB9CC] block">
+                  <div className="p-5 rounded-2xl apple-sub-box space-y-2 text-xs shadow-2xs">
+                    <span className="font-mono font-bold text-[var(--text-primary)] block">
                       Analisis Linguistik & Logika Gramatika:
                     </span>
-                    <p className="text-[#334155] dark:text-[#7A8992] leading-relaxed">
+                    <p className="text-[var(--text-secondary)] leading-relaxed">
                       {currentDoc.linguisticExplanation}
                     </p>
                   </div>
                 </div>
               )}
 
-              <div className="flex items-center justify-between pt-4 border-t border-[#CBD5E1] dark:border-white/10">
+              <div className="flex items-center justify-between pt-4 border-t border-[var(--line)]">
                 <button
                   onClick={() => setCurrentDoctorIndex((prev) => Math.max(0, prev - 1))}
                   disabled={currentDoctorIndex === 0}
-                  className="px-4 py-2 rounded-xl bg-[#F1F5F9] dark:bg-[#1C1C1C] border border-[#CBD5E1] dark:border-white/10 text-[#0F172A] dark:text-[#FFFFFF] text-xs font-mono disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed hover:border-[#00638E]"
+                  className="px-4 py-2 rounded-xl apple-sub-box text-[var(--text-primary)] text-xs font-mono disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed hover:border-[var(--accent)]/50"
                 >
                   ← Kasus Sebelumnya
                 </button>
                 <button
                   onClick={() => setCurrentDoctorIndex((prev) => Math.min(allDoctorTasks.length - 1, prev + 1))}
                   disabled={currentDoctorIndex >= allDoctorTasks.length - 1}
-                  className="px-5 py-2 rounded-xl bg-[#00638E] text-white text-xs font-mono font-bold hover:bg-[#004A6B] disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed shadow-xs"
+                  className="px-5 py-2 rounded-xl bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-mono font-bold hover:opacity-90 disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed shadow-xs"
                 >
                   Kasus Berikutnya →
                 </button>
@@ -497,9 +497,9 @@ export function PracticeView({ initialMode, initialType }: PracticeViewProps = {
       {activeMode === 'ielts' && (
         <div className="space-y-4">
           {/* Type Filter Bar */}
-          <div className="p-4 rounded-2xl bg-white dark:bg-[#141414] border border-[#CBD5E1] dark:border-white/10 shadow-xs flex flex-wrap items-center justify-between gap-3">
+          <div className="p-4 rounded-2xl apple-card flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
-              <span className="text-[#475569] dark:text-[#7A8992] font-semibold shrink-0">Tipe Soal:</span>
+              <span className="text-[var(--text-tertiary)] font-semibold shrink-0">Tipe Soal:</span>
               {(['all', 'TFNG', 'MatchingHeadings', 'SentenceCompletion', 'SummaryCompletion', 'MatchingFeatures'] as const).map((type) => {
                 const labels: Record<string, string> = {
                   all: 'Semua',
@@ -516,8 +516,8 @@ export function PracticeView({ initialMode, initialType }: PracticeViewProps = {
                     className={clsx(
                       'px-3 py-1.5 rounded-xl transition-all cursor-pointer',
                       ieltsTypeFilter === type
-                        ? 'bg-[#00638E] text-white font-bold shadow-xs'
-                        : 'bg-[#F1F5F9] dark:bg-[#1C1C1C] border border-[#CBD5E1] dark:border-transparent text-[#334155] dark:text-[#7A8992] hover:text-[#00638E]'
+                        ? 'bg-[var(--accent)] text-[var(--accent-ink)] font-bold shadow-xs'
+                        : 'apple-sub-box border border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                     )}
                   >
                     {labels[type]}
@@ -526,8 +526,8 @@ export function PracticeView({ initialMode, initialType }: PracticeViewProps = {
               })}
             </div>
             <div className="flex items-center gap-3 text-xs font-mono">
-              <span className="text-[#475569] dark:text-[#7A8992]">
-                Skor: <strong className="text-[#00638E] dark:text-[#8CB9CC]">{ieltsScore.correct}</strong>/{ieltsScore.total}
+              <span className="text-[var(--text-tertiary)]">
+                Skor: <strong className="text-[var(--text-primary)]">{ieltsScore.correct}</strong>/{ieltsScore.total}
               </span>
               <button
                 onClick={() => {
@@ -537,7 +537,7 @@ export function PracticeView({ initialMode, initialType }: PracticeViewProps = {
                   setIeltsTextInput({});
                   upwordToast.info('Skor latihan IELTS telah di-reset.');
                 }}
-                className="flex items-center gap-1 text-[#475569] dark:text-[#7A8992] hover:text-[#00638E] cursor-pointer"
+                className="flex items-center gap-1 text-[var(--text-tertiary)] hover:text-[var(--text-primary)] cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Reset</span>
@@ -561,10 +561,10 @@ export function PracticeView({ initialMode, initialType }: PracticeViewProps = {
                     <button
                       type="button"
                       onClick={() => setMobilePassageOpen(!mobilePassageOpen)}
-                      className="w-full flex items-center justify-between p-3.5 rounded-2xl bg-white dark:bg-[#141414] border border-[#CBD5E1] dark:border-white/10 text-xs font-mono font-bold text-[#00638E] dark:text-[#8CB9CC] shadow-xs cursor-pointer tactile-btn"
+                      className="w-full flex items-center justify-between p-3.5 rounded-2xl apple-card text-xs font-mono font-bold text-[var(--text-primary)] shadow-xs cursor-pointer tactile-btn"
                     >
                       <span className="flex items-center gap-2">
-                        <BookOpen className="w-4 h-4 text-[#00638E] dark:text-[#8CB9CC]" />
+                        <BookOpen className="w-4 h-4 text-[var(--text-primary)]" />
                         <span>{mobilePassageOpen ? 'Sembunyikan Passage' : `📖 Baca Teks: ${passage.title}`}</span>
                       </span>
                       <ChevronDown className={clsx("w-4 h-4 transition-transform duration-200", mobilePassageOpen && "rotate-180")} />
@@ -572,22 +572,22 @@ export function PracticeView({ initialMode, initialType }: PracticeViewProps = {
 
                     {/* Mobile Collapsible Passage */}
                     {mobilePassageOpen && (
-                      <div className="mt-3 p-5 rounded-2xl bg-white dark:bg-[#161616] border border-[#CBD5E1] dark:border-white/10 space-y-3 shadow-xs animate-in fade-in duration-200">
-                        <div className="flex items-center justify-between border-b border-[#CBD5E1] dark:border-white/10 pb-2">
-                          <span className="text-[10px] font-mono uppercase tracking-wider text-[#00638E] dark:text-[#8CB9CC] font-bold">
+                      <div className="mt-3 p-5 rounded-2xl bg-white dark:bg-[#161616] border border-[var(--line)] space-y-3 shadow-xs animate-in fade-in duration-200">
+                        <div className="flex items-center justify-between border-b border-[var(--line)] pb-2">
+                          <span className="text-[10px] font-mono uppercase tracking-wider text-[var(--text-primary)] font-bold">
                             {passage.topic}
                           </span>
-                          <span className="text-[10px] font-mono text-[#475569] dark:text-[#7A8992]">IELTS Academic Reading</span>
+                          <span className="text-[10px] font-mono text-[var(--text-tertiary)]">IELTS Academic Reading</span>
                         </div>
-                        <h4 className="font-serif font-bold text-base text-[#0F172A] dark:text-white">
+                        <h4 className="font-serif font-bold text-base text-[var(--text-primary)]">
                           {passage.title}
                         </h4>
                         {currentIeltsQ.keywordHint && (
-                          <p className="text-xs font-mono text-[#00638E] dark:text-[#8CB9CC] bg-[#00638E]/10 p-2.5 rounded-xl border border-[#00638E]/20">
+                          <p className="text-xs font-mono text-[var(--text-primary)] bg-[var(--ctrl)] p-2.5 rounded-xl border border-[var(--accent)]/35">
                             🔍 Scanning hint: <strong>&quot;{currentIeltsQ.keywordHint}&quot;</strong>
                           </p>
                         )}
-                        <div className="text-xs sm:text-sm text-[#334155] dark:text-[#BFD8E3] leading-relaxed font-serif max-h-72 overflow-y-auto pr-1 space-y-3">
+                        <div className="text-xs sm:text-sm text-[#334155] text-[var(--text-secondary)] leading-relaxed font-serif max-h-72 overflow-y-auto pr-1 space-y-3">
                           {passage.body.split('\n\n').map((para, idx) => (
                             <p key={idx}>{para}</p>
                           ))}
@@ -601,35 +601,35 @@ export function PracticeView({ initialMode, initialType }: PracticeViewProps = {
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                   {/* Left Column: Full Reading Passage on Desktop */}
                   {passage && (
-                    <div className="hidden lg:flex lg:col-span-6 xl:col-span-7 flex-col rounded-3xl bg-white dark:bg-[#141414] border border-[#CBD5E1] dark:border-white/10 shadow-xs p-6 xl:p-8 space-y-4 lg:sticky lg:top-4">
-                      <div className="flex items-center justify-between pb-3.5 border-b border-[#CBD5E1] dark:border-white/10">
+                    <div className="hidden lg:flex lg:col-span-6 xl:col-span-7 flex-col rounded-3xl apple-card p-6 xl:p-8 space-y-4 lg:sticky lg:top-4">
+                      <div className="flex items-center justify-between pb-3.5 border-b border-[var(--line)]">
                         <div className="space-y-1">
                           <div className="flex items-center gap-2">
-                            <span className="w-2 h-2 rounded-full bg-[#00638E]" />
-                            <span className="text-[10px] font-mono uppercase tracking-widest text-[#00638E] dark:text-[#8CB9CC] font-bold">
+                            <span className="w-2 h-2 rounded-full bg-[var(--accent)]" />
+                            <span className="text-[10px] font-mono uppercase tracking-widest text-[var(--text-primary)] font-bold">
                               IELTS Academic Reading Passage
                             </span>
                           </div>
-                          <h3 className="font-serif font-bold text-xl text-[#0F172A] dark:text-white">
+                          <h3 className="font-serif font-bold text-xl text-[var(--text-primary)]">
                             {passage.title}
                           </h3>
                         </div>
-                        <span className="text-xs font-mono px-3 py-1 rounded-xl bg-[#00638E]/10 text-[#00638E] dark:text-[#8CB9CC] font-bold border border-[#00638E]/20 shrink-0">
+                        <span className="text-xs font-mono px-3 py-1 rounded-xl bg-[var(--ctrl)] text-[var(--text-primary)] font-bold border border-[var(--accent)]/35 shrink-0">
                           {passage.topic}
                         </span>
                       </div>
 
                       {currentIeltsQ.keywordHint && (
-                        <div className="flex items-center gap-2 p-3 rounded-2xl bg-[#00638E]/8 border border-[#00638E]/20 text-xs font-mono text-[#0F172A] dark:text-[#BFD8E3]">
-                          <Search className="w-3.5 h-3.5 text-[#00638E] dark:text-[#8CB9CC] shrink-0" />
+                        <div className="flex items-center gap-2 p-3 rounded-2xl bg-[var(--accent)]/8 border border-[var(--accent)]/35 text-xs font-mono text-[var(--text-primary)] text-[var(--text-secondary)]">
+                          <Search className="w-3.5 h-3.5 text-[var(--text-primary)] shrink-0" />
                           <span>Scanning keyword:</span>
-                          <span className="font-bold text-[#00638E] dark:text-[#8CB9CC] bg-[#00638E]/15 px-2 py-0.5 rounded">
+                          <span className="font-bold text-[var(--text-primary)] bg-[var(--ctrl)] px-2 py-0.5 rounded">
                             &quot;{currentIeltsQ.keywordHint}&quot;
                           </span>
                         </div>
                       )}
 
-                      <div className="text-sm text-[#334155] dark:text-[#BFD8E3] leading-relaxed font-serif lg:max-h-[calc(100vh-270px)] overflow-y-auto pr-3 space-y-4">
+                      <div className="text-sm text-[#334155] text-[var(--text-secondary)] leading-relaxed font-serif lg:max-h-[calc(100vh-270px)] overflow-y-auto pr-3 space-y-4">
                         {passage.body.split('\n\n').map((para, idx) => (
                           <p key={idx} className="leading-relaxed">
                             {para}
@@ -641,30 +641,30 @@ export function PracticeView({ initialMode, initialType }: PracticeViewProps = {
 
                   {/* Right Column: Question & Interaction Card */}
                   <div className={clsx(
-                    "p-6 sm:p-8 rounded-3xl bg-white dark:bg-[#141414] border border-[#CBD5E1] dark:border-white/10 shadow-xs space-y-6",
+                    "p-6 sm:p-8 rounded-3xl apple-card space-y-6",
                     passage ? "lg:col-span-6 xl:col-span-5" : "lg:col-span-12"
                   )}>
                     {/* Header */}
-                    <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#CBD5E1] dark:border-white/10 text-xs font-mono">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[var(--line)] text-xs font-mono">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="px-2.5 py-0.5 rounded-md bg-[#00638E]/15 text-[#004A6B] dark:text-[#8CB9CC] font-bold">
+                        <span className="px-2.5 py-0.5 rounded-md bg-[var(--ctrl)] text-[var(--text-primary)] font-bold">
                           {currentIeltsQ.type}
                         </span>
                         {passage && (
-                          <span className="text-[#475569] dark:text-[#7A8992] truncate max-w-[180px] sm:max-w-xs">{passage.title}</span>
+                          <span className="text-[var(--text-tertiary)] truncate max-w-[180px] sm:max-w-xs">{passage.title}</span>
                         )}
                       </div>
-                      <span className="text-[#475569] dark:text-[#7A8992]">
+                      <span className="text-[var(--text-tertiary)]">
                         Soal {ieltsIndex + 1} dari {filteredIeltsQuestions.length}
                       </span>
                     </div>
 
                     {/* Question */}
                     <div className="space-y-2">
-                      <span className="text-xs font-mono uppercase tracking-wider text-[#004A6B] dark:text-[#8CB9CC] font-bold">
+                      <span className="text-xs font-mono uppercase tracking-wider text-[var(--text-primary)] font-bold">
                         Pertanyaan:
                       </span>
-                      <p className="text-base sm:text-lg font-medium text-[#0F172A] dark:text-[#FFFFFF] leading-relaxed font-sans">
+                      <p className="text-base sm:text-lg font-medium text-[var(--text-primary)] leading-relaxed font-sans">
                         {currentIeltsQ.questionText}
                       </p>
                     </div>
@@ -675,13 +675,13 @@ export function PracticeView({ initialMode, initialType }: PracticeViewProps = {
                         {currentIeltsQ.options!.map((opt) => {
                           const isSelected = userAnswer === opt;
                           const isThisCorrect = opt === currentIeltsQ.correctAnswer;
-                          let style = 'bg-[#F8FAFC] dark:bg-[#1C1C1C] border-[#CBD5E1] dark:border-white/10 hover:border-[#00638E] text-[#0F172A] dark:text-[#FFFFFF]';
+                          let style = 'apple-sub-box border-[var(--line)] hover:border-[var(--accent)]/50 text-[var(--text-primary)]';
                           if (isSubmitted) {
                             if (isThisCorrect) style = 'bg-emerald-50 border-emerald-500 text-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300 font-bold';
                             else if (isSelected) style = 'bg-rose-50 border-rose-500 text-rose-900 dark:bg-rose-950/40 dark:text-rose-300';
-                            else style = 'opacity-40 bg-[#F1F5F9] dark:bg-[#1C1C1C] border-[#CBD5E1]';
+                            else style = 'opacity-40 apple-sub-box border-[var(--line)]';
                           } else if (isSelected) {
-                            style = 'bg-[#00638E] text-white border-[#00638E] font-bold shadow-xs';
+                            style = 'bg-[var(--accent)] text-[var(--accent-ink)] border-[var(--accent)]/50 font-bold shadow-xs';
                           }
                           return (
                             <button
@@ -717,14 +717,14 @@ export function PracticeView({ initialMode, initialType }: PracticeViewProps = {
                               if (val) handleIeltsAnswer(currentIeltsQ.id, val.toLowerCase());
                             }
                           }}
-                          className="w-full px-4 py-3 rounded-2xl border border-[#CBD5E1] dark:border-white/10 bg-[#F8FAFC] dark:bg-[#1C1C1C] text-[#0F172A] dark:text-[#FFFFFF] text-sm font-mono outline-none focus:ring-2 focus:ring-[#00638E] transition-all"
+                          className="w-full px-4 py-3 rounded-2xl border border-[var(--line)] apple-sub-box text-[var(--text-primary)] text-sm font-mono outline-none focus:ring-2 focus:ring-[#b81d18] transition-all"
                         />
                         <button
                           onClick={() => {
                             const val = (ieltsTextInput[currentIeltsQ.id] ?? '').trim();
                             if (val) handleIeltsAnswer(currentIeltsQ.id, val.toLowerCase());
                           }}
-                          className="px-5 py-2.5 rounded-xl bg-[#00638E] text-white text-xs font-mono font-bold hover:bg-[#004A6B] shadow-xs cursor-pointer transition-all"
+                          className="px-5 py-2.5 rounded-xl bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-mono font-bold hover:opacity-90 shadow-xs cursor-pointer transition-all"
                         >
                           Jawab →
                         </button>
@@ -733,13 +733,13 @@ export function PracticeView({ initialMode, initialType }: PracticeViewProps = {
 
                     {/* Text Input answered (show answer) */}
                     {!hasOptions && isSubmitted && (
-                      <div className="p-3.5 rounded-2xl border border-[#CBD5E1] dark:border-white/10 bg-[#F8FAFC] dark:bg-[#1C1C1C] text-xs font-mono">
-                        <span className="text-[#475569] dark:text-[#7A8992]">Jawaban Anda: </span>
+                      <div className="p-3.5 rounded-2xl border border-[var(--line)] apple-sub-box text-xs font-mono">
+                        <span className="text-[var(--text-tertiary)]">Jawaban Anda: </span>
                         <span className={isCorrect ? 'text-emerald-600 font-bold' : 'text-rose-600 font-bold'}>
                           &quot;{userAnswer}&quot;
                         </span>
                         {!isCorrect && (
-                          <span className="text-[#475569] dark:text-[#7A8992]"> → Benar: <span className="text-emerald-600 font-bold">&quot;{currentIeltsQ.correctAnswer}&quot;</span></span>
+                          <span className="text-[var(--text-tertiary)]"> → Benar: <span className="text-emerald-600 font-bold">&quot;{currentIeltsQ.correctAnswer}&quot;</span></span>
                         )}
                       </div>
                     )}
@@ -765,10 +765,10 @@ export function PracticeView({ initialMode, initialType }: PracticeViewProps = {
                           </span>
                         </div>
                         <div className="space-y-1 text-xs">
-                          <span className="font-mono font-bold text-[#00638E] dark:text-[#8CB9CC] block">
+                          <span className="font-mono font-bold text-[var(--text-primary)] block">
                             📋 Strategi & Penjelasan:
                           </span>
-                          <p className="text-[#334155] dark:text-[#BFD8E3] leading-relaxed font-sans">
+                          <p className="text-[#334155] text-[var(--text-secondary)] leading-relaxed font-sans">
                             {currentIeltsQ.strategyWalkthrough}
                           </p>
                         </div>
@@ -786,14 +786,14 @@ export function PracticeView({ initialMode, initialType }: PracticeViewProps = {
                     )}
 
                     {/* Navigation */}
-                    <div className="flex items-center justify-between pt-4 border-t border-[#CBD5E1] dark:border-white/10">
+                    <div className="flex items-center justify-between pt-4 border-t border-[var(--line)]">
                       <button
                         onClick={() => {
                           setIeltsIndex((prev) => Math.max(0, prev - 1));
                           setMobilePassageOpen(false);
                         }}
                         disabled={ieltsIndex === 0}
-                        className="px-4 py-2 rounded-xl bg-[#F1F5F9] dark:bg-[#1C1C1C] border border-[#CBD5E1] dark:border-white/10 text-[#0F172A] dark:text-[#FFFFFF] text-xs font-mono disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed hover:border-[#00638E] transition-all"
+                        className="px-4 py-2 rounded-xl apple-sub-box text-[var(--text-primary)] text-xs font-mono disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed hover:border-[var(--accent)]/50 transition-all"
                       >
                         ← Sebelumnya
                       </button>
@@ -803,7 +803,7 @@ export function PracticeView({ initialMode, initialType }: PracticeViewProps = {
                           setMobilePassageOpen(false);
                         }}
                         disabled={ieltsIndex >= filteredIeltsQuestions.length - 1}
-                        className="px-5 py-2 rounded-xl bg-[#00638E] text-white text-xs font-mono font-bold hover:bg-[#004A6B] disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed shadow-xs transition-all"
+                        className="px-5 py-2 rounded-xl bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-mono font-bold hover:opacity-90 disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed shadow-xs transition-all"
                       >
                         Berikutnya →
                       </button>
@@ -813,7 +813,7 @@ export function PracticeView({ initialMode, initialType }: PracticeViewProps = {
               </div>
             );
           })()) : (
-            <div className="p-8 text-center text-xs font-mono text-[#475569] dark:text-[#7A8992]">
+            <div className="p-8 text-center text-xs font-mono text-[var(--text-tertiary)]">
               Belum ada soal untuk tipe ini.
             </div>
           )}

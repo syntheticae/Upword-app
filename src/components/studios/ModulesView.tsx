@@ -142,18 +142,18 @@ export function ModulesView({ initialTopicId, onTopicChange }: ModulesViewProps)
   return (
     <div className="space-y-6">
       {/* Top Bar Controls */}
-      <div className="p-4 rounded-3xl bg-white dark:bg-[#141414] border border-[#CBD5E1] dark:border-white/10 shadow-xs flex flex-wrap items-center justify-between gap-3">
+      <div className="p-4 rounded-3xl apple-card flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 min-w-0">
           {/* Module Selector Trigger */}
           <button
             onClick={() => setIsModuleSelectorOpen(true)}
-            className="flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-[#F8FAFC] dark:bg-[#1C1C1C] border border-[#CBD5E1] dark:border-white/10 text-xs font-mono font-bold hover:border-[#00638E] transition-all truncate max-w-xs sm:max-w-md cursor-pointer"
+            className="flex items-center gap-2 px-3.5 py-2 rounded-2xl apple-sub-box text-xs font-mono font-bold hover:border-[var(--accent)]/50 transition-all truncate max-w-xs sm:max-w-md cursor-pointer"
           >
-            <span className="px-2 py-0.5 rounded-md bg-[#00638E] text-white text-[11px]">
+            <span className="px-2 py-0.5 rounded-md bg-[var(--accent)] text-[var(--accent-ink)] text-[11px]">
               Modul {String(currentTopic.moduleNumber).padStart(2, '0')}
             </span>
-            <span className="truncate text-[#0F172A] dark:text-[#FFFFFF]">{currentTopic.title}</span>
-            <ChevronDown className="w-3.5 h-3.5 text-[#475569] dark:text-[#7A8992] shrink-0" />
+            <span className="truncate text-[var(--text-primary)]">{currentTopic.title}</span>
+            <ChevronDown className="w-3.5 h-3.5 text-[var(--text-tertiary)] shrink-0" />
           </button>
         </div>
 
@@ -161,7 +161,7 @@ export function ModulesView({ initialTopicId, onTopicChange }: ModulesViewProps)
           {/* Audio TTS Button */}
           <button
             onClick={() => playTextToSpeech(currentTopic.title)}
-            className="p-2.5 rounded-xl bg-[#F1F5F9] dark:bg-[#1C1C1C] border border-[#CBD5E1] dark:border-white/10 hover:border-[#00638E] text-[#00638E] dark:text-[#8CB9CC] transition-colors cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
+            className="p-2.5 rounded-xl apple-sub-box hover:border-[var(--accent)]/50 text-[var(--text-primary)] transition-colors cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
             title="Dengarkan Pelafalan Judul Modul"
             aria-label={`Dengarkan pelafalan judul modul: ${currentTopic.title}`}
           >
@@ -174,8 +174,8 @@ export function ModulesView({ initialTopicId, onTopicChange }: ModulesViewProps)
             className={clsx(
               'flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-mono font-semibold transition-all cursor-pointer min-h-[44px]',
               isCurrentCompleted
-                ? 'bg-[#00638E] text-white shadow-xs'
-                : 'bg-[#F1F5F9] dark:bg-[#1C1C1C] border border-[#CBD5E1] dark:border-white/10 text-[#334155] dark:text-[#7A8992] hover:text-[#00638E] dark:hover:text-[#FFFFFF]'
+                ? 'bg-[var(--accent)] text-[var(--accent-ink)] shadow-xs'
+                : 'apple-sub-box text-[var(--text-secondary)] hover:text-[var(--text-primary)] dark:hover:text-[#FFFFFF]'
             )}
           >
             <CheckCircle2 className="w-3.5 h-3.5" />
@@ -183,23 +183,23 @@ export function ModulesView({ initialTopicId, onTopicChange }: ModulesViewProps)
           </button>
 
           {/* Stepper Buttons */}
-          <div className="flex items-center gap-1 bg-[#F1F5F9] dark:bg-[#1C1C1C] border border-[#CBD5E1] dark:border-white/10 p-1 rounded-xl">
+          <div className="flex items-center gap-1 apple-sub-box p-1 rounded-xl">
             <button
               onClick={() => prevTopic && handleSelectTopic(prevTopic.id)}
               disabled={!prevTopic}
-              className="p-2.5 rounded-lg disabled:opacity-30 hover:bg-white dark:hover:bg-[#141414] text-[#0F172A] dark:text-[#FFFFFF] transition-colors cursor-pointer disabled:cursor-not-allowed min-h-[44px] min-w-[44px] flex items-center justify-center"
+              className="p-2.5 rounded-lg disabled:opacity-30 hover:bg-white dark:hover:bg-[#141414] text-[var(--text-primary)] transition-colors cursor-pointer disabled:cursor-not-allowed min-h-[44px] min-w-[44px] flex items-center justify-center"
               title={prevTopic ? prevTopic.title : 'Awal'}
               aria-label="Topik Sebelumnya"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
-            <span className="text-[11px] font-mono px-2 font-bold text-[#0F172A] dark:text-[#FFFFFF]">
+            <span className="text-[11px] font-mono px-2 font-bold text-[var(--text-primary)]">
               {currentTopicIndex + 1}/{UPWORD_CURRICULUM.length}
             </span>
             <button
               onClick={() => nextTopic && handleSelectTopic(nextTopic.id)}
               disabled={!nextTopic}
-              className="p-2.5 rounded-lg disabled:opacity-30 hover:bg-white dark:hover:bg-[#141414] text-[#0F172A] dark:text-[#FFFFFF] transition-colors cursor-pointer disabled:cursor-not-allowed min-h-[44px] min-w-[44px] flex items-center justify-center"
+              className="p-2.5 rounded-lg disabled:opacity-30 hover:bg-white dark:hover:bg-[#141414] text-[var(--text-primary)] transition-colors cursor-pointer disabled:cursor-not-allowed min-h-[44px] min-w-[44px] flex items-center justify-center"
               title={nextTopic ? nextTopic.title : 'Akhir'}
               aria-label="Topik Selanjutnya"
             >
@@ -210,34 +210,34 @@ export function ModulesView({ initialTopicId, onTopicChange }: ModulesViewProps)
       </div>
 
       {/* Main Content Card */}
-      <div className="p-6 sm:p-8 lg:p-10 rounded-3xl bg-white dark:bg-[#141414] border border-[#CBD5E1] dark:border-white/10 shadow-xs space-y-8">
+      <div className="p-6 sm:p-8 lg:p-10 rounded-3xl apple-card space-y-8">
         {/* Module Header */}
-        <div className="space-y-4 pb-6 border-b border-[#CBD5E1] dark:border-white/10">
+        <div className="space-y-4 pb-6 border-b border-[var(--line)]">
           <div className="flex flex-wrap items-center gap-2.5">
-            <span className="px-2.5 py-0.5 rounded-md bg-[#00638E]/15 text-[#00638E] dark:text-[#8CB9CC] text-xs font-mono font-bold uppercase">
+            <span className="px-2.5 py-0.5 rounded-md bg-[var(--ctrl)] text-[var(--text-primary)] text-xs font-mono font-bold uppercase">
               {currentTopic.stageName}
             </span>
-            <span className="flex items-center gap-1 text-xs font-mono text-[#50585C] dark:text-[#7A8992]">
+            <span className="flex items-center gap-1 text-xs font-mono text-[#50585C] text-[var(--text-tertiary)]">
               <Clock className="w-3.5 h-3.5" /> ~{currentTopic.estimatedMinutes} menit baca
             </span>
             {currentTopic.prerequisite && (
-              <span className="text-xs font-mono text-[#50585C] dark:text-[#7A8992]">
+              <span className="text-xs font-mono text-[#50585C] text-[var(--text-tertiary)]">
                 Prasyarat: {currentTopic.prerequisite}
               </span>
             )}
           </div>
 
-          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-serif font-bold tracking-tight text-[#0F172A] dark:text-[#FFFFFF] leading-tight">
+          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-serif font-bold tracking-tight text-[var(--text-primary)] leading-tight">
             {currentTopic.title}
           </h1>
 
-          <p className="text-sm sm:text-base text-[#334155] dark:text-[#7A8992] leading-relaxed max-w-4xl">
+          <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed max-w-4xl">
             {currentTopic.subtitle}
           </p>
         </div>
 
         {/* Tab Selector: Reading vs Practice */}
-        <div role="tablist" aria-label="Pilihan tampilan modul" className="flex items-center gap-2 border-b border-[#CBD5E1] dark:border-white/10 pb-2">
+        <div role="tablist" aria-label="Pilihan tampilan modul" className="flex items-center gap-2 border-b border-[var(--line)] pb-2">
           <button
             type="button"
             role="tab"
@@ -246,8 +246,8 @@ export function ModulesView({ initialTopicId, onTopicChange }: ModulesViewProps)
             className={clsx(
               'px-4 py-2 rounded-xl text-xs font-mono font-bold transition-all cursor-pointer min-h-[44px]',
               activeTab === 'reading'
-                ? 'bg-[#00638E] text-white shadow-xs'
-                : 'text-[#334155] dark:text-[#7A8992] hover:bg-[#F1F5F9] dark:hover:bg-white/5'
+                ? 'bg-[var(--accent)] text-[var(--accent-ink)] shadow-xs'
+                : 'text-[var(--text-secondary)] hover:bg-[#F1F5F9] dark:hover:bg-white/5'
             )}
           >
             📖 Materi Lengkap
@@ -261,8 +261,8 @@ export function ModulesView({ initialTopicId, onTopicChange }: ModulesViewProps)
               className={clsx(
                 'px-4 py-2 rounded-xl text-xs font-mono font-bold transition-all cursor-pointer min-h-[44px]',
                 activeTab === 'quiz'
-                  ? 'bg-[#00638E] text-white shadow-xs'
-                  : 'text-[#334155] dark:text-[#7A8992] hover:bg-[#F1F5F9] dark:hover:bg-white/5'
+                  ? 'bg-[var(--accent)] text-[var(--accent-ink)] shadow-xs'
+                  : 'text-[var(--text-secondary)] hover:bg-[#F1F5F9] dark:hover:bg-white/5'
               )}
             >
               ✍ Latihan Soal ({currentTopic.questions.length})
@@ -278,52 +278,52 @@ export function ModulesView({ initialTopicId, onTopicChange }: ModulesViewProps)
               {currentTopic.sections.map((sec, sIdx) => (
                 <div
                   key={sIdx}
-                  className="p-5 sm:p-6 rounded-2xl bg-[#F8FAFC] dark:bg-[#1C1C1C] border border-[#CBD5E1] dark:border-white/10 space-y-4 shadow-2xs"
+                  className="p-5 sm:p-6 rounded-2xl apple-sub-box space-y-4 shadow-2xs"
                 >
-                  <div className="flex items-center justify-between pb-2 border-b border-[#CBD5E1] dark:border-white/10">
-                    <h3 className="text-lg sm:text-xl font-serif font-bold text-[#0F172A] dark:text-[#FFFFFF]">
+                  <div className="flex items-center justify-between pb-2 border-b border-[var(--line)]">
+                    <h3 className="text-lg sm:text-xl font-serif font-bold text-[var(--text-primary)]">
                       {sec.title || `Langkah ${sec.stepNumber}`}
                     </h3>
                     <button
                       onClick={() => playTextToSpeech(sec.title || `Langkah ${sec.stepNumber}`)}
-                      className="p-1.5 rounded-lg text-[#475569] dark:text-[#7A8992] hover:text-[#00638E] dark:hover:text-[#8CB9CC] transition-colors cursor-pointer"
+                      className="p-1.5 rounded-lg text-[var(--text-tertiary)] hover:text-[var(--text-primary)] dark:hover:text-[var(--text-secondary)] transition-colors cursor-pointer"
                     >
                       <Volume2 className="w-4 h-4" />
                     </button>
                   </div>
 
                   {/* Prose Explanation */}
-                  <div className="prose prose-sm dark:prose-invert max-w-none text-xs sm:text-sm text-[#0F172A] dark:text-[#FFFFFF] leading-relaxed whitespace-pre-line font-sans">
+                  <div className="prose prose-sm dark:prose-invert max-w-none text-xs sm:text-sm text-[var(--text-primary)] leading-relaxed whitespace-pre-line font-sans">
                     {sec.explanation}
                   </div>
 
                   {/* Formula if present */}
                   {sec.formula && (
-                    <div className="p-3.5 rounded-xl bg-[#00638E]/10 dark:bg-[#00638E]/20 border border-[#00638E]/25 text-xs font-mono text-[#004A6B] dark:text-[#8CB9CC] font-semibold">
+                    <div className="p-3.5 rounded-xl bg-[var(--ctrl)] border border-[var(--accent)]/50/25 text-xs font-mono text-[var(--text-primary)] font-semibold">
                       <strong>Rumus:</strong> {sec.formula}
                     </div>
                   )}
 
                   {/* Examples if present */}
                   {sec.examples && sec.examples.length > 0 && (
-                    <div className="p-4 rounded-xl bg-white dark:bg-[#141414] border border-[#CBD5E1] dark:border-white/10 space-y-2 shadow-2xs">
-                      <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#00638E] dark:text-[#8CB9CC] block">
+                    <div className="p-4 rounded-xl apple-card space-y-2 shadow-2xs">
+                      <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--text-primary)] block">
                         Contoh Kalimat Riil:
                       </span>
                       <ul className="space-y-2">
                         {sec.examples.map((ex, exIdx) => (
                           <li key={exIdx} className="flex items-start justify-between gap-3 text-xs sm:text-sm">
                             <div>
-                              <span className="font-semibold text-[#0F172A] dark:text-[#FFFFFF] block">
+                              <span className="font-semibold text-[var(--text-primary)] block">
                                 {ex.sentence}
                               </span>
-                              <span className="text-[11px] text-[#475569] dark:text-[#7A8992]">
+                              <span className="text-[11px] text-[var(--text-tertiary)]">
                                 {ex.translation}
                               </span>
                             </div>
                             <button
                               onClick={() => playTextToSpeech(ex.sentence)}
-                              className="p-1 rounded-md text-[#475569] dark:text-[#7A8992] hover:text-[#00638E] shrink-0 cursor-pointer"
+                              className="p-1 rounded-md text-[var(--text-tertiary)] hover:text-[var(--text-primary)] shrink-0 cursor-pointer"
                               title="Dengarkan pengucapan"
                             >
                               <Volume2 className="w-3.5 h-3.5" />
@@ -338,11 +338,11 @@ export function ModulesView({ initialTopicId, onTopicChange }: ModulesViewProps)
             </div>
 
             {/* Bottom Navigation */}
-            <div className="pt-6 border-t border-[#CBD5E1] dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
+            <div className="pt-6 border-t border-[var(--line)] flex flex-wrap items-center justify-between gap-3">
               {prevTopic ? (
                 <button
                   onClick={() => handleSelectTopic(prevTopic.id)}
-                  className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#F1F5F9] dark:bg-[#1C1C1C] border border-[#CBD5E1] dark:border-white/10 text-xs font-mono font-semibold hover:border-[#00638E] text-[#0F172A] dark:text-[#FFFFFF] transition-all cursor-pointer"
+                  className="flex items-center gap-2 px-4 py-2.5 rounded-xl apple-sub-box text-xs font-mono font-semibold hover:border-[var(--accent)]/50 text-[var(--text-primary)] transition-all cursor-pointer"
                 >
                   <ChevronLeft className="w-4 h-4" />
                   <span>Sebelumnya: {prevTopic.title}</span>
@@ -352,7 +352,7 @@ export function ModulesView({ initialTopicId, onTopicChange }: ModulesViewProps)
               {nextTopic && (
                 <button
                   onClick={() => handleSelectTopic(nextTopic.id)}
-                  className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#00638E] text-white text-xs font-mono font-bold hover:bg-[#004A6B] transition-all cursor-pointer shadow-xs"
+                  className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-mono font-bold hover:opacity-90 transition-all cursor-pointer shadow-xs"
                 >
                   <span>Lanjut: {nextTopic.title}</span>
                   <ChevronRight className="w-4 h-4" />
@@ -373,10 +373,10 @@ export function ModulesView({ initialTopicId, onTopicChange }: ModulesViewProps)
               return (
                 <div
                   key={q.id}
-                  className="p-5 sm:p-6 rounded-2xl bg-[#F8FAFC] dark:bg-[#1C1C1C] border border-[#CBD5E1] dark:border-white/10 space-y-4 shadow-2xs"
+                  className="p-5 sm:p-6 rounded-2xl apple-sub-box space-y-4 shadow-2xs"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs font-bold text-[#00638E] dark:text-[#8CB9CC]">
+                    <span className="font-mono text-xs font-bold text-[var(--text-primary)]">
                       Soal {qIdx + 1}
                     </span>
                     {isAnswered && (
@@ -389,7 +389,7 @@ export function ModulesView({ initialTopicId, onTopicChange }: ModulesViewProps)
                     )}
                   </div>
 
-                  <p className="text-sm font-semibold text-[#0F172A] dark:text-[#FFFFFF]">
+                  <p className="text-sm font-semibold text-[var(--text-primary)]">
                     {q.question}
                   </p>
 
@@ -398,17 +398,17 @@ export function ModulesView({ initialTopicId, onTopicChange }: ModulesViewProps)
                       const isOptionSelected = selected === opt;
                       const isOptionCorrect = opt === q.correctAnswer;
 
-                      let buttonStyle = 'bg-white dark:bg-[#141414] border-[#CBD5E1] dark:border-white/10 hover:border-[#00638E] text-[#0F172A] dark:text-[#FFFFFF] shadow-2xs';
+                      let buttonStyle = 'apple-card border-[var(--line)] hover:border-[var(--accent)]/50 text-[var(--text-primary)] shadow-2xs';
                       if (isAnswered) {
                         if (isOptionCorrect) {
                           buttonStyle = 'bg-emerald-50 border-emerald-500 text-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300 font-bold';
                         } else if (isOptionSelected) {
                           buttonStyle = 'bg-rose-50 border-rose-500 text-rose-900 dark:bg-rose-950/40 dark:text-rose-300 opacity-90';
                         } else {
-                          buttonStyle = 'bg-[#F1F5F9] dark:bg-[#141414] opacity-50 border-[#CBD5E1]';
+                          buttonStyle = 'bg-[#F1F5F9] dark:bg-[#141414] opacity-50 border-[var(--line)]';
                         }
                       } else if (isOptionSelected) {
-                        buttonStyle = 'bg-[#00638E] text-white border-[#00638E] font-bold shadow-xs';
+                        buttonStyle = 'bg-[var(--accent)] text-[var(--accent-ink)] border-[var(--accent)]/50 font-bold shadow-xs';
                       }
 
                       return (
@@ -428,11 +428,11 @@ export function ModulesView({ initialTopicId, onTopicChange }: ModulesViewProps)
                   </div>
 
                   {isAnswered && (
-                    <div className="p-3.5 rounded-xl bg-white dark:bg-[#141414] border border-[#CBD5E1] dark:border-white/10 space-y-1 text-xs shadow-2xs">
-                      <span className="font-mono font-bold text-[#00638E] dark:text-[#8CB9CC] block">
+                    <div className="p-3.5 rounded-xl apple-card space-y-1 text-xs shadow-2xs">
+                      <span className="font-mono font-bold text-[var(--text-primary)] block">
                         Penjelasan Kaidah:
                       </span>
-                      <p className="text-[#334155] dark:text-[#7A8992] leading-relaxed">
+                      <p className="text-[var(--text-secondary)] leading-relaxed">
                         {q.explanation}
                       </p>
                     </div>
@@ -443,34 +443,34 @@ export function ModulesView({ initialTopicId, onTopicChange }: ModulesViewProps)
 
             {/* Quiz Score Summary — shown when all questions answered */}
             {quizFinished && quizScore && (
-              <div className="p-5 sm:p-6 rounded-2xl border-2 border-[#00638E]/50 bg-white dark:bg-[#141414] space-y-4 animate-in fade-in duration-300 shadow-sm">
+              <div className="p-5 sm:p-6 rounded-2xl border-2 border-[var(--accent)]/35 apple-card space-y-4 animate-in fade-in duration-300 shadow-sm">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-2xl bg-[#00638E] flex items-center justify-center shrink-0 shadow-xs">
+                  <div className="w-10 h-10 rounded-2xl bg-[var(--accent)] flex items-center justify-center shrink-0 shadow-xs">
                     <Trophy className="w-5 h-5 text-white" />
                   </div>
                   <div>
-                    <p className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#475569] dark:text-[#7A8992]">
+                    <p className="text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
                       Hasil Latihan Soal
                     </p>
-                    <h3 className="font-serif font-bold text-lg text-[#0F172A] dark:text-[#FFFFFF]">
+                    <h3 className="font-serif font-bold text-lg text-[var(--text-primary)]">
                       {quizScore.correct} / {quizScore.total} Benar — {quizScore.pct}%
                     </h3>
                   </div>
                   <span className={clsx(
                     'ml-auto px-3 py-1 rounded-xl text-xs font-mono font-bold',
                     quizScore.pct >= 80
-                      ? 'bg-[#00638E]/15 text-[#004A6B] dark:text-[#8CB9CC] border border-[#00638E]/25'
+                      ? 'bg-[var(--ctrl)] text-[var(--text-primary)] border border-[var(--accent)]/50/25'
                       : quizScore.pct >= 60
-                      ? 'bg-[#E2ECF2] text-[#004A6B] dark:text-[#BFD8E3]'
-                      : 'bg-black/10 dark:bg-white/10 text-[#475569] dark:text-[#7A8992]'
+                      ? 'bg-[#E2ECF2] text-[var(--text-primary)]'
+                      : 'bg-black/10 dark:bg-white/10 text-[var(--text-tertiary)]'
                   )}>
                     {quizScore.pct >= 80 ? 'Luar Biasa!' : quizScore.pct >= 60 ? 'Cukup Baik' : 'Perlu Latihan'}
                   </span>
                 </div>
 
                 {quizScore.correct < quizScore.total && (
-                  <p className="text-xs text-[#334155] dark:text-[#7A8992] font-mono">
-                    {quizScore.total - quizScore.correct} soal yang salah telah otomatis disimpan ke <strong className="text-[#00638E] dark:text-[#8CB9CC]">Bank Khilaf</strong> untuk ulasan berkala.
+                  <p className="text-xs text-[var(--text-secondary)] font-mono">
+                    {quizScore.total - quizScore.correct} soal yang salah telah otomatis disimpan ke <strong className="text-[var(--text-primary)]">Bank Khilaf</strong> untuk ulasan berkala.
                   </p>
                 )}
 
@@ -478,7 +478,7 @@ export function ModulesView({ initialTopicId, onTopicChange }: ModulesViewProps)
                   <button
                     type="button"
                     onClick={resetQuiz}
-                    className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#F1F5F9] dark:bg-[#1C1C1C] border border-[#CBD5E1] dark:border-white/10 text-xs font-mono font-semibold text-[#0F172A] dark:text-[#FFFFFF] hover:border-[#00638E] transition-all cursor-pointer"
+                    className="flex items-center gap-1.5 px-4 py-2 rounded-xl apple-sub-box text-xs font-mono font-semibold text-[var(--text-primary)] hover:border-[var(--accent)]/50 transition-all cursor-pointer"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     <span>Coba Lagi</span>
@@ -487,7 +487,7 @@ export function ModulesView({ initialTopicId, onTopicChange }: ModulesViewProps)
                     <button
                       type="button"
                       onClick={() => handleSelectTopic(nextTopic.id)}
-                      className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#00638E] text-white text-xs font-mono font-bold hover:bg-[#004A6B] transition-all cursor-pointer shadow-xs"
+                      className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-mono font-bold hover:opacity-90 transition-all cursor-pointer shadow-xs"
                     >
                       <span>Lanjut Modul Berikutnya</span>
                       <ChevronRight className="w-3.5 h-3.5" />
@@ -511,20 +511,20 @@ export function ModulesView({ initialTopicId, onTopicChange }: ModulesViewProps)
             role="dialog"
             aria-modal="true"
             aria-label="Katalog 40 Modul Pembelajaran"
-            className="w-full max-w-3xl max-h-[85vh] rounded-3xl bg-white dark:bg-[#141414] border border-[#CBD5E1] dark:border-white/10 shadow-2xl flex flex-col overflow-hidden"
+            className="w-full max-w-3xl max-h-[85vh] rounded-3xl apple-card shadow-2xl flex flex-col overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="p-4 sm:p-5 border-b border-[#CBD5E1] dark:border-white/10 flex items-center justify-between">
+            <div className="p-4 sm:p-5 border-b border-[var(--line)] flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <BookOpen className="w-4 h-4 text-[#00638E] dark:text-[#8CB9CC]" aria-hidden="true" />
-                <h3 className="font-serif text-lg font-bold text-[#0F172A] dark:text-[#FFFFFF]">
+                <BookOpen className="w-4 h-4 text-[var(--text-primary)]" aria-hidden="true" />
+                <h3 className="font-serif text-lg font-bold text-[var(--text-primary)]">
                   Katalog 40 Modul Pembelajaran
                 </h3>
               </div>
               <button
                 onClick={() => setIsModuleSelectorOpen(false)}
                 aria-label="Tutup katalog modul"
-                className="p-2.5 rounded-xl text-[#475569] dark:text-[#7A8992] hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
+                className="p-2.5 rounded-xl text-[var(--text-tertiary)] hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
               >
                 <X className="w-5 h-5" aria-hidden="true" />
               </button>
@@ -533,7 +533,7 @@ export function ModulesView({ initialTopicId, onTopicChange }: ModulesViewProps)
             <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6 no-scrollbar">
               {stageGroups.map(({ stageName, topics }, sIdx) => (
                 <div key={stageName} className="space-y-2">
-                  <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#004A6B] dark:text-[#8CB9CC] block">
+                  <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-[var(--text-primary)] block">
                     Tahap {sIdx}: {stageName}
                   </span>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -552,8 +552,8 @@ export function ModulesView({ initialTopicId, onTopicChange }: ModulesViewProps)
                           className={clsx(
                             'p-3 rounded-xl border text-left text-xs font-mono transition-all flex items-center justify-between gap-2 cursor-pointer shadow-2xs',
                             isSelected
-                              ? 'bg-[#00638E] text-white font-bold border-[#00638E]'
-                              : 'bg-[#F8FAFC] dark:bg-[#1C1C1C] border-[#CBD5E1] dark:border-white/10 hover:border-[#00638E] hover:bg-white text-[#0F172A] dark:text-[#FFFFFF]'
+                              ? 'bg-[var(--accent)] text-[var(--accent-ink)] font-bold border-[var(--accent)]/50'
+                              : 'apple-sub-box border-[var(--line)] hover:border-[var(--accent)]/50 hover:bg-white text-[var(--text-primary)]'
                           )}
                         >
                           <div className="truncate">

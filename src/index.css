@@ -38,6 +38,12 @@
   --quiz-q-size: 16px;
   --quiz-opt-size: 15px;
   --quiz-expl-size: 14px;
+  --text-primary: var(--ink);
+  --text-secondary: var(--mut);
+  --text-tertiary: rgba(15, 23, 42, 0.56);
+  --accent: var(--cta);
+  --accent-ink: var(--ctat);
+  --glass-border: var(--gbd);
 }
 
 html[data-quiz-font="sm"] {
@@ -84,6 +90,12 @@ html[data-quiz-font="lg"] {
   --scrim: rgba(0, 0, 0, 0.62);
   --sheet-bg: rgba(20, 20, 24, 0.94);
   --ctrl: rgba(255, 255, 255, 0.06);
+  --text-primary: var(--ink);
+  --text-secondary: var(--mut);
+  --text-tertiary: rgba(255, 255, 255, 0.58);
+  --accent: var(--cta);
+  --accent-ink: var(--ctat);
+  --glass-border: var(--gbd);
 }
 
 * {
@@ -3867,4 +3879,54 @@ input.field-input[type="time"] {
     padding: 16px 14px 18px;
     border-radius: 26px;
   }
+}
+
+/* Studio Liquid Glass Utility Bridge (Upword-app / Upword-web parity) */
+.apple-card {
+  background: linear-gradient(155deg, color-mix(in srgb, var(--ga) 90%, transparent), color-mix(in srgb, var(--gb) 94%, transparent));
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  border: 1px solid var(--gbd);
+  border-radius: 22px;
+  box-shadow: inset 0 1px 0 var(--ghi), 0 8px 24px -8px var(--gsh);
+  position: relative;
+}
+
+.apple-sub-box {
+  background: var(--ctrl);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+
+.inner-pseudo-glass {
+  background: var(--ctrl);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+
+.apple-segmented-track {
+  background: var(--ctrl);
+  border: 1px solid var(--line);
+  border-radius: 9999px;
+  padding: 3px;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+}
+
+.apple-segmented-btn {
+  padding: 6px 12px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--mut);
+  transition: all 0.16s ease;
+  cursor: pointer;
+}
+
+.apple-segmented-btn-active {
+  background: var(--cta);
+  color: var(--ctat);
 }

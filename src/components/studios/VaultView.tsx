@@ -126,17 +126,17 @@ export function VaultView() {
   return (
     <div className="space-y-6 max-w-5xl mx-auto pb-12">
         {/* Header Hero Liquid Glass */}
-        <div className="bg-white dark:bg-[#141414] border border-[#CBD5E1] dark:border-white/10 rounded-3xl p-6 sm:p-8 shadow-xs">
+        <div className="apple-card rounded-3xl p-6 sm:p-8 shadow-xs">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="space-y-1">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#00638E]/10 dark:bg-[#00638E]/20 text-[#004A6B] dark:text-[#8CB9CC] text-xs font-mono font-medium">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--ctrl)] text-[var(--text-primary)] text-xs font-mono font-medium">
                 <Archive className="w-3.5 h-3.5" />
                 <span>Personal Error Repository & Weakness Diagnostics</span>
               </div>
-              <h1 className="text-2xl sm:text-3xl font-serif font-bold text-[#0F172A] dark:text-white">
+              <h1 className="text-2xl sm:text-3xl font-serif font-bold text-[var(--text-primary)]">
                 Bank Khilaf: Rekam Jejak & Uji Ulang Kelemahan
               </h1>
-              <p className="text-xs sm:text-sm text-[#475569] dark:text-[#7A8992]">
+              <p className="text-xs sm:text-sm text-[var(--text-tertiary)]">
                 Semua soal latihan, bedah kalimat, dan kolokasi yang pernah Anda jawab keliru dikumpulkan di sini untuk dilatih ulang berjarak.
               </p>
             </div>
@@ -157,7 +157,7 @@ export function VaultView() {
                   <button
                     type="button"
                     onClick={() => setConfirmClear(false)}
-                    className="px-3 py-1.5 rounded-xl bg-[#F1F5F9] dark:bg-[#1C1C1C] border border-[#CBD5E1] dark:border-white/10 text-xs font-mono font-semibold text-[#0F172A] dark:text-white cursor-pointer hover:bg-black/5"
+                    className="px-3 py-1.5 rounded-xl apple-sub-box text-xs font-mono font-semibold text-[var(--text-primary)] cursor-pointer hover:bg-black/5"
                   >
                     Batal
                   </button>
@@ -166,7 +166,7 @@ export function VaultView() {
                 <button
                   type="button"
                   onClick={() => setConfirmClear(true)}
-                  className="px-4 py-2 rounded-xl bg-white dark:bg-[#141414] hover:bg-rose-500 hover:text-white text-rose-600 dark:text-rose-400 text-xs font-mono font-bold flex items-center gap-2 transition-all self-start md:self-auto shrink-0 border-2 border-rose-400 dark:border-rose-500/40 cursor-pointer shadow-2xs"
+                  className="px-4 py-2 rounded-xl apple-card hover:bg-rose-500 hover:text-white text-rose-600 dark:text-rose-400 text-xs font-mono font-bold flex items-center gap-2 transition-all self-start md:self-auto shrink-0 border-2 border-rose-400 dark:border-rose-500/40 cursor-pointer shadow-2xs"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                   <span>Kosongkan Vault</span>
@@ -177,68 +177,68 @@ export function VaultView() {
         </div>
 
         {totalMistakes === 0 ? (
-          <div className="p-12 text-center bg-white dark:bg-[#141414] rounded-3xl border border-[#CBD5E1] dark:border-white/10 space-y-4 shadow-xs">
-            <CheckCircle2 className="w-12 h-12 text-[#00638E] dark:text-[#8CB9CC] mx-auto opacity-80" />
-            <h3 className="font-serif text-2xl font-bold text-[#0F172A] dark:text-white">Mistake Vault Bersih!</h3>
-            <p className="text-xs sm:text-sm text-[#475569] dark:text-[#7A8992] max-w-md mx-auto leading-relaxed">
+          <div className="p-12 text-center apple-card rounded-3xl border border-[var(--line)] space-y-4 shadow-xs">
+            <CheckCircle2 className="w-12 h-12 text-[var(--text-primary)] mx-auto opacity-80" />
+            <h3 className="font-serif text-2xl font-bold text-[var(--text-primary)]">Mistake Vault Bersih!</h3>
+            <p className="text-xs sm:text-sm text-[var(--text-tertiary)] max-w-md mx-auto leading-relaxed">
               Semua latihan yang Anda kerjakan telah dijawab dengan tepat, atau Anda telah menyelesaikan seluruh siklus uji ulang kelemahan.
             </p>
           </div>
         ) : (
           <div className="space-y-6">
             {/* Error Distribution Card */}
-            <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-[#141414] border border-[#CBD5E1] dark:border-white/10 shadow-xs space-y-5">
+            <div className="p-6 sm:p-8 rounded-3xl apple-card space-y-5">
               <div className="flex items-center justify-between">
                 <div>
-                  <span className="font-mono text-[10px] text-[#004A6B] dark:text-[#7A8992] uppercase tracking-wider block font-bold">
+                  <span className="font-mono text-[10px] text-[var(--text-primary)] text-[var(--text-tertiary)] uppercase tracking-wider block font-bold">
                     Analisis Frekuensi & Pola Kelemahan
                   </span>
-                  <h3 className="font-serif text-xl font-bold text-[#0F172A] dark:text-white">
+                  <h3 className="font-serif text-xl font-bold text-[var(--text-primary)]">
                     Distribusi {totalMistakes} Catatan Kesalahan
                   </h3>
                 </div>
-                <BarChart2 className="w-5 h-5 text-[#00638E] dark:text-[#8CB9CC]" />
+                <BarChart2 className="w-5 h-5 text-[var(--text-primary)]" />
               </div>
 
               {/* Stacked Percentage Bar */}
-              <div className="w-full h-3.5 bg-[#CBD5E1] dark:bg-[#1C1C1C] rounded-full overflow-hidden flex border border-[#CBD5E1] dark:border-white/10">
-                {quizPct > 0 && <div style={{ width: `${quizPct}%` }} className="bg-[#00638E] h-full" title={`Grammar/Quiz: ${quizPct}%`} />}
-                {colPct > 0 && <div style={{ width: `${colPct}%` }} className="bg-[#004A6B] h-full" title={`Kolokasi/Diksi: ${colPct}%`} />}
-                {prepPct > 0 && <div style={{ width: `${prepPct}%` }} className="bg-[#8CB9CC] h-full" title={`Preposisi: ${prepPct}%`} />}
+              <div className="w-full h-3.5 bg-[#CBD5E1] dark:bg-[#1C1C1C] rounded-full overflow-hidden flex border border-[var(--line)]">
+                {quizPct > 0 && <div style={{ width: `${quizPct}%` }} className="bg-[var(--accent)] h-full" title={`Grammar/Quiz: ${quizPct}%`} />}
+                {colPct > 0 && <div style={{ width: `${colPct}%` }} className="bg-[var(--accent)] h-full" title={`Kolokasi/Diksi: ${colPct}%`} />}
+                {prepPct > 0 && <div style={{ width: `${prepPct}%` }} className="bg-[#DBAAF4] h-full" title={`Preposisi: ${prepPct}%`} />}
                 {doctorPct > 0 && <div style={{ width: `${doctorPct}%` }} className="bg-[#0F172A] dark:bg-white h-full" title={`Sintaksis/Doctor: ${doctorPct}%`} />}
               </div>
 
               {/* Legend Grid */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-mono">
-                <div className="p-3 rounded-xl bg-[#F8FAFC] dark:bg-[#1C1C1C] border border-[#CBD5E1] dark:border-white/10 flex items-center gap-2 shadow-2xs">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#00638E]" />
-                  <span className="text-[#0F172A] dark:text-white font-medium">Grammar ({quizCount})</span>
+                <div className="p-3 rounded-xl apple-sub-box flex items-center gap-2 shadow-2xs">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[var(--accent)]" />
+                  <span className="text-[var(--text-primary)] font-medium">Grammar ({quizCount})</span>
                 </div>
-                <div className="p-3 rounded-xl bg-[#F8FAFC] dark:bg-[#1C1C1C] border border-[#CBD5E1] dark:border-white/10 flex items-center gap-2 shadow-2xs">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#004A6B]" />
-                  <span className="text-[#0F172A] dark:text-white font-medium">Kolokasi ({collocationCount})</span>
+                <div className="p-3 rounded-xl apple-sub-box flex items-center gap-2 shadow-2xs">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[var(--accent)]" />
+                  <span className="text-[var(--text-primary)] font-medium">Kolokasi ({collocationCount})</span>
                 </div>
-                <div className="p-3 rounded-xl bg-[#F8FAFC] dark:bg-[#1C1C1C] border border-[#CBD5E1] dark:border-white/10 flex items-center gap-2 shadow-2xs">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#8CB9CC]" />
-                  <span className="text-[#0F172A] dark:text-white font-medium">Preposisi ({prepCount})</span>
+                <div className="p-3 rounded-xl apple-sub-box flex items-center gap-2 shadow-2xs">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#DBAAF4]" />
+                  <span className="text-[var(--text-primary)] font-medium">Preposisi ({prepCount})</span>
                 </div>
-                <div className="p-3 rounded-xl bg-[#F8FAFC] dark:bg-[#1C1C1C] border border-[#CBD5E1] dark:border-white/10 flex items-center gap-2 shadow-2xs">
+                <div className="p-3 rounded-xl apple-sub-box flex items-center gap-2 shadow-2xs">
                   <span className="w-2.5 h-2.5 rounded-full bg-[#0F172A] dark:bg-white" />
-                  <span className="text-[#0F172A] dark:text-white font-medium">Sintaksis ({doctorCount})</span>
+                  <span className="text-[var(--text-primary)] font-medium">Sintaksis ({doctorCount})</span>
                 </div>
               </div>
             </div>
 
             {/* SRS Filter Tabs */}
-            <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-2xl bg-white dark:bg-[#141414] border border-[#CBD5E1] dark:border-white/10 shadow-xs">
+            <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-2xl apple-card">
               <div className="flex gap-2">
                 <button
                   onClick={() => setVaultSrsFilter('all')}
                   className={clsx(
                     'px-4 py-2 rounded-xl text-xs font-mono transition-all cursor-pointer',
                     vaultSrsFilter === 'all'
-                      ? 'bg-[#00638E] text-white font-semibold shadow-xs'
-                      : 'bg-[#F1F5F9] dark:bg-[#1C1C1C] border border-[#CBD5E1] dark:border-transparent text-[#334155] dark:text-[#7A8992] hover:text-[#00638E] dark:hover:text-white'
+                      ? 'bg-[var(--accent)] text-[var(--accent-ink)] font-semibold shadow-xs'
+                      : 'apple-sub-box border border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                   )}
                 >
                   Semua Kesalahan ({mistakeVault.length})
@@ -248,8 +248,8 @@ export function VaultView() {
                   className={clsx(
                     'px-4 py-2 rounded-xl text-xs font-mono transition-all flex items-center gap-1.5',
                     vaultSrsFilter === 'due'
-                      ? 'bg-[#00638E] text-white font-bold shadow-xs'
-                      : 'bg-[#F1F5F9] dark:bg-[#1C1C1C] text-[#334155] dark:text-[#8CB9CC] hover:text-[#0F172A] dark:hover:text-white border border-[#CBD5E1] dark:border-transparent font-medium'
+                      ? 'bg-[var(--accent)] text-[var(--accent-ink)] font-bold shadow-xs'
+                      : 'apple-sub-box text-[var(--text-secondary)] hover:text-[var(--text-primary)] dark:hover:text-white border border-transparent font-medium'
                   )}
                 >
                   <Clock className="w-3.5 h-3.5" />
@@ -257,7 +257,7 @@ export function VaultView() {
                 </button>
               </div>
 
-              <span className="text-[11px] font-mono text-[#00638E] dark:text-[#8CB9CC]">
+              <span className="text-[11px] font-mono text-[var(--text-primary)]">
                 Algoritma Leitner SM-2 (5 Tahap)
               </span>
             </div>
@@ -272,11 +272,11 @@ export function VaultView() {
                 return (
                   <div
                     key={item.id}
-                    className="p-6 rounded-3xl bg-white dark:bg-[#141414] border border-[#CBD5E1] dark:border-white/10 shadow-xs space-y-4"
+                    className="p-6 rounded-3xl apple-card space-y-4"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono text-xs bg-[#00638E]/10 dark:bg-[#00638E]/20 text-[#004A6B] dark:text-[#8CB9CC] px-3 py-1 rounded-full font-bold">
+                        <span className="font-mono text-xs bg-[var(--ctrl)] text-[var(--text-primary)] px-3 py-1 rounded-full font-bold">
                           {item.type === 'quiz'
                             ? 'Pilihan Ganda'
                             : item.type === 'doctor'
@@ -290,15 +290,15 @@ export function VaultView() {
                           className={clsx(
                             'font-mono text-[10px] px-2.5 py-0.5 rounded-full font-bold',
                             srsStage >= 5
-                              ? 'bg-[#004A6B] text-white'
-                              : 'bg-[#E2ECF2] dark:bg-[#1C1C1C] text-[#004A6B] dark:text-[#BFD8E3]'
+                              ? 'bg-[var(--accent)] text-white'
+                              : 'bg-[#E2ECF2] dark:bg-[#1C1C1C] text-[var(--text-primary)]'
                           )}
                         >
                           {srsStage >= 5 ? 'SRS Mastered (Tahap 5)' : `SRS Tahap ${srsStage}/5`}
                         </span>
 
                         {isDue && (
-                          <span className="font-mono text-[10px] bg-[#00638E] text-white px-2.5 py-0.5 rounded-full font-semibold">
+                          <span className="font-mono text-[10px] bg-[var(--accent)] text-[var(--accent-ink)] px-2.5 py-0.5 rounded-full font-semibold">
                             Perlu Review
                           </span>
                         )}
@@ -309,7 +309,7 @@ export function VaultView() {
                           </span>
                         )}
 
-                        <span className="text-xs text-[#475569] dark:text-[#7A8992] font-medium">{item.title}</span>
+                        <span className="text-xs text-[var(--text-tertiary)] font-medium">{item.title}</span>
                       </div>
 
                       <div className="flex items-center gap-3">
@@ -325,7 +325,7 @@ export function VaultView() {
                               setVaultReQuizFeedback(null);
                             }
                           }}
-                          className="min-h-[44px] text-xs font-mono text-[#00638E] dark:text-[#8CB9CC] hover:underline flex items-center gap-1 cursor-pointer font-semibold px-2"
+                          className="min-h-[44px] text-xs font-mono text-[var(--text-primary)] hover:underline flex items-center gap-1 cursor-pointer font-semibold px-2"
                         >
                           <RotateCcw className="w-3.5 h-3.5" />
                           <span>{isReQuizzing ? 'Tutup Uji Ulang' : 'Uji Ulang (SRS)'}</span>
@@ -346,7 +346,7 @@ export function VaultView() {
                             </button>
                             <button
                               onClick={() => setConfirmDeleteId(null)}
-                              className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[#CBD5E1] dark:border-white/20 text-xs font-mono text-[#475569] dark:text-[#7A8992] hover:bg-[#F1F5F9] dark:hover:bg-white/5 transition-colors"
+                              className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--line)] dark:border-white/20 text-xs font-mono text-[var(--text-tertiary)] hover:bg-[#F1F5F9] dark:hover:bg-white/5 transition-colors"
                             >
                               Batal
                             </button>
@@ -364,7 +364,7 @@ export function VaultView() {
 
                     </div>
 
-                    <p className="text-base font-serif font-bold text-[#0F172A] dark:text-white leading-relaxed">
+                    <p className="text-base font-serif font-bold text-[var(--text-primary)] leading-relaxed">
                       "{item.question}"
                     </p>
 
@@ -375,9 +375,9 @@ export function VaultView() {
                           e.preventDefault();
                           handleCheckVaultReQuiz(item, vaultReQuizAnswer);
                         }}
-                        className="p-5 rounded-2xl bg-[#F8FAFC] dark:bg-[#1C1C1C] border border-[#CBD5E1] dark:border-white/10 space-y-3 animate-in fade-in duration-200 shadow-2xs"
+                        className="p-5 rounded-2xl apple-sub-box space-y-3 animate-in fade-in duration-200 shadow-2xs"
                       >
-                        <span className="font-mono text-[10px] text-[#004A6B] dark:text-[#7A8992] uppercase block font-bold">
+                        <span className="font-mono text-[10px] text-[var(--text-primary)] text-[var(--text-tertiary)] uppercase block font-bold">
                           Coba Jawab Ulang Secara Mandiri:
                         </span>
                         <input
@@ -388,12 +388,12 @@ export function VaultView() {
                             setVaultReQuizFeedback(null);
                           }}
                           placeholder="Ketik jawaban / opsi yang benar..."
-                          className="w-full p-2.5 text-xs bg-white dark:bg-[#141414] border border-[#CBD5E1] dark:border-white/10 rounded-xl outline-none focus:border-[#00638E] text-[#0F172A] dark:text-white"
+                          className="w-full p-2.5 text-xs apple-card rounded-xl outline-none focus:border-[var(--accent)] text-[var(--text-primary)]"
                         />
                         <div className="flex items-center justify-between">
                           <button
                             type="submit"
-                            className="px-4 py-2 rounded-xl bg-[#00638E] text-white text-xs font-mono font-medium hover:bg-[#004A6B] transition-colors"
+                            className="px-4 py-2 rounded-xl bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-mono font-medium hover:opacity-90 transition-colors"
                           >
                             Verifikasi Jawaban
                           </button>
@@ -404,7 +404,7 @@ export function VaultView() {
                             className={clsx(
                               'p-3.5 rounded-xl border text-xs space-y-1.5 animate-in fade-in',
                               vaultReQuizFeedback.isCorrect
-                                ? 'bg-[#00638E]/10 dark:bg-[#00638E]/20 border border-[#00638E] text-[#0F172A] dark:text-white font-medium'
+                                ? 'bg-[var(--ctrl)] border border-[var(--accent)]/50 text-[var(--text-primary)] font-medium'
                                 : 'bg-rose-500/10 border border-rose-300 text-rose-700 dark:text-rose-300 font-medium'
                             )}
                           >
@@ -412,7 +412,7 @@ export function VaultView() {
                               <span className="font-bold flex items-center gap-1.5">
                                 {vaultReQuizFeedback.isCorrect ? (
                                   <>
-                                    <CheckCircle2 className="w-4 h-4 text-[#00638E] dark:text-[#8CB9CC]" />
+                                    <CheckCircle2 className="w-4 h-4 text-[var(--text-primary)]" />
                                     <span>Luar Biasa! Jawaban Benar · Naik ke SRS Tahap {srsStage}</span>
                                   </>
                                 ) : (
@@ -426,7 +426,7 @@ export function VaultView() {
                                 <button
                                   type="button"
                                   onClick={() => handleRemoveFromVault(item.id)}
-                                  className="px-3 py-1 rounded-lg bg-[#004A6B] text-white text-[10px] font-mono font-medium"
+                                  className="px-3 py-1 rounded-lg bg-[var(--accent)] text-white text-[10px] font-mono font-medium"
                                 >
                                   Hapus Permanen
                                 </button>
@@ -437,15 +437,15 @@ export function VaultView() {
                       </form>
                     ) : (
                       <div className="space-y-2">
-                        <div className="p-3.5 rounded-2xl bg-[#00638E]/10 dark:bg-[#00638E]/20 border border-[#00638E]/25 dark:border-[#8CB9CC]/30 text-xs text-[#0F172A] dark:text-white font-medium">
+                        <div className="p-3.5 rounded-2xl bg-[var(--ctrl)] border border-[var(--accent)]/50/25 border-[var(--line)] text-xs text-[var(--text-primary)] font-medium">
                           {item.prompt}
                         </div>
 
-                        <div className="p-4 rounded-2xl bg-[#F8FAFC] dark:bg-[#1C1C1C] border border-[#CBD5E1] dark:border-white/10 text-xs space-y-1.5 text-[#0F172A] dark:text-white shadow-2xs">
+                        <div className="p-4 rounded-2xl apple-sub-box text-xs space-y-1.5 text-[var(--text-primary)] shadow-2xs">
                           <p>
-                            <strong className="text-[#00638E] dark:text-[#8CB9CC]">Kunci Jawaban Baku:</strong> {item.correctAnswer}
+                            <strong className="text-[var(--text-primary)]">Kunci Jawaban Baku:</strong> {item.correctAnswer}
                           </p>
-                          <p className="text-[#1E293B] dark:text-[#BFD8E3] leading-relaxed">
+                          <p className="text-[var(--text-secondary)] leading-relaxed">
                             <strong>Pembahasan:</strong> {item.explanation}
                           </p>
                         </div>

@@ -78,12 +78,12 @@ export function RoadmapView({ onTabChange }: RoadmapViewProps) {
   if (!roadmap) {
     return (
       <div className="min-h-[50vh] flex items-center justify-center">
-        <div className="p-8 text-center space-y-2 rounded-2xl bg-white dark:bg-[#141414] border border-[#CBDDE6] dark:border-white/10 shadow-xs">
+        <div className="p-8 text-center space-y-2 rounded-2xl apple-card">
           <div
             className="w-8 h-8 rounded-full border-2 animate-spin mx-auto"
-            style={{ borderColor: '#00638E', borderTopColor: 'transparent' }}
+            style={{ borderColor: '#b81d18', borderTopColor: 'transparent' }}
           />
-          <p className="text-xs font-mono text-[#334155] dark:text-[#8FA4AD]">
+          <p className="text-xs font-mono text-[var(--text-tertiary)]">
             Menyusun roadmap belajar personal...
           </p>
         </div>
@@ -99,10 +99,10 @@ export function RoadmapView({ onTabChange }: RoadmapViewProps) {
   const getTaskIcon = (type: RoadmapTask['type']) => {
     switch (type) {
       case 'module':
-        return <BookOpen className="w-4 h-4 text-[#00638E] dark:text-[#8CB9CC]" />;
+        return <BookOpen className="w-4 h-4 text-[var(--text-primary)]" />;
       case 'lab':
       case 'practice':
-        return <FlaskConical className="w-4 h-4 text-[#004A6B] dark:text-[#BFD8E3]" />;
+        return <FlaskConical className="w-4 h-4 text-[var(--text-primary)]" />;
       case 'flashcard':
       case 'vault':
       default:
@@ -112,20 +112,20 @@ export function RoadmapView({ onTabChange }: RoadmapViewProps) {
 
   return (
     <div className="space-y-6 max-w-6xl mx-auto">
-      {/* Hero Header Card */}
-      <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-[#141414] border border-[#CBD5E1] dark:border-white/10 shadow-xs space-y-5">
+      {/* Hero Header Card (Spatial Liquid Glass + Reference Crimson Accent) */}
+      <div className="c-crimson p-6 sm:p-8 space-y-5">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#00638E] animate-pulse" />
-              <span className="font-mono text-xs text-[#00638E] dark:text-[#8CB9CC] uppercase tracking-wider font-bold">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#F7FFB8] animate-pulse" />
+              <span className="text-[11px] text-white/85 uppercase tracking-wider font-bold">
                 Smart Curriculum Roadmap
               </span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-serif font-bold text-[#0F172A] dark:text-white">
+            <h1 className="text-2xl sm:text-3xl font-serif font-bold text-white">
               {roadmap.targetTitle}
             </h1>
-            <p className="text-xs sm:text-sm text-[#475569] dark:text-[#94A3B8] max-w-2xl leading-relaxed">
+            <p className="text-xs sm:text-sm text-white/85 max-w-2xl leading-relaxed">
               Jalur belajar harian terstruktur: 1 materi teori, 1 lab penguatan praktis, dan 1 sesi review memori spasial setiap hari.
             </p>
           </div>
@@ -134,7 +134,7 @@ export function RoadmapView({ onTabChange }: RoadmapViewProps) {
             <button
               type="button"
               onClick={scrollToActiveDay}
-              className="px-4 py-2.5 rounded-xl bg-[#00638E] text-white text-xs font-mono font-bold hover:bg-[#004A6B] transition-all flex items-center gap-1.5 shadow-xs cursor-pointer"
+              className="px-4 py-2.5 rounded-full bg-white text-[#0b0b0d] text-xs font-bold hover:opacity-90 transition-all flex items-center gap-1.5 shadow cursor-pointer"
             >
               <Calendar className="w-3.5 h-3.5" />
               <span>Ke Hari Aktif (Hari {roadmap.currentDayIndex + 1})</span>
@@ -143,56 +143,55 @@ export function RoadmapView({ onTabChange }: RoadmapViewProps) {
             <button
               type="button"
               onClick={() => setIsModalOpen(true)}
-              className="px-4 py-2.5 rounded-xl bg-[#F1F5F9] dark:bg-[#1C1C1C] border border-[#CBD5E1] dark:border-white/10 text-xs font-mono font-semibold text-[#0F172A] dark:text-white hover:bg-[#E2ECF2] dark:hover:bg-[#2B2B2B] transition-all flex items-center gap-1.5 cursor-pointer"
+              className="px-4 py-2.5 rounded-full bg-white/15 border border-white/25 text-xs font-semibold text-white hover:bg-white/25 transition-all flex items-center gap-1.5 cursor-pointer"
             >
-              <Settings2 className="w-3.5 h-3.5 text-[#00638E] dark:text-[#8CB9CC]" />
+              <Settings2 className="w-3.5 h-3.5" />
               <span>Ganti Target Jalur</span>
             </button>
           </div>
         </div>
 
         {/* Global Progress Bar */}
-        <div className="pt-2 border-t border-[#CBD5E1]/60 dark:border-white/10 space-y-2">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between text-xs font-mono gap-1">
-            <span className="text-[#475569] dark:text-[#94A3B8]">
+        <div className="pt-3 border-t border-white/20 space-y-2">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between text-xs gap-1">
+            <span className="text-white/85">
               Progres Keseluruhan: <strong>{completedDaysCount} dari {roadmap.totalDays} Hari Tuntas</strong>
             </span>
-            <span className="font-bold text-[#00638E] dark:text-[#8CB9CC]">
+            <span className="font-bold text-white">
               {completedTasksCount}/{totalTasks} Tugas Selesai ({overallPercentage}%)
             </span>
           </div>
-          <div className="w-full bg-[#E2E8F0] dark:bg-white/10 rounded-full h-2.5 overflow-hidden">
+          <div className="w-full bg-white/20 rounded-full h-2 overflow-hidden">
             <div
               style={{ width: `${overallPercentage}%` }}
-              className="h-full rounded-full transition-all duration-700 bg-[#00638E]"
+              className="h-full rounded-full transition-all duration-700 bg-white"
             />
           </div>
         </div>
 
         {/* Phase Filter Tabs */}
-        <div className="pt-2 flex flex-wrap items-center gap-2">
-          <span className="text-xs font-mono text-[#475569] dark:text-[#8CB9CC] mr-1 font-semibold">
-            Filter Fase:
-          </span>
-          {[
-            { id: 'all', label: `Semua Fase (${roadmap.days.length} Hari)` },
-            { id: 1, label: 'Fase 1: Fondasi Inti' },
-            { id: 2, label: 'Fase 2: Penguatan Struktur' },
-            { id: 3, label: 'Fase 3: Akselerasi & Ujian' },
-          ].map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => setSelectedPhase(tab.id as number | 'all')}
-              className={clsx(
-                'px-3 py-1.5 rounded-xl text-xs font-mono transition-all cursor-pointer font-medium',
-                selectedPhase === tab.id
-                  ? 'bg-[#00638E] text-white font-bold shadow-xs'
-                  : 'bg-[#F1F5F9] dark:bg-[#1C1C1C] border border-[#CBD5E1] dark:border-white/10 text-[#475569] dark:text-[#94A3B8] hover:text-[#00638E]'
-              )}
-            >
-              {tab.label}
-            </button>
-          ))}
+        <div className="pt-1 flex flex-wrap items-center gap-2">
+          <div className="inline-flex flex-wrap items-center gap-1.5 p-1 rounded-full bg-black/25 border border-white/15">
+            {[
+              { id: 'all', label: `Semua Fase (${roadmap.days.length} Hari)` },
+              { id: 1, label: 'Fase 1: Fondasi' },
+              { id: 2, label: 'Fase 2: Struktur' },
+              { id: 3, label: 'Fase 3: Akselerasi' },
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                onClick={() => setSelectedPhase(tab.id as number | 'all')}
+                className={clsx(
+                  'px-3.5 py-1.5 rounded-full text-xs transition-all cursor-pointer font-semibold',
+                  selectedPhase === tab.id
+                    ? 'bg-white text-[#0b0b0d] shadow-xs'
+                    : 'text-white/80 hover:text-white'
+                )}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -207,35 +206,35 @@ export function RoadmapView({ onTabChange }: RoadmapViewProps) {
               key={dayPlan.dayNumber}
               ref={isCurrent ? activeDayRef : null}
               className={clsx(
-                'p-5 sm:p-6 rounded-3xl border transition-all space-y-4 shadow-xs',
+                'p-5 sm:p-6 transition-all space-y-4 apple-card',
                 isCurrent
-                  ? 'bg-white dark:bg-[#141414] border-2 border-[#00638E] shadow-md ring-2 ring-[#00638E]/20'
+                  ? 'ring-2 ring-[var(--accent)]/40 border-[var(--accent)]/45'
                   : isDone
-                  ? 'bg-white/80 dark:bg-[#141414]/80 border-[#CBD5E1] dark:border-white/10 opacity-95'
-                  : 'bg-white/50 dark:bg-[#141414]/50 border-[#CBD5E1] dark:border-white/10'
+                  ? 'opacity-95'
+                  : ''
               )}
             >
               {/* Day Header */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#CBD5E1] dark:border-white/10">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[var(--line)]">
                 <div className="flex items-center gap-3">
                   <span
                     className={clsx(
-                      'px-2.5 py-1 rounded-lg font-mono text-xs font-bold',
+                      'px-3 py-1 rounded-full text-xs font-bold',
                       isCurrent
-                        ? 'bg-[#00638E] text-white shadow-xs'
+                        ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
                         : isDone
-                        ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
-                        : 'bg-[#E2ECF2] dark:bg-[#1C1C1C] border border-transparent dark:border-white/10 text-[#004A6B] dark:text-[#BFD8E3]'
+                        ? 'bg-emerald-500/15 text-emerald-500 border border-emerald-500/30'
+                        : 'apple-sub-box text-[var(--text-secondary)]'
                     )}
                   >
                     Hari {String(dayPlan.dayNumber).padStart(2, '0')}
                   </span>
 
                   <div>
-                    <h3 className="text-base font-serif font-bold text-[#0F172A] dark:text-white">
+                    <h3 className="text-base font-serif font-bold text-[var(--text-primary)]">
                       {dayPlan.themeTitle}
                     </h3>
-                    <p className="text-[11px] text-[#475569] dark:text-[#94A3B8] font-mono">
+                    <p className="text-[11px] text-[var(--text-tertiary)]">
                       {dayPlan.phaseName}
                     </p>
                   </div>
@@ -243,17 +242,17 @@ export function RoadmapView({ onTabChange }: RoadmapViewProps) {
 
                 <div>
                   {isDone ? (
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">
                       <CheckCircle2 className="w-3.5 h-3.5" />
                       <span>Hari Selesai</span>
                     </span>
                   ) : isCurrent ? (
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-bold bg-[#00638E]/15 text-[#00638E] dark:text-[#8CB9CC] border border-[#00638E]/30 animate-pulse">
-                      <span className="w-2 h-2 rounded-full bg-[#00638E]" />
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold apple-sub-box text-[var(--text-primary)]">
+                      <span className="w-2 h-2 rounded-full bg-[#F7FFB8]" />
                       <span>Fokus Hari Ini</span>
                     </span>
                   ) : (
-                    <span className="text-xs font-mono text-[#475569] dark:text-[#94A3B8]">
+                    <span className="text-xs text-[var(--text-tertiary)] font-semibold">
                       Terjadwal
                     </span>
                   )}
@@ -269,17 +268,17 @@ export function RoadmapView({ onTabChange }: RoadmapViewProps) {
                       'p-3.5 rounded-2xl border transition-all flex flex-col justify-between space-y-3',
                       task.completed
                         ? 'bg-emerald-50/40 dark:bg-emerald-950/10 border-emerald-500/25'
-                        : 'bg-[#F8FAFC] dark:bg-[#1C1C1C] border-[#CBD5E1] dark:border-white/10 hover:border-[#00638E]'
+                        : 'apple-sub-box border-[var(--line)] hover:border-[var(--accent)]/50'
                     )}
                   >
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between text-[10px] font-mono">
-                        <span className="uppercase font-bold text-[#475569] dark:text-[#8CB9CC] flex items-center gap-1.5">
+                        <span className="uppercase font-bold text-[var(--text-tertiary)] flex items-center gap-1.5">
                           {getTaskIcon(task.type)}
                           <span>Langkah 0{tIdx + 1}</span>
                         </span>
-                        <span className="flex items-center gap-1 text-[#475569] dark:text-[#94A3B8]">
-                          <Clock className="w-3 h-3 text-[#00638E]" /> {task.estimatedMinutes} mnt
+                        <span className="flex items-center gap-1 text-[var(--text-tertiary)]">
+                          <Clock className="w-3 h-3 text-[var(--text-primary)]" /> {task.estimatedMinutes} mnt
                         </span>
                       </div>
 
@@ -287,22 +286,22 @@ export function RoadmapView({ onTabChange }: RoadmapViewProps) {
                         className={clsx(
                           'text-xs font-serif font-bold leading-snug line-clamp-2',
                           task.completed
-                            ? 'line-through text-[#475569] dark:text-[#94A3B8]'
-                            : 'text-[#0F172A] dark:text-white'
+                            ? 'line-through text-[var(--text-tertiary)]'
+                            : 'text-[var(--text-primary)]'
                         )}
                       >
                         {task.title}
                       </h4>
-                      <p className="text-[11px] text-[#475569] dark:text-[#94A3B8] line-clamp-2 leading-relaxed">
+                      <p className="text-[11px] text-[var(--text-tertiary)] line-clamp-2 leading-relaxed">
                         {task.subtitle}
                       </p>
                     </div>
 
-                    <div className="pt-2 border-t border-[#CBD5E1]/60 dark:border-white/10 flex items-center justify-between gap-2">
+                    <div className="pt-2 border-t border-[var(--line)] flex items-center justify-between gap-2">
                       <button
                         type="button"
                         onClick={() => handleTaskToggle(task.id)}
-                        className="flex items-center gap-1.5 text-[11px] font-mono font-semibold transition-colors cursor-pointer text-[#475569] dark:text-[#94A3B8] hover:text-[#00638E]"
+                        className="flex items-center gap-1.5 text-[11px] font-mono font-semibold transition-colors cursor-pointer text-[var(--text-tertiary)] hover:text-[var(--text-primary)]"
                       >
                         {task.completed ? (
                           <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
@@ -318,8 +317,8 @@ export function RoadmapView({ onTabChange }: RoadmapViewProps) {
                         className={clsx(
                           'px-2.5 py-1 rounded-xl text-xs font-mono font-bold transition-all flex items-center gap-1 cursor-pointer',
                           task.completed
-                            ? 'bg-[#F1F5F9] dark:bg-[#1C1C1C] text-[#475569] dark:text-[#8FA4AD]'
-                            : 'bg-[#00638E] text-white hover:bg-[#004A6B] shadow-xs'
+                            ? 'apple-sub-box text-[#475569] text-[var(--text-tertiary)]'
+                            : 'bg-[var(--accent)] text-[var(--accent-ink)] hover:opacity-90 shadow-xs'
                         )}
                       >
                         <span>Buka</span>

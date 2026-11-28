@@ -131,23 +131,23 @@ export function WritingRubric({ exercise, onSubmitted }: Props) {
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-mono text-xs text-[#475569] dark:text-[#7A8992] uppercase tracking-wider font-semibold">
+            <span className="font-mono text-xs text-[var(--text-tertiary)] uppercase tracking-wider font-semibold">
               {exercise.taskType} · Writing Studio
             </span>
-            <span className="font-mono text-xs bg-[#00638E]/10 dark:bg-[#00638E]/25 text-[#004A6B] dark:text-[#8CB9CC] border border-[#00638E]/20 px-2.5 py-0.5 rounded-full font-bold">
+            <span className="font-mono text-xs bg-[var(--ctrl)] text-[var(--text-primary)] border border-[var(--accent)]/35 px-2.5 py-0.5 rounded-full font-bold">
               Min. {exercise.minWordCount} Kata
             </span>
           </div>
 
           {/* Timer pill */}
           <div className="flex items-center gap-2">
-            <div className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-2xl bg-[#F1F5F9] dark:bg-[#1C1C1C] border border-[#CBD5E1] dark:border-white/10 font-mono text-xs text-[#0F172A] dark:text-[#FFFFFF]">
-              <Clock className="w-3.5 h-3.5 text-[#00638E] dark:text-[#8CB9CC]" />
+            <div className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-2xl apple-sub-box font-mono text-xs text-[var(--text-primary)]">
+              <Clock className="w-3.5 h-3.5 text-[var(--text-primary)]" />
               <span className="font-bold">{formattedTime}</span>
             </div>
             <button
               onClick={() => setTimerRunning(!timerRunning)}
-              className="px-3.5 py-1.5 rounded-2xl text-xs font-mono bg-[#00638E] text-white hover:bg-[#004A6B] transition-colors shadow-xs tactile-btn"
+              className="px-3.5 py-1.5 rounded-2xl text-xs font-mono bg-[var(--accent)] text-[var(--accent-ink)] hover:opacity-90 transition-colors shadow-xs tactile-btn"
             >
               {timerRunning ? 'Jeda Timer' : 'Mulai Timer'}
             </button>
@@ -155,11 +155,11 @@ export function WritingRubric({ exercise, onSubmitted }: Props) {
         </div>
 
         {/* Prompt Card */}
-        <div className="p-6 rounded-3xl bg-white dark:bg-[#141414] border border-[#CBD5E1] dark:border-white/10 shadow-xs space-y-2">
-          <h3 className="text-lg font-serif font-bold text-[#0F172A] dark:text-[#FFFFFF] leading-snug">
+        <div className="p-6 rounded-3xl apple-card space-y-2">
+          <h3 className="text-lg font-serif font-bold text-[var(--text-primary)] leading-snug">
             {exercise.prompt}
           </h3>
-          <p className="text-xs text-[#334155] dark:text-[#7A8992]">
+          <p className="text-xs text-[var(--text-secondary)]">
             Tuliskan esai lengkap dengan struktur pendahuluan, paragraf tubuh argumen, dan kesimpulan.
           </p>
         </div>
@@ -182,7 +182,7 @@ export function WritingRubric({ exercise, onSubmitted }: Props) {
             }}
             rows={12}
             placeholder="Mulai ketik esaimu di sini..."
-            className="w-full p-5 sm:p-6 rounded-3xl bg-[#F8FAFC] dark:bg-[#000000] border border-[#CBD5E1] dark:border-white/10 focus:border-[#00638E] focus:ring-2 focus:ring-[#00638E]/20 outline-none text-[#0F172A] dark:text-[#FFFFFF] leading-relaxed font-sans text-sm sm:text-base transition-all resize-y shadow-inner placeholder:text-[#475569] dark:placeholder:text-[#7A8992]"
+            className="w-full p-5 sm:p-6 rounded-3xl bg-[#F8FAFC] dark:bg-[#000000] border border-[var(--line)] focus:border-[var(--accent)] focus:ring-2 focus:ring-[#b81d18]/20 outline-none text-[var(--text-primary)] leading-relaxed font-sans text-sm sm:text-base transition-all resize-y shadow-inner placeholder:text-[#475569] dark:placeholder:text-[var(--text-tertiary)]"
           />
         </div>
 
@@ -197,7 +197,7 @@ export function WritingRubric({ exercise, onSubmitted }: Props) {
         )}
 
         {/* Live Word Count & Real-time Telemetry Strip */}
-        <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl bg-white dark:bg-[#1C1C1C] border border-[#CBD5E1] dark:border-white/10 text-xs font-mono text-[#334155] dark:text-[#7A8992] shadow-xs">
+        <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl bg-white dark:bg-[#1C1C1C] border border-[var(--line)] text-xs font-mono text-[var(--text-secondary)] shadow-xs">
           <div className="flex flex-wrap items-center gap-3">
             {autoSavedAt && (
               <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1">
@@ -205,13 +205,13 @@ export function WritingRubric({ exercise, onSubmitted }: Props) {
                 {autoSavedAt.startsWith('Tersimpan') ? autoSavedAt : `Draft tersimpan (${autoSavedAt})`}
               </span>
             )}
-            <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#F8FAFC] dark:bg-[#141414] border border-[#CBD5E1] dark:border-white/10">
+            <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#F8FAFC] dark:bg-[#141414] border border-[var(--line)]">
               <span>Kata:</span>
               <strong
                 className={clsx(
                   wordCount >= exercise.minWordCount
                     ? 'text-emerald-700 dark:text-emerald-400 font-bold'
-                    : 'text-[#00638E] dark:text-[#8CB9CC] font-bold'
+                    : 'text-[var(--text-primary)] font-bold'
                 )}
               >
                 {wordCount}
@@ -225,20 +225,20 @@ export function WritingRubric({ exercise, onSubmitted }: Props) {
             </span>
 
             <span>
-              Kalimat: <strong className="text-[#0F172A] dark:text-[#FFFFFF]">{metrics.sentenceCount}</strong>
+              Kalimat: <strong className="text-[var(--text-primary)]">{metrics.sentenceCount}</strong>
             </span>
 
             <span>
               Rata-rata Kata/Kalimat:{' '}
-              <strong className="text-[#0F172A] dark:text-[#FFFFFF]">{metrics.avgSentenceLength}</strong>
+              <strong className="text-[var(--text-primary)]">{metrics.avgSentenceLength}</strong>
             </span>
 
             <span className="flex items-center gap-1">
-              <Activity className="w-3.5 h-3.5 text-[#00638E] dark:text-[#8CB9CC]" />
+              <Activity className="w-3.5 h-3.5 text-[var(--text-primary)]" />
               <span>
                 Densitas Leksikal:{' '}
                 <strong className={clsx(
-                  metrics.lexicalDiversityPercent >= 60 ? 'text-[#004A6B] dark:text-[#BFD8E3] font-bold' : 'text-[#00638E] dark:text-[#8CB9CC]'
+                  metrics.lexicalDiversityPercent >= 60 ? 'text-[var(--text-primary)] font-bold' : 'text-[var(--text-primary)]'
                 )}>
                   {metrics.lexicalDiversityPercent}%
                 </strong>
@@ -248,7 +248,7 @@ export function WritingRubric({ exercise, onSubmitted }: Props) {
 
           <button
             onClick={handleSaveSubmission}
-            className="flex items-center gap-1.5 px-5 py-2 rounded-2xl bg-[#00638E] hover:bg-[#004A6B] text-white transition-all text-xs font-mono font-medium shadow-xs tactile-btn cursor-pointer"
+            className="flex items-center gap-1.5 px-5 py-2 rounded-2xl bg-[var(--accent)] text-[var(--accent-ink)] hover:opacity-90 transition-all text-xs font-mono font-medium shadow-xs tactile-btn cursor-pointer"
           >
             <Send className="w-3.5 h-3.5" />
             <span>Simpan Esai</span>
@@ -258,11 +258,11 @@ export function WritingRubric({ exercise, onSubmitted }: Props) {
 
       {/* Live Academic Linter Diagnostics Card */}
       {essayText.trim().length > 0 && (
-        <div className="p-5 sm:p-6 rounded-3xl bg-white dark:bg-[#141414] border border-[#CBD5E1] dark:border-white/10 space-y-4 shadow-xs">
-          <div className="flex items-center justify-between pb-3 border-b border-[#CBD5E1] dark:border-white/10">
+        <div className="p-5 sm:p-6 rounded-3xl apple-card space-y-4 shadow-xs">
+          <div className="flex items-center justify-between pb-3 border-b border-[var(--line)]">
             <div className="flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-[#00638E] dark:text-[#8CB9CC]" />
-              <h4 className="font-mono text-xs uppercase tracking-wider font-bold text-[#0F172A] dark:text-[#FFFFFF]">
+              <ShieldCheck className="w-4 h-4 text-[var(--text-primary)]" />
+              <h4 className="font-mono text-xs uppercase tracking-wider font-bold text-[var(--text-primary)]">
                 Academic Linter &amp; L1 Diagnostics
               </h4>
             </div>
@@ -270,14 +270,14 @@ export function WritingRubric({ exercise, onSubmitted }: Props) {
               'font-mono text-[11px] px-2.5 py-0.5 rounded-full font-bold',
               metrics.issues.length === 0
                 ? 'bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border border-emerald-300'
-                : 'bg-[#00638E]/10 text-[#004A6B] dark:text-[#8CB9CC] border border-[#00638E]/20'
+                : 'bg-[var(--ctrl)] text-[var(--text-primary)] border border-[var(--accent)]/35'
             )}>
               {metrics.issues.length === 0 ? '✓ Tidak Ada Jebakan Terdeteksi' : `${metrics.issues.length} Poin Evaluasi`}
             </span>
           </div>
 
           {metrics.issues.length === 0 ? (
-            <p className="text-xs text-[#004A6B] dark:text-[#BFD8E3] font-sans">
+            <p className="text-xs text-[var(--text-primary)] font-sans">
               Struktur kalimat dan kolokasi tulisanmu sejauh ini bersih dari kesalahan umum interferensi bahasa ibu.
             </p>
           ) : (
@@ -285,23 +285,23 @@ export function WritingRubric({ exercise, onSubmitted }: Props) {
               {metrics.issues.map((issue) => (
                 <div
                   key={issue.id}
-                  className="p-3.5 rounded-2xl bg-[#F8FAFC] dark:bg-[#1C1C1C] border-l-4 border-l-[#00638E] dark:border-l-[#8CB9CC] border-y border-r border-[#CBD5E1] dark:border-white/10 space-y-1.5 text-xs"
+                  className="p-3.5 rounded-2xl apple-sub-box border-l-4 border-l-[#b81d18] dark:border-l-white/60 border-y border-r border-[var(--line)] space-y-1.5 text-xs"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-mono font-bold text-[#00638E] dark:text-[#8CB9CC]">
+                    <span className="font-mono font-bold text-[var(--text-primary)]">
                       "{issue.phrase}"
                     </span>
-                    <span className="font-mono text-[10px] px-2 py-0.5 rounded-md bg-[#CBD5E1]/30 dark:bg-[#2B2B2B] text-[#004A6B] dark:text-[#BFD8E3] font-bold">
+                    <span className="font-mono text-[10px] px-2 py-0.5 rounded-md bg-[#CBD5E1]/30 dark:bg-[#2B2B2B] text-[var(--text-primary)] font-bold">
                       {issue.type === 'l1-error' ? 'Jebakan Bahasa Ibu (L1)' : issue.type === 'grammar' ? 'Grammar Rule' : 'Stylistic'}
                     </span>
                   </div>
-                  <p className="text-[#0F172A] dark:text-[#FFFFFF] font-medium">{issue.message}</p>
+                  <p className="text-[var(--text-primary)] font-medium">{issue.message}</p>
                   {issue.replacementSuggestion && (
-                    <p className="text-[11px] font-mono text-[#004A6B] dark:text-[#BFD8E3]">
+                    <p className="text-[11px] font-mono text-[var(--text-primary)]">
                       Saran: <strong>{issue.replacementSuggestion}</strong>
                     </p>
                   )}
-                  <p className="text-[11px] text-[#475569] dark:text-[#7A8992] italic">{issue.linguisticRationale}</p>
+                  <p className="text-[11px] text-[var(--text-tertiary)] italic">{issue.linguisticRationale}</p>
                 </div>
               ))}
             </div>
@@ -309,15 +309,15 @@ export function WritingRubric({ exercise, onSubmitted }: Props) {
 
           {/* Repetitive Words Tracker */}
           {metrics.repetitiveWords.length > 0 && (
-            <div className="pt-3 border-t border-[#CBD5E1] dark:border-white/10 space-y-2 text-xs">
-              <span className="font-mono text-[11px] text-[#475569] dark:text-[#8CB9CC] uppercase font-semibold">
+            <div className="pt-3 border-t border-[var(--line)] space-y-2 text-xs">
+              <span className="font-mono text-[11px] text-[var(--text-tertiary)] uppercase font-semibold">
                 Kata Berfrekuensi Tinggi (&gt; 3x Pemakaian):
               </span>
               <div className="flex flex-wrap gap-2">
                 {metrics.repetitiveWords.map((item) => (
                   <span
                     key={item.word}
-                    className="px-2.5 py-1 rounded-xl bg-[#F1F5F9] dark:bg-[#1C1C1C] border border-[#CBD5E1] dark:border-white/10 font-mono text-[11px] text-[#0F172A] dark:text-[#FFFFFF] font-medium"
+                    className="px-2.5 py-1 rounded-xl apple-sub-box font-mono text-[11px] text-[var(--text-primary)] font-medium"
                   >
                     "{item.word}" ({item.count}x)
                   </span>
@@ -330,16 +330,16 @@ export function WritingRubric({ exercise, onSubmitted }: Props) {
 
       {/* Recommended Vocabulary Chips */}
       {exercise.recommendedVocabulary && exercise.recommendedVocabulary.length > 0 && (
-        <div className="p-5 rounded-3xl bg-[#F8FAFC] dark:bg-[#141414] border border-[#CBD5E1] dark:border-white/10 space-y-3 shadow-2xs">
-          <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[#0F172A] dark:text-[#FFFFFF] font-bold">
-            <Sparkles className="w-3.5 h-3.5 text-[#00638E] dark:text-[#8CB9CC]" />
+        <div className="p-5 rounded-3xl bg-[#F8FAFC] dark:bg-[#141414] border border-[var(--line)] space-y-3 shadow-2xs">
+          <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[var(--text-primary)] font-bold">
+            <Sparkles className="w-3.5 h-3.5 text-[var(--text-primary)]" />
             <span>Rekomendasi Kosakata Akademis (High-Yield):</span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
             {exercise.recommendedVocabulary.map((item) => (
-              <div key={item.term} className="p-3.5 rounded-2xl bg-white dark:bg-[#1C1C1C] border border-[#CBD5E1] dark:border-white/10 space-y-1 shadow-2xs">
-                <span className="font-serif font-bold text-sm text-[#00638E] dark:text-[#8CB9CC] block">{item.term}</span>
-                <p className="text-[11px] text-[#334155] dark:text-[#8CB9CC] leading-snug">{item.definition}</p>
+              <div key={item.term} className="p-3.5 rounded-2xl bg-white dark:bg-[#1C1C1C] border border-[var(--line)] space-y-1 shadow-2xs">
+                <span className="font-serif font-bold text-sm text-[var(--text-primary)] block">{item.term}</span>
+                <p className="text-[11px] text-[var(--text-secondary)] leading-snug">{item.definition}</p>
               </div>
             ))}
           </div>
@@ -347,19 +347,19 @@ export function WritingRubric({ exercise, onSubmitted }: Props) {
       )}
 
       {/* Official Cambridge / ETS Self-Evaluation Rubric */}
-      <div className="space-y-4 pt-4 border-t border-[#CBD5E1] dark:border-white/10">
+      <div className="space-y-4 pt-4 border-t border-[var(--line)]">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h4 className="text-base font-serif font-bold text-[#0F172A] dark:text-[#FFFFFF]">
+            <h4 className="text-base font-serif font-bold text-[var(--text-primary)]">
               Evaluasi Mandiri Berbasis Rubrik Resmi
             </h4>
-            <p className="text-xs text-[#334155] dark:text-[#8CB9CC]">
+            <p className="text-xs text-[var(--text-secondary)]">
               Pilih level deskriptor yang paling mencerminkan tulisanmu untuk menghitung estimasi band score.
             </p>
           </div>
-          <div className="px-3.5 py-1.5 rounded-2xl bg-white dark:bg-[#1C1C1C] border border-[#CBD5E1] dark:border-white/10 flex items-center gap-2 font-mono text-xs shrink-0 shadow-2xs">
-            <Award className="w-4 h-4 text-[#00638E] dark:text-[#8CB9CC]" />
-            <span className="text-[#334155] dark:text-[#8CB9CC]">Estimasi Skor: <strong className="text-sm text-[#0F172A] dark:text-[#FFFFFF]">{averageScore}</strong></span>
+          <div className="px-3.5 py-1.5 rounded-2xl bg-white dark:bg-[#1C1C1C] border border-[var(--line)] flex items-center gap-2 font-mono text-xs shrink-0 shadow-2xs">
+            <Award className="w-4 h-4 text-[var(--text-primary)]" />
+            <span className="text-[var(--text-secondary)]">Estimasi Skor: <strong className="text-sm text-[var(--text-primary)]">{averageScore}</strong></span>
           </div>
         </div>
 
@@ -368,10 +368,10 @@ export function WritingRubric({ exercise, onSubmitted }: Props) {
             const currentSelected = criteriaScores[crit.id];
 
             return (
-              <div key={crit.id} className="p-5 rounded-3xl bg-white dark:bg-[#141414] border border-[#CBD5E1] dark:border-white/10 space-y-3 shadow-xs">
+              <div key={crit.id} className="p-5 rounded-3xl apple-card space-y-3 shadow-xs">
                 <div className="flex items-center justify-between">
-                  <span className="font-serif font-bold text-sm text-[#0F172A] dark:text-[#FFFFFF]">{crit.name}</span>
-                  <span className="font-mono text-xs font-semibold text-[#475569] dark:text-[#8CB9CC]">{crit.weightPercent}%</span>
+                  <span className="font-serif font-bold text-sm text-[var(--text-primary)]">{crit.name}</span>
+                  <span className="font-mono text-xs font-semibold text-[var(--text-tertiary)]">{crit.weightPercent}%</span>
                 </div>
 
                 <div className="grid grid-cols-3 gap-2">
@@ -385,8 +385,8 @@ export function WritingRubric({ exercise, onSubmitted }: Props) {
                         className={clsx(
                           'p-2.5 rounded-2xl border text-left transition-all space-y-1 tactile-btn',
                           isSelected
-                            ? 'bg-[#00638E] text-white shadow-xs font-semibold border-[#00638E]'
-                            : 'bg-[#F8FAFC] dark:bg-[#1C1C1C] hover:bg-[#F1F5F9] dark:hover:bg-[#262626] border-[#CBD5E1] dark:border-white/10 text-[#0F172A] dark:text-[#FFFFFF]'
+                            ? 'bg-[var(--accent)] text-[var(--accent-ink)] shadow-xs font-semibold border-[var(--accent)]/50'
+                            : 'apple-sub-box hover:bg-[#F1F5F9] dark:hover:bg-[#262626] border-[var(--line)] text-[var(--text-primary)]'
                         )}
                       >
                         <span className="font-mono text-xs font-bold block">{desc.label}</span>
@@ -405,7 +405,7 @@ export function WritingRubric({ exercise, onSubmitted }: Props) {
 
       {/* Model Answer Accordion */}
       {exercise.modelAnswer && (
-        <div className="p-6 rounded-3xl bg-white dark:bg-[#141414] border border-[#CBD5E1] dark:border-white/10 space-y-4 shadow-xs">
+        <div className="p-6 rounded-3xl apple-card space-y-4 shadow-xs">
           <button
             type="button"
             aria-expanded={showModelAnswer}
@@ -413,31 +413,31 @@ export function WritingRubric({ exercise, onSubmitted }: Props) {
             className="w-full flex items-center justify-between text-left cursor-pointer group select-none tactile-btn"
           >
             <div className="flex items-center gap-2">
-              <BookOpen className="w-4 h-4 text-[#00638E] dark:text-[#8CB9CC]" aria-hidden="true" />
-              <h4 className="font-serif text-lg font-bold text-[#0F172A] dark:text-[#FFFFFF] group-hover:text-[#00638E] dark:group-hover:text-[#8CB9CC] transition-colors">
+              <BookOpen className="w-4 h-4 text-[var(--text-primary)]" aria-hidden="true" />
+              <h4 className="font-serif text-lg font-bold text-[var(--text-primary)] group-hover:opacity-80 group-hover:opacity-80 transition-colors">
                 Contoh Jawaban Acuan ({exercise.modelAnswer.bandOrScore})
               </h4>
             </div>
-            <div className="p-1.5 rounded-full text-[#475569] dark:text-[#8CB9CC] group-hover:text-[#0F172A] dark:group-hover:text-[#FFFFFF]">
+            <div className="p-1.5 rounded-full text-[var(--text-tertiary)] group-hover:text-[var(--text-primary)] dark:group-hover:text-[#FFFFFF]">
               {showModelAnswer ? <ChevronUp className="w-5 h-5" aria-hidden="true" /> : <ChevronDown className="w-5 h-5" aria-hidden="true" />}
             </div>
           </button>
 
           {showModelAnswer && (
-            <div className="space-y-4 pt-3 border-t border-[#CBD5E1] dark:border-white/10 animate-in fade-in duration-200">
-              <div className="p-5 rounded-2xl bg-[#F8FAFC] dark:bg-[#000000] border border-[#CBD5E1] dark:border-white/10 leading-relaxed text-sm text-[#0F172A] dark:text-[#FFFFFF] whitespace-pre-line font-serif">
+            <div className="space-y-4 pt-3 border-t border-[var(--line)] animate-in fade-in duration-200">
+              <div className="p-5 rounded-2xl bg-[#F8FAFC] dark:bg-[#000000] border border-[var(--line)] leading-relaxed text-sm text-[var(--text-primary)] whitespace-pre-line font-serif">
                 {exercise.modelAnswer.text}
               </div>
 
               {exercise.modelAnswer.analysis && (
                 <div className="space-y-2">
-                  <span className="font-mono text-xs uppercase tracking-wider text-[#475569] dark:text-[#8CB9CC] block font-bold">
+                  <span className="font-mono text-xs uppercase tracking-wider text-[var(--text-tertiary)] block font-bold">
                     Bedah Struktur Kunci (Examiner's Analysis):
                   </span>
-                  <ul className="space-y-1.5 text-xs text-[#0F172A] dark:text-[#FFFFFF]">
+                  <ul className="space-y-1.5 text-xs text-[var(--text-primary)]">
                     {exercise.modelAnswer.analysis.map((pt, i) => (
                       <li key={i} className="flex items-start gap-2">
-                        <span className="text-[#00638E] dark:text-[#8CB9CC] font-bold">✓</span>
+                        <span className="text-[var(--text-primary)] font-bold">✓</span>
                         <span className="text-[#1E293B] dark:text-[#DFE5EA]">{pt}</span>
                       </li>
                     ))}
@@ -450,8 +450,8 @@ export function WritingRubric({ exercise, onSubmitted }: Props) {
       )}
 
       {isSaved && (
-        <div className="p-4 rounded-2xl bg-[#00638E]/10 dark:bg-[#00638E]/20 border border-[#00638E]/30 dark:border-[#BFD8E3]/35 flex items-center gap-2 text-[#0F172A] dark:text-[#FFFFFF] text-xs font-semibold animate-in fade-in">
-          <Check className="w-4 h-4 text-[#00638E] dark:text-[#BFD8E3] shrink-0" />
+        <div className="p-4 rounded-2xl bg-[var(--ctrl)] border border-[var(--accent)]/35 dark:border-white/25 flex items-center gap-2 text-[var(--text-primary)] text-xs font-semibold animate-in fade-in">
+          <Check className="w-4 h-4 text-[var(--text-primary)] shrink-0" />
           <span>Esai dan hasil evaluasi mandiri berhasil tersimpan ke riwayat belajarmu!</span>
         </div>
       )}

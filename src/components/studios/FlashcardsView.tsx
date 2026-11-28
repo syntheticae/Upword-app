@@ -188,33 +188,33 @@ export function FlashcardsView() {
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-12">
         {/* Header Hero Liquid Glass */}
-        <div className="bg-white dark:bg-[#141414] border border-[#CBD5E1] dark:border-white/10 rounded-3xl p-6 sm:p-8 shadow-xs">
+        <div className="apple-card rounded-3xl p-6 sm:p-8 shadow-xs">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="space-y-1">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#00638E]/10 dark:bg-[#00638E]/20 text-[#004A6B] dark:text-[#8CB9CC] text-xs font-mono font-medium">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--ctrl)] text-[var(--text-primary)] text-xs font-mono font-medium">
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>Leitner Spaced Repetition System (SRS)</span>
               </div>
-              <h1 className="text-2xl sm:text-3xl font-serif font-bold text-[#0F172A] dark:text-white">
+              <h1 className="text-2xl sm:text-3xl font-serif font-bold text-[var(--text-primary)]">
                 Oxford 3000 SRS Flashcard Trainer
               </h1>
-              <p className="text-xs sm:text-sm text-[#475569] dark:text-[#7A8992]">
+              <p className="text-xs sm:text-sm text-[var(--text-tertiary)]">
                 3000 kosakata inti bahasa Inggris terstandarisasi CEFR A1 hingga C1 dengan algoritma pengulangan berjarak.
               </p>
             </div>
 
             {/* Quick Stats Banner */}
-            <div className="flex items-center gap-3 p-3 bg-[#F1F5F9] dark:bg-[#1C1C1C] rounded-2xl border border-[#CBD5E1] dark:border-white/10 shrink-0">
+            <div className="flex items-center gap-3 p-3 apple-sub-box rounded-2xl border border-[var(--line)] shrink-0">
               <div className="text-center px-2">
-                <span className="text-[10px] font-mono text-[#475569] dark:text-[#7A8992] uppercase block">Total Kosakata</span>
-                <span className="font-serif font-bold text-sm text-[#0F172A] dark:text-white">
+                <span className="text-[10px] font-mono text-[var(--text-tertiary)] uppercase block">Total Kosakata</span>
+                <span className="font-serif font-bold text-sm text-[var(--text-primary)]">
                   {oxfordWords.length}
                 </span>
               </div>
-              <div className="h-6 w-[1px] bg-[#CBD5E1] dark:bg-white/10" />
+              <div className="h-6 w-[1px] bg-[var(--line)]" />
               <div className="text-center px-2">
-                <span className="text-[10px] font-mono text-[#00638E] dark:text-[#8CB9CC] uppercase block">Box 4/5 (Mastered)</span>
-                <span className="font-serif font-bold text-sm text-[#00638E] dark:text-[#8CB9CC]">
+                <span className="text-[10px] font-mono text-[var(--text-primary)] uppercase block">Box 4/5 (Mastered)</span>
+                <span className="font-serif font-bold text-sm text-[var(--text-primary)]">
                   {Object.values(srsDeck).filter((w) => w.box >= 4).length}
                 </span>
               </div>
@@ -226,10 +226,10 @@ export function FlashcardsView() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Left Column: Word Drawer & Filters (Desktop left, Mobile bottom) */}
           <div className="order-2 lg:order-1 col-span-1 lg:col-span-4 space-y-4">
-            <div className="p-5 rounded-3xl bg-white dark:bg-[#141414] border border-[#CBD5E1] dark:border-white/10 shadow-xs space-y-4">
+            <div className="p-5 rounded-3xl apple-card space-y-4">
               {/* Search */}
               <div className="relative">
-                <Search className="w-3.5 h-3.5 text-[#475569] dark:text-[#7A8992] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Search className="w-3.5 h-3.5 text-[var(--text-tertiary)] absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={oxfordSearch}
@@ -238,7 +238,7 @@ export function FlashcardsView() {
                     setOxfordIndex(0);
                   }}
                   placeholder="Cari kata atau arti..."
-                  className="w-full pl-9 pr-3 py-2 text-xs bg-[#F1F5F9] dark:bg-[#1C1C1C] border border-[#CBD5E1] dark:border-white/10 rounded-xl outline-none focus:border-[#00638E] text-[#0F172A] dark:text-white"
+                  className="w-full pl-9 pr-3 py-2 text-xs apple-sub-box rounded-xl outline-none focus:border-[var(--accent)] text-[var(--text-primary)]"
                 />
               </div>
 
@@ -254,8 +254,8 @@ export function FlashcardsView() {
                     className={clsx(
                       'px-2.5 py-1 rounded-xl text-[10px] font-mono transition-all cursor-pointer',
                       oxfordCefrFilter === lvl
-                        ? 'bg-[#00638E] text-white font-semibold shadow-xs'
-                        : 'bg-[#F1F5F9] dark:bg-[#1C1C1C] text-[#334155] dark:text-[#7A8992] hover:text-[#00638E] dark:hover:text-white border border-[#CBD5E1] dark:border-transparent'
+                        ? 'bg-[var(--accent)] text-[var(--accent-ink)] font-semibold shadow-xs'
+                        : 'apple-sub-box text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-transparent'
                     )}
                   >
                     {lvl === 'all' ? 'Semua' : lvl}
@@ -264,7 +264,7 @@ export function FlashcardsView() {
               </div>
 
               {/* SRS Mode Filters */}
-              <div className="flex flex-wrap gap-1.5 pt-1 border-t border-[#CBD5E1] dark:border-white/10">
+              <div className="flex flex-wrap gap-1.5 pt-1 border-t border-[var(--line)]">
                 <button
                   onClick={() => {
                     setOxfordSrsFilter('all');
@@ -273,8 +273,8 @@ export function FlashcardsView() {
                   className={clsx(
                     'px-2.5 py-1 rounded-xl text-[10px] font-mono transition-all cursor-pointer',
                     oxfordSrsFilter === 'all'
-                      ? 'bg-[#00638E] text-white font-semibold'
-                      : 'bg-[#F1F5F9] dark:bg-[#1C1C1C] text-[#334155] dark:text-[#7A8992] border border-[#CBD5E1] dark:border-white/10'
+                      ? 'bg-[var(--accent)] text-[var(--accent-ink)] font-semibold'
+                      : 'apple-sub-box text-[var(--text-secondary)] border border-[var(--line)]'
                   )}
                 >
                   Semua ({oxfordWords.length})
@@ -287,8 +287,8 @@ export function FlashcardsView() {
                   className={clsx(
                     'px-2.5 py-1 rounded-xl text-[10px] font-mono transition-all flex items-center gap-1 cursor-pointer',
                     oxfordSrsFilter === 'due'
-                      ? 'bg-[#00638E] text-white font-semibold shadow-xs'
-                      : 'bg-[#F8FAFC] dark:bg-[#1C1C1C] text-[#00638E] dark:text-[#8CB9CC] border border-[#CBD5E1] dark:border-white/10 hover:bg-[#E2ECF2] dark:hover:bg-[#222222]'
+                      ? 'bg-[var(--accent)] text-[var(--accent-ink)] font-semibold shadow-xs'
+                      : 'apple-sub-box text-[var(--text-primary)] border border-[var(--line)] hover:bg-[#E2ECF2] dark:hover:bg-[#222222]'
                   )}
                 >
                   <Clock className="w-3 h-3" />
@@ -302,8 +302,8 @@ export function FlashcardsView() {
                   className={clsx(
                     'px-2.5 py-1 rounded-xl text-[10px] font-mono transition-all flex items-center gap-1 cursor-pointer',
                     oxfordSrsFilter === 'box4'
-                      ? 'bg-[#004A6B] text-white font-semibold shadow-xs'
-                      : 'bg-[#F8FAFC] dark:bg-[#1C1C1C] text-[#004A6B] dark:text-[#BFD8E3] border border-[#CBD5E1] dark:border-white/10 hover:bg-[#E2ECF2] dark:hover:bg-[#222222]'
+                      ? 'bg-[var(--accent)] text-white font-semibold shadow-xs'
+                      : 'apple-sub-box text-[var(--text-primary)] border border-[var(--line)] hover:bg-[#E2ECF2] dark:hover:bg-[#222222]'
                   )}
                 >
                   <Check className="w-3 h-3" />
@@ -330,8 +330,8 @@ export function FlashcardsView() {
                       className={clsx(
                         'w-full text-left p-3 rounded-2xl text-xs transition-all flex items-center justify-between gap-2 cursor-pointer',
                         isSelected
-                          ? 'bg-[#00638E] text-white font-semibold shadow-xs'
-                          : 'bg-[#F8FAFC] dark:bg-[#1C1C1C] hover:bg-[#E2ECF2] dark:hover:bg-[#262626] border border-[#CBD5E1] dark:border-white/10 text-[#0F172A] dark:text-white'
+                          ? 'bg-[var(--accent)] text-[var(--accent-ink)] font-semibold shadow-xs'
+                          : 'apple-sub-box hover:bg-[#E2ECF2] dark:hover:bg-[#262626] border border-[var(--line)] text-[var(--text-primary)]'
                       )}
                     >
                       <div className="flex items-center gap-2">
@@ -341,7 +341,7 @@ export function FlashcardsView() {
                             'font-mono text-[11px] px-1.5 py-0.5 rounded-sm',
                             isSelected
                               ? 'bg-white/20 text-white'
-                              : 'bg-[#F1F5F9] dark:bg-[#2B2B2B] text-[#475569] dark:text-[#8CB9CC]'
+                              : 'bg-[#F1F5F9] dark:bg-[#2B2B2B] text-[var(--text-tertiary)]'
                           )}
                         >
                           {item.cefr}
@@ -353,8 +353,8 @@ export function FlashcardsView() {
                           className={clsx(
                             'px-1.5 py-0.5 rounded',
                             wordSrs.box >= 4
-                              ? 'bg-[#004A6B]/20 text-[#004A6B] dark:text-[#BFD8E3]'
-                              : 'bg-black/5 dark:bg-white/10 text-[#475569] dark:text-[#8CB9CC]'
+                              ? 'bg-[var(--accent)]/20 text-[var(--text-primary)]'
+                              : 'bg-black/5 dark:bg-white/10 text-[var(--text-tertiary)]'
                           )}
                         >
                           Box {wordSrs.box}
@@ -365,7 +365,7 @@ export function FlashcardsView() {
                 })}
 
                 {filteredOxfordList.length > 100 && (
-                  <div className="p-2 text-center text-[10px] font-mono text-[#475569] dark:text-[#8CB9CC]">
+                  <div className="p-2 text-center text-[10px] font-mono text-[var(--text-tertiary)]">
                     Menampilkan 100 dari {filteredOxfordList.length} kata
                   </div>
                 )}
@@ -380,17 +380,17 @@ export function FlashcardsView() {
             onTouchEnd={handleTouchEnd}
           >
             {currentOxfordWord ? (
-              <div className="p-6 sm:p-10 rounded-3xl bg-white dark:bg-[#141414] border border-[#CBD5E1] dark:border-white/10 shadow-xs space-y-6 text-center">
-                <div className="flex items-center justify-between pb-3 border-b border-[#CBD5E1] dark:border-white/10">
+              <div className="p-6 sm:p-10 rounded-3xl apple-card space-y-6 text-center">
+                <div className="flex items-center justify-between pb-3 border-b border-[var(--line)]">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-xs bg-[#00638E]/10 dark:bg-[#00638E]/20 text-[#004A6B] dark:text-[#8CB9CC] px-3 py-1 rounded-md uppercase font-semibold">
+                    <span className="font-mono text-xs bg-[var(--ctrl)] text-[var(--text-primary)] px-3 py-1 rounded-md uppercase font-semibold">
                       CEFR {currentOxfordWord.cefr}
                     </span>
-                    <span className="font-mono text-xs bg-[#004A6B]/10 dark:bg-[#00638E]/15 text-[#004A6B] dark:text-[#BFD8E3] px-2.5 py-1 rounded-md font-semibold">
+                    <span className="font-mono text-xs bg-[var(--accent)]/10 dark:bg-[var(--ctrl)] text-[var(--text-primary)] px-2.5 py-1 rounded-md font-semibold">
                       Leitner Box {currentWordSrs.box}
                     </span>
                   </div>
-                  <span className="font-mono text-xs text-[#475569] dark:text-[#7A8992]">
+                  <span className="font-mono text-xs text-[var(--text-tertiary)]">
                     Kata {oxfordIndex + 1} dari {filteredOxfordList.length}
                   </span>
                 </div>
@@ -398,31 +398,31 @@ export function FlashcardsView() {
                 {/* Big Target Word */}
                 <div className="space-y-2 py-4">
                   <div className="flex items-center justify-center gap-3">
-                    <h2 className="text-4xl sm:text-6xl font-serif font-bold text-[#0F172A] dark:text-white">
+                    <h2 className="text-4xl sm:text-6xl font-serif font-bold text-[var(--text-primary)]">
                       {currentOxfordWord.word}
                     </h2>
                     <button
                       onClick={() => playTextToSpeech(currentOxfordWord.word)}
-                      className="p-3 rounded-full bg-[#F1F5F9] dark:bg-[#1C1C1C] hover:bg-[#00638E] text-[#0F172A] dark:text-white hover:text-white transition-all shadow-xs cursor-pointer"
+                      className="p-3 rounded-full apple-sub-box hover:bg-[var(--accent)] text-[var(--text-primary)] hover:text-white transition-all shadow-xs cursor-pointer"
                       title="Dengarkan pengucapan asli Amerika"
                     >
                       <Volume2 className="w-5 h-5" />
                     </button>
                   </div>
 
-                  <div className="font-mono text-xs text-[#475569] dark:text-[#7A8992] flex items-center justify-center gap-2 font-medium">
+                  <div className="font-mono text-xs text-[var(--text-tertiary)] flex items-center justify-center gap-2 font-medium">
                     <span>{currentOxfordWord.partOfSpeech}</span>
                     <span>·</span>
-                    <span className="text-[#00638E] dark:text-[#8CB9CC] font-bold">{currentOxfordWord.ipa}</span>
+                    <span className="text-[var(--text-primary)] font-bold">{currentOxfordWord.ipa}</span>
                   </div>
                 </div>
 
                 {/* Context Sentence */}
-                <div className="p-4 sm:p-5 rounded-2xl bg-[#F8FAFC] dark:bg-[#1C1C1C] border border-[#CBD5E1] dark:border-white/10 text-xs sm:text-sm text-[#0F172A] dark:text-white italic flex items-center justify-between gap-3 text-left shadow-2xs">
+                <div className="p-4 sm:p-5 rounded-2xl apple-sub-box text-xs sm:text-sm text-[var(--text-primary)] italic flex items-center justify-between gap-3 text-left shadow-2xs">
                   <span>"{currentOxfordWord.exampleSentence}"</span>
                   <button
                     onClick={() => playTextToSpeech(currentOxfordWord.exampleSentence)}
-                    className="text-[#475569] dark:text-[#7A8992] hover:text-[#00638E] shrink-0 cursor-pointer"
+                    className="text-[var(--text-tertiary)] hover:text-[var(--text-primary)] shrink-0 cursor-pointer"
                     title="Dengarkan kalimat contoh"
                   >
                     <Volume2 className="w-4 h-4" />
@@ -431,7 +431,7 @@ export function FlashcardsView() {
 
                 {/* Meaning Test Form */}
                 <form onSubmit={handleCheckOxfordMeaning} className="space-y-3 pt-2 text-left">
-                  <label className="font-mono text-[11px] uppercase tracking-wider text-[#004A6B] dark:text-[#8CB9CC] font-bold block">
+                  <label className="font-mono text-[11px] uppercase tracking-wider text-[var(--text-primary)] font-bold block">
                     Ketik Arti / Makna Kata dalam Bahasa Indonesia:
                   </label>
                   <div className="flex gap-2">
@@ -443,18 +443,18 @@ export function FlashcardsView() {
                         setMeaningFeedback(null);
                       }}
                       placeholder="contoh: menghasilkan, membuat, membuktikan..."
-                      className="flex-1 px-4 py-2.5 text-xs bg-[#F8FAFC] dark:bg-[#1C1C1C] border border-[#CBD5E1] dark:border-white/10 rounded-2xl outline-none focus:border-[#00638E] text-[#0F172A] dark:text-white shadow-2xs"
+                      className="flex-1 px-4 py-2.5 text-xs apple-sub-box rounded-2xl outline-none focus:border-[var(--accent)] text-[var(--text-primary)] shadow-2xs"
                     />
                     <button
                       type="submit"
-                      className="px-6 py-2.5 rounded-2xl bg-[#00638E] text-white hover:bg-[#004A6B] text-xs font-mono font-bold transition-colors shadow-xs shrink-0 flex items-center gap-1.5 cursor-pointer"
+                      className="px-6 py-2.5 rounded-2xl bg-[var(--accent)] text-[var(--accent-ink)] hover:opacity-90 text-xs font-mono font-bold transition-colors shadow-xs shrink-0 flex items-center gap-1.5 cursor-pointer"
                     >
                       <span>Periksa</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => setIsFlipped(!isFlipped)}
-                      className="px-4 py-2.5 rounded-2xl bg-[#F1F5F9] dark:bg-[#1C1C1C] border border-[#CBD5E1] dark:border-white/10 text-[#334155] dark:text-[#7A8992] hover:text-[#00638E] text-xs font-mono transition-colors cursor-pointer"
+                      className="px-4 py-2.5 rounded-2xl apple-sub-box text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-xs font-mono transition-colors cursor-pointer"
                     >
                       {isFlipped ? 'Tutup Jawaban' : 'Buka Kunci'}
                     </button>
@@ -467,47 +467,47 @@ export function FlashcardsView() {
                     className={clsx(
                       'p-5 sm:p-6 rounded-2xl border text-left space-y-4 animate-in fade-in duration-200 shadow-2xs',
                       meaningFeedback?.isCorrect
-                        ? 'bg-emerald-50/70 dark:bg-[#00638E]/20 border-emerald-500/50 text-[#0F172A] dark:text-white'
-                        : 'bg-[#F8FAFC] dark:bg-[#1C1C1C] border-[#CBD5E1] dark:border-white/10'
+                        ? 'bg-emerald-50/70 dark:bg-[var(--ctrl)] border-emerald-500/50 text-[var(--text-primary)]'
+                        : 'apple-sub-box border-[var(--line)]'
                     )}
                   >
                     {meaningFeedback && (
                       <div className="flex items-center gap-2 text-xs font-semibold">
                         {meaningFeedback.isCorrect ? (
                           <>
-                            <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-[#8CB9CC]" />
+                            <CheckCircle2 className="w-4 h-4 text-emerald-600 text-[var(--text-secondary)]" />
                             <span className="text-emerald-900 dark:text-emerald-300">Jawaban Tepat! Kata ini dipromosikan di antrean memori.</span>
                           </>
                         ) : (
                           <>
-                            <HelpCircle className="w-4 h-4 text-[#00638E] dark:text-[#8CB9CC]" />
-                            <span className="text-[#0F172A] dark:text-white">Kurang tepat. Tinjau arti baku di bawah ini:</span>
+                            <HelpCircle className="w-4 h-4 text-[var(--text-primary)]" />
+                            <span className="text-[var(--text-primary)]">Kurang tepat. Tinjau arti baku di bawah ini:</span>
                           </>
                         )}
                       </div>
                     )}
 
-                    <div className="space-y-1.5 text-xs pt-2 border-t border-[#CBD5E1] dark:border-white/10">
+                    <div className="space-y-1.5 text-xs pt-2 border-t border-[var(--line)]">
                       <div>
-                        <strong className="text-[#0F172A] dark:text-white">Arti Indonesia Baku:</strong>{' '}
-                        <span className="text-[#0F172A] dark:text-white font-bold">{currentOxfordWord.meaningId}</span>
+                        <strong className="text-[var(--text-primary)]">Arti Indonesia Baku:</strong>{' '}
+                        <span className="text-[var(--text-primary)] font-bold">{currentOxfordWord.meaningId}</span>
                       </div>
                       <div>
-                        <strong className="text-[#0F172A] dark:text-white">Definisi Inggris:</strong>{' '}
-                        <span className="text-[#475569] dark:text-[#7A8992] italic">{currentOxfordWord.meaningEn}</span>
+                        <strong className="text-[var(--text-primary)]">Definisi Inggris:</strong>{' '}
+                        <span className="text-[var(--text-tertiary)] italic">{currentOxfordWord.meaningEn}</span>
                       </div>
                     </div>
 
                     {currentOxfordWord.collocations && currentOxfordWord.collocations.length > 0 && (
-                      <div className="pt-2 border-t border-[#CBD5E1] dark:border-white/10">
-                        <span className="font-mono text-[10px] uppercase text-[#475569] dark:text-[#8CB9CC] block mb-1 font-bold">
+                      <div className="pt-2 border-t border-[var(--line)]">
+                        <span className="font-mono text-[10px] uppercase text-[var(--text-tertiary)] block mb-1 font-bold">
                           Kolokasi Baku:
                         </span>
                         <div className="flex flex-wrap gap-1.5">
                           {currentOxfordWord.collocations.map((col, cIdx) => (
                             <span
                               key={cIdx}
-                              className="text-[10px] font-mono bg-[#F1F5F9] dark:bg-[#1C1C1C] px-2 py-0.5 rounded-md border border-[#CBD5E1] dark:border-white/10 text-[#0F172A] dark:text-white font-medium"
+                              className="text-[10px] font-mono apple-sub-box px-2 py-0.5 rounded-md border border-[var(--line)] text-[var(--text-primary)] font-medium"
                             >
                               {col}
                             </span>
@@ -516,8 +516,8 @@ export function FlashcardsView() {
                       </div>
                     )}
 
-                    <div className="pt-3 border-t border-[#CBD5E1] dark:border-white/10 space-y-2">
-                      <span className="font-mono text-[10px] uppercase text-[#475569] dark:text-[#8CB9CC] block font-bold">
+                    <div className="pt-3 border-t border-[var(--line)] space-y-2">
+                      <span className="font-mono text-[10px] uppercase text-[var(--text-tertiary)] block font-bold">
                         Tentukan Interval Pengulangan Memori (SRS):
                       </span>
                       <div className="grid grid-cols-3 gap-2">
@@ -535,7 +535,7 @@ export function FlashcardsView() {
                             handleRateSrs(currentOxfordWord.id, 2);
                             handleNextOxfordWord();
                           }}
-                          className="p-3 rounded-xl bg-[#F1F5F9] dark:bg-[#1C1C1C] hover:bg-[#00638E] hover:text-white text-[#0F172A] dark:text-white font-mono text-[10px] transition-colors border border-[#CBD5E1] dark:border-transparent font-semibold cursor-pointer"
+                          className="p-3 rounded-xl apple-sub-box hover:bg-[var(--accent)] hover:text-white text-[var(--text-primary)] font-mono text-[10px] transition-colors border border-transparent font-semibold cursor-pointer"
                         >
                           Ragu (3 Hari)
                         </button>
@@ -544,7 +544,7 @@ export function FlashcardsView() {
                             handleRateSrs(currentOxfordWord.id, 4);
                             handleNextOxfordWord();
                           }}
-                          className="p-3 rounded-xl bg-[#00638E]/15 hover:bg-[#00638E] hover:text-white text-[#004A6B] dark:text-[#BFD8E3] font-mono text-[10px] transition-colors border border-[#00638E]/30 font-bold cursor-pointer"
+                          className="p-3 rounded-xl bg-[var(--ctrl)] hover:bg-[var(--accent)] hover:text-white text-[var(--text-primary)] font-mono text-[10px] transition-colors border border-[var(--accent)]/35 font-bold cursor-pointer"
                         >
                           Mantap (Box 4)
                         </button>
@@ -554,10 +554,10 @@ export function FlashcardsView() {
                 )}
 
                 {/* Bottom Navigation */}
-                <div className="flex items-center justify-between gap-2 pt-4 border-t border-[#CBD5E1] dark:border-white/10">
+                <div className="flex items-center justify-between gap-2 pt-4 border-t border-[var(--line)]">
                   <button
                     onClick={handlePrevOxfordWord}
-                    className="px-5 py-2.5 rounded-2xl bg-white dark:bg-[#141414] border border-[#CBD5E1] dark:border-white/10 text-xs font-mono text-[#0F172A] dark:text-white hover:bg-[#F1F5F9] flex items-center gap-1.5 transition-colors font-semibold shadow-2xs cursor-pointer"
+                    className="px-5 py-2.5 rounded-2xl apple-card text-xs font-mono text-[var(--text-primary)] hover:bg-[#F1F5F9] flex items-center gap-1.5 transition-colors font-semibold shadow-2xs cursor-pointer"
                   >
                     <ChevronLeft className="w-3.5 h-3.5" />
                     <span>Sebelumnya</span>
@@ -565,7 +565,7 @@ export function FlashcardsView() {
 
                   <button
                     onClick={handleRandomOxfordWord}
-                    className="p-2.5 rounded-2xl bg-white dark:bg-[#141414] border border-[#CBD5E1] dark:border-white/10 text-[#475569] dark:text-[#7A8992] hover:text-[#00638E] transition-colors shadow-2xs cursor-pointer"
+                    className="p-2.5 rounded-2xl apple-card text-[var(--text-tertiary)] hover:text-[var(--text-primary)] transition-colors shadow-2xs cursor-pointer"
                     title="Acak kata"
                   >
                     <Shuffle className="w-4 h-4" />
@@ -573,7 +573,7 @@ export function FlashcardsView() {
 
                   <button
                     onClick={handleNextOxfordWord}
-                    className="px-5 py-2.5 rounded-2xl bg-[#00638E] text-white hover:bg-[#004A6B] text-xs font-mono flex items-center gap-1.5 transition-colors font-bold shadow-xs cursor-pointer"
+                    className="px-5 py-2.5 rounded-2xl bg-[var(--accent)] text-[var(--accent-ink)] hover:opacity-90 text-xs font-mono flex items-center gap-1.5 transition-colors font-bold shadow-xs cursor-pointer"
                   >
                     <span>Selanjutnya</span>
                     <ChevronRight className="w-3.5 h-3.5" />
@@ -581,7 +581,7 @@ export function FlashcardsView() {
                 </div>
               </div>
             ) : (
-              <div className="p-12 text-center rounded-3xl bg-white dark:bg-[#141414] border border-[#CBD5E1] dark:border-white/10 text-xs text-[#475569] shadow-xs">
+              <div className="p-12 text-center rounded-3xl apple-card text-xs text-[#475569] shadow-xs">
                 Tidak ada kata yang sesuai dengan kriteria filter.
               </div>
             )}

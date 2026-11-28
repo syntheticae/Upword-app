@@ -48,7 +48,7 @@ export const TRACKS: Track[] = [
     colorTheme: {
       primary: '#1A1714',
       secondary: '#82796A',
-      accent: '#00638E',
+      accent: '#b81d18',
       border: 'rgba(196, 80, 42, 0.25)',
       bgGlow: 'rgba(196, 80, 42, 0.08)',
     },
@@ -174,7 +174,7 @@ export const TRACKS: Track[] = [
     colorTheme: {
       primary: '#1A1714',
       secondary: '#4361EE',
-      accent: '#00638E',
+      accent: '#b81d18',
       border: 'rgba(0, 99, 142, 0.25)',
       bgGlow: 'rgba(0, 99, 142, 0.08)',
     },

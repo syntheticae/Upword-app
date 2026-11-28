@@ -281,12 +281,12 @@ export function SpotlightSearch({
         role="dialog"
         aria-modal="true"
         aria-label="Pencarian cepat materi dan kosakata"
-        className="w-full max-w-2xl bg-[#FFFFFF] dark:bg-[#141414] border border-[#CBD5E1] dark:border-white/10 rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[80vh] animate-in zoom-in-95 duration-150"
+        className="w-full max-w-2xl apple-card rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[80vh] animate-in zoom-in-95 duration-150"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Search Input Header */}
-        <div className="p-4 border-b border-[#CBD5E1] dark:border-white/10 flex items-center gap-3 bg-[#F1F5F9] dark:bg-[#1C1C1C]/50">
-          <Search className="w-5 h-5 text-[#00638E] dark:text-[#7A8992] shrink-0" aria-hidden="true" />
+        <div className="p-4 border-b border-[var(--line)] flex items-center gap-3 apple-sub-box/50">
+          <Search className="w-5 h-5 text-[var(--text-primary)] text-[var(--text-tertiary)] shrink-0" aria-hidden="true" />
           <input
             ref={inputRef}
             type="text"
@@ -297,12 +297,12 @@ export function SpotlightSearch({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Cari materi, rumus tenses, modul, kosakata, atau matriks... (Ketik apa saja)"
-            className="w-full bg-transparent text-sm sm:text-base text-[#0F172A] dark:text-[#FFFFFF] placeholder:text-[#475569] dark:placeholder:text-[#7A8992] outline-hidden font-medium"
+            className="w-full bg-transparent text-sm sm:text-base text-[var(--text-primary)] placeholder:text-[#475569] dark:placeholder:text-[var(--text-tertiary)] outline-hidden font-medium"
           />
           <button
             onClick={onClose}
             aria-label="Tutup pencarian"
-            className="p-1.5 rounded-xl hover:bg-[#E2E8F0] dark:hover:bg-[#2B2B2B] text-[#475569] dark:text-[#7A8992] transition-colors cursor-pointer"
+            className="p-1.5 rounded-xl hover:bg-[var(--ctrl)] text-[var(--text-tertiary)] transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -312,9 +312,9 @@ export function SpotlightSearch({
         <div id="search-results-list" role="listbox" aria-label="Hasil pencarian materi" className="overflow-y-auto p-2 space-y-1 flex-1 no-scrollbar">
           {filteredItems.length === 0 ? (
             <div className="p-8 text-center space-y-2">
-              <Compass className="w-8 h-8 text-[#475569] dark:text-[#7A8992] mx-auto stroke-1" />
-              <p className="text-sm font-bold text-[#0F172A] dark:text-[#FFFFFF]">Tidak ada hasil yang cocok</p>
-              <p className="text-xs text-[#334155] dark:text-[#7A8992]">Coba kata kunci lain seperti "tenses", "passive", "vocabulary", atau "ielts".</p>
+              <Compass className="w-8 h-8 text-[var(--text-tertiary)] mx-auto stroke-1" />
+              <p className="text-sm font-bold text-[var(--text-primary)]">Tidak ada hasil yang cocok</p>
+              <p className="text-xs text-[var(--text-secondary)]">Coba kata kunci lain seperti "tenses", "passive", "vocabulary", atau "ielts".</p>
             </div>
           ) : (
             filteredItems.map((item, index) => {
@@ -331,14 +331,14 @@ export function SpotlightSearch({
                   className={clsx(
                     'w-full p-3 rounded-2xl text-left transition-all flex items-center justify-between gap-3 tactile-btn cursor-pointer',
                     isSelected
-                      ? 'bg-[#00638E] text-white shadow-xs font-bold'
-                      : 'hover:bg-[#F1F5F9] dark:hover:bg-[#1C1C1C] text-[#0F172A] dark:text-[#FFFFFF]'
+                      ? 'bg-[var(--accent)] text-[var(--accent-ink)] shadow-xs font-bold'
+                      : 'hover:bg-[#F1F5F9] dark:hover:bg-[#1C1C1C] text-[var(--text-primary)]'
                   )}
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <div className={clsx(
                       'p-2 rounded-xl shrink-0',
-                      isSelected ? 'bg-white/20 text-white' : 'bg-[#F1F5F9] dark:bg-[#1C1C1C] text-[#00638E] dark:text-[#8CB9CC] border border-[#CBD5E1] dark:border-transparent'
+                      isSelected ? 'bg-white/20 text-white' : 'apple-sub-box text-[var(--text-primary)] border border-transparent'
                     )}>
                       <Icon className="w-4 h-4" />
                     </div>
@@ -348,7 +348,7 @@ export function SpotlightSearch({
                         {item.badge && (
                           <span className={clsx(
                             'text-[10px] font-mono px-2 py-0.5 rounded-md font-bold shrink-0',
-                            isSelected ? 'bg-white/20 text-white' : 'bg-[#00638E]/15 dark:bg-[#2B2B2B] text-[#004A6B] dark:text-[#BFD8E3] border border-[#00638E]/25'
+                            isSelected ? 'bg-white/20 text-white' : 'bg-[var(--ctrl)] dark:bg-[#2B2B2B] text-[var(--text-primary)] border border-[var(--accent)]/50/25'
                           )}>
                             {item.badge}
                           </span>
@@ -356,7 +356,7 @@ export function SpotlightSearch({
                       </div>
                       <p className={clsx(
                         'text-[11px] truncate',
-                        isSelected ? 'text-white/90' : 'text-[#475569] dark:text-[#7A8992]'
+                        isSelected ? 'text-white/90' : 'text-[var(--text-tertiary)]'
                       )}>
                         {item.subtitle}
                       </p>
@@ -366,7 +366,7 @@ export function SpotlightSearch({
                   <div className="flex items-center gap-1.5 shrink-0">
                     <span className={clsx(
                       'text-[10px] font-mono font-semibold hidden sm:inline-block px-2 py-0.5 rounded-md',
-                      isSelected ? 'bg-white/10 text-white' : 'text-[#475569] dark:text-[#7A8992]'
+                      isSelected ? 'bg-white/10 text-white' : 'text-[var(--text-tertiary)]'
                     )}>
                       {item.category}
                     </span>
@@ -379,15 +379,15 @@ export function SpotlightSearch({
         </div>
 
         {/* Footer Shortcut Guide */}
-        <div className="p-3 border-t border-[#CBD5E1] dark:border-white/10 bg-[#F1F5F9] dark:bg-[#1C1C1C]/40 flex items-center justify-between text-[11px] font-mono text-[#475569] dark:text-[#7A8992]">
+        <div className="p-3 border-t border-[var(--line)] apple-sub-box/40 flex items-center justify-between text-[11px] font-mono text-[var(--text-tertiary)]">
           <div className="flex items-center gap-3">
             <span className="flex items-center gap-1">
-              <kbd className="px-1.5 py-0.5 rounded bg-[#E2E8F0] dark:bg-[#2B2B2B] text-[#0F172A] dark:text-[#FFFFFF] text-[10px] font-bold border border-[#CBD5E1] dark:border-transparent">↑</kbd>
-              <kbd className="px-1.5 py-0.5 rounded bg-[#E2E8F0] dark:bg-[#2B2B2B] text-[#0F172A] dark:text-[#FFFFFF] text-[10px] font-bold border border-[#CBD5E1] dark:border-transparent">↓</kbd>
+              <kbd className="px-1.5 py-0.5 rounded bg-[#E2E8F0] dark:bg-[#2B2B2B] text-[var(--text-primary)] text-[10px] font-bold border border-transparent">↑</kbd>
+              <kbd className="px-1.5 py-0.5 rounded bg-[#E2E8F0] dark:bg-[#2B2B2B] text-[var(--text-primary)] text-[10px] font-bold border border-transparent">↓</kbd>
               <span>Navigasi</span>
             </span>
             <span className="flex items-center gap-1">
-              <kbd className="px-1.5 py-0.5 rounded bg-[#E2E8F0] dark:bg-[#2B2B2B] text-[#0F172A] dark:text-[#FFFFFF] text-[10px] font-bold border border-[#CBD5E1] dark:border-transparent">↵</kbd>
+              <kbd className="px-1.5 py-0.5 rounded bg-[#E2E8F0] dark:bg-[#2B2B2B] text-[var(--text-primary)] text-[10px] font-bold border border-transparent">↵</kbd>
               <span>Pilih</span>
             </span>
           </div>

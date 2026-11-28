@@ -43,12 +43,12 @@ export function MultipleChoice({ exercise, onAnswerSelected }: Props) {
       {/* Exercise Instruction & Prompt */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <span className="font-mono text-xs text-[#475569] dark:text-[#8CB9CC] uppercase tracking-wider font-bold">
+          <span className="font-mono text-xs text-[var(--text-tertiary)] uppercase tracking-wider font-bold">
             Pilihan Ganda · {exercise.points} Pts
           </span>
           <button
             onClick={() => playNativeAudio(exercise.question)}
-            className="flex items-center gap-1.5 text-xs text-[#00638E] dark:text-[#BFD8E3] hover:text-[#0F172A] dark:text-[#FFFFFF] transition-colors font-mono font-bold tactile-btn cursor-pointer"
+            className="flex items-center gap-1.5 text-xs text-[var(--text-primary)] hover:text-[var(--text-primary)] transition-colors font-mono font-bold tactile-btn cursor-pointer"
             title="Dengarkan pelafalan soal"
           >
             <Volume2 className="w-3.5 h-3.5" />
@@ -56,18 +56,18 @@ export function MultipleChoice({ exercise, onAnswerSelected }: Props) {
           </button>
         </div>
 
-        <p className="text-sm text-[#334155] dark:text-[#8CB9CC] leading-relaxed">
+        <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
           {exercise.instruction}
         </p>
 
         {exercise.contextSnippet && (
-          <div className="p-4 rounded-2xl bg-[#F8FAFC] dark:bg-[#1C1C1C] border-l-4 border-l-[#00638E] dark:border-l-[#8CB9CC] border-y border-r border-[#CBD5E1] dark:border-white/10 italic text-sm text-[#0F172A] dark:text-[#FFFFFF] shadow-2xs">
+          <div className="p-4 rounded-2xl apple-sub-box border-l-4 border-l-[#b81d18] dark:border-l-white/60 border-y border-r border-[var(--line)] italic text-sm text-[var(--text-primary)] shadow-2xs">
             "{exercise.contextSnippet}"
           </div>
         )}
 
-        <div className="p-5 rounded-2xl bg-[#F8FAFC] dark:bg-[#1C1C1C] border border-[#CBD5E1] dark:border-white/10 shadow-xs">
-          <h3 className="text-base sm:text-lg font-serif font-bold text-[#0F172A] dark:text-[#FFFFFF] leading-snug">
+        <div className="p-5 rounded-2xl apple-sub-box shadow-xs">
+          <h3 className="text-base sm:text-lg font-serif font-bold text-[var(--text-primary)] leading-snug">
             {exercise.question}
           </h3>
         </div>
@@ -79,18 +79,18 @@ export function MultipleChoice({ exercise, onAnswerSelected }: Props) {
           const isSelected = selectedId === option.id;
           const isThisCorrect = option.id === exercise.correctAnswerId;
 
-          let cardStyle = 'bg-white dark:bg-[#1C1C1C] hover:bg-[#F1F5F9] dark:hover:bg-[#262626] border-[#CBD5E1] dark:border-white/10 text-[#0F172A] dark:text-[#FFFFFF] shadow-2xs';
+          let cardStyle = 'bg-white dark:bg-[#1C1C1C] hover:bg-[#F1F5F9] dark:hover:bg-[#262626] border-[var(--line)] text-[var(--text-primary)] shadow-2xs';
 
           if (submitted) {
             if (isThisCorrect) {
-              cardStyle = 'bg-[#00638E]/15 dark:bg-[#00638E]/25 border-2 border-[#00638E] text-[#004A6B] dark:text-[#FFFFFF] font-bold shadow-xs';
+              cardStyle = 'bg-[var(--ctrl)] border-2 border-[var(--accent)]/50 text-[var(--text-primary)] dark:text-[#FFFFFF] font-bold shadow-xs';
             } else if (isSelected && !isThisCorrect) {
               cardStyle = 'bg-rose-500/10 dark:bg-rose-500/20 border-2 border-rose-400 text-rose-700 dark:text-rose-400 font-semibold';
             } else {
-              cardStyle = 'bg-[#F8FAFC] dark:bg-[#1C1C1C]/40 border-[#CBD5E1]/50 dark:border-transparent opacity-50 text-[#475569] dark:text-[#7A8992]';
+              cardStyle = 'apple-sub-box/40 border-[var(--line)]/50 dark:border-transparent opacity-50 text-[var(--text-tertiary)]';
             }
           } else if (isSelected) {
-            cardStyle = 'bg-[#00638E] text-white shadow-xs font-bold border-[#00638E]';
+            cardStyle = 'bg-[var(--accent)] text-[var(--accent-ink)] shadow-xs font-bold border-[var(--accent)]/50';
           }
 
           return (
@@ -107,14 +107,14 @@ export function MultipleChoice({ exercise, onAnswerSelected }: Props) {
               )}
             >
               <div className="flex items-start gap-3 flex-1 min-w-0">
-                <span className="w-6 h-6 rounded-lg bg-[#F1F5F9] dark:bg-white/10 border border-[#CBD5E1] dark:border-white/10 font-mono text-xs flex items-center justify-center font-bold text-[#0F172A] dark:text-[#DFE5EA] shrink-0 mt-0.5">
+                <span className="w-6 h-6 rounded-lg bg-[#F1F5F9] dark:bg-white/10 border border-[var(--line)] font-mono text-xs flex items-center justify-center font-bold text-[var(--text-primary)] dark:text-[#DFE5EA] shrink-0 mt-0.5">
                   {['A', 'B', 'C', 'D'][oIdx] || oIdx + 1}
                 </span>
                 <span className="text-xs sm:text-sm leading-relaxed">{option.text}</span>
               </div>
 
               {submitted && isThisCorrect && (
-                <Check className="w-5 h-5 text-[#00638E] dark:text-[#BFD8E3] shrink-0 font-bold" aria-hidden="true" />
+                <Check className="w-5 h-5 text-[var(--text-primary)] shrink-0 font-bold" aria-hidden="true" />
               )}
               {submitted && isSelected && !isThisCorrect && (
                 <XCircle className="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0" aria-hidden="true" />
@@ -132,16 +132,16 @@ export function MultipleChoice({ exercise, onAnswerSelected }: Props) {
           className={clsx(
             'p-5 rounded-2xl border text-xs sm:text-sm space-y-2 animate-in fade-in duration-200 shadow-2xs',
             isCorrect
-              ? 'bg-[#00638E]/10 dark:bg-[#00638E]/15 border-[#00638E]/30 dark:border-[#BFD8E3]/35 text-[#0F172A] dark:text-[#FFFFFF]'
-              : 'bg-rose-500/10 dark:bg-rose-500/20 border-rose-300 dark:border-rose-800 text-[#0F172A] dark:text-[#FFFFFF]'
+              ? 'bg-[var(--ctrl)] border-[var(--accent)]/35 dark:border-white/25 text-[var(--text-primary)]'
+              : 'bg-rose-500/10 dark:bg-rose-500/20 border-rose-300 dark:border-rose-800 text-[var(--text-primary)]'
           )}
         >
           <div className="flex items-center justify-between font-bold">
             <span className="flex items-center gap-2">
               {isCorrect ? (
                 <>
-                  <Check className="w-4 h-4 text-[#00638E] dark:text-[#BFD8E3]" />
-                  <span className="text-[#004A6B] dark:text-[#BFD8E3]">Jawaban Tepat! (+{exercise.points} Poin)</span>
+                  <Check className="w-4 h-4 text-[var(--text-primary)]" />
+                  <span className="text-[var(--text-primary)]">Jawaban Tepat! (+{exercise.points} Poin)</span>
                 </>
               ) : (
                 <>
@@ -154,13 +154,13 @@ export function MultipleChoice({ exercise, onAnswerSelected }: Props) {
             <button
               type="button"
               onClick={handleReset}
-              className="text-xs font-mono font-bold text-[#00638E] dark:text-[#8CB9CC] hover:underline cursor-pointer px-3 py-1.5 rounded-lg min-h-[44px] inline-flex items-center"
+              className="text-xs font-mono font-bold text-[var(--text-primary)] hover:underline cursor-pointer px-3 py-1.5 rounded-lg min-h-[44px] inline-flex items-center"
             >
               Ulangi Soal
             </button>
           </div>
 
-          <p className="text-xs leading-relaxed text-[#1E293B] dark:text-[#BFD8E3] pt-1 border-t border-[#CBD5E1] dark:border-white/10">
+          <p className="text-xs leading-relaxed text-[var(--text-secondary)] pt-1 border-t border-[var(--line)]">
             <strong>Pembahasan:</strong>{' '}
             {exercise.options.find((o) => o.id === (selectedId || exercise.correctAnswerId))?.explanation ||
               exercise.grammarTip ||

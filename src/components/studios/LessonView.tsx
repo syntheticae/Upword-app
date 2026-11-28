@@ -54,12 +54,12 @@ export function LessonView({
 
   if (!lessonData) {
     return (
-      <div className="p-8 text-center space-y-4 max-w-md mx-auto rounded-3xl bg-white dark:bg-[#141414] border border-[#CBD5E1] dark:border-white/10 shadow-xs">
-        <p className="text-sm font-mono text-[#475569] dark:text-[#7A8992]">Pelajaran tidak ditemukan.</p>
+      <div className="p-8 text-center space-y-4 max-w-md mx-auto rounded-3xl apple-card">
+        <p className="text-sm font-mono text-[var(--text-tertiary)]">Pelajaran tidak ditemukan.</p>
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-mono bg-[#00638E] text-white hover:bg-[#004A6B] transition-all cursor-pointer font-bold"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-mono bg-[var(--accent)] text-[var(--accent-ink)] hover:opacity-90 transition-all cursor-pointer font-bold"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Kembali ke Kurikulum</span>
@@ -87,7 +87,7 @@ export function LessonView({
         <button
           type="button"
           onClick={onBack}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono bg-[#F1F5F9] dark:bg-[#1C1C1C] border border-[#CBD5E1] dark:border-white/10 text-[#0F172A] dark:text-white cursor-pointer"
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono apple-sub-box text-[var(--text-primary)] cursor-pointer"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Kembali ke {track.title}</span>
@@ -101,8 +101,8 @@ export function LessonView({
             className={clsx(
               'flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono transition-all cursor-pointer font-medium',
               isBookmarked
-                ? 'bg-[#00638E]/15 border border-[#00638E]/40 text-[#00638E] dark:text-[#8CB9CC]'
-                : 'bg-[#F1F5F9] dark:bg-[#1C1C1C] border border-[#CBD5E1] dark:border-white/10 text-[#475569] dark:text-[#7A8992] hover:text-[#0F172A] dark:hover:text-white'
+                ? 'bg-[var(--ctrl)] border border-[var(--accent)]/35 text-[var(--text-primary)]'
+                : 'apple-sub-box text-[var(--text-tertiary)] hover:text-[var(--text-primary)] dark:hover:text-white'
             )}
           >
             <Bookmark className="w-3.5 h-3.5" fill={isBookmarked ? 'currentColor' : 'none'} />
@@ -115,8 +115,8 @@ export function LessonView({
             className={clsx(
               'flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-mono font-bold transition-all cursor-pointer shadow-xs',
               isCompleted
-                ? 'bg-[#00638E]/15 text-[#004A6B] dark:text-[#BFD8E3] border border-[#00638E]/30'
-                : 'bg-[#00638E] text-white hover:bg-[#004A6B]'
+                ? 'bg-[var(--ctrl)] text-[var(--text-primary)] border border-[var(--accent)]/35'
+                : 'bg-[var(--accent)] text-[var(--accent-ink)] hover:opacity-90'
             )}
           >
             <CheckCircle className="w-3.5 h-3.5" />
@@ -127,38 +127,38 @@ export function LessonView({
 
       <div className="space-y-6">
         {/* Lesson header card */}
-        <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-[#141414] border border-[#CBD5E1] dark:border-white/10 shadow-xs space-y-4">
+        <div className="p-6 sm:p-8 rounded-3xl apple-card space-y-4">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-mono text-[10px] px-2.5 py-0.5 rounded-md bg-[#00638E]/15 border border-[#00638E]/30 text-[#004A6B] dark:text-[#8CB9CC] font-bold">
+            <span className="font-mono text-[10px] px-2.5 py-0.5 rounded-md bg-[var(--ctrl)] border border-[var(--accent)]/35 text-[var(--text-primary)] font-bold">
               Pelajaran {lesson.order}
             </span>
-            <span className="font-mono text-[10px] px-2.5 py-0.5 rounded-md bg-[#F1F5F9] dark:bg-[#1C1C1C] text-[#334155] dark:text-[#BFD8E3] border border-[#CBD5E1] dark:border-white/10 font-semibold">
+            <span className="font-mono text-[10px] px-2.5 py-0.5 rounded-md apple-sub-box text-[#334155] text-[var(--text-secondary)] border border-[var(--line)] font-semibold">
               {track.badgeText}
             </span>
-            <span className="flex items-center gap-1.5 text-[11px] font-mono px-2.5 py-0.5 rounded-md bg-[#F1F5F9] dark:bg-[#1C1C1C] border border-[#CBD5E1] dark:border-white/10 text-[#0F172A] dark:text-[#E2E8F0] font-semibold">
-              <Clock className="w-3.5 h-3.5 text-[#00638E] dark:text-[#8CB9CC]" />
+            <span className="flex items-center gap-1.5 text-[11px] font-mono px-2.5 py-0.5 rounded-md apple-sub-box text-[var(--text-primary)] dark:text-[#E2E8F0] font-semibold">
+              <Clock className="w-3.5 h-3.5 text-[var(--text-primary)]" />
               {lesson.readTimeMin} menit
             </span>
           </div>
 
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-serif font-bold leading-tight text-[#0F172A] dark:text-white">
+          <h1 className="text-2xl sm:text-3xl md:text-4xl font-serif font-bold leading-tight text-[var(--text-primary)]">
             {lesson.title}
           </h1>
 
-          <p className="text-sm sm:text-base leading-relaxed text-[#334155] dark:text-[#BFD8E3]">
+          <p className="text-sm sm:text-base leading-relaxed text-[#334155] text-[var(--text-secondary)]">
             {lesson.summary}
           </p>
 
           {/* Sub-tabs: Materi / Latihan / Rangkuman */}
-          <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#CBD5E1] dark:border-white/10">
+          <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[var(--line)]">
             <button
               type="button"
               onClick={() => setActiveTab('content')}
               className={clsx(
                 'px-4 py-2 rounded-xl text-xs font-mono font-bold transition-all flex items-center gap-2 cursor-pointer tactile-btn',
                 activeTab === 'content'
-                  ? 'bg-[#00638E] text-white shadow-xs'
-                  : 'bg-[#F1F5F9] dark:bg-[#1C1C1C] border border-[#CBD5E1] dark:border-white/10 text-[#334155] dark:text-[#8FA4AD] hover:text-[#0F172A] dark:hover:text-white'
+                  ? 'bg-[var(--accent)] text-[var(--accent-ink)] shadow-xs'
+                  : 'apple-sub-box text-[var(--text-tertiary)] hover:text-[var(--text-primary)] dark:hover:text-white'
               )}
             >
               <BookOpen className="w-3.5 h-3.5" />
@@ -170,8 +170,8 @@ export function LessonView({
               className={clsx(
                 'px-4 py-2 rounded-xl text-xs font-mono font-bold transition-all flex items-center gap-2 cursor-pointer tactile-btn',
                 activeTab === 'practice'
-                  ? 'bg-[#00638E] text-white shadow-xs'
-                  : 'bg-[#F1F5F9] dark:bg-[#1C1C1C] border border-[#CBD5E1] dark:border-white/10 text-[#334155] dark:text-[#8FA4AD] hover:text-[#0F172A] dark:hover:text-white'
+                  ? 'bg-[var(--accent)] text-[var(--accent-ink)] shadow-xs'
+                  : 'apple-sub-box text-[var(--text-tertiary)] hover:text-[var(--text-primary)] dark:hover:text-white'
               )}
             >
               <ListCheck className="w-3.5 h-3.5" />
@@ -183,8 +183,8 @@ export function LessonView({
               className={clsx(
                 'px-4 py-2 rounded-xl text-xs font-mono font-bold transition-all flex items-center gap-2 cursor-pointer tactile-btn',
                 activeTab === 'summary'
-                  ? 'bg-[#00638E] text-white shadow-xs'
-                  : 'bg-[#F1F5F9] dark:bg-[#1C1C1C] border border-[#CBD5E1] dark:border-white/10 text-[#334155] dark:text-[#8FA4AD] hover:text-[#0F172A] dark:hover:text-white'
+                  ? 'bg-[var(--accent)] text-[var(--accent-ink)] shadow-xs'
+                  : 'apple-sub-box text-[var(--text-tertiary)] hover:text-[var(--text-primary)] dark:hover:text-white'
               )}
             >
               <Lightbulb className="w-3.5 h-3.5" />
@@ -201,15 +201,15 @@ export function LessonView({
             {activeTab === 'content' && (
               <div className="space-y-6 animate-in fade-in duration-200">
                 {/* Objectives */}
-                <div className="p-5 sm:p-6 rounded-3xl bg-[#00638E]/10 dark:bg-[#00638E]/15 border border-[#00638E]/30 space-y-3">
-                  <span className="font-mono text-[10px] uppercase tracking-wider font-bold flex items-center gap-2 text-[#00638E] dark:text-[#8CB9CC]">
+                <div className="p-5 sm:p-6 rounded-3xl bg-[var(--ctrl)] border border-[var(--accent)]/35 space-y-3">
+                  <span className="font-mono text-[10px] uppercase tracking-wider font-bold flex items-center gap-2 text-[var(--text-primary)]">
                     <Sparkles className="w-3.5 h-3.5" />
                     Target Pembelajaran
                   </span>
                   <ul className="space-y-2">
                     {lesson.objectives.map((obj, i) => (
-                      <li key={i} className="flex items-start gap-2.5 text-xs sm:text-sm text-[#0F172A] dark:text-white">
-                        <span className="font-bold mt-0.5 shrink-0 text-[#00638E] dark:text-[#8CB9CC]">✓</span>
+                      <li key={i} className="flex items-start gap-2.5 text-xs sm:text-sm text-[var(--text-primary)]">
+                        <span className="font-bold mt-0.5 shrink-0 text-[var(--text-primary)]">✓</span>
                         <span className="text-[#1E293B] dark:text-[#DFE5EA]">{obj}</span>
                       </li>
                     ))}
@@ -218,14 +218,14 @@ export function LessonView({
 
                 {/* Sections */}
                 {lesson.sections.map((section) => (
-                  <div key={section.id} className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-[#141414] border border-[#CBD5E1] dark:border-white/10 shadow-xs space-y-5">
-                    <div className="space-y-1.5 pb-3 border-b border-[#CBD5E1] dark:border-white/10">
+                  <div key={section.id} className="p-6 sm:p-8 rounded-3xl apple-card space-y-5">
+                    <div className="space-y-1.5 pb-3 border-b border-[var(--line)]">
                       {section.badge && (
-                        <span className="font-mono text-[10px] px-2.5 py-0.5 rounded-md font-bold inline-block bg-[#00638E]/15 text-[#004A6B] dark:text-[#8CB9CC] border border-[#00638E]/25">
+                        <span className="font-mono text-[10px] px-2.5 py-0.5 rounded-md font-bold inline-block bg-[var(--ctrl)] text-[var(--text-primary)] border border-[var(--accent)]/50/25">
                           {section.badge}
                         </span>
                       )}
-                      <h3 className="text-xl sm:text-2xl font-serif font-bold text-[#0F172A] dark:text-white">
+                      <h3 className="text-xl sm:text-2xl font-serif font-bold text-[var(--text-primary)]">
                         {section.title}
                       </h3>
                     </div>
@@ -236,18 +236,18 @@ export function LessonView({
 
                     {/* Rule Box */}
                     {section.ruleBox && (
-                      <div className="p-4 sm:p-5 rounded-2xl space-y-2.5 font-mono text-xs bg-[#00638E]/10 dark:bg-[#00638E]/15 border border-[#00638E]/30">
-                        <div className="font-bold uppercase tracking-wider text-[#004A6B] dark:text-[#8CB9CC]">
+                      <div className="p-4 sm:p-5 rounded-2xl space-y-2.5 font-mono text-xs bg-[var(--ctrl)] border border-[var(--accent)]/35">
+                        <div className="font-bold uppercase tracking-wider text-[var(--text-primary)]">
                           Rumus / Formula:
                         </div>
-                        <div className="p-3 rounded-xl font-medium bg-[#F8FAFC] dark:bg-[#141414] text-[#0F172A] dark:text-white border border-[#CBD5E1] dark:border-white/10">
+                        <div className="p-3 rounded-xl font-medium bg-[#F8FAFC] dark:bg-[#141414] text-[var(--text-primary)] border border-[var(--line)]">
                           {section.ruleBox.formula}
                         </div>
-                        <p className="font-sans text-xs text-[#334155] dark:text-[#BFD8E3]">
+                        <p className="font-sans text-xs text-[#334155] text-[var(--text-secondary)]">
                           {section.ruleBox.explanation}
                         </p>
                         {section.ruleBox.pitfall && (
-                          <p className="font-sans text-xs font-bold text-[#004A6B] dark:text-[#8CB9CC]">
+                          <p className="font-sans text-xs font-bold text-[var(--text-primary)]">
                             ⚠️ Jebakan Umum: {section.ruleBox.pitfall}
                           </p>
                         )}
@@ -257,29 +257,29 @@ export function LessonView({
                     {/* Examples */}
                     {section.examples && section.examples.length > 0 && (
                       <div className="space-y-2.5">
-                        <span className="font-mono text-[10px] uppercase tracking-wider block font-bold text-[#475569] dark:text-[#7A8992]">
+                        <span className="font-mono text-[10px] uppercase tracking-wider block font-bold text-[var(--text-tertiary)]">
                           Contoh Kalimat Riil:
                         </span>
                         {section.examples.map((ex, i) => (
-                          <div key={i} className="p-4 rounded-2xl bg-[#F8FAFC] dark:bg-[#1C1C1C] border border-[#CBD5E1] dark:border-white/10 space-y-1.5 shadow-2xs">
+                          <div key={i} className="p-4 rounded-2xl apple-sub-box space-y-1.5 shadow-2xs">
                             <div className="flex items-center justify-between gap-2">
-                              <p className="font-serif text-sm italic font-semibold text-[#0F172A] dark:text-white">
+                              <p className="font-serif text-sm italic font-semibold text-[var(--text-primary)]">
                                 "{ex.sentence}"
                               </p>
                               <button
                                 type="button"
                                 onClick={() => playTextToSpeech(ex.sentence)}
-                                className="p-1.5 rounded-lg text-[#00638E] dark:text-[#8CB9CC] hover:bg-black/5 dark:hover:bg-white/5 transition-colors shrink-0 cursor-pointer"
+                                className="p-1.5 rounded-lg text-[var(--text-primary)] hover:bg-black/5 dark:hover:bg-white/5 transition-colors shrink-0 cursor-pointer"
                                 title="Dengarkan pengucapan"
                               >
                                 <Volume2 className="w-4 h-4" />
                               </button>
                             </div>
                             {ex.translation && (
-                              <p className="text-xs text-[#334155] dark:text-[#BFD8E3]">{ex.translation}</p>
+                              <p className="text-xs text-[#334155] text-[var(--text-secondary)]">{ex.translation}</p>
                             )}
                             {ex.explanation && (
-                              <p className="text-xs font-mono text-[#475569] dark:text-[#7A8992]">{ex.explanation}</p>
+                              <p className="text-xs font-mono text-[var(--text-tertiary)]">{ex.explanation}</p>
                             )}
                           </div>
                         ))}
@@ -292,10 +292,10 @@ export function LessonView({
                         className={clsx(
                           'p-4 rounded-2xl text-xs sm:text-sm space-y-1 border',
                           section.callout.type === 'tip'
-                            ? 'bg-[#00638E]/10 border-[#00638E]/30 text-[#004A6B] dark:text-[#BFD8E3]'
+                            ? 'bg-[var(--ctrl)] border-[var(--accent)]/35 text-[var(--text-primary)]'
                             : section.callout.type === 'warning'
-                            ? 'bg-[var(--ao-error-bg)] border-[var(--ao-error-border)] text-[#0F172A] dark:text-white'
-                            : 'bg-[#F8FAFC] dark:bg-[#1C1C1C] border-[#CBD5E1] dark:border-white/10 text-[#0F172A] dark:text-white'
+                            ? 'bg-[var(--ao-error-bg)] border-[var(--ao-error-border)] text-[var(--text-primary)]'
+                            : 'apple-sub-box border-[var(--line)] text-[var(--text-primary)]'
                         )}
                       >
                         <h4 className="font-bold">{section.callout.title}</h4>
@@ -306,15 +306,15 @@ export function LessonView({
                 ))}
 
                 {/* CTA to practice */}
-                <div className="p-5 sm:p-6 rounded-3xl bg-[#00638E]/10 dark:bg-[#00638E]/15 border border-[#00638E]/30 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div className="p-5 sm:p-6 rounded-3xl bg-[var(--ctrl)] border border-[var(--accent)]/35 flex flex-col sm:flex-row items-center justify-between gap-4">
                   <div>
-                    <h4 className="font-serif text-base font-bold text-[#0F172A] dark:text-white">Sudah Memahami Kaidah?</h4>
-                    <p className="text-xs text-[#334155] dark:text-[#BFD8E3]">Uji pemahamanmu dengan latihan interaktif.</p>
+                    <h4 className="font-serif text-base font-bold text-[var(--text-primary)]">Sudah Memahami Kaidah?</h4>
+                    <p className="text-xs text-[#334155] text-[var(--text-secondary)]">Uji pemahamanmu dengan latihan interaktif.</p>
                   </div>
                   <button
                     type="button"
                     onClick={() => setActiveTab('practice')}
-                    className="px-5 py-2.5 rounded-xl text-xs font-mono font-bold bg-[#00638E] text-white hover:bg-[#004A6B] transition-all flex items-center gap-2 cursor-pointer shrink-0 shadow-xs tactile-btn"
+                    className="px-5 py-2.5 rounded-xl text-xs font-mono font-bold bg-[var(--accent)] text-[var(--accent-ink)] hover:opacity-90 transition-all flex items-center gap-2 cursor-pointer shrink-0 shadow-xs tactile-btn"
                   >
                     <span>Mulai Latihan</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -327,14 +327,14 @@ export function LessonView({
             {activeTab === 'practice' && (
               <div className="space-y-6 animate-in fade-in duration-200">
                 {exercises.length === 0 ? (
-                  <div className="p-12 text-center rounded-3xl bg-white dark:bg-[#141414] border border-[#CBD5E1] dark:border-white/10">
-                    <p className="text-sm font-mono text-[#475569] dark:text-[#7A8992]">Latihan untuk modul ini sedang disiapkan.</p>
+                  <div className="p-12 text-center rounded-3xl apple-card">
+                    <p className="text-sm font-mono text-[var(--text-tertiary)]">Latihan untuk modul ini sedang disiapkan.</p>
                   </div>
                 ) : (
                   exercises.map((exercise, idx) => (
-                    <div key={exercise.id} className="p-6 rounded-3xl bg-white dark:bg-[#141414] border border-[#CBD5E1] dark:border-white/10 shadow-xs space-y-5">
-                      <div className="flex items-center pb-3 border-b border-[#CBD5E1] dark:border-white/10">
-                        <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#00638E] dark:text-[#8CB9CC]">
+                    <div key={exercise.id} className="p-6 rounded-3xl apple-card space-y-5">
+                      <div className="flex items-center pb-3 border-b border-[var(--line)]">
+                        <span className="font-mono text-xs font-bold uppercase tracking-wider text-[var(--text-primary)]">
                           Soal {idx + 1} dari {exercises.length}
                         </span>
                       </div>
@@ -352,12 +352,12 @@ export function LessonView({
             {/* TAB 3: SUMMARY */}
             {activeTab === 'summary' && (
               <div className="space-y-6 animate-in fade-in duration-200">
-                <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-[#141414] border border-[#CBD5E1] dark:border-white/10 shadow-xs space-y-5">
-                  <div className="space-y-1.5 pb-3 border-b border-[#CBD5E1] dark:border-white/10">
-                    <span className="font-mono text-[10px] px-2.5 py-0.5 rounded-md font-bold inline-block bg-[#00638E]/15 text-[#004A6B] dark:text-[#8CB9CC] border border-[#00638E]/25">
+                <div className="p-6 sm:p-8 rounded-3xl apple-card space-y-5">
+                  <div className="space-y-1.5 pb-3 border-b border-[var(--line)]">
+                    <span className="font-mono text-[10px] px-2.5 py-0.5 rounded-md font-bold inline-block bg-[var(--ctrl)] text-[var(--text-primary)] border border-[var(--accent)]/50/25">
                       Executive Summary
                     </span>
-                    <h3 className="text-xl sm:text-2xl font-serif font-bold text-[#0F172A] dark:text-white">
+                    <h3 className="text-xl sm:text-2xl font-serif font-bold text-[var(--text-primary)]">
                       Poin Kunci yang Harus Diingat
                     </h3>
                   </div>
@@ -365,9 +365,9 @@ export function LessonView({
                     {lesson.keyTakeaways.map((point, idx) => (
                       <li
                         key={idx}
-                        className="p-4 rounded-2xl bg-[#F8FAFC] dark:bg-[#1C1C1C] border border-[#CBD5E1] dark:border-white/10 flex items-start gap-3 text-sm text-[#0F172A] dark:text-white shadow-2xs"
+                        className="p-4 rounded-2xl apple-sub-box flex items-start gap-3 text-sm text-[var(--text-primary)] shadow-2xs"
                       >
-                        <span className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-mono shrink-0 mt-0.5 font-bold bg-[#00638E] text-white">
+                        <span className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-mono shrink-0 mt-0.5 font-bold bg-[var(--accent)] text-[var(--accent-ink)]">
                           {idx + 1}
                         </span>
                         <span className="leading-relaxed text-[#1E293B] dark:text-[#DFE5EA]">{point}</span>
@@ -379,7 +379,7 @@ export function LessonView({
             )}
 
             {/* Prev / Next navigation */}
-            <div className="pt-4 flex items-center justify-between border-t border-[#CBD5E1] dark:border-white/10">
+            <div className="pt-4 flex items-center justify-between border-t border-[var(--line)]">
               {lesson.prevLessonId ? (
                 <button
                   type="button"
@@ -387,7 +387,7 @@ export function LessonView({
                     const prev = track.lessons.find((l) => l.id === lesson.prevLessonId);
                     if (prev) onSelectLesson?.(track.slug, prev.slug);
                   }}
-                  className="px-4 py-2.5 rounded-xl text-xs font-mono flex items-center gap-2 bg-[#F1F5F9] dark:bg-[#1C1C1C] text-[#0F172A] dark:text-[#BFD8E3] hover:border-[#00638E]/50 border border-[#CBD5E1] dark:border-white/10 transition-all font-medium tactile-btn cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl text-xs font-mono flex items-center gap-2 apple-sub-box text-[var(--text-primary)] text-[var(--text-secondary)] hover:border-[var(--accent)]/35 border border-[var(--line)] transition-all font-medium tactile-btn cursor-pointer"
                 >
                   <ChevronLeft className="w-4 h-4" />
                   <span>Sebelumnya</span>
@@ -401,7 +401,7 @@ export function LessonView({
                     const next = track.lessons.find((l) => l.id === lesson.nextLessonId);
                     if (next) onSelectLesson?.(track.slug, next.slug);
                   }}
-                  className="px-5 py-2.5 rounded-xl text-xs font-mono font-bold flex items-center gap-2 bg-[#00638E] text-white hover:bg-[#004A6B] transition-all shadow-xs tactile-btn cursor-pointer"
+                  className="px-5 py-2.5 rounded-xl text-xs font-mono font-bold flex items-center gap-2 bg-[var(--accent)] text-[var(--accent-ink)] hover:opacity-90 transition-all shadow-xs tactile-btn cursor-pointer"
                 >
                   <span>Selanjutnya</span>
                   <ChevronRight className="w-4 h-4" />
@@ -410,7 +410,7 @@ export function LessonView({
                 <button
                   type="button"
                   onClick={onBack}
-                  className="px-5 py-2.5 rounded-xl text-xs font-mono font-bold flex items-center gap-2 bg-[#00638E]/15 text-[#004A6B] dark:text-[#8CB9CC] border border-[#00638E]/30 tactile-btn cursor-pointer"
+                  className="px-5 py-2.5 rounded-xl text-xs font-mono font-bold flex items-center gap-2 bg-[var(--ctrl)] text-[var(--text-primary)] border border-[var(--accent)]/35 tactile-btn cursor-pointer"
                 >
                   <span>Selesai Track</span>
                   <CheckCircle className="w-4 h-4" />
@@ -421,12 +421,12 @@ export function LessonView({
 
           {/* Right: Track Index Sidebar */}
           <div className="lg:col-span-4 sticky top-24 space-y-4">
-            <div className="p-5 rounded-3xl bg-white dark:bg-[#141414] border border-[#CBD5E1] dark:border-white/10 shadow-xs space-y-3">
-              <div className="flex items-center justify-between pb-3 border-b border-[#CBD5E1] dark:border-white/10">
-                <span className="font-mono text-xs uppercase tracking-wider font-bold text-[#475569] dark:text-[#7A8992]">
+            <div className="p-5 rounded-3xl apple-card space-y-3">
+              <div className="flex items-center justify-between pb-3 border-b border-[var(--line)]">
+                <span className="font-mono text-xs uppercase tracking-wider font-bold text-[var(--text-tertiary)]">
                   Daftar Isi Track
                 </span>
-                <span className="font-mono text-xs font-bold text-[#00638E] dark:text-[#8CB9CC]">
+                <span className="font-mono text-xs font-bold text-[var(--text-primary)]">
                   {track.lessons.length} Pelajaran
                 </span>
               </div>
@@ -441,8 +441,8 @@ export function LessonView({
                       className={clsx(
                         'block w-full text-left p-3 rounded-2xl text-xs transition-all border tactile-btn cursor-pointer',
                         isCurrent
-                          ? 'bg-[#00638E] text-white font-bold border-[#00638E] shadow-xs'
-                          : 'bg-[#F8FAFC] dark:bg-[#1C1C1C] border-[#CBD5E1] dark:border-white/10 text-[#0F172A] dark:text-[#BFD8E3] hover:border-[#00638E]'
+                          ? 'bg-[var(--accent)] text-[var(--accent-ink)] font-bold border-[var(--accent)]/50 shadow-xs'
+                          : 'apple-sub-box border-[var(--line)] text-[var(--text-primary)] text-[var(--text-secondary)] hover:border-[var(--accent)]/50'
                       )}
                     >
                       <div className="flex items-center justify-between mb-1 opacity-75">

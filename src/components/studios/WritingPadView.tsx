@@ -509,15 +509,15 @@ export function WritingPadView() {
       {/* Header */}
       <div className="space-y-3 max-w-3xl">
         <div className="flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-[#00638E]" />
-          <span className="font-mono text-xs text-[#00638E] dark:text-[#8CB9CC] uppercase tracking-widest font-bold">
+          <span className="w-2 h-2 rounded-full bg-[var(--accent)]" />
+          <span className="font-mono text-xs text-[var(--text-primary)] uppercase tracking-widest font-bold">
             Academic Linter &amp; Assessment Pad
           </span>
         </div>
-        <h1 className="text-2xl sm:text-3xl font-serif text-[#0F172A] dark:text-[#FFFFFF] font-bold">
+        <h1 className="text-2xl sm:text-3xl font-serif text-[var(--text-primary)] font-bold">
           Simulasi Penulisan Esai &amp; Evaluasi Mandiri
         </h1>
-        <p className="text-[#334155] dark:text-[#7A8992] text-xs sm:text-sm leading-relaxed font-sans">
+        <p className="text-[var(--text-secondary)] text-xs sm:text-sm leading-relaxed font-sans">
           Ruang menulis bebas distraksi dengan timer waktu nyata, live word counter, analitik ritme kalimat, dan rubrik evaluasi standar Cambridge &amp; ETS.
         </p>
       </div>
@@ -530,8 +530,8 @@ export function WritingPadView() {
             onClick={() => setSelectedPromptIndex(idx)}
             className={`px-3.5 py-2 rounded-xl text-xs font-mono transition-all flex items-center gap-2 tactile-btn cursor-pointer ${
               selectedPromptIndex === idx
-                ? 'bg-[#00638E] text-white font-bold shadow-xs'
-                : 'bg-white dark:bg-[#141414] hover:bg-[#F8FAFC] dark:hover:bg-[#1C1C1C] text-[#475569] dark:text-[#7A8992] hover:text-[#0F172A] dark:hover:text-[#FFFFFF] border border-[#CBD5E1] dark:border-white/10 shadow-xs'
+                ? 'bg-[var(--accent)] text-[var(--accent-ink)] font-bold shadow-xs'
+                : 'apple-card hover:bg-[#F8FAFC] dark:hover:bg-[#1C1C1C] text-[var(--text-tertiary)] hover:text-[var(--text-primary)] dark:hover:text-[#FFFFFF] border border-[var(--line)] shadow-xs'
             }`}
           >
             <PenTool className="w-3.5 h-3.5" />
@@ -541,7 +541,7 @@ export function WritingPadView() {
       </div>
 
       {/* Main Writing Pad Component */}
-      <div className="p-4 sm:p-6 rounded-3xl bg-white dark:bg-[#141414] border border-[#CBD5E1] dark:border-white/10 shadow-xs">
+      <div className="p-4 sm:p-6 rounded-3xl apple-card">
         <WritingRubric key={currentExercise.id} exercise={currentExercise} />
       </div>
     </div>

@@ -20,10 +20,10 @@ export function StreakWidget() {
 
   return (
     <div className="flex items-center gap-3">
-      <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#00638E]/10 dark:bg-[#00638E]/20 border border-[#00638E]/25 text-[#00638E] dark:text-[#8CB9CC] font-mono text-xs shadow-xs">
-        <Flame className="w-4 h-4 text-[#00638E] dark:text-[#8CB9CC] animate-pulse" />
-        <span className="font-semibold text-[#00638E] dark:text-[#8CB9CC]">{streak.currentStreak} Hari</span>
-        <span className="text-[#50585C] dark:text-[#7A8992] hidden sm:inline text-[11px]">Streak</span>
+      <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--ctrl)] border border-[var(--accent)]/50/25 text-[var(--text-primary)] font-mono text-xs shadow-xs">
+        <Flame className="w-4 h-4 text-[var(--text-primary)] animate-pulse" />
+        <span className="font-semibold text-[var(--text-primary)]">{streak.currentStreak} Hari</span>
+        <span className="text-[#50585C] text-[var(--text-tertiary)] hidden sm:inline text-[11px]">Streak</span>
       </div>
 
       {/* 4-week heatmap on md+ screens */}
@@ -63,10 +63,10 @@ function HeatmapDots({ historyDates }: { historyDates: string[] }) {
               className={[
                 'w-[10px] h-[10px] rounded-sm transition-all',
                 day.isCompleted
-                  ? 'bg-[#00638E] dark:bg-[#8CB9CC] opacity-90'
+                  ? 'bg-[var(--accent)] dark:bg-white opacity-90'
                   : day.isToday
-                  ? 'border border-dashed border-[#00638E] dark:border-[#8CB9CC] opacity-70'
-                  : 'bg-[#CBD5E1] dark:bg-white/10 opacity-40',
+                  ? 'border border-dashed border-[var(--accent)]/50 dark:border-white/40 opacity-70'
+                  : 'bg-[var(--line)] opacity-40',
               ].join(' ')}
             />
           ))}

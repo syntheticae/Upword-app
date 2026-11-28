@@ -39,10 +39,10 @@ export function DailyMissionWidget({
   const getTaskIcon = (type: RoadmapTask['type']) => {
     switch (type) {
       case 'module':
-        return <BookOpen className="w-4 h-4 text-[#00638E] dark:text-[#8CB9CC]" />;
+        return <BookOpen className="w-4 h-4 text-[var(--text-primary)]" />;
       case 'lab':
       case 'practice':
-        return <FlaskConical className="w-4 h-4 text-[#004A6B] dark:text-[#BFD8E3]" />;
+        return <FlaskConical className="w-4 h-4 text-[var(--text-primary)]" />;
       case 'flashcard':
       case 'vault':
       default:
@@ -51,20 +51,20 @@ export function DailyMissionWidget({
   };
 
   return (
-    <div className="p-5 sm:p-6 rounded-3xl bg-white dark:bg-[#141414] border border-[#CBD5E1] dark:border-white/10 shadow-xs space-y-4">
+    <div className="p-5 sm:p-6 rounded-3xl apple-card space-y-4">
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#CBD5E1] dark:border-white/10">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[var(--line)]">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#00638E] animate-pulse" />
-            <span className="font-mono text-[11px] uppercase tracking-wider font-bold text-[#00638E] dark:text-[#8CB9CC]">
+            <span className="w-2.5 h-2.5 rounded-full bg-[var(--accent)] animate-pulse" />
+            <span className="font-mono text-[11px] uppercase tracking-wider font-bold text-[var(--text-primary)]">
               Misi Belajar Hari Ini · Hari {currentDay.dayNumber} dari {roadmap.totalDays}
             </span>
           </div>
-          <h3 className="text-base sm:text-lg font-serif font-bold text-[#0F172A] dark:text-white">
+          <h3 className="text-base sm:text-lg font-serif font-bold text-[var(--text-primary)]">
             {currentDay.themeTitle}
           </h3>
-          <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
+          <p className="text-xs text-[var(--text-tertiary)]">
             {currentDay.phaseName} · Target: {roadmap.targetTitle}
           </p>
         </div>
@@ -72,9 +72,9 @@ export function DailyMissionWidget({
         <button
           type="button"
           onClick={() => onTabChange('roadmap')}
-          className="self-start sm:self-auto flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F1F5F9] dark:bg-[#1C1C1C] hover:bg-[#00638E] hover:text-white text-xs font-mono font-semibold transition-all border border-[#CBD5E1] dark:border-white/10 cursor-pointer text-[#0F172A] dark:text-white"
+          className="self-start sm:self-auto flex items-center gap-1.5 px-3 py-1.5 rounded-xl apple-sub-box hover:bg-[var(--accent)] hover:text-white text-xs font-mono font-semibold transition-all border border-[var(--line)] cursor-pointer text-[var(--text-primary)]"
         >
-          <Compass className="w-3.5 h-3.5 text-[#00638E] dark:text-[#8CB9CC] group-hover:text-white" />
+          <Compass className="w-3.5 h-3.5 text-[var(--text-primary)] group-hover:text-white" />
           <span>Buka Peta Roadmap</span>
           <ChevronRight className="w-3.5 h-3.5" />
         </button>
@@ -83,17 +83,17 @@ export function DailyMissionWidget({
       {/* Progress Metric */}
       <div className="space-y-1.5">
         <div className="flex items-center justify-between text-xs font-mono">
-          <span className="text-[#475569] dark:text-[#94A3B8]">Porsi Belajar Harian:</span>
-          <span className="font-bold text-[#0F172A] dark:text-white">
+          <span className="text-[var(--text-tertiary)]">Porsi Belajar Harian:</span>
+          <span className="font-bold text-[var(--text-primary)]">
             {completedCount}/{totalTasks} Tugas Selesai ({percentage}%)
           </span>
         </div>
-        <div className="w-full bg-[#E2E8F0] dark:bg-white/10 rounded-full h-2 overflow-hidden">
+        <div className="w-full bg-[var(--line)] rounded-full h-2 overflow-hidden">
           <div
             style={{ width: `${percentage}%` }}
             className={clsx(
               'h-full rounded-full transition-all duration-500',
-              isAllDone ? 'bg-emerald-500' : 'bg-[#00638E]'
+              isAllDone ? 'bg-emerald-500' : 'bg-[var(--accent)]'
             )}
           />
         </div>
@@ -121,17 +121,17 @@ export function DailyMissionWidget({
               'p-4 rounded-2xl border transition-all duration-200 flex flex-col justify-between space-y-3 shadow-2xs',
               task.completed
                 ? 'bg-emerald-50/50 dark:bg-emerald-950/10 border-emerald-500/30'
-                : 'bg-[#F8FAFC] dark:bg-[#1C1C1C] border-[#CBD5E1] dark:border-white/10 hover:border-[#00638E]'
+                : 'apple-sub-box border-[var(--line)] hover:border-[var(--accent)]/50'
             )}
           >
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <span className="font-mono text-[10px] uppercase font-bold text-[#475569] dark:text-[#8CB9CC] flex items-center gap-1.5">
+                <span className="font-mono text-[10px] uppercase font-bold text-[var(--text-tertiary)] flex items-center gap-1.5">
                   {getTaskIcon(task.type)}
                   <span>Langkah 0{idx + 1}</span>
                 </span>
-                <span className="flex items-center gap-1 font-mono text-[10px] text-[#475569] dark:text-[#94A3B8]">
-                  <Clock className="w-3 h-3 text-[#00638E]" /> {task.estimatedMinutes} mnt
+                <span className="flex items-center gap-1 font-mono text-[10px] text-[var(--text-tertiary)]">
+                  <Clock className="w-3 h-3 text-[var(--text-primary)]" /> {task.estimatedMinutes} mnt
                 </span>
               </div>
 
@@ -140,23 +140,23 @@ export function DailyMissionWidget({
                   className={clsx(
                     'text-xs font-bold font-serif leading-snug line-clamp-2',
                     task.completed
-                      ? 'line-through text-[#475569] dark:text-[#94A3B8]'
-                      : 'text-[#0F172A] dark:text-white'
+                      ? 'line-through text-[var(--text-tertiary)]'
+                      : 'text-[var(--text-primary)]'
                   )}
                 >
                   {task.title}
                 </h4>
-                <p className="text-[11px] text-[#475569] dark:text-[#94A3B8] line-clamp-2 mt-0.5 leading-relaxed">
+                <p className="text-[11px] text-[var(--text-tertiary)] line-clamp-2 mt-0.5 leading-relaxed">
                   {task.subtitle}
                 </p>
               </div>
             </div>
 
-            <div className="pt-2 border-t border-[#CBD5E1]/60 dark:border-white/10 flex items-center justify-between gap-2">
+            <div className="pt-2 border-t border-[var(--line)] flex items-center justify-between gap-2">
               <button
                 type="button"
                 onClick={() => onTaskToggle(task.id)}
-                className="flex items-center gap-1.5 text-[11px] font-mono font-semibold transition-colors cursor-pointer text-[#475569] dark:text-[#94A3B8] hover:text-[#00638E]"
+                className="flex items-center gap-1.5 text-[11px] font-mono font-semibold transition-colors cursor-pointer text-[var(--text-tertiary)] hover:text-[var(--text-primary)]"
                 title="Tandai selesai"
               >
                 {task.completed ? (
@@ -173,8 +173,8 @@ export function DailyMissionWidget({
                 className={clsx(
                   'px-2.5 py-1 rounded-xl text-xs font-mono font-bold transition-all flex items-center gap-1 cursor-pointer',
                   task.completed
-                    ? 'bg-[#F1F5F9] dark:bg-[#1C1C1C] text-[#475569] dark:text-[#8FA4AD]'
-                    : 'bg-[#00638E] text-white hover:bg-[#004A6B] shadow-xs'
+                    ? 'apple-sub-box text-[#475569] text-[var(--text-tertiary)]'
+                    : 'bg-[var(--accent)] text-[var(--accent-ink)] hover:opacity-90 shadow-xs'
                 )}
               >
                 <span>Buka</span>

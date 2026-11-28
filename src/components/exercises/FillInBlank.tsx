@@ -77,25 +77,25 @@ export function FillInBlank({ exercise, onAnswerChecked }: Props) {
     <form onSubmit={handleCheck} className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <span className="font-mono text-xs text-[#475569] dark:text-[#8CB9CC] uppercase tracking-wider font-bold">
+        <span className="font-mono text-xs text-[var(--text-tertiary)] uppercase tracking-wider font-bold">
           Isian Rumpang (Cloze) · {exercise.points} Pts
         </span>
         <button
           type="button"
           onClick={() => playNativeAudio(exercise.sentence.replace(/\[___\]/g, '... '))}
-          className="flex items-center gap-1.5 text-xs text-[#00638E] dark:text-[#BFD8E3] hover:text-[#0F172A] dark:text-[#FFFFFF] transition-colors font-mono font-bold tactile-btn cursor-pointer"
+          className="flex items-center gap-1.5 text-xs text-[var(--text-primary)] hover:text-[var(--text-primary)] transition-colors font-mono font-bold tactile-btn cursor-pointer"
         >
           <Volume2 className="w-3.5 h-3.5" />
           <span>Audio Kalimat</span>
         </button>
       </div>
 
-      <p className="text-sm text-[#334155] dark:text-[#8CB9CC] leading-relaxed">
+      <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
         {exercise.instruction}
       </p>
 
       {/* Sentence Box */}
-      <div className="p-6 rounded-3xl bg-white dark:bg-[#1C1C1C] border border-[#CBD5E1] dark:border-white/10 shadow-xs leading-loose text-base sm:text-lg text-[#0F172A] dark:text-[#FFFFFF] font-serif">
+      <div className="p-6 rounded-3xl bg-white dark:bg-[#1C1C1C] border border-[var(--line)] shadow-xs leading-loose text-base sm:text-lg text-[var(--text-primary)] font-serif">
         {sentenceParts.map((part, index) => (
           <React.Fragment key={index}>
             <span>{part}</span>
@@ -108,12 +108,12 @@ export function FillInBlank({ exercise, onAnswerChecked }: Props) {
                   onChange={(e) => handleInputChange(index, e.target.value)}
                   placeholder="ketik di sini..."
                   className={clsx(
-                    'px-3 py-1.5 text-base rounded-xl border font-sans font-medium outline-none focus:ring-2 focus:ring-[#00638E] transition-all text-center min-w-[140px]',
+                    'px-3 py-1.5 text-base rounded-xl border font-sans font-medium outline-none focus:ring-2 focus:ring-[#b81d18] transition-all text-center min-w-[140px]',
                     isSubmitted
                       ? isTargetCorrect(index)
-                        ? 'bg-[#00638E]/15 dark:bg-[#00638E]/25 border-2 border-[#00638E] text-[#004A6B] dark:text-[#FFFFFF] font-bold shadow-xs'
+                        ? 'bg-[var(--ctrl)] border-2 border-[var(--accent)]/50 text-[var(--text-primary)] dark:text-[#FFFFFF] font-bold shadow-xs'
                         : 'bg-rose-500/10 dark:bg-rose-500/20 border-2 border-rose-400 text-rose-700 dark:text-rose-400 font-semibold'
-                      : 'bg-[#F8FAFC] dark:bg-[#000000] border-[#CBD5E1] dark:border-white/10 text-[#0F172A] dark:text-[#FFFFFF] focus:border-[#00638E]'
+                      : 'bg-[#F8FAFC] dark:bg-[#000000] border-[var(--line)] text-[var(--text-primary)] focus:border-[var(--accent)]'
                   )}
                 />
               </span>
@@ -124,8 +124,8 @@ export function FillInBlank({ exercise, onAnswerChecked }: Props) {
 
       {/* Word Bank if available */}
       {exercise.wordBank && exercise.wordBank.length > 0 && (
-        <div className="space-y-2 p-4 rounded-2xl bg-[#F8FAFC] dark:bg-[#1C1C1C] border border-[#CBD5E1] dark:border-white/10 shadow-2xs">
-          <span className="font-mono text-[11px] text-[#475569] dark:text-[#8CB9CC] uppercase tracking-wider block font-bold">
+        <div className="space-y-2 p-4 rounded-2xl apple-sub-box shadow-2xs">
+          <span className="font-mono text-[11px] text-[var(--text-tertiary)] uppercase tracking-wider block font-bold">
             Bank Kata (Klik untuk memasukkan):
           </span>
           <div className="flex flex-wrap gap-2">
@@ -134,7 +134,7 @@ export function FillInBlank({ exercise, onAnswerChecked }: Props) {
                 key={word}
                 type="button"
                 onClick={() => handleWordBankClick(word)}
-                className="px-3.5 py-1.5 rounded-xl text-xs font-mono font-semibold bg-white dark:bg-[#000000] hover:bg-[#00638E] hover:text-white border border-[#CBD5E1] dark:border-white/10 text-[#0F172A] dark:text-[#FFFFFF] transition-all tactile-btn shadow-2xs cursor-pointer"
+                className="px-3.5 py-1.5 rounded-xl text-xs font-mono font-semibold bg-white dark:bg-[#000000] hover:bg-[var(--accent)] hover:text-white border border-[var(--line)] text-[var(--text-primary)] transition-all tactile-btn shadow-2xs cursor-pointer"
               >
                 {word}
               </button>
@@ -148,9 +148,9 @@ export function FillInBlank({ exercise, onAnswerChecked }: Props) {
         <button
           type="button"
           onClick={() => setShowHint(!showHint)}
-          className="flex items-center gap-1.5 text-xs text-[#475569] dark:text-[#8CB9CC] hover:text-[#00638E] dark:hover:text-[#FFFFFF] transition-colors font-mono font-semibold tactile-btn cursor-pointer"
+          className="flex items-center gap-1.5 text-xs text-[var(--text-tertiary)] hover:text-[var(--text-primary)] dark:hover:text-[#FFFFFF] transition-colors font-mono font-semibold tactile-btn cursor-pointer"
         >
-          <HelpCircle className="w-3.5 h-3.5 text-[#00638E]" />
+          <HelpCircle className="w-3.5 h-3.5 text-[var(--text-primary)]" />
           <span>{showHint ? 'Sembunyikan Petunjuk' : 'Lihat Petunjuk'}</span>
         </button>
 
@@ -158,14 +158,14 @@ export function FillInBlank({ exercise, onAnswerChecked }: Props) {
           <button
             type="button"
             onClick={handleReset}
-            className="p-2.5 rounded-2xl border border-[#CBD5E1] dark:border-white/10 bg-[#F1F5F9] dark:bg-[#1C1C1C] hover:bg-[#E2E8F0] dark:hover:bg-[#2B2B2B] text-[#475569] dark:text-[#7A8992] hover:text-[#0F172A] dark:hover:text-[#FFFFFF] transition-colors tactile-btn min-h-[44px] cursor-pointer"
+            className="p-2.5 rounded-2xl border border-[var(--line)] apple-sub-box hover:bg-[var(--ctrl)] text-[var(--text-tertiary)] hover:text-[var(--text-primary)] dark:hover:text-[#FFFFFF] transition-colors tactile-btn min-h-[44px] cursor-pointer"
             title="Reset Isian"
           >
             <RefreshCw className="w-4 h-4" />
           </button>
           <button
             type="submit"
-            className="px-6 py-2.5 rounded-2xl bg-[#00638E] hover:bg-[#004A6B] text-white font-bold text-xs font-mono transition-all shadow-xs tactile-btn min-h-[44px] cursor-pointer"
+            className="px-6 py-2.5 rounded-2xl bg-[var(--accent)] text-[var(--accent-ink)] hover:opacity-90 font-bold text-xs font-mono transition-all shadow-xs tactile-btn min-h-[44px] cursor-pointer"
           >
             Periksa Jawaban
           </button>
@@ -173,8 +173,8 @@ export function FillInBlank({ exercise, onAnswerChecked }: Props) {
       </div>
 
       {showHint && exercise.targets[0]?.hint && (
-        <div className="p-4 rounded-2xl bg-[#F8FAFC] dark:bg-[#1C1C1C] border border-[#CBD5E1] dark:border-white/10 text-[#0F172A] dark:text-[#FFFFFF] text-xs shadow-2xs">
-          <strong className="text-[#00638E]">Petunjuk:</strong> {exercise.targets[0].hint}
+        <div className="p-4 rounded-2xl apple-sub-box text-[var(--text-primary)] text-xs shadow-2xs">
+          <strong className="text-[var(--text-primary)]">Petunjuk:</strong> {exercise.targets[0].hint}
         </div>
       )}
 
@@ -186,15 +186,15 @@ export function FillInBlank({ exercise, onAnswerChecked }: Props) {
           className={clsx(
             'p-5 rounded-2xl border transition-all space-y-2 animate-in fade-in duration-200 shadow-2xs',
             allCorrect
-              ? 'bg-[#00638E]/10 dark:bg-[#00638E]/15 border-[#00638E]/30 dark:border-[#BFD8E3]/35 text-[#0F172A] dark:text-[#FFFFFF]'
-              : 'bg-rose-500/10 dark:bg-rose-500/20 border-rose-300 dark:border-rose-800 text-[#0F172A] dark:text-[#FFFFFF]'
+              ? 'bg-[var(--ctrl)] border-[var(--accent)]/35 dark:border-white/25 text-[var(--text-primary)]'
+              : 'bg-rose-500/10 dark:bg-rose-500/20 border-rose-300 dark:border-rose-800 text-[var(--text-primary)]'
           )}
         >
           <div className="flex items-center gap-2 font-bold text-sm">
             {allCorrect ? (
               <>
-                <Check className="w-5 h-5 text-[#00638E] dark:text-[#BFD8E3]" />
-                <span className="text-[#004A6B] dark:text-[#BFD8E3]">Luar biasa! Seluruh kata yang diisikan tepat. (+{exercise.points} Pts)</span>
+                <Check className="w-5 h-5 text-[var(--text-primary)]" />
+                <span className="text-[var(--text-primary)]">Luar biasa! Seluruh kata yang diisikan tepat. (+{exercise.points} Pts)</span>
               </>
             ) : (
               <>
@@ -208,7 +208,7 @@ export function FillInBlank({ exercise, onAnswerChecked }: Props) {
               </>
             )}
           </div>
-          <p className="text-xs text-[#1E293B] dark:text-[#BFD8E3] leading-relaxed pt-1 border-t border-[#CBD5E1] dark:border-white/10">
+          <p className="text-xs text-[var(--text-secondary)] leading-relaxed pt-1 border-t border-[var(--line)]">
             <strong>Penjelasan:</strong> {exercise.explanation}
           </p>
         </div>

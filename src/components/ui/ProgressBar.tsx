@@ -16,7 +16,7 @@ export function ProgressBar({
   label,
   showPercentage = true,
   className,
-  barColor = 'bg-[#00638E] text-white',
+  barColor = 'bg-[var(--accent)] text-[var(--accent-ink)]',
 }: ProgressBarProps) {
   const percentage = total > 0 ? Math.min(100, Math.round((current / total) * 100)) : 0;
 

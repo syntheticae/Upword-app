@@ -152,21 +152,21 @@ export function MockExamView({
   return (
     <div className="space-y-6">
         {/* Top Status Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-3xl bg-white dark:bg-[#141414] border border-[#CBD5E1] dark:border-white/10 shadow-xs">
+        <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-3xl apple-card">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={onBack}
-              className="p-2 rounded-xl bg-[#F1F5F9] dark:bg-[#1C1C1C] hover:bg-[#E2E8F0] dark:hover:bg-[#2B2B2B] border border-[#CBD5E1] dark:border-white/10 text-[#0F172A] dark:text-[#FFFFFF] transition-colors tactile-btn cursor-pointer"
+              className="p-2 rounded-xl apple-sub-box hover:bg-[var(--ctrl)] border border-[var(--line)] text-[var(--text-primary)] transition-colors tactile-btn cursor-pointer"
               title="Keluar dari simulasi"
             >
               <ArrowLeft className="w-4 h-4" />
             </button>
             <div>
-              <h1 className="text-base sm:text-lg font-serif font-bold text-[#0F172A] dark:text-[#FFFFFF] leading-none">
+              <h1 className="text-base sm:text-lg font-serif font-bold text-[var(--text-primary)] leading-none">
                 {currentExam.title}
               </h1>
-              <span className="font-mono text-[11px] text-[#475569] dark:text-[#7A8992]">
+              <span className="font-mono text-[11px] text-[var(--text-tertiary)]">
                 {currentExam.difficulty} · {questions.length} Soal
               </span>
             </div>
@@ -174,15 +174,15 @@ export function MockExamView({
 
           {/* Timer & Submit Pill */}
           <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-2xl bg-[#F1F5F9] dark:bg-[#1C1C1C] border border-[#CBD5E1] dark:border-white/10 font-mono text-xs text-[#0F172A] dark:text-[#FFFFFF]">
-              <Clock className="w-3.5 h-3.5 text-[#00638E] dark:text-[#8CB9CC]" />
+            <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-2xl apple-sub-box font-mono text-xs text-[var(--text-primary)]">
+              <Clock className="w-3.5 h-3.5 text-[var(--text-primary)]" />
               <span className="font-bold">{timeFormatted}</span>
             </div>
 
             {!isSubmitted && (
               <button
                 onClick={handleSubmit}
-                className="px-4 py-2 rounded-2xl bg-[#00638E] text-white hover:bg-[#004A6B] text-xs font-mono font-medium transition-all flex items-center gap-1.5 shadow-xs tactile-btn"
+                className="px-4 py-2 rounded-2xl bg-[var(--accent)] text-[var(--accent-ink)] hover:opacity-90 text-xs font-mono font-medium transition-all flex items-center gap-1.5 shadow-xs tactile-btn"
               >
                 <Send className="w-3.5 h-3.5" />
                 <span>Selesai & Kumpulkan</span>
@@ -192,14 +192,14 @@ export function MockExamView({
         </div>
 
         {/* Mobile View Switcher Tab (Visible only on < lg screens) */}
-        <div className="lg:hidden flex items-center p-1.5 rounded-2xl bg-white dark:bg-[#141414] border border-[#CBD5E1] dark:border-white/10 gap-1">
+        <div className="lg:hidden flex items-center p-1.5 rounded-2xl apple-card gap-1">
           <button
             onClick={() => setMobileTab('passage')}
             className={clsx(
               'flex-1 py-2 rounded-xl text-xs font-mono font-semibold transition-all tactile-btn flex items-center justify-center gap-1.5',
               mobileTab === 'passage'
-                ? 'bg-[#00638E] text-white shadow-xs font-semibold'
-                : 'text-[#475569] dark:text-[#7A8992] hover:text-[#0F172A] dark:hover:text-[#FFFFFF]'
+                ? 'bg-[var(--accent)] text-[var(--accent-ink)] shadow-xs font-semibold'
+                : 'text-[var(--text-tertiary)] hover:text-[var(--text-primary)] dark:hover:text-[#FFFFFF]'
             )}
           >
             <FileText className="w-3.5 h-3.5" />
@@ -211,8 +211,8 @@ export function MockExamView({
             className={clsx(
               'flex-1 py-2 rounded-xl text-xs font-mono font-semibold transition-all tactile-btn flex items-center justify-center gap-1.5',
               mobileTab === 'questions'
-                ? 'bg-[#00638E] text-white shadow-xs font-semibold'
-                : 'text-[#475569] dark:text-[#7A8992] hover:text-[#0F172A] dark:hover:text-[#FFFFFF]'
+                ? 'bg-[var(--accent)] text-[var(--accent-ink)] shadow-xs font-semibold'
+                : 'text-[var(--text-tertiary)] hover:text-[var(--text-primary)] dark:hover:text-[#FFFFFF]'
             )}
           >
             <ListOrdered className="w-3.5 h-3.5" />
@@ -222,26 +222,26 @@ export function MockExamView({
 
         {/* Result Modal Banner if Submitted */}
         {isSubmitted && examResult && (
-          <div className="p-6 rounded-3xl bg-white dark:bg-[#141414] border-2 border-[#00638E] space-y-4 shadow-md animate-in fade-in duration-300">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#CBD5E1] dark:border-white/10">
+          <div className="p-6 rounded-3xl apple-card border-2 border-[var(--accent)]/50 space-y-4 shadow-md animate-in fade-in duration-300">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[var(--line)]">
               <div className="space-y-1">
-                <span className="font-mono text-xs uppercase tracking-wider text-[#00638E] dark:text-[#8CB9CC] font-bold">
+                <span className="font-mono text-xs uppercase tracking-wider text-[var(--text-primary)] font-bold">
                   Hasil Evaluasi Simulasi
                 </span>
-                <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#0F172A] dark:text-[#FFFFFF]">
-                  Perolehan Skor: <span className="text-[#00638E] dark:text-[#8CB9CC]">{examResult.bandOrScore}</span>
+                <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[var(--text-primary)]">
+                  Perolehan Skor: <span className="text-[var(--text-primary)]">{examResult.bandOrScore}</span>
                 </h2>
               </div>
               <div className="flex items-center gap-3">
-                <span className="font-mono text-xs px-3 py-1 rounded-xl bg-[#00638E]/10 dark:bg-[#00638E]/25 text-[#004A6B] dark:text-[#BFD8E3] border border-[#00638E]/20 font-bold">
+                <span className="font-mono text-xs px-3 py-1 rounded-xl bg-[var(--ctrl)] text-[var(--text-primary)] border border-[var(--accent)]/35 font-bold">
                   CEFR {examResult.cefr}
                 </span>
-                <div className="font-mono text-xs text-[#334155] dark:text-[#7A8992]">
+                <div className="font-mono text-xs text-[var(--text-secondary)]">
                   Akurasi: {examResult.correctCount}/{examResult.totalCount} Soal ({Math.round((examResult.correctCount / examResult.totalCount) * 100)}%)
                 </div>
               </div>
             </div>
-            <p className="text-xs sm:text-sm text-[#334155] dark:text-[#7A8992]">
+            <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
               Tinjau penjelasan kunci jawaban per soal pada kolom sebelah kanan untuk memperdalam strategi menjawabmu.
             </p>
           </div>
@@ -254,18 +254,18 @@ export function MockExamView({
             'lg:col-span-7 space-y-4',
             mobileTab === 'questions' ? 'hidden lg:block' : 'block'
           )}>
-            <div className="p-6 rounded-3xl bg-white dark:bg-[#141414] border border-[#CBD5E1] dark:border-white/10 max-h-[75vh] overflow-y-auto space-y-4 shadow-xs">
+            <div className="p-6 rounded-3xl apple-card max-h-[75vh] overflow-y-auto space-y-4 shadow-xs">
               {passage && (
                 <div className="space-y-4">
-                  <div className="pb-3 border-b border-[#CBD5E1] dark:border-white/10">
-                    <span className="font-mono text-[11px] uppercase tracking-wider text-[#475569] dark:text-[#7A8992] font-semibold">
+                  <div className="pb-3 border-b border-[var(--line)]">
+                    <span className="font-mono text-[11px] uppercase tracking-wider text-[var(--text-tertiary)] font-semibold">
                       Reading Passage ({passage.wordCount} Kata)
                     </span>
-                    <h3 className="text-xl sm:text-2xl font-serif font-bold text-[#0F172A] dark:text-[#FFFFFF] mt-1">
+                    <h3 className="text-xl sm:text-2xl font-serif font-bold text-[var(--text-primary)] mt-1">
                       {passage.title}
                     </h3>
                   </div>
-                  <div className="text-sm sm:text-base text-[#0F172A] dark:text-[#FFFFFF] leading-relaxed whitespace-pre-line font-serif space-y-3">
+                  <div className="text-sm sm:text-base text-[var(--text-primary)] leading-relaxed whitespace-pre-line font-serif space-y-3">
                     {passage.text}
                   </div>
                 </div>
@@ -279,7 +279,7 @@ export function MockExamView({
             mobileTab === 'passage' ? 'hidden lg:block' : 'block'
           )}>
             {/* Question Number Pills */}
-            <div className="p-3 rounded-3xl bg-white dark:bg-[#141414] border border-[#CBD5E1] dark:border-white/10 flex flex-wrap gap-2 shadow-xs">
+            <div className="p-3 rounded-3xl apple-card flex flex-wrap gap-2 shadow-xs">
               {questions.map((q, idx) => {
                 const isAnswered = userAnswers[q.id] !== undefined;
                 const isCurrent = idx === currentQuestionIndex;
@@ -294,10 +294,10 @@ export function MockExamView({
                     className={clsx(
                       'w-8 h-8 rounded-xl font-mono text-xs transition-all flex items-center justify-center tactile-btn',
                       isCurrent
-                        ? 'bg-[#00638E] text-white shadow-xs font-bold ring-2 ring-[#00638E] dark:ring-[#8CB9CC]'
+                        ? 'bg-[var(--accent)] text-[var(--accent-ink)] shadow-xs font-bold ring-2 ring-[#b81d18] dark:ring-white/60'
                         : isAnswered
-                        ? 'bg-[#00638E]/15 dark:bg-[#00638E]/30 text-[#004A6B] dark:text-[#8CB9CC] font-bold border border-[#00638E]/30'
-                        : 'bg-[#F1F5F9] dark:bg-[#1C1C1C] border border-[#CBD5E1] dark:border-white/10 text-[#475569] dark:text-[#7A8992] hover:bg-[#E2E8F0] dark:hover:bg-[#2B2B2B]'
+                        ? 'bg-[var(--ctrl)] text-[var(--text-primary)] font-bold border border-[var(--accent)]/35'
+                        : 'apple-sub-box text-[var(--text-tertiary)] hover:bg-[var(--ctrl)]'
                     )}
                   >
                     {idx + 1}
@@ -308,17 +308,17 @@ export function MockExamView({
 
             {/* Active Question Card */}
             {currentQuestion && (
-              <div className="p-6 rounded-3xl bg-white dark:bg-[#141414] border border-[#CBD5E1] dark:border-white/10 shadow-xs space-y-5">
+              <div className="p-6 rounded-3xl apple-card space-y-5">
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-xs px-2.5 py-0.5 rounded-md bg-[#F1F5F9] dark:bg-[#1C1C1C] border border-[#CBD5E1] dark:border-white/10 text-[#0F172A] dark:text-[#FFFFFF] font-semibold">
+                  <span className="font-mono text-xs px-2.5 py-0.5 rounded-md apple-sub-box text-[var(--text-primary)] font-semibold">
                     Soal {currentQuestion.questionNumber} dari {questions.length}
                   </span>
-                  <span className="font-mono text-xs text-[#475569] dark:text-[#7A8992]">
+                  <span className="font-mono text-xs text-[var(--text-tertiary)]">
                     Skill: {currentQuestion.skillTested}
                   </span>
                 </div>
 
-                <h4 className="text-base sm:text-lg font-serif font-bold text-[#0F172A] dark:text-[#FFFFFF] leading-snug">
+                <h4 className="text-base sm:text-lg font-serif font-bold text-[var(--text-primary)] leading-snug">
                   {currentQuestion.prompt}
                 </h4>
 
@@ -328,7 +328,7 @@ export function MockExamView({
                     const isSelected = userAnswers[currentQuestion.id] === opt.id;
                     const isCorrect = opt.id === currentQuestion.correctAnswer;
 
-                    let style = 'bg-[#F8FAFC] dark:bg-[#1C1C1C] hover:bg-[#F1F5F9] dark:hover:bg-[#2B2B2B] border-[#CBD5E1] dark:border-white/10 text-[#0F172A] dark:text-[#FFFFFF]';
+                    let style = 'apple-sub-box hover:bg-[#F1F5F9] hover:bg-[var(--ctrl)] border-[var(--line)] text-[var(--text-primary)]';
                     if (isSubmitted) {
                       if (isCorrect) {
                         style = 'bg-emerald-500/15 border-emerald-600 dark:border-emerald-500 text-emerald-950 dark:text-emerald-200 font-bold';
@@ -336,7 +336,7 @@ export function MockExamView({
                         style = 'bg-rose-500/15 border-rose-600 dark:border-rose-500 text-rose-950 dark:text-rose-200';
                       }
                     } else if (isSelected) {
-                      style = 'bg-[#00638E] text-white font-semibold border-[#00638E] shadow-xs';
+                      style = 'bg-[var(--accent)] text-[var(--accent-ink)] font-semibold border-[var(--accent)]/50 shadow-xs';
                     }
 
                     return (
@@ -364,23 +364,23 @@ export function MockExamView({
 
                 {/* Explanation when submitted */}
                 {isSubmitted && (
-                  <div className="p-4 rounded-2xl bg-[#F8FAFC] dark:bg-[#1C1C1C] border border-[#CBD5E1] dark:border-white/10 text-xs space-y-1">
-                    <span className="font-mono text-[#00638E] dark:text-[#8CB9CC] uppercase font-bold block">
+                  <div className="p-4 rounded-2xl apple-sub-box text-xs space-y-1">
+                    <span className="font-mono text-[var(--text-primary)] uppercase font-bold block">
                       Pembahasan Kunci Jawaban:
                     </span>
-                    <p className="text-[#1E293B] dark:text-[#BFD8E3] leading-relaxed">
+                    <p className="text-[var(--text-secondary)] leading-relaxed">
                       {currentQuestion.explanation}
                     </p>
                   </div>
                 )}
 
                 {/* Prev / Next Question Buttons */}
-                <div className="flex items-center justify-between pt-2 border-t border-[#CBD5E1] dark:border-white/10">
+                <div className="flex items-center justify-between pt-2 border-t border-[var(--line)]">
                   <button
                     type="button"
                     onClick={() => setCurrentQuestionIndex((prev) => Math.max(0, prev - 1))}
                     disabled={currentQuestionIndex === 0}
-                    className="px-3 py-1.5 rounded-xl bg-[#F1F5F9] dark:bg-[#1C1C1C] border border-[#CBD5E1] dark:border-white/10 text-xs font-mono text-[#334155] dark:text-[#7A8992] hover:text-[#0F172A] dark:hover:text-[#FFFFFF] disabled:opacity-30 flex items-center gap-1 tactile-btn"
+                    className="px-3 py-1.5 rounded-xl apple-sub-box text-xs font-mono text-[var(--text-secondary)] hover:text-[var(--text-primary)] dark:hover:text-[#FFFFFF] disabled:opacity-30 flex items-center gap-1 tactile-btn"
                   >
                     <ChevronLeft className="w-4 h-4" />
                     <span>Sebelumnya</span>
@@ -394,7 +394,7 @@ export function MockExamView({
                       )
                     }
                     disabled={currentQuestionIndex === questions.length - 1}
-                    className="px-3.5 py-1.5 rounded-xl bg-[#00638E] hover:bg-[#004A6B] text-white text-xs font-mono font-medium disabled:opacity-30 flex items-center gap-1 shadow-xs tactile-btn"
+                    className="px-3.5 py-1.5 rounded-xl bg-[var(--accent)] text-[var(--accent-ink)] hover:opacity-90 text-xs font-mono font-medium disabled:opacity-30 flex items-center gap-1 shadow-xs tactile-btn"
                   >
                     <span>Selanjutnya</span>
                     <ChevronRight className="w-4 h-4" />
