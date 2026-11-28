@@ -23,6 +23,8 @@ interface OnboardingScreenProps {
   onToggleTheme: () => void;
   onComplete: (payload: {
     englishGoal: string;
+    cefrLevel: string;
+    launchDiagnostic: boolean;
     targetAccuracy: number;
     preferredDialect: "en-US" | "en-GB";
     examDate: string;
@@ -70,7 +72,13 @@ const GOAL_CARDS = [
 ] as const;
 
 const ACCURACY_PRESETS = [75, 80, 85, 90] as const;
-const DAILY_MINUTE_PRESETS = [20, 30, 45, 60] as const;
+const DAILY_MINUTE_PRESETS = [15, 25, 40, 60] as const;
+const LEVEL_CHOICES = [
+  { id: "A1", title: "Pemula (A1–A2)", desc: "Mulai dari fondasi" },
+  { id: "B1", title: "Menengah (B1)", desc: "Perkuat struktur" },
+  { id: "B2", title: "Mahir (B2–C1)", desc: "Target akademis" },
+  { id: "diagnostic", title: "Cek Otomatis", desc: "Tes cepat 3 menit" },
+] as const;
 
 function daysRemainingLabel(examDate: string): number {
   const today = new Date();
@@ -91,6 +99,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
 }) => {
   const [step, setStep] = useState<1 | 2>(1);
   const [englishGoal, setEnglishGoal] = useState<string>(initialGoal || "IELTS Academic");
+  const [startingLevelChoice, setStartingLevelChoice] = useState<"A1" | "B1" | "B2" | "diagnostic">("B1");
   const [targetAccuracy, setTargetAccuracy] = useState<number>(initialAccuracy || 80);
   const [preferredDialect, setPreferredDialect] = useState<"en-US" | "en-GB">(
     initialDialect || "en-US",
@@ -212,6 +221,31 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
 
           <div className="sf" style={{ borderRadius: 26, padding: 18, display: "flex", flexDirection: "column", gap: 16, minWidth: 0 }}>
             <div>
+              <span className="field-label">Level Bahasa Inggris Saat Ini</span>
+              <div className="two" style={{ marginTop: 6, gap: 8 }}>
+                {LEVEL_CHOICES.map((lvl) => (
+                  <button
+                    key={lvl.id}
+                    type="button"
+                    className={`onboard-pill-btn ${startingLevelChoice === lvl.id ? "selected" : ""}`}
+                    style={{
+                      display: "flex",
+                      flexDirection: "column",
+                      alignItems: "flex-start",
+                      textAlign: "left",
+                      padding: "10px 12px",
+                      minHeight: 54,
+                    }}
+                    onClick={() => setStartingLevelChoice(lvl.id)}
+                  >
+                    <strong style={{ fontSize: 13, lineHeight: 1.2 }}>{lvl.title}</strong>
+                    <span style={{ fontSize: 11, opacity: 0.78, marginTop: 2 }}>{lvl.desc}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
               <span className="field-label">Target Akurasi (%)</span>
               <div className="onboard-pill-grid">
                 {ACCURACY_PRESETS.map((pct) => (
@@ -284,6 +318,8 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
               onClick={() =>
                 onComplete({
                   englishGoal,
+                  cefrLevel: startingLevelChoice === "diagnostic" ? "B1" : startingLevelChoice,
+                  launchDiagnostic: startingLevelChoice === "diagnostic",
                   targetAccuracy,
                   preferredDialect,
                   examDate,
@@ -292,7 +328,11 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
               }
             >
               <Check className="i" style={{ width: 17, height: 17 }} />
-              <span>Masuk ke Beranda</span>
+              <span>
+                {startingLevelChoice === "diagnostic"
+                  ? "Mulai Cek Level 3 Menit"
+                  : "Masuk ke Hari Ini"}
+              </span>
             </button>
           </div>
         </div>

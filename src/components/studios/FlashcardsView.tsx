@@ -10,9 +10,10 @@ import {
   CheckCircle2,
   HelpCircle,
   RotateCcw,
-  Sparkles,
   Flame,
   Library,
+  Keyboard,
+  X,
 } from 'lucide-react';
 import { loadOxford3000Vocabulary, OxfordWord, checkMeaningAccuracy } from '@/data/oxford-3000';
 import { playTextToSpeech, stopTextToSpeech } from '@/services/speech';
@@ -20,6 +21,7 @@ import { calculateNextReviewDate } from '@/lib/srsEngine';
 import { UPWORD_STORAGE_KEYS, emitStudyVaultDirty } from '@/lib/storageKeys';
 import { completeDailyMissionByAction } from '@/lib/dailyMissions';
 import { progressRepository } from '@/services/storage';
+import { SheetPortal } from '@/components/SheetPortal';
 import type { AttemptRecord } from '@/types';
 import { clsx } from 'clsx';
 
@@ -68,6 +70,8 @@ export function FlashcardsView({ onRecordAttempt }: FlashcardsViewProps) {
   const [userMeaningInput, setUserMeaningInput] = useState<string>('');
   const [meaningFeedback, setMeaningFeedback] = useState<{ checked: boolean; isCorrect: boolean } | null>(null);
   const [isFlipped, setIsFlipped] = useState<boolean>(false);
+  const [typingMode, setTypingMode] = useState<boolean>(false);
+  const [mobileCatalogOpen, setMobileCatalogOpen] = useState<boolean>(false);
 
   // Sprint state (10-card daily focus)
   const [sprintIds, setSprintIds] = useState<string[]>([]);
@@ -354,44 +358,11 @@ export function FlashcardsView({ onRecordAttempt }: FlashcardsViewProps) {
   const masteredCount = Object.values(srsDeck).filter((w) => w.box >= 4).length;
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-12">
-      {/* Header Hero Liquid Glass */}
-      <div className="apple-card rounded-3xl p-5 sm:p-7 shadow-xs space-y-4">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--ctrl)] text-[var(--text-primary)] text-xs font-mono font-medium">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Leitner Spaced Repetition System (SRS)</span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-serif font-bold text-[var(--text-primary)]">
-              Oxford 3000 SRS Flashcard Trainer
-            </h1>
-            <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
-              Mulai dari Sprint Harian 10 Kata yang paling prioritas atau jelajahi seluruh katalog CEFR A1–C1.
-            </p>
-          </div>
-
-          {/* Quick Stats Banner */}
-          <div className="flex items-center gap-3 p-3 apple-sub-box rounded-2xl border border-[var(--line)] shrink-0">
-            <div className="text-center px-2">
-              <span className="text-[10px] font-mono text-[var(--text-tertiary)] uppercase block">Total Kata</span>
-              <span className="font-serif font-bold text-sm text-[var(--text-primary)]">
-                {oxfordWords.length}
-              </span>
-            </div>
-            <div className="h-6 w-[1px] bg-[var(--line)]" />
-            <div className="text-center px-2">
-              <span className="text-[10px] font-mono text-[var(--text-tertiary)] uppercase block">Mastered (4+)</span>
-              <span className="font-serif font-bold text-sm text-[var(--text-primary)]">
-                {masteredCount}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* Mode Switcher: Daily 10-Card Sprint vs Full Catalog */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[var(--line)]">
-          <div className="inline-flex items-center gap-1.5 p-1 rounded-2xl apple-sub-box border border-[var(--line)]">
+    <div className="space-y-4 max-w-6xl mx-auto pb-8">
+      {/* Compact Mode + Stats + Typing Mode Toggle Bar */}
+      <div className="apple-card rounded-3xl p-4 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="inline-flex items-center gap-1 p-1 rounded-full apple-sub-box border border-[var(--line)]">
             <button
               type="button"
               onClick={() => {
@@ -399,58 +370,86 @@ export function FlashcardsView({ onRecordAttempt }: FlashcardsViewProps) {
                 if (sprintIds.length === 0) startNewSprint();
               }}
               className={clsx(
-                'px-3.5 py-2 min-h-[40px] rounded-xl text-xs font-mono font-bold transition-all flex items-center gap-1.5 cursor-pointer',
+                'px-3.5 py-1.5 min-h-[36px] rounded-full text-xs font-bold transition-all inline-flex items-center gap-1.5',
                 sessionMode === 'sprint'
-                  ? 'bg-[var(--accent)] text-[var(--accent-ink)] shadow-xs'
-                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
+                  ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
+                  : 'text-[var(--text-secondary)]',
               )}
             >
               <Flame className="w-3.5 h-3.5" />
-              <span>Sprint Harian 10 Kata</span>
+              <span>Sprint 10</span>
             </button>
             <button
               type="button"
               onClick={() => setSessionMode('catalog')}
               className={clsx(
-                'px-3.5 py-2 min-h-[40px] rounded-xl text-xs font-mono font-bold transition-all flex items-center gap-1.5 cursor-pointer',
+                'px-3.5 py-1.5 min-h-[36px] rounded-full text-xs font-bold transition-all inline-flex items-center gap-1.5',
                 sessionMode === 'catalog'
-                  ? 'bg-[var(--accent)] text-[var(--accent-ink)] shadow-xs'
-                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
+                  ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
+                  : 'text-[var(--text-secondary)]',
               )}
             >
               <Library className="w-3.5 h-3.5" />
-              <span>Katalog Penuh ({oxfordWords.length})</span>
+              <span>Katalog ({oxfordWords.length})</span>
             </button>
           </div>
 
-          {sessionMode === 'sprint' && (
-            <div className="chips-scroll">
-              {(['all', 'A1', 'A2', 'B1', 'B2', 'C1'] as const).map((lvl) => (
-                <button
-                  key={lvl}
-                  type="button"
-                  onClick={() => {
-                    setOxfordCefrFilter(lvl);
-                    startNewSprint(lvl);
-                  }}
-                  className={clsx(
-                    'chip-pill',
-                    oxfordCefrFilter === lvl && 'on',
-                  )}
-                >
-                  {lvl === 'all' ? 'Semua Level' : lvl}
-                </button>
-              ))}
-            </div>
+          <div className="flex items-center gap-2">
+            <span className="text-[11px] font-bold px-2.5 py-1 rounded-full apple-sub-box text-[var(--text-secondary)]">
+              Box 4+: <strong className="text-[var(--text-primary)]">{masteredCount}</strong>
+            </span>
+            <button
+              type="button"
+              onClick={() => setTypingMode((v) => !v)}
+              className={clsx(
+                'px-3 min-h-[36px] rounded-full text-[11px] font-bold inline-flex items-center gap-1.5 border',
+                typingMode
+                  ? 'bg-[var(--accent)] text-[var(--accent-ink)] border-transparent'
+                  : 'apple-sub-box text-[var(--text-primary)] border-[var(--line)]',
+              )}
+            >
+              <Keyboard className="w-3.5 h-3.5" />
+              <span>{typingMode ? 'Uji Ketik' : 'Balik Cepat'}</span>
+            </button>
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between gap-2">
+          <div className="chips-scroll flex-1">
+            {(['all', 'A1', 'A2', 'B1', 'B2', 'C1'] as const).map((lvl) => (
+              <button
+                key={lvl}
+                type="button"
+                onClick={() => {
+                  setOxfordCefrFilter(lvl);
+                  if (sessionMode === 'sprint') startNewSprint(lvl);
+                  else setOxfordIndex(0);
+                }}
+                className={clsx('chip-pill', oxfordCefrFilter === lvl && 'on')}
+                style={{ minHeight: 36, padding: '0 12px', fontSize: 12 }}
+              >
+                {lvl === 'all' ? 'Semua' : lvl}
+              </button>
+            ))}
+          </div>
+          {sessionMode === 'catalog' && (
+            <button
+              type="button"
+              onClick={() => setMobileCatalogOpen(true)}
+              className="lg:hidden px-3 min-h-[36px] rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-[11.5px] font-bold inline-flex items-center gap-1.5 shrink-0"
+            >
+              <Search className="w-3.5 h-3.5" />
+              <span>Pilih Kata</span>
+            </button>
           )}
         </div>
       </div>
 
       {/* Main Content */}
-      <div className={clsx('grid grid-cols-1 gap-6 items-start', sessionMode === 'catalog' && 'lg:grid-cols-12')}>
-        {/* Left Column: Word Drawer & Filters (Catalog Mode Only) */}
+      <div className={clsx('grid grid-cols-1 gap-5 items-start', sessionMode === 'catalog' && 'lg:grid-cols-12')}>
+        {/* Left Column: Desktop Catalog Drawer (hidden on mobile; mobile uses SheetPortal) */}
         {sessionMode === 'catalog' && (
-          <div className="order-2 lg:order-1 col-span-1 lg:col-span-4 space-y-4">
+          <div className="hidden lg:block lg:col-span-4 space-y-4">
             <div className="p-5 rounded-3xl apple-card space-y-4">
               {/* Search */}
               <div className="relative">
@@ -732,43 +731,55 @@ export function FlashcardsView({ onRecordAttempt }: FlashcardsViewProps) {
                 </button>
               </div>
 
-              {/* Meaning Test Form — Stacked on 375px, Horizontal on sm+ */}
-              <form onSubmit={handleCheckOxfordMeaning} className="space-y-3 pt-1 text-left">
-                <label
-                  htmlFor="oxford-meaning-input"
-                  className="font-mono text-[11px] uppercase tracking-wider text-[var(--text-primary)] font-bold block"
-                >
-                  Ketik Arti / Makna Kata dalam Bahasa Indonesia:
-                </label>
-                <div className="flex flex-col sm:flex-row gap-2">
-                  <input
-                    id="oxford-meaning-input"
-                    type="text"
-                    value={userMeaningInput}
-                    onChange={(e) => {
-                      setUserMeaningInput(e.target.value);
-                      setMeaningFeedback(null);
-                    }}
-                    placeholder="contoh: menghasilkan, membuktikan..."
-                    className="flex-1 px-4 py-3 text-base sm:text-sm apple-sub-box rounded-2xl outline-none focus:border-[var(--accent)] text-[var(--text-primary)] shadow-2xs"
-                  />
-                  <div className="flex gap-2">
-                    <button
-                      type="submit"
-                      className="flex-1 sm:flex-none px-5 py-3 min-h-[44px] rounded-2xl bg-[var(--accent)] text-[var(--accent-ink)] hover:opacity-90 text-xs font-mono font-bold transition-colors shadow-xs shrink-0 cursor-pointer"
-                    >
-                      Periksa
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setIsFlipped(!isFlipped)}
-                      className="flex-1 sm:flex-none px-4 py-3 min-h-[44px] rounded-2xl apple-sub-box text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-xs font-mono font-semibold transition-colors cursor-pointer"
-                    >
-                      {isFlipped ? 'Tutup Kunci' : 'Buka Kunci'}
-                    </button>
+              {/* Flip-First Primary Action (Default on Mobile) or Optional Typing Test */}
+              {!typingMode ? (
+                !isFlipped ? (
+                  <button
+                    type="button"
+                    onClick={() => setIsFlipped(true)}
+                    className="w-full min-h-[48px] px-5 py-3 rounded-2xl bg-[var(--accent)] text-[var(--accent-ink)] text-sm font-bold shadow-xs"
+                  >
+                    Ketuk untuk Balik Kartu &amp; Lihat Arti
+                  </button>
+                ) : null
+              ) : (
+                <form onSubmit={handleCheckOxfordMeaning} className="space-y-3 pt-1 text-left">
+                  <label
+                    htmlFor="oxford-meaning-input"
+                    className="font-mono text-[11px] uppercase tracking-wider text-[var(--text-primary)] font-bold block"
+                  >
+                    Ketik Arti / Makna Kata dalam Bahasa Indonesia:
+                  </label>
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <input
+                      id="oxford-meaning-input"
+                      type="text"
+                      value={userMeaningInput}
+                      onChange={(e) => {
+                        setUserMeaningInput(e.target.value);
+                        setMeaningFeedback(null);
+                      }}
+                      placeholder="contoh: menghasilkan, membuktikan..."
+                      className="flex-1 px-4 py-3 text-base sm:text-sm apple-sub-box rounded-2xl outline-none focus:border-[var(--accent)] text-[var(--text-primary)] shadow-2xs"
+                    />
+                    <div className="flex gap-2">
+                      <button
+                        type="submit"
+                        className="flex-1 sm:flex-none px-5 py-3 min-h-[44px] rounded-2xl bg-[var(--accent)] text-[var(--accent-ink)] hover:opacity-90 text-xs font-mono font-bold transition-colors shadow-xs shrink-0"
+                      >
+                        Periksa
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setIsFlipped(!isFlipped)}
+                        className="flex-1 sm:flex-none px-4 py-3 min-h-[44px] rounded-2xl apple-sub-box text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-xs font-mono font-semibold transition-colors"
+                      >
+                        {isFlipped ? 'Tutup Kunci' : 'Buka Kunci'}
+                      </button>
+                    </div>
                   </div>
-                </div>
-              </form>
+                </form>
+              )}
 
               {/* Feedback and SRS Intervals */}
               {(meaningFeedback || isFlipped) && (
@@ -924,6 +935,82 @@ export function FlashcardsView({ onRecordAttempt }: FlashcardsViewProps) {
           )}
         </div>
       </div>
+
+      {/* Mobile Searchable Catalog Bottom Sheet */}
+      {mobileCatalogOpen && (
+        <SheetPortal>
+          <div
+            className="shade"
+            onClick={() => setMobileCatalogOpen(false)}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Pilih kata Oxford 3000"
+          >
+            <div className="sheet" onClick={(e) => e.stopPropagation()}>
+              <div className="sheet-handle" aria-hidden="true" />
+              <div className="between" style={{ alignItems: 'center', marginBottom: 12 }}>
+                <h3 className="font-serif text-lg font-bold m-0">
+                  Katalog Oxford 3000 ({filteredOxfordList.length})
+                </h3>
+                <button
+                  type="button"
+                  className="sf round"
+                  onClick={() => setMobileCatalogOpen(false)}
+                  aria-label="Tutup katalog"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <div className="space-y-3">
+                <div className="relative">
+                  <Search className="w-4 h-4 text-[var(--text-tertiary)] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={oxfordSearch}
+                    onChange={(e) => {
+                      setOxfordSearch(e.target.value);
+                      setOxfordIndex(0);
+                    }}
+                    placeholder="Cari kata atau arti..."
+                    className="w-full pl-10 pr-3 py-2.5 text-base apple-sub-box rounded-xl outline-none text-[var(--text-primary)]"
+                  />
+                </div>
+                <div className="max-h-[50vh] overflow-y-auto space-y-1.5 no-scrollbar">
+                  {filteredOxfordList.slice(0, 80).map((item) => {
+                    const isSelected = item.id === currentOxfordWord?.id;
+                    const wordSrs = srsDeck[item.id] || { box: 1 };
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => {
+                          const actualIdx = filteredOxfordList.findIndex((w) => w.id === item.id);
+                          setOxfordIndex(actualIdx >= 0 ? actualIdx : 0);
+                          resetCardInteraction();
+                          setMobileCatalogOpen(false);
+                        }}
+                        className={clsx(
+                          'w-full text-left p-3 min-h-[44px] rounded-2xl text-xs flex items-center justify-between gap-2',
+                          isSelected
+                            ? 'bg-[var(--accent)] text-[var(--accent-ink)] font-bold'
+                            : 'apple-sub-box text-[var(--text-primary)]',
+                        )}
+                      >
+                        <span className="font-serif text-sm font-semibold truncate">
+                          {item.word} <span className="opacity-70 font-sans text-xs">({item.cefr})</span>
+                        </span>
+                        <span className="text-[11px] font-mono opacity-80 shrink-0">
+                          Box {wordSrs.box}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          </div>
+        </SheetPortal>
+      )}
     </div>
   );
 }

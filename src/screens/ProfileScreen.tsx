@@ -374,8 +374,8 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
         )}
       </div>
 
-      {/* Inline Profile Editor */}
-      {editing && !isGuest && (
+      {/* Inline Profile Editor (works for both Signed-in and Guest local profiles) */}
+      {editing && (
         <form className="sf" onSubmit={handleSaveEdit} style={{ padding: 16, marginBottom: 14, display: "grid", gap: 12 }}>
           <strong style={{ fontSize: 15 }}>Perbarui Profil Belajar</strong>
           <label className="field-label">

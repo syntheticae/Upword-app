@@ -90,6 +90,7 @@ export function PhoneticsView() {
   const [viewTab, setViewTab] = useState<'soundboard' | 'pairs' | 'ear-training' | 'shadowing'>('soundboard');
   const [dialect, setDialect] = useState<'en-US' | 'en-GB'>(() => getPreferredDialect());
   const [activeCategoryFilter, setActiveCategoryFilter] = useState<string>('all');
+  const [selectedPhonemeSymbol, setSelectedPhonemeSymbol] = useState<string>(PHONEME_DATA[0].symbol);
   const [activeMinimalPairIndex, setActiveMinimalPairIndex] = useState<number>(0);
 
   // Ear Training Drill State
@@ -209,6 +210,10 @@ export function PhoneticsView() {
   const filteredPhonemes = PHONEME_DATA.filter((p) =>
     activeCategoryFilter === 'all' ? true : p.category === activeCategoryFilter,
   );
+  const activePhoneme =
+    filteredPhonemes.find((p) => p.symbol === selectedPhonemeSymbol) ||
+    filteredPhonemes[0] ||
+    PHONEME_DATA[0];
 
   const renderMinimalPairScroller = () => (
     <div className="chips-scroll" role="tablist" aria-label="Pilih kontras minimal pair">
@@ -220,10 +225,10 @@ export function PhoneticsView() {
           aria-selected={activeMinimalPairIndex === idx}
           onClick={() => handleSelectMinimalPair(idx)}
           className={clsx(
-            'px-4 py-2 min-h-[42px] rounded-2xl text-xs font-mono whitespace-nowrap transition-all shrink-0 cursor-pointer',
+            'px-4 py-2 min-h-[40px] rounded-2xl text-xs font-mono whitespace-nowrap transition-all shrink-0',
             activeMinimalPairIndex === idx
               ? 'bg-[var(--accent)] text-[var(--accent-ink)] font-bold shadow-xs'
-              : 'apple-card text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
+              : 'apple-card text-[var(--text-secondary)]',
           )}
         >
           {mp.phonemeContrast}
@@ -233,25 +238,12 @@ export function PhoneticsView() {
   );
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-12">
-      {/* Header Hero */}
-      <div className="apple-card rounded-3xl p-5 sm:p-7 shadow-xs space-y-4">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--ctrl)] text-[var(--text-primary)] border border-[var(--line)] text-xs font-mono font-medium">
-              <Headphones className="w-3.5 h-3.5" />
-              <span>Standard International Phonetic Alphabet (IPA) Studio</span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-serif font-bold text-[var(--text-primary)]">
-              Studio Fonetik &amp; Latihan Telinga
-            </h1>
-            <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
-              Kuasai 44 simbol bunyi bahasa Inggris dalam aksen US &amp; UK, latih telinga membedakan fonem, dan rekam suaramu langsung.
-            </p>
-          </div>
-
-          {/* US / UK Dialect Toggle */}
-          <div className="apple-segmented-track self-start md:self-auto shrink-0" role="group" aria-label="Pilih aksen pelafalan">
+    <div className="space-y-4 max-w-6xl mx-auto pb-8">
+      {/* Compact Dialect & Sub-Tab Strip */}
+      <div className="apple-card rounded-3xl p-4 space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <span className="eyebrow">Aksen Audio Native</span>
+          <div className="apple-segmented-track shrink-0" role="group" aria-label="Pilih aksen pelafalan">
             {(['en-US', 'en-GB'] as const).map((code) => (
               <button
                 key={code}
@@ -261,7 +253,10 @@ export function PhoneticsView() {
                   setDialect(code);
                   setPreferredDialect(code);
                 }}
-                className={clsx('apple-segmented-btn', dialect === code && 'active')}
+                className={clsx(
+                  'apple-segmented-btn',
+                  dialect === code && 'apple-segmented-btn-active',
+                )}
               >
                 {code === 'en-US' ? 'US (GA)' : 'UK (RP)'}
               </button>
@@ -269,13 +264,13 @@ export function PhoneticsView() {
           </div>
         </div>
 
-        {/* Sub-tab Pill Switcher */}
-        <div className="chips-scroll pt-2 border-t border-[var(--line)]">
+        {/* 1-Row Sub-tab Switcher */}
+        <div className="chips-scroll">
           {[
-            { id: 'soundboard' as const, label: 'Soundboard 44 IPA', icon: Grid },
+            { id: 'soundboard' as const, label: '44 Bunyi IPA', icon: Grid },
             { id: 'pairs' as const, label: 'Minimal Pairs', icon: Layers },
-            { id: 'ear-training' as const, label: 'Listening Drill', icon: Headphones },
-            { id: 'shadowing' as const, label: 'Shadowing & Rekam', icon: Mic },
+            { id: 'ear-training' as const, label: 'Tes Telinga', icon: Headphones },
+            { id: 'shadowing' as const, label: 'Shadowing Mic', icon: Mic },
           ].map((tab) => {
             const Icon = tab.icon;
             return (
@@ -294,10 +289,10 @@ export function PhoneticsView() {
                   }
                 }}
                 className={clsx(
-                  'px-3.5 py-2 min-h-[42px] rounded-xl text-xs font-medium transition-all whitespace-nowrap flex items-center gap-1.5 shrink-0 cursor-pointer',
+                  'px-3.5 py-2 min-h-[38px] rounded-full text-xs font-semibold transition-all whitespace-nowrap flex items-center gap-1.5 shrink-0',
                   viewTab === tab.id
-                    ? 'bg-[var(--accent)] text-[var(--accent-ink)] font-bold shadow-xs'
-                    : 'apple-sub-box text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
+                    ? 'bg-[var(--accent)] text-[var(--accent-ink)] font-bold'
+                    : 'apple-sub-box text-[var(--text-secondary)]',
                 )}
               >
                 <Icon className="w-3.5 h-3.5" />
@@ -308,71 +303,100 @@ export function PhoneticsView() {
         </div>
       </div>
 
-      {/* TAB 1: SOUNDBOARD 44 IPA */}
+      {/* TAB 1: SOUNDBOARD 44 IPA (Pinned Active Card + Compact 4-Col Grid) */}
       {viewTab === 'soundboard' && (
-        <div className="space-y-5">
+        <div className="space-y-3.5">
           <div className="chips-scroll">
             {[
-              { id: 'all', label: 'Semua 44 Fonem' },
-              { id: 'vowel-short', label: 'Short Vowels (7)' },
-              { id: 'vowel-long', label: 'Long Vowels (5)' },
-              { id: 'diphthong', label: 'Diphthongs (8)' },
-              { id: 'consonant-voiceless', label: 'Voiceless (9)' },
-              { id: 'consonant-voiced', label: 'Voiced (15)' },
+              { id: 'all', label: 'Semua (44)' },
+              { id: 'vowel-short', label: 'Short Vowels' },
+              { id: 'vowel-long', label: 'Long Vowels' },
+              { id: 'diphthong', label: 'Diphthongs' },
+              { id: 'consonant-voiceless', label: 'Voiceless' },
+              { id: 'consonant-voiced', label: 'Voiced' },
             ].map((filter) => (
               <button
                 key={filter.id}
                 type="button"
                 onClick={() => setActiveCategoryFilter(filter.id)}
                 className={clsx('chip-pill', activeCategoryFilter === filter.id && 'on')}
+                style={{ minHeight: 36, padding: '0 12px', fontSize: 12 }}
               >
                 {filter.label}
               </button>
             ))}
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3.5">
-            {filteredPhonemes.map((p) => (
-              <div
-                key={p.symbol}
-                className="p-4 rounded-2xl apple-card hover:border-[var(--accent)]/50 transition-all flex flex-col justify-between shadow-xs space-y-3"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="text-2xl font-mono font-bold text-[var(--text-primary)]">
-                    {p.symbol}
+          {/* Pinned Active Phoneme Articulation Card */}
+          <div className="p-4 sm:p-5 rounded-3xl c-rose space-y-3">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <span className="text-3xl font-mono font-bold bg-white/15 border border-white/25 px-3.5 py-1.5 rounded-2xl shrink-0">
+                  {activePhoneme.symbol}
+                </span>
+                <div className="min-w-0">
+                  <span className="text-[10.5px] uppercase tracking-wider font-bold opacity-80 block">
+                    Simbol Terpilih
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => speak(p.examples[0])}
-                    className="p-2 rounded-xl apple-sub-box text-[var(--text-primary)] hover:bg-[var(--ctrl)] transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer"
-                    aria-label={`Dengarkan simbol ${p.symbol} - ${p.name}`}
-                  >
-                    <Volume2 className="w-4 h-4" />
-                  </button>
+                  <h3 className="font-serif text-lg font-bold m-0 truncate">{activePhoneme.name}</h3>
                 </div>
-
-                <div className="space-y-1.5">
-                  <h4 className="font-serif font-bold text-sm text-[var(--text-primary)]">{p.name}</h4>
-                  <div className="flex flex-wrap gap-1">
-                    {p.examples.map((ex) => (
-                      <button
-                        key={ex}
-                        type="button"
-                        onClick={() => speak(ex)}
-                        className="px-2 py-1 rounded-lg apple-sub-box hover:bg-[var(--ctrl)] text-[11px] font-mono text-[var(--text-primary)] cursor-pointer"
-                        aria-label={`Dengarkan contoh kata ${ex}`}
-                      >
-                        {ex}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <p className="text-[11px] text-[var(--text-secondary)] leading-relaxed pt-2 border-t border-[var(--line)]">
-                  {p.articulationTip}
-                </p>
               </div>
-            ))}
+              <button
+                type="button"
+                onClick={() => speak(activePhoneme.examples[0])}
+                aria-label={`Putar bunyi ${activePhoneme.symbol}`}
+                className="w-11 h-11 rounded-full bg-white text-[#0b0b0d] flex items-center justify-center shrink-0 shadow-xs"
+              >
+                <Volume2 className="w-5 h-5" />
+              </button>
+            </div>
+
+            <p className="text-xs leading-relaxed opacity-92 m-0">
+              <strong>Posisi Mulut &amp; Lidah:</strong> {activePhoneme.articulationTip}
+            </p>
+
+            <div className="flex flex-wrap gap-2">
+              {activePhoneme.examples.map((ex) => (
+                <button
+                  key={ex}
+                  type="button"
+                  onClick={() => speak(ex)}
+                  className="px-3.5 min-h-[38px] rounded-full bg-white/15 border border-white/25 text-xs font-bold text-white inline-flex items-center gap-1.5"
+                >
+                  <Volume2 className="w-3.5 h-3.5" />
+                  <span>{ex}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Compact 4-Column Mobile IPA Symbol Grid */}
+          <div className="grid grid-cols-4 sm:grid-cols-6 gap-2">
+            {filteredPhonemes.map((p) => {
+              const isSelected = p.symbol === activePhoneme.symbol;
+              return (
+                <button
+                  key={p.symbol}
+                  type="button"
+                  onClick={() => {
+                    setSelectedPhonemeSymbol(p.symbol);
+                    speak(p.examples[0]);
+                  }}
+                  aria-pressed={isSelected}
+                  className={clsx(
+                    'p-2.5 min-h-[68px] rounded-2xl border text-center flex flex-col items-center justify-center gap-0.5 transition-all',
+                    isSelected
+                      ? 'bg-[var(--accent)] text-[var(--accent-ink)] border-transparent shadow-xs'
+                      : 'apple-card border-[var(--line)] text-[var(--text-primary)]',
+                  )}
+                >
+                  <span className="text-lg font-mono font-bold leading-none">{p.symbol}</span>
+                  <span className="text-[10px] opacity-75 truncate max-w-full">
+                    {p.examples[0]}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </div>
       )}
@@ -612,22 +636,22 @@ export function PhoneticsView() {
                 "{activeMinimalPair.contrastContext}"
               </p>
 
-              <div className="flex flex-wrap items-center gap-2.5 pt-3 border-t border-[var(--line)]">
+              <div className="grid grid-cols-2 gap-2.5 pt-3 border-t border-[var(--line)]">
                 <button
                   type="button"
                   onClick={handleStartShadowing}
                   disabled={isShadowingRunning}
-                  className="px-4 py-2.5 min-h-[44px] rounded-xl bg-[var(--accent)] text-[var(--accent-ink)] hover:opacity-90 text-xs font-mono font-bold flex items-center gap-2 disabled:opacity-50 cursor-pointer"
+                  className="px-3.5 py-2.5 min-h-[44px] rounded-xl bg-[var(--accent)] text-[var(--accent-ink)] hover:opacity-90 text-xs font-bold flex items-center justify-center gap-1.5 disabled:opacity-50"
                 >
-                  <Play className="w-4 h-4" />
-                  <span>{isShadowingRunning ? `Menirukan (${shadowingCountdown}s)...` : 'Putar Model'}</span>
+                  <Play className="w-4 h-4 shrink-0" />
+                  <span className="truncate">{isShadowingRunning ? `${shadowingCountdown} dtk...` : 'Putar Native'}</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={handleToggleRecording}
                   className={clsx(
-                    'px-4 py-2.5 min-h-[44px] rounded-xl text-xs font-mono font-bold flex items-center gap-2 cursor-pointer transition-all',
+                    'px-3.5 py-2.5 min-h-[44px] rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all',
                     isRecording
                       ? 'bg-rose-600 text-white animate-pulse'
                       : 'apple-card border border-[var(--line)] text-[var(--text-primary)]',
@@ -635,24 +659,23 @@ export function PhoneticsView() {
                 >
                   {isRecording ? (
                     <>
-                      <Square className="w-4 h-4" />
-                      <span>Stop Rekaman</span>
+                      <Square className="w-4 h-4 shrink-0" />
+                      <span>Stop</span>
                     </>
                   ) : (
                     <>
-                      <Mic className="w-4 h-4" />
-                      <span>Rekam Suaramu</span>
+                      <Mic className="w-4 h-4 shrink-0" />
+                      <span>Rekam Suara</span>
                     </>
                   )}
                 </button>
-
-                {isShadowingRunning && (
-                  <div className="flex items-center gap-1.5 font-mono text-xs text-[var(--text-primary)] font-bold animate-pulse">
-                    <Timer className="w-4 h-4" />
-                    <span>{shadowingCountdown} dtk</span>
-                  </div>
-                )}
               </div>
+              {isShadowingRunning && (
+                <div className="flex items-center justify-center gap-1.5 font-mono text-xs text-[var(--text-primary)] font-bold animate-pulse">
+                  <Timer className="w-4 h-4" />
+                  <span>Tirukan sekarang ({shadowingCountdown} dtk)</span>
+                </div>
+              )}
 
               {micError && (
                 <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/35 text-xs font-mono text-rose-700 dark:text-rose-300">

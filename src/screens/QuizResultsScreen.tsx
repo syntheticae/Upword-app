@@ -15,6 +15,7 @@ import type { QuizResultPayload, QuizResultReviewItem } from "../types";
 interface QuizResultsScreenProps {
   result: QuizResultPayload;
   onRetry: () => void;
+  onRetryWrongItems?: () => void;
   onOpenModule?: (topicId: string) => void;
   onClose: () => void;
 }
@@ -22,6 +23,7 @@ interface QuizResultsScreenProps {
 export const QuizResultsScreen: React.FC<QuizResultsScreenProps> = ({
   result,
   onRetry,
+  onRetryWrongItems,
   onOpenModule,
   onClose,
 }) => {
@@ -134,6 +136,19 @@ export const QuizResultsScreen: React.FC<QuizResultsScreenProps> = ({
           </div>
         </div>
       </div>
+
+      {/* Immediate Re-Drill Wrong Questions CTA */}
+      {result.wrongItems.length > 0 && onRetryWrongItems && (
+        <button
+          type="button"
+          className="cta"
+          style={{ marginTop: 12 }}
+          onClick={onRetryWrongItems}
+        >
+          <RotateCcw className="i" style={{ width: 15, height: 15 }} />
+          <span>Latih Ulang {result.wrongItems.length} Soal Salah Sekarang</span>
+        </button>
+      )}
 
       {/* Functional Filter Pills */}
       {allReviewItems.length > 0 && (

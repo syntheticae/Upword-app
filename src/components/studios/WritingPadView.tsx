@@ -727,16 +727,10 @@ export function WritingPadView({ onRecordAttempt }: WritingPadViewProps) {
         <div className="space-y-2 max-w-2xl">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-[var(--accent)]" />
-            <span className="font-mono text-xs text-[var(--text-primary)] uppercase tracking-widest font-bold">
-              Academic Linter &amp; Assessment Pad
+            <span className="eyebrow">
+              Pilih Topik Esai ({WRITING_PROMPTS.length} Prompt)
             </span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-serif text-[var(--text-primary)] font-bold">
-            Simulasi Penulisan Esai &amp; Evaluasi Mandiri
-          </h1>
-          <p className="text-[var(--text-secondary)] text-xs sm:text-sm leading-relaxed font-sans">
-            Ruang menulis bebas distraksi dengan timer waktu nyata, live word counter, 1-tap academic linter, dan rubrik resmi Cambridge &amp; ETS.
-          </p>
         </div>
 
         <button
@@ -746,10 +740,10 @@ export function WritingPadView({ onRecordAttempt }: WritingPadViewProps) {
             setViewingEssay(null);
             setHistoryOpen(true);
           }}
-          className="px-4 py-2.5 min-h-[44px] rounded-2xl apple-sub-box border border-[var(--line)] text-xs font-mono font-bold text-[var(--text-primary)] flex items-center gap-2 self-start sm:self-auto shrink-0 cursor-pointer"
+          className="px-3.5 py-2 min-h-[38px] rounded-full apple-sub-box border border-[var(--line)] text-xs font-bold text-[var(--text-primary)] inline-flex items-center gap-1.5 self-start sm:self-auto shrink-0"
         >
-          <History className="w-4 h-4" />
-          <span>Riwayat Esai ({savedEssays.length})</span>
+          <History className="w-3.5 h-3.5" />
+          <span>Arsip ({savedEssays.length})</span>
         </button>
       </div>
 

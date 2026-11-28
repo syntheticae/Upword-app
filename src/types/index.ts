@@ -2,8 +2,17 @@ import type { UserRoadmapProgress } from "./roadmap";
 
 export type ThemeMode = "light" | "dark";
 export type QuizFontSize = "sm" | "md" | "lg";
-export type TabId = "home" | "learn" | "assessment" | "stats" | "lab";
+export type TabId = "home" | "learn" | "lab" | "assessment" | "stats";
 export type ActiveView = TabId | "profile" | "quiz" | "results";
+export type LearnSegment = "roadmap" | "modules" | "tracks";
+
+export interface NavigationOrigin {
+  view: ActiveView;
+  learnSegment?: LearnSegment;
+  learnMode?: "hub" | "modules" | "lesson";
+  labTool?: string;
+  examMode?: "hub" | "diagnostic" | "mock-ielts" | "mock-toefl" | "blueprint";
+}
 
 export type EnglishGoal =
   | "IELTS Academic"

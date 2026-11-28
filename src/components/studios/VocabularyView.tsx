@@ -72,50 +72,37 @@ export function VocabularyView() {
   };
 
   return (
-    <div className="space-y-6 pb-10">
-      {/* Page Header */}
-      <div className="space-y-3 max-w-3xl">
-        <div className="flex items-center gap-2">
-          <span className="w-2.5 h-2.5 rounded-full bg-[var(--accent)]" />
-          <span className="font-mono text-xs text-[var(--text-secondary)] uppercase tracking-widest font-semibold">
-            Lexical Resource &amp; Academic Word List · {masteredCount}/{vocabularyCards.length} Dikuasai
-          </span>
-        </div>
-        <h1 className="text-2xl sm:text-3xl font-serif text-[var(--text-primary)] font-bold">
-          Register Upgrade Vault &amp; Academic Lexis
-        </h1>
-        <p className="text-[var(--text-secondary)] text-xs sm:text-sm leading-relaxed font-sans">
-          Naikkan kosakata sehari-hari menjadi diksi akademis berbobot tinggi lengkap dengan audio pelafalan, kalimat contoh, dan kolokasi resmi.
-        </p>
-      </div>
-
-      {/* Filter and Search Bar */}
+    <div className="space-y-4 pb-8">
+      {/* Compact Progress & Filter Bar */}
       <div className="space-y-3 p-4 rounded-3xl apple-card">
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-          <div className="relative flex-1">
-            <Search className="w-4 h-4 text-[var(--text-tertiary)] absolute left-3.5 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Cari kata atau arti..."
-              className="w-full pl-10 pr-4 py-2.5 text-base sm:text-sm rounded-xl apple-sub-box text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] outline-none focus:border-[var(--accent)]"
-            />
-          </div>
-
+        <div className="flex items-center justify-between gap-2">
+          <span className="eyebrow">
+            AWL Vault · {masteredCount}/{vocabularyCards.length} Dikuasai
+          </span>
           <button
             type="button"
             onClick={() => setHideMastered((h) => !h)}
             className={clsx(
-              'px-3.5 py-2.5 min-h-[44px] rounded-xl text-xs font-mono font-bold inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer',
+              'px-3 min-h-[36px] rounded-full text-[11px] font-bold inline-flex items-center gap-1.5 shrink-0',
               hideMastered
                 ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
                 : 'apple-sub-box text-[var(--text-primary)] border border-[var(--line)]',
             )}
           >
-            {hideMastered ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
-            <span>{hideMastered ? 'Tampilkan Semua' : 'Sembunyikan Dikuasai'}</span>
+            {hideMastered ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+            <span>{hideMastered ? 'Semua' : 'Sembunyikan Hafal'}</span>
           </button>
+        </div>
+
+        <div className="relative">
+          <Search className="w-4 h-4 text-[var(--text-tertiary)] absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Cari kata atau arti akademis..."
+            className="w-full pl-10 pr-4 py-2.5 text-base sm:text-sm rounded-xl apple-sub-box text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] outline-none focus:border-[var(--accent)]"
+          />
         </div>
 
         <div className="chips-scroll">
@@ -125,8 +112,9 @@ export function VocabularyView() {
               type="button"
               onClick={() => setSelectedCategory(cat)}
               className={clsx('chip-pill', selectedCategory === cat && 'on')}
+              style={{ minHeight: 36, padding: '0 12px', fontSize: 12 }}
             >
-              {cat === 'all' ? 'Semua Kategori' : cat}
+              {cat === 'all' ? 'Semua' : cat}
             </button>
           ))}
         </div>

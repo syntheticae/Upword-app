@@ -1,13 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  ArrowLeft,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Clock,
-  FileText,
   Flag,
-  ListOrdered,
   Send,
   XCircle,
 } from 'lucide-react';
@@ -16,17 +13,19 @@ import { SAMPLE_MOCK_EXAMS, calculateIELTSBand, calculateTOEFLScore } from '@/da
 import { progressRepository } from '@/services/storage';
 import { recordMistakes } from '@/lib/mistakeBankService';
 import { ConfirmSheetModal } from '@/components/ConfirmSheetModal';
+import { StudioTopBar } from '@/components/ui/StudioTopBar';
 import { clsx } from 'clsx';
 
 export function MockExamView({
   examType,
-  hideInnerBack = false,
   onBack,
+  onRequestExit,
   onComplete,
 }: {
   examType: string;
   hideInnerBack?: boolean;
   onBack?: () => void;
+  onRequestExit?: () => void;
   onComplete?: (payload: {
     examId: string;
     examTitle: string;
@@ -199,47 +198,36 @@ export function MockExamView({
 
   return (
     <div className="space-y-4">
-      {/* Top Status Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-3xl apple-card">
-        <div className="flex items-center gap-3 min-w-0">
-          {!hideInnerBack && onBack && (
-            <button
-              type="button"
-              onClick={onBack}
-              aria-label="Keluar dari simulasi"
-              className="min-w-[44px] min-h-[44px] rounded-xl apple-sub-box hover:bg-[var(--ctrl)] border border-[var(--line)] text-[var(--text-primary)] flex items-center justify-center tactile-btn cursor-pointer"
-            >
-              <ArrowLeft className="w-4 h-4" />
-            </button>
-          )}
-          <div className="min-w-0">
-            <h1 className="text-base sm:text-lg font-serif font-bold text-[var(--text-primary)] leading-tight m-0">
-              {currentExam.title}
-            </h1>
-            <span className="text-xs text-[var(--text-tertiary)]">
-              {answeredTotal}/{allQuestions.length} terjawab · {currentExam.difficulty}
+      {/* Single Sticky CBT Studio Top Bar (Eliminates Double Header) */}
+      <StudioTopBar
+        onBack={() => {
+          if (!isSubmitted && onRequestExit) onRequestExit();
+          else onBack?.();
+        }}
+        backLabel="Keluar dari simulasi"
+        centerSlot={
+          <div className="flex items-center gap-2 text-xs font-bold text-[var(--ink)]">
+            <Clock className="w-3.5 h-3.5 text-[var(--mut)]" />
+            <span className="tabular-nums">{timeFormatted}</span>
+            <span className="opacity-45">·</span>
+            <span className="text-[var(--mut)]">
+              {answeredTotal}/{allQuestions.length}
             </span>
           </div>
-        </div>
-
-        <div className="flex items-center gap-2.5">
-          <div className="flex items-center gap-1.5 px-3.5 min-h-[42px] rounded-full apple-sub-box text-xs text-[var(--text-primary)] font-bold">
-            <Clock className="w-3.5 h-3.5" />
-            <span>{timeFormatted}</span>
-          </div>
-
-          {!isSubmitted && (
+        }
+        rightSlot={
+          !isSubmitted ? (
             <button
               type="button"
               onClick={() => setConfirmSubmitOpen(true)}
-              className="px-4 min-h-[42px] rounded-full bg-[var(--accent)] text-[var(--accent-ink)] hover:opacity-90 text-xs font-semibold transition-all flex items-center gap-1.5 tactile-btn"
+              className="px-3.5 min-h-[36px] rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold inline-flex items-center gap-1 tactile-btn"
             >
-              <Send className="w-3.5 h-3.5" />
-              <span>Kumpulkan</span>
+              <Send className="w-3 h-3" />
+              <span>Kumpul</span>
             </button>
-          )}
-        </div>
-      </div>
+          ) : undefined
+        }
+      />
 
       {/* Multi-Section Switcher (when exam has >1 section) */}
       {currentExam.sections.length > 1 && (
@@ -255,6 +243,7 @@ export function MockExamView({
                 setCurrentQuestionIndex(0);
               }}
               className={`chip-pill${sectionIdx === sIdx ? ' on' : ''}`}
+              style={{ minHeight: 38, padding: '0 13px', fontSize: 12 }}
             >
               Bagian {sIdx + 1}: {sec.sectionName || 'Reading'}
             </button>
@@ -262,34 +251,31 @@ export function MockExamView({
         </div>
       )}
 
-      {/* Mobile Passage / Questions Switcher */}
-      <div className="lg:hidden flex items-center p-1.5 rounded-full apple-card gap-1">
+      {/* Mobile 2-Way Liquid Glass Passage / Questions Switcher */}
+      <div
+        className="lg:hidden glass seg"
+        role="tablist"
+        aria-label="Pilih wacana atau soal"
+        style={{ '--s': mobileTab === 'passage' ? 0 : 1, '--n': 2, margin: '4px 0' } as React.CSSProperties}
+      >
+        <span className="th" aria-hidden="true" />
         <button
           type="button"
+          role="tab"
+          aria-selected={mobileTab === 'passage'}
+          className={mobileTab === 'passage' ? 'on' : undefined}
           onClick={() => setMobileTab('passage')}
-          className={clsx(
-            'flex-1 min-h-[42px] rounded-full text-xs font-semibold transition-all tactile-btn flex items-center justify-center gap-1.5',
-            mobileTab === 'passage'
-              ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
-              : 'text-[var(--text-secondary)]',
-          )}
         >
-          <FileText className="w-3.5 h-3.5" />
-          <span>Teks Bacaan</span>
+          Teks Bacaan
         </button>
-
         <button
           type="button"
+          role="tab"
+          aria-selected={mobileTab === 'questions'}
+          className={mobileTab === 'questions' ? 'on' : undefined}
           onClick={() => setMobileTab('questions')}
-          className={clsx(
-            'flex-1 min-h-[42px] rounded-full text-xs font-semibold transition-all tactile-btn flex items-center justify-center gap-1.5',
-            mobileTab === 'questions'
-              ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
-              : 'text-[var(--text-secondary)]',
-          )}
         >
-          <ListOrdered className="w-3.5 h-3.5" />
-          <span>Soal No. {currentQuestionIndex + 1}</span>
+          Soal No. {currentQuestionIndex + 1}
         </button>
       </div>
 
@@ -459,15 +445,15 @@ export function MockExamView({
                 </div>
               )}
 
-              <div className="flex items-center justify-between gap-2 pt-3 border-t border-[var(--line)]">
+              <div className="studio-bottombar">
                 <button
                   type="button"
                   onClick={() => setCurrentQuestionIndex((prev) => Math.max(0, prev - 1))}
                   disabled={currentQuestionIndex === 0}
-                  className="px-4 min-h-[44px] rounded-full apple-sub-box text-xs font-semibold text-[var(--text-primary)] disabled:opacity-35 flex items-center gap-1 tactile-btn"
+                  className="px-4 min-h-[44px] rounded-2xl apple-sub-box text-xs font-semibold text-[var(--text-primary)] disabled:opacity-35 flex items-center gap-1 tactile-btn"
                 >
                   <ChevronLeft className="w-4 h-4" />
-                  <span>Sebelumnya</span>
+                  <span>Prev</span>
                 </button>
 
                 <button
@@ -478,9 +464,9 @@ export function MockExamView({
                     )
                   }
                   disabled={currentQuestionIndex === questions.length - 1}
-                  className="px-4 min-h-[44px] rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-semibold disabled:opacity-35 flex items-center gap-1 tactile-btn"
+                  className="flex-1 px-4 min-h-[44px] rounded-2xl bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold disabled:opacity-35 flex items-center justify-center gap-1 tactile-btn"
                 >
-                  <span>Selanjutnya</span>
+                  <span>Soal Selanjutnya</span>
                   <ChevronRight className="w-4 h-4" />
                 </button>
               </div>

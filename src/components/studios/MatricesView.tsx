@@ -65,26 +65,16 @@ export function MatricesView() {
   };
 
   return (
-    <div className="space-y-6 pb-10">
-      {/* Navigation Tabs Header */}
-      <div className="p-5 sm:p-6 rounded-3xl apple-card space-y-4">
-        <div className="flex items-center gap-2">
-          <span className="w-2.5 h-2.5 rounded-full bg-[var(--accent)]" />
-          <span className="font-mono text-xs font-bold uppercase tracking-wider text-[var(--text-primary)]">
-            Rujukan Komprehensif
-          </span>
-        </div>
-        <h2 className="text-xl sm:text-2xl font-serif font-bold text-[var(--text-primary)]">
-          Matriks &amp; Taksonomi Kaidah Bahasa Inggris
-        </h2>
-
-        <div className="chips-scroll pt-1">
+    <div className="space-y-4 pb-8">
+      {/* Compact Matrix Tab Strip */}
+      <div className="p-3.5 sm:p-4 rounded-3xl apple-card">
+        <div className="chips-scroll">
           {[
             { id: 'tenses', label: '16 Tenses' },
             { id: 'irregular', label: 'Irregular Verbs' },
-            { id: 'nouns', label: 'Taksonomi Nomina' },
+            { id: 'nouns', label: 'Nomina' },
             { id: 'punctuation', label: 'Tanda Baca' },
-            { id: 'have-has-had', label: 'Have / Has / Had' },
+            { id: 'have-has-had', label: 'Have/Has/Had' },
             { id: 'xray', label: 'Bedah X-Ray' },
           ].map((tab) => (
             <button
@@ -95,10 +85,10 @@ export function MatricesView() {
                 setSearchQuery('');
               }}
               className={clsx(
-                'px-3.5 py-2 min-h-[42px] rounded-xl text-xs font-mono font-bold transition-all shrink-0 cursor-pointer',
+                'px-3.5 py-2 min-h-[38px] rounded-full text-xs font-bold transition-all shrink-0',
                 activeTab === tab.id
-                  ? 'bg-[var(--accent)] text-[var(--accent-ink)] shadow-xs'
-                  : 'apple-sub-box text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
+                  ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
+                  : 'apple-sub-box text-[var(--text-secondary)]',
               )}
             >
               {tab.label}

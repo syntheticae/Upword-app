@@ -1,20 +1,19 @@
 import React, { Suspense, useEffect, useMemo, useState } from "react";
 import {
-  ArrowLeft,
   ArrowRight,
   BookOpen,
-  Compass,
-  FileSearch,
-  Lock,
-  Settings2,
-  Sparkles,
-  Stethoscope,
+  CheckCircle2,
+  Clock,
+  Search,
 } from "lucide-react";
-import { CURRICULUM_MODULE_COUNT, TRACK_COUNT } from "../data/curriculumMeta";
+import { CURRICULUM_META, CURRICULUM_MODULE_COUNT } from "../data/curriculumMeta";
 import { progressRepository } from "../services/storage";
-import { canStartMeteredSession, type DailyQuotaStatus } from "../lib/tierAccess";
-import type { AttemptRecord } from "../types";
+import type { AttemptRecord, LearnSegment } from "../types";
+import type { RoadmapTask } from "../types/roadmap";
 
+const RoadmapView = React.lazy(() =>
+  import("../components/studios/RoadmapView").then((m) => ({ default: m.RoadmapView })),
+);
 const ModulesView = React.lazy(() =>
   import("../components/studios/ModulesView").then((m) => ({ default: m.ModulesView })),
 );
@@ -24,15 +23,12 @@ const TracksView = React.lazy(() =>
 const LessonView = React.lazy(() =>
   import("../components/studios/LessonView").then((m) => ({ default: m.LessonView })),
 );
-const PracticeView = React.lazy(() =>
-  import("../components/studios/PracticeView").then((m) => ({ default: m.PracticeView })),
-);
 
-export type LearnSubMode = "hub" | "modules" | "tracks" | "lesson" | "doctor" | "ielts";
-type FilterPill = "all" | "modules" | "tracks" | "drill" | "doctor" | "ielts";
+export type LearnSubMode = "hub" | "modules" | "lesson";
 
 interface LearnScreenProps {
-  quotaStatus: DailyQuotaStatus;
+  segment: LearnSegment;
+  onChangeSegment: (seg: LearnSegment) => void;
   subMode: LearnSubMode;
   activeTopicId?: string;
   activeTrackSlug?: string;
@@ -41,88 +37,66 @@ interface LearnScreenProps {
     mode: LearnSubMode,
     opts?: { topicId?: string; trackSlug?: string; lessonSlug?: string },
   ) => void;
+  onBackFromSubMode: () => void;
+  onNavigateRoadmapTask: (tabId: string, options?: RoadmapTask["targetOptions"]) => void;
+  onOpenSearch: () => void;
   onRecordAttempt?: (attempt: Omit<AttemptRecord, "id" | "created_at">) => void;
-  onStartQuickDrill: () => void;
-  onOpenQuizSetup: () => void;
-  onOpenPaywall: (reason?: string) => void;
-  onOpenAuth: () => void;
 }
 
+const SEGMENTS: Array<{ id: LearnSegment; label: string }> = [
+  { id: "roadmap", label: "Peta Harian" },
+  { id: "modules", label: "40 Modul" },
+  { id: "tracks", label: "8 Spesialisasi" },
+];
+
+const CEFR_FILTERS = ["all", "A1", "A2", "B1", "B2", "C1"] as const;
+
 export const LearnScreen: React.FC<LearnScreenProps> = ({
-  quotaStatus,
+  segment,
+  onChangeSegment,
   subMode,
   activeTopicId,
   activeTrackSlug,
   activeLessonSlug,
   onChangeSubMode,
+  onBackFromSubMode,
+  onNavigateRoadmapTask,
+  onOpenSearch,
   onRecordAttempt,
-  onStartQuickDrill,
-  onOpenQuizSetup,
-  onOpenPaywall,
-  onOpenAuth,
 }) => {
-  const [filter, setFilter] = useState<FilterPill>("all");
-  const [completedTopics, setCompletedTopics] = useState<number>(0);
+  const [completedTopicIds, setCompletedTopicIds] = useState<string[]>([]);
+  const [cefrFilter, setCefrFilter] = useState<(typeof CEFR_FILTERS)[number]>("all");
+  const [moduleQuery, setModuleQuery] = useState("");
 
   useEffect(() => {
     progressRepository.getProgress().then((p) => {
-      setCompletedTopics((p.completedTopics || []).length);
+      setCompletedTopicIds(p.completedTopics || []);
     });
-  }, [subMode]);
+  }, [subMode, segment]);
 
-  const exerciseGate = useMemo(
-    () => canStartMeteredSession(quotaStatus, "exercise"),
-    [quotaStatus],
+  const completedSet = useMemo(() => new Set(completedTopicIds), [completedTopicIds]);
+  const nextModule = useMemo(
+    () => CURRICULUM_META.find((m) => !completedSet.has(m.id)) || CURRICULUM_META[0],
+    [completedSet],
   );
 
-  const handleLaunchDrill = () => {
-    if (!exerciseGate.allowed) {
-      if (quotaStatus.isGuest) {
-        onOpenAuth();
-      } else {
-        onOpenPaywall(exerciseGate.reason);
-      }
-      return;
-    }
-    onStartQuickDrill();
-  };
+  const filteredModules = useMemo(() => {
+    const q = moduleQuery.trim().toLowerCase();
+    return CURRICULUM_META.filter((m) => {
+      const matchCefr = cefrFilter === "all" || m.cefrBand === cefrFilter;
+      const matchSearch =
+        !q ||
+        m.title.toLowerCase().includes(q) ||
+        m.subtitle.toLowerCase().includes(q) ||
+        String(m.moduleNumber).toLowerCase().includes(q);
+      return matchCefr && matchSearch;
+    });
+  }, [cefrFilter, moduleQuery]);
 
   if (subMode !== "hub") {
-    const subTitle =
-      subMode === "modules"
-        ? "40 Modul Inti"
-        : subMode === "tracks"
-          ? "8 Jalur Spesialisasi"
-          : subMode === "lesson"
-            ? "Materi Pelajaran"
-            : subMode === "doctor"
-              ? "Grammar Doctor"
-              : "IELTS Reading";
-
-    const isFullScreen = subMode === "lesson";
-
+    const subTitle = subMode === "modules" ? "40 Modul Inti" : "Materi Pelajaran";
     return (
-      <section className={isFullScreen ? "screen screen-full" : "screen"} aria-label="Studio Latihan Upword">
-        <div className="qtop" style={{ marginBottom: 14 }}>
-          <button
-            type="button"
-            className="glass round"
-            onClick={() =>
-              subMode === "lesson"
-                ? onChangeSubMode("tracks")
-                : onChangeSubMode("hub")
-            }
-            aria-label={subMode === "lesson" ? "Kembali ke Tracks" : "Kembali ke Latihan"}
-          >
-            <ArrowLeft className="i" />
-          </button>
-          <span className="glass pill">
-            <b className="dot" />
-            <span>{subTitle}</span>
-          </span>
-          <span style={{ width: 44 }} />
-        </div>
-
+      <section className="screen screen-full" aria-label={subTitle}>
         <Suspense
           fallback={
             <div className="sf sol" style={{ padding: 24, textAlign: "center" }}>
@@ -133,54 +107,21 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
           }
         >
           {subMode === "modules" && (
-            <ModulesView initialTopicId={activeTopicId} onRecordAttempt={onRecordAttempt} />
-          )}
-          {subMode === "tracks" && (
-            <TracksView
-              initialTrackSlug={activeTrackSlug}
-              onOpenLesson={(trackSlug, lessonSlug) =>
-                onChangeSubMode("lesson", { trackSlug, lessonSlug })
-              }
+            <ModulesView
+              initialTopicId={activeTopicId}
+              onBack={onBackFromSubMode}
+              onRecordAttempt={onRecordAttempt}
             />
           )}
           {subMode === "lesson" && activeTrackSlug && activeLessonSlug && (
             <LessonView
               trackSlug={activeTrackSlug}
               lessonSlug={activeLessonSlug}
-              hideTopBack
-              onBack={() => onChangeSubMode("tracks")}
+              onBack={onBackFromSubMode}
               onRecordAttempt={onRecordAttempt}
               onSelectLesson={(trackSlug, lessonSlug) =>
                 onChangeSubMode("lesson", { trackSlug, lessonSlug })
               }
-            />
-          )}
-          {subMode === "doctor" && (
-            <PracticeView
-              initialMode="doctor"
-              onRecordAttempt={onRecordAttempt}
-              onCheckQuota={() => {
-                if (!exerciseGate.allowed) {
-                  if (quotaStatus.isGuest) onOpenAuth();
-                  else onOpenPaywall(exerciseGate.reason);
-                  return false;
-                }
-                return true;
-              }}
-            />
-          )}
-          {subMode === "ielts" && (
-            <PracticeView
-              initialMode="ielts"
-              onRecordAttempt={onRecordAttempt}
-              onCheckQuota={() => {
-                if (!exerciseGate.allowed) {
-                  if (quotaStatus.isGuest) onOpenAuth();
-                  else onOpenPaywall(exerciseGate.reason);
-                  return false;
-                }
-                return true;
-              }}
             />
           )}
         </Suspense>
@@ -188,187 +129,223 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
     );
   }
 
+  const segIndex = Math.max(
+    0,
+    SEGMENTS.findIndex((s) => s.id === segment),
+  );
   const modulePct = Math.round(
-    (completedTopics / Math.max(1, CURRICULUM_MODULE_COUNT)) * 100,
+    (completedTopicIds.length / Math.max(1, CURRICULUM_MODULE_COUNT)) * 100,
   );
 
-  const cards = [
-    {
-      id: "modules",
-      pill: "modules" as FilterPill,
-      tone: "c-crimson",
-      statusText: `${modulePct}%`,
-      tags: ["Gratis", `${completedTopics}/${CURRICULUM_MODULE_COUNT} Modul`, "A1 - C1"],
-      title: "40 Modul Tata Bahasa & Akademis",
-      desc: "Fondasi A1 hingga C1: Tenses, Subjunctive, Inversion, Cleft Sentences, Hedging, audio contoh, & kuis interaktif.",
-      icon: BookOpen,
-      locked: false,
-      onClick: () => onChangeSubMode("modules", { topicId: activeTopicId }),
-    },
-    {
-      id: "tracks",
-      pill: "tracks" as FilterPill,
-      tone: "c-dune",
-      statusText: `${TRACK_COUNT} Jalur`,
-      tags: ["Terstruktur", "IELTS & TOEFL", "Speaking & Writing"],
-      title: "8 Jalur Spesialisasi Terarah",
-      desc: "Rute terpadu dari Basic Fundamentals hingga kesiapan penuh IELTS Academic, TOEFL iBT, dan Academic Writing.",
-      icon: Compass,
-      locked: false,
-      onClick: () => onChangeSubMode("tracks"),
-    },
-    {
-      id: "drill",
-      pill: "drill" as FilterPill,
-      tone: "c-mauve",
-      statusText: quotaStatus.isPro
-        ? "Pro"
-        : `${quotaStatus.exerciseRemaining ?? 0}/${quotaStatus.exerciseLimit ?? 3}`,
-      tags: ["Pelatih Instan", "Audio US/UK", "Bank Khilaf"],
-      title: "Drill Soal Cepat Adaptif",
-      desc: "Set latihan pilihan ganda dengan mode Pelatih Instan, pembahasan rumus langsung, dan pengucapan audio.",
-      icon: Sparkles,
-      locked: !exerciseGate.allowed,
-      onClick: handleLaunchDrill,
-    },
-    {
-      id: "doctor",
-      pill: "doctor" as FilterPill,
-      tone: "c-rose",
-      statusText: "Bebas",
-      tags: ["Diagnosis Kalimat", "Bedah Kesalahan"],
-      title: "Grammar Doctor (Bedah Kalimat)",
-      desc: "Temukan dan perbaiki cacat gramatika pada kalimat akademis secara presisi dengan alasan linguistik jelas.",
-      icon: Stethoscope,
-      locked: false,
-      onClick: () => onChangeSubMode("doctor"),
-    },
-    {
-      id: "ielts",
-      pill: "ielts" as FilterPill,
-      tone: "c-graphite",
-      statusText: "Band 8+",
-      tags: ["T/F/NG", "Matching Headings", "Academic"],
-      title: "IELTS Academic Reading Passages",
-      desc: "Latihan wacana ilmiah panjang: True/False/Not Given, Matching Headings, & Summary Completion.",
-      icon: FileSearch,
-      locked: false,
-      onClick: () => onChangeSubMode("ielts"),
-    },
-  ];
-
-  const visibleCards =
-    filter === "all" ? cards : cards.filter((c) => c.pill === filter);
-
   return (
-    <section className="screen" aria-label="Latihan dan Kurikulum">
-      <div className="between page-actions">
-        <h1 className="page-title">Latihan</h1>
+    <section className="screen" aria-label="Jalur Kurikulum Upword">
+      <div className="between page-actions" style={{ marginBottom: 4 }}>
+        <div>
+          <p className="mut" style={{ margin: "0 0 2px", fontSize: 12.5 }}>
+            Kurikulum Adaptif A1–C1
+          </p>
+          <h1 className="page-title">Jalur</h1>
+        </div>
         <button
           type="button"
           className="glass round"
-          onClick={onOpenQuizSetup}
-          aria-label="Atur jumlah soal dan waktu drill"
+          onClick={onOpenSearch}
+          aria-label="Cari modul atau pelajaran"
         >
-          <Settings2 className="i" />
+          <Search className="i" />
         </button>
       </div>
 
-      {/* Horizontal Filter Chips */}
-      <div className="chips-scroll" role="tablist" aria-label="Filter materi latihan">
-        {[
-          { id: "all" as FilterPill, label: `Semua (${cards.length})` },
-          { id: "modules" as FilterPill, label: "40 Modul Inti" },
-          { id: "tracks" as FilterPill, label: "8 Jalur Tracks" },
-          { id: "drill" as FilterPill, label: "Drill Adaptif" },
-          { id: "doctor" as FilterPill, label: "Grammar Doctor" },
-          { id: "ielts" as FilterPill, label: "IELTS Reading" },
-        ].map((item) => (
+      {/* 3-Way Liquid Glass Segmented Switch */}
+      <div
+        className="glass seg progres-switch"
+        role="tablist"
+        aria-label="Bagian jalur belajar"
+        style={{ "--s": segIndex, "--n": SEGMENTS.length } as React.CSSProperties}
+      >
+        <span className="th" aria-hidden="true" />
+        {SEGMENTS.map((item) => (
           <button
             key={item.id}
             type="button"
             role="tab"
-            aria-selected={filter === item.id}
-            className={`chip-pill${filter === item.id ? " on" : ""}`}
-            onClick={() => setFilter(item.id)}
+            aria-selected={segment === item.id}
+            className={segment === item.id ? "on" : undefined}
+            onClick={() => onChangeSegment(item.id)}
           >
             {item.label}
           </button>
         ))}
       </div>
 
-      {/* Metered Quota Strip (.quota-strip) */}
-      {!quotaStatus.isPro && (
-        <div className="quota-strip" role="region" aria-label="Kuota latihan harian">
-          <div className="quota-strip__info">
-            <span className="quota-strip__title">
-              {quotaStatus.isGuest
-                ? `Mode Tamu · Sisa ${quotaStatus.exerciseRemaining ?? 0}/1 drill hari ini`
-                : `Starter · Sisa ${quotaStatus.exerciseRemaining ?? 0}/${quotaStatus.exerciseLimit ?? 3} drill hari ini`}
-            </span>
-            <span className="quota-strip__sub">
-              40 Modul, 8 Tracks, Grammar Doctor, &amp; Reading selalu bebas diakses.
+      <Suspense
+        fallback={
+          <div className="sf sol" style={{ padding: 24, textAlign: "center" }}>
+            <span className="mut" style={{ fontSize: 13 }}>
+              Memuat kurikulum...
             </span>
           </div>
-          <button
-            type="button"
-            className="quota-strip__btn"
-            onClick={() => (quotaStatus.isGuest ? onOpenAuth() : onOpenPaywall())}
-          >
-            {quotaStatus.isGuest ? "Masuk Akun" : "Tabel Paket"}
-          </button>
-        </div>
-      )}
+        }
+      >
+        {segment === "roadmap" && <RoadmapView onTabChange={onNavigateRoadmapTask} />}
 
-      {/* Apple Wallet Stacked Card Deck (.sol.stk in block flow) */}
-      <div style={{ marginTop: 6 }}>
-        {visibleCards.map((card) => (
-          <button
-            key={card.id}
-            type="button"
-            className={`sol stk ${card.tone}`}
-            onClick={card.onClick}
-          >
-            <div className="between" style={{ alignItems: "flex-start" }}>
-              <span className="tc" style={{ fontSize: 23 }}>
-                {card.title}
-              </span>
-              <span
-                style={{
-                  fontSize: 13,
-                  fontWeight: 600,
-                  fontVariantNumeric: "tabular-nums",
-                  flex: "none",
-                  marginLeft: 10,
-                }}
+        {segment === "modules" && (
+          <div className="space-y-4">
+            {/* Continue Next Module Banner (.c-dune) */}
+            {nextModule && (
+              <button
+                type="button"
+                className="sol c-dune home-action"
+                style={{ padding: 18, textAlign: "left" }}
+                onClick={() => onChangeSubMode("modules", { topicId: nextModule.id })}
               >
-                {card.locked ? <Lock className="i" style={{ width: 15, height: 15 }} /> : card.statusText}
-              </span>
+                <div className="between" style={{ alignItems: "center", gap: 8 }}>
+                  <span className="chip" style={{ fontSize: 11 }}>
+                    <BookOpen style={{ width: 13, height: 13 }} />
+                    Modul {nextModule.moduleNumber} · CEFR {nextModule.cefrBand}
+                  </span>
+                  <span style={{ fontSize: 12, fontWeight: 700, opacity: 0.9 }}>
+                    {completedTopicIds.length}/{CURRICULUM_MODULE_COUNT} ({modulePct}%)
+                  </span>
+                </div>
+                <strong
+                  style={{
+                    display: "block",
+                    fontFamily: "var(--font-serif-editorial)",
+                    fontSize: 20,
+                    lineHeight: 1.2,
+                    marginTop: 10,
+                  }}
+                >
+                  {nextModule.title}
+                </strong>
+                <p style={{ margin: "4px 0 0", fontSize: 12.5, opacity: 0.88, lineHeight: 1.4 }}>
+                  {nextModule.subtitle}
+                </p>
+                <div
+                  style={{
+                    marginTop: 12,
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 6,
+                    padding: "8px 14px",
+                    borderRadius: 999,
+                    background: "#ffffff",
+                    color: "#0b0b0d",
+                    fontSize: 12.5,
+                    fontWeight: 700,
+                  }}
+                >
+                  <span>Lanjutkan Modul Ini</span>
+                  <ArrowRight style={{ width: 14, height: 14 }} />
+                </div>
+              </button>
+            )}
+
+            {/* Filter & Search Bar */}
+            <div className="sf" style={{ padding: 14, borderRadius: 24 }}>
+              <div className="relative">
+                <Search className="w-4 h-4 text-[var(--text-tertiary)] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={moduleQuery}
+                  onChange={(e) => setModuleQuery(e.target.value)}
+                  placeholder="Cari 40 modul (contoh: Tenses, Inversion, Passive)..."
+                  className="w-full pl-10 pr-3 py-2.5 rounded-2xl apple-sub-box text-sm text-[var(--text-primary)] outline-none"
+                />
+              </div>
+              <div className="chips-scroll" role="tablist" aria-label="Filter level CEFR modul">
+                {CEFR_FILTERS.map((lvl) => (
+                  <button
+                    key={lvl}
+                    type="button"
+                    role="tab"
+                    aria-selected={cefrFilter === lvl}
+                    className={`chip-pill${cefrFilter === lvl ? " on" : ""}`}
+                    style={{ minHeight: 38, padding: "0 13px", fontSize: 12 }}
+                    onClick={() => setCefrFilter(lvl)}
+                  >
+                    {lvl === "all" ? `Semua (${CURRICULUM_MODULE_COUNT})` : `CEFR ${lvl}`}
+                  </button>
+                ))}
+              </div>
             </div>
 
-            <p
-              className="mut stk-desc"
-              style={{ fontSize: 13, margin: "8px 0 0", lineHeight: 1.42 }}
-            >
-              {card.desc}
-            </p>
-
-            <div
-              className="row"
-              style={{ gap: 8, marginTop: 16, flexWrap: "wrap", alignItems: "center" }}
-            >
-              {card.tags.map((tag) => (
-                <span key={tag} className="tag">
-                  {tag}
-                </span>
-              ))}
-              <span className="go" aria-hidden="true">
-                <ArrowRight className="i" />
-              </span>
+            {/* Visual Module Rows */}
+            <div className="sf list" style={{ borderRadius: 26 }}>
+              {filteredModules.length === 0 ? (
+                <div style={{ padding: "20px 6px", textAlign: "center" }}>
+                  <span className="mut" style={{ fontSize: 13 }}>
+                    Tidak ada modul yang cocok dengan pencarianmu.
+                  </span>
+                </div>
+              ) : (
+                filteredModules.map((mod) => {
+                  const isDone = completedSet.has(mod.id);
+                  return (
+                    <button
+                      key={mod.id}
+                      type="button"
+                      className="it"
+                      onClick={() => onChangeSubMode("modules", { topicId: mod.id })}
+                    >
+                      <span
+                        style={{
+                          width: 36,
+                          height: 36,
+                          borderRadius: 12,
+                          display: "grid",
+                          placeItems: "center",
+                          flex: "none",
+                          fontSize: 11.5,
+                          fontWeight: 700,
+                          background: isDone ? "color-mix(in srgb, var(--ok) 18%, transparent)" : "var(--ctrl)",
+                          color: isDone ? "var(--ok)" : "var(--ink)",
+                          border: "1px solid var(--line)",
+                        }}
+                      >
+                        {isDone ? (
+                          <CheckCircle2 style={{ width: 17, height: 17 }} />
+                        ) : (
+                          String(mod.moduleNumber).padStart(2, "0")
+                        )}
+                      </span>
+                      <span style={{ flex: 1, minWidth: 0 }}>
+                        <b
+                          style={{
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                            whiteSpace: "nowrap",
+                          }}
+                        >
+                          {mod.title}
+                        </b>
+                        <small style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                          <span>{mod.cefrBand}</span>
+                          <span>·</span>
+                          <span style={{ display: "inline-flex", alignItems: "center", gap: 3 }}>
+                            <Clock style={{ width: 11, height: 11 }} /> ~15 mnt
+                          </span>
+                        </small>
+                      </span>
+                      <ArrowRight className="i mut" style={{ width: 16, height: 16, flex: "none" }} />
+                    </button>
+                  );
+                })
+              )}
             </div>
-          </button>
-        ))}
-      </div>
+          </div>
+        )}
+
+        {segment === "tracks" && (
+          <TracksView
+            initialTrackSlug={activeTrackSlug}
+            onOpenLesson={(trackSlug, lessonSlug) =>
+              onChangeSubMode("lesson", { trackSlug, lessonSlug })
+            }
+          />
+        )}
+      </Suspense>
     </section>
   );
 };

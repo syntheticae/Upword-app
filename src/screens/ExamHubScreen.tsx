@@ -1,6 +1,7 @@
 import React, { Suspense, useMemo, useState } from "react";
-import { ArrowLeft, ArrowRight, Lock } from "lucide-react";
+import { ArrowRight, Lock } from "lucide-react";
 import { ConfirmSheetModal } from "../components/ConfirmSheetModal";
+import { StudioTopBar } from "../components/ui/StudioTopBar";
 import { canStartMeteredSession, type DailyQuotaStatus } from "../lib/tierAccess";
 import type { AttemptRecord } from "../types";
 
@@ -21,6 +22,8 @@ interface ExamHubScreenProps {
   quotaStatus: DailyQuotaStatus;
   subMode: ExamSubMode;
   onChangeSubMode: (mode: ExamSubMode) => void;
+  onBackFromSubMode: () => void;
+  onOpenRoadmap: () => void;
   onOpenLesson: (trackSlug: string, lessonSlug: string) => void;
   onRecordAttempt: (attempt: Omit<AttemptRecord, "id" | "created_at">) => void;
   onCalibrateCefr?: (cefrLevel: string) => void;
@@ -32,6 +35,8 @@ export const ExamHubScreen: React.FC<ExamHubScreenProps> = ({
   quotaStatus,
   subMode,
   onChangeSubMode,
+  onBackFromSubMode,
+  onOpenRoadmap,
   onOpenLesson,
   onRecordAttempt,
   onCalibrateCefr,
@@ -68,35 +73,17 @@ export const ExamHubScreen: React.FC<ExamHubScreenProps> = ({
             ? "TOEFL iBT CBT"
             : "Blueprint & Kalkulator";
 
-    const isImmersiveExam =
-      subMode === "mock-ielts" || subMode === "mock-toefl" || subMode === "diagnostic";
+    const isMockExam = subMode === "mock-ielts" || subMode === "mock-toefl";
 
     return (
-      <section
-        className={isImmersiveExam ? "screen screen-full" : "screen"}
-        aria-label="Simulasi dan Diagnostik"
-      >
-        <div className="qtop" style={{ marginBottom: 14 }}>
-          <button
-            type="button"
-            className="glass round"
-            onClick={() => {
-              if (subMode === "mock-ielts" || subMode === "mock-toefl") {
-                setConfirmExitOpen(true);
-              } else {
-                onChangeSubMode("hub");
-              }
-            }}
-            aria-label="Kembali ke Pusat Ujian"
-          >
-            <ArrowLeft className="i" />
-          </button>
-          <span className="glass pill">
-            <b className="dot" />
-            <span>{subTitle}</span>
-          </span>
-          <span style={{ width: 44 }} />
-        </div>
+      <section className="screen screen-full" aria-label={subTitle}>
+        {!isMockExam && (
+          <StudioTopBar
+            onBack={onBackFromSubMode}
+            backLabel="Kembali ke Pusat Ujian"
+            title={subTitle}
+          />
+        )}
 
         <Suspense
           fallback={
@@ -111,6 +98,7 @@ export const ExamHubScreen: React.FC<ExamHubScreenProps> = ({
             <DiagnosticView
               onRecordAttempt={onRecordAttempt}
               onCalibrateCefr={onCalibrateCefr}
+              onOpenRoadmap={onOpenRoadmap}
             />
           )}
           {subMode === "blueprint" && (
@@ -119,11 +107,11 @@ export const ExamHubScreen: React.FC<ExamHubScreenProps> = ({
               onOpenLesson={onOpenLesson}
             />
           )}
-          {(subMode === "mock-ielts" || subMode === "mock-toefl") && (
+          {isMockExam && (
             <MockExamView
               examType={subMode === "mock-toefl" ? "toefl" : "ielts"}
-              hideInnerBack
-              onBack={() => onChangeSubMode("hub")}
+              onBack={onBackFromSubMode}
+              onRequestExit={() => setConfirmExitOpen(true)}
               onComplete={(res) => {
                 const pct = res.totalCount
                   ? Math.round((res.correctCount / res.totalCount) * 100)
@@ -146,14 +134,14 @@ export const ExamHubScreen: React.FC<ExamHubScreenProps> = ({
         <ConfirmSheetModal
           isOpen={confirmExitOpen}
           title="Keluar dari Simulasi?"
-          message="Jawaban pada sesi simulasi yang belum dikumpulkan akan hilang. Yakin ingin kembali ke Pusat Ujian?"
+          message="Jawaban pada sesi simulasi yang belum dikumpulkan akan hilang. Yakin ingin kembali?"
           confirmLabel="Keluar Simulasi"
           cancelLabel="Lanjut Ujian"
           isDestructive
           onCancel={() => setConfirmExitOpen(false)}
           onConfirm={() => {
             setConfirmExitOpen(false);
-            onChangeSubMode("hub");
+            onBackFromSubMode();
           }}
         />
       </section>
@@ -165,18 +153,18 @@ export const ExamHubScreen: React.FC<ExamHubScreenProps> = ({
       id: "diagnostic" as const,
       tone: "c-mauve",
       statusText: "Gratis",
-      title: "Tes Diagnostik CEFR (A1 hingga C1)",
-      desc: "Evaluasi cepat tata bahasa, kohesi akademis, dan pemetaan level awal untuk menyusun kurikulum adaptifmu.",
-      tags: ["Penempatan Level", "Tanpa Batas", "A1 - C1"],
+      title: "Tes Diagnostik CEFR (A1–C1)",
+      desc: "15 soal adaptif 4 menit untuk memetakan level CEFR & estimasi skor IELTS/TOEFL secara presisi.",
+      tags: ["Penempatan Level", "Tanpa Batas", "A1–C1"],
       locked: false,
       onClick: () => onChangeSubMode("diagnostic"),
     },
     {
       id: "ielts" as const,
       tone: "c-crimson",
-      statusText: "Band 0-9.0",
+      statusText: "Band 0–9.0",
       title: "IELTS Academic Mock Exam",
-      desc: "Simulasi Reading akademis berwaktu nyata lengkap dengan konversi resmi ke skala Band IELTS & CEFR.",
+      desc: "Simulasi Reading akademis berwaktu nyata lengkap dengan konversi resmi ke skala Band IELTS.",
       tags: ["Simulasi CBT", "Cambridge/IDP", "Konversi Band"],
       locked: !assessmentGate.allowed,
       onClick: () => handleStartMock("ielts"),
@@ -184,7 +172,7 @@ export const ExamHubScreen: React.FC<ExamHubScreenProps> = ({
     {
       id: "toefl" as const,
       tone: "c-dune",
-      statusText: "Skor 0-120",
+      statusText: "Skor 0–120",
       title: "TOEFL iBT Academic Simulator",
       desc: "Simulasi wacana ilmiah tingkat universitas Amerika dengan konversi langsung ke skala 120 ETS.",
       tags: ["Simulasi ETS", "Reading Akademis", "Skor 120"],
@@ -195,9 +183,9 @@ export const ExamHubScreen: React.FC<ExamHubScreenProps> = ({
       id: "blueprint" as const,
       tone: "c-graphite",
       statusText: "Kalkulator",
-      title: "Kalkulator Band & Blueprint Ujian",
-      desc: "Bandingkan anatomi IELTS Academic vs TOEFL iBT dan konversikan skor mentah menjadi estimasi Band resmi.",
-      tags: ["Kalibrasi Skor", "Silabus Resmi", "Gratis"],
+      title: "Kalkulator Band & Blueprint",
+      desc: "Simulasikan skor komposit 4-skill resmi (pembulatan 0.25/0.75) dan bandingkan silabus IELTS vs TOEFL.",
+      tags: ["Kalibrasi 4-Skill", "Silabus Resmi", "Gratis"],
       locked: false,
       onClick: () => onChangeSubMode("blueprint"),
     },
@@ -208,7 +196,10 @@ export const ExamHubScreen: React.FC<ExamHubScreenProps> = ({
 
   return (
     <section className="screen" aria-label="Pusat Ujian IELTS dan TOEFL">
-      <div className="between page-actions">
+      <div style={{ marginBottom: 4 }}>
+        <p className="mut" style={{ margin: "0 0 2px", fontSize: 12.5 }}>
+          Simulasi Resmi &amp; Penempatan CEFR
+        </p>
         <h1 className="page-title">Ujian</h1>
       </div>
 
@@ -227,6 +218,7 @@ export const ExamHubScreen: React.FC<ExamHubScreenProps> = ({
             role="tab"
             aria-selected={filter === chip.id}
             className={`chip-pill${filter === chip.id ? " on" : ""}`}
+            style={{ minHeight: 38, padding: "0 14px", fontSize: 12 }}
             onClick={() => setFilter(chip.id)}
           >
             {chip.label}
@@ -234,7 +226,7 @@ export const ExamHubScreen: React.FC<ExamHubScreenProps> = ({
         ))}
       </div>
 
-      {/* Assessment Quota Strip (.quota-strip) */}
+      {/* Assessment Quota Strip */}
       {!quotaStatus.isPro && (
         <div className="quota-strip" role="region" aria-label="Kuota simulasi harian">
           <div className="quota-strip__info">
@@ -252,12 +244,12 @@ export const ExamHubScreen: React.FC<ExamHubScreenProps> = ({
             className="quota-strip__btn"
             onClick={() => (quotaStatus.isGuest ? onOpenAuth() : onOpenPaywall())}
           >
-            {quotaStatus.isGuest ? "Masuk Akun" : "Tabel Paket"}
+            {quotaStatus.isGuest ? "Masuk" : "Paket"}
           </button>
         </div>
       )}
 
-      {/* Apple Wallet Stacked Card Deck (.sol.stk in block flow) */}
+      {/* Apple Wallet Stacked Card Deck */}
       <div style={{ marginTop: 6 }}>
         {visibleItems.map((item) => (
           <button
@@ -267,13 +259,13 @@ export const ExamHubScreen: React.FC<ExamHubScreenProps> = ({
             onClick={item.onClick}
           >
             <div className="between" style={{ alignItems: "flex-start" }}>
-              <span className="tc" style={{ fontSize: 23 }}>
+              <span className="tc" style={{ fontSize: 22 }}>
                 {item.title}
               </span>
               <span
                 style={{
-                  fontSize: 13,
-                  fontWeight: 600,
+                  fontSize: 12.5,
+                  fontWeight: 650,
                   fontVariantNumeric: "tabular-nums",
                   flex: "none",
                   marginLeft: 10,
@@ -285,14 +277,14 @@ export const ExamHubScreen: React.FC<ExamHubScreenProps> = ({
 
             <p
               className="mut stk-desc"
-              style={{ fontSize: 13, margin: "8px 0 0", lineHeight: 1.42 }}
+              style={{ fontSize: 12.5, margin: "7px 0 0", lineHeight: 1.42 }}
             >
               {item.desc}
             </p>
 
             <div
               className="row"
-              style={{ gap: 8, marginTop: 16, flexWrap: "wrap", alignItems: "center" }}
+              style={{ gap: 7, marginTop: 14, flexWrap: "wrap", alignItems: "center" }}
             >
               {item.tags.map((tag) => (
                 <span key={tag} className="tag">

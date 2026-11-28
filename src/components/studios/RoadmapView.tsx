@@ -26,6 +26,7 @@ export function RoadmapView({ onTabChange }: RoadmapViewProps) {
   const [roadmap, setRoadmap] = useState<UserRoadmapProgress | null>(null);
   const [selectedPhase, setSelectedPhase] = useState<number | 'all'>('all');
   const [expandedPhases, setExpandedPhases] = useState<Record<number, boolean>>({});
+  const [expandedDays, setExpandedDays] = useState<Record<number, boolean>>({});
   const [isModalOpen, setIsModalOpen] = useState(false);
   const activeDayRef = useRef<HTMLDivElement | null>(null);
 
@@ -35,6 +36,7 @@ export function RoadmapView({ onTabChange }: RoadmapViewProps) {
       const current = rm.days.find((d) => d.isCurrentDay) || rm.days[0];
       if (current) {
         setExpandedPhases({ [current.phase]: true });
+        setExpandedDays({ [current.dayNumber]: true });
       }
     });
   }, []);
@@ -71,27 +73,37 @@ export function RoadmapView({ onTabChange }: RoadmapViewProps) {
     if (updated.roadmap) {
       setRoadmap(updated.roadmap);
       const current = updated.roadmap.days.find((d) => d.isCurrentDay) || updated.roadmap.days[0];
-      if (current) setExpandedPhases({ [current.phase]: true });
+      if (current) {
+        setExpandedPhases({ [current.phase]: true });
+        setExpandedDays({ [current.dayNumber]: true });
+      }
     }
     setIsModalOpen(false);
   };
 
   const scrollToActiveDay = () => {
-    if (activeDayRef.current) {
-      activeDayRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (!roadmap) return;
+    const current = roadmap.days.find((d) => d.isCurrentDay) || roadmap.days[0];
+    if (current) {
+      setSelectedPhase('all');
+      setExpandedPhases((prev) => ({ ...prev, [current.phase]: true }));
+      setExpandedDays((prev) => ({ ...prev, [current.dayNumber]: true }));
     }
+    window.setTimeout(() => {
+      activeDayRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 60);
   };
 
   if (!roadmap) {
     return (
-      <div className="min-h-[45vh] flex items-center justify-center">
-        <div className="p-8 text-center space-y-2 rounded-2xl apple-card">
+      <div className="min-h-[40vh] flex items-center justify-center">
+        <div className="p-6 text-center space-y-2 rounded-3xl apple-card">
           <div
-            className="w-8 h-8 rounded-full border-2 animate-spin mx-auto"
+            className="w-7 h-7 rounded-full border-2 animate-spin mx-auto"
             style={{ borderColor: '#b81d18', borderTopColor: 'transparent' }}
           />
-          <p className="text-xs font-mono text-[var(--text-tertiary)]">
-            Menyusun roadmap belajar personal...
+          <p className="text-xs text-[var(--text-tertiary)]">
+            Menyusun peta belajar harian...
           </p>
         </div>
       </div>
@@ -121,205 +133,209 @@ export function RoadmapView({ onTabChange }: RoadmapViewProps) {
   const getTaskIcon = (type: RoadmapTask['type']) => {
     switch (type) {
       case 'module':
-        return <BookOpen className="w-4 h-4 text-[var(--text-primary)]" />;
+        return <BookOpen className="w-3.5 h-3.5 text-[var(--text-primary)]" />;
       case 'lab':
       case 'practice':
-        return <FlaskConical className="w-4 h-4 text-[var(--text-primary)]" />;
+        return <FlaskConical className="w-3.5 h-3.5 text-[var(--text-primary)]" />;
       case 'flashcard':
       case 'vault':
       default:
-        return <BrainCircuit className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />;
+        return <BrainCircuit className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />;
     }
   };
 
-  const renderDayCard = (dayPlan: RoadmapDayPlan, isSpotlight = false) => {
+  const renderDayCard = (dayPlan: RoadmapDayPlan) => {
     const isCurrent = dayPlan.isCurrentDay;
     const isDone = dayPlan.isCompleted;
     const isLocked = !dayPlan.isUnlocked && !isDone && !isCurrent;
+    const isExpanded = Boolean(expandedDays[dayPlan.dayNumber]);
+    const doneTasks = dayPlan.tasks.filter((t) => t.completed).length;
+    const totalMins = dayPlan.tasks.reduce((acc, t) => acc + t.estimatedMinutes, 0);
 
     return (
       <div
-        key={`${isSpotlight ? 'spot-' : ''}${dayPlan.dayNumber}`}
-        ref={isSpotlight ? activeDayRef : null}
+        key={dayPlan.dayNumber}
+        ref={isCurrent ? activeDayRef : null}
         className={clsx(
-          'p-5 sm:p-6 transition-all space-y-4 apple-card',
-          isCurrent && 'ring-2 ring-[var(--accent)]/40 border-[var(--accent)]/45',
-          isLocked && 'opacity-70',
+          'rounded-2xl border transition-all overflow-hidden',
+          isCurrent
+            ? 'apple-card ring-2 ring-[var(--accent)]/35 border-[var(--accent)]/40'
+            : 'apple-sub-box border-[var(--line)]',
+          isLocked && !isExpanded && 'opacity-75',
         )}
       >
-        {/* Day Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[var(--line)]">
-          <div className="flex items-center gap-3">
+        {/* Collapsible Day Header Row */}
+        <button
+          type="button"
+          aria-expanded={isExpanded}
+          onClick={() =>
+            setExpandedDays((prev) => ({
+              ...prev,
+              [dayPlan.dayNumber]: !isExpanded,
+            }))
+          }
+          className="w-full p-3.5 flex items-center justify-between gap-2.5 text-left min-h-[58px]"
+        >
+          <div className="flex items-center gap-2.5 min-w-0 flex-1">
             <span
               className={clsx(
-                'px-3 py-1 rounded-full text-xs font-bold shrink-0',
+                'px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0',
                 isCurrent
                   ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
                   : isDone
-                    ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
-                    : 'apple-sub-box text-[var(--text-secondary)]',
+                    ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                    : 'bg-[var(--ctrl)] text-[var(--text-secondary)]',
               )}
             >
-              Hari {String(dayPlan.dayNumber).padStart(2, '0')}
+              H{String(dayPlan.dayNumber).padStart(2, '0')}
             </span>
 
-            <div className="min-w-0">
-              <h3 className="text-base font-serif font-bold text-[var(--text-primary)]">
-                {dayPlan.themeTitle}
-              </h3>
-              <p className="text-[11px] text-[var(--text-tertiary)]">
-                {dayPlan.phaseName}
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-1.5">
+                <h3 className="text-sm font-serif font-bold text-[var(--text-primary)] truncate m-0">
+                  {dayPlan.themeTitle}
+                </h3>
+                {isCurrent && (
+                  <span className="px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-300 text-[10px] font-bold shrink-0">
+                    Aktif
+                  </span>
+                )}
+              </div>
+              <p className="text-[11px] text-[var(--text-tertiary)] m-0 mt-0.5">
+                {doneTasks}/{dayPlan.tasks.length} langkah · ~{totalMins} mnt
+                {isDone ? ' · Tuntas' : isLocked ? ' · Pratinjau' : ''}
               </p>
             </div>
           </div>
 
-          <div className="shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0 text-[var(--text-tertiary)]">
             {isDone ? (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
-                <CheckCircle2 className="w-3.5 h-3.5" />
-                <span>Hari Selesai</span>
-              </span>
-            ) : isCurrent ? (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold apple-sub-box text-[var(--text-primary)] border border-[var(--line)]">
-                <span className="w-2 h-2 rounded-full bg-[var(--acc)]" />
-                <span>Fokus Hari Ini</span>
-              </span>
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
             ) : isLocked ? (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold apple-sub-box text-[var(--text-tertiary)]">
-                <Lock className="w-3 h-3" />
-                <span>Terkunci</span>
-              </span>
-            ) : (
-              <span className="text-xs text-[var(--text-tertiary)] font-semibold">
-                Terbuka
-              </span>
-            )}
+              <Lock className="w-3.5 h-3.5" />
+            ) : null}
+            {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
           </div>
-        </div>
+        </button>
 
-        {/* Day Tasks Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-          {dayPlan.tasks.map((task, tIdx) => (
-            <div
-              key={task.id}
-              className={clsx(
-                'p-3.5 rounded-2xl border transition-all flex flex-col justify-between space-y-3',
-                task.completed
-                  ? 'bg-emerald-500/10 border-emerald-500/30'
-                  : 'apple-sub-box border-[var(--line)] hover:border-[var(--accent)]/50',
-              )}
-            >
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between text-[11px] font-mono">
-                  <span className="uppercase font-bold text-[var(--text-tertiary)] flex items-center gap-1.5">
-                    {getTaskIcon(task.type)}
-                    <span>Langkah 0{tIdx + 1}</span>
-                  </span>
-                  <span className="flex items-center gap-1 text-[var(--text-tertiary)]">
-                    <Clock className="w-3 h-3 text-[var(--text-primary)]" /> {task.estimatedMinutes} mnt
-                  </span>
+        {/* Compact Task Rows Inside Expanded Day */}
+        {isExpanded && (
+          <div className="px-3.5 pb-3.5 pt-1 space-y-2 border-t border-[var(--line)]">
+            {dayPlan.tasks.map((task, tIdx) => (
+              <div
+                key={task.id}
+                className={clsx(
+                  'p-3 rounded-2xl border flex items-center justify-between gap-2.5 transition-all',
+                  task.completed
+                    ? 'bg-emerald-500/10 border-emerald-500/30'
+                    : 'apple-card border-[var(--line)]',
+                )}
+              >
+                <div className="flex items-start gap-2.5 min-w-0 flex-1">
+                  <button
+                    type="button"
+                    disabled={isLocked}
+                    onClick={() => void handleTaskToggle(task.id)}
+                    aria-label={task.completed ? `Batalkan ${task.title}` : `Tandai selesai ${task.title}`}
+                    className="mt-0.5 w-8 h-8 rounded-full flex items-center justify-center shrink-0 disabled:opacity-45"
+                  >
+                    {task.completed ? (
+                      <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+                    ) : (
+                      <Circle className="w-5 h-5 text-[var(--text-tertiary)]" />
+                    )}
+                  </button>
+
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1.5 text-[10.5px] font-semibold text-[var(--text-tertiary)]">
+                      {getTaskIcon(task.type)}
+                      <span>Langkah {tIdx + 1}</span>
+                      <span>·</span>
+                      <span className="inline-flex items-center gap-0.5">
+                        <Clock className="w-3 h-3" /> {task.estimatedMinutes}m
+                      </span>
+                    </div>
+                    <h4
+                      className={clsx(
+                        'text-xs font-bold leading-snug line-clamp-2 mt-0.5 m-0',
+                        task.completed
+                          ? 'line-through text-[var(--text-tertiary)]'
+                          : 'text-[var(--text-primary)]',
+                      )}
+                    >
+                      {task.title}
+                    </h4>
+                  </div>
                 </div>
-
-                <h4
-                  className={clsx(
-                    'text-xs font-serif font-bold leading-snug line-clamp-2',
-                    task.completed
-                      ? 'line-through text-[var(--text-tertiary)]'
-                      : 'text-[var(--text-primary)]',
-                  )}
-                >
-                  {task.title}
-                </h4>
-                <p className="text-[11px] text-[var(--text-secondary)] line-clamp-2 leading-relaxed">
-                  {task.subtitle}
-                </p>
-              </div>
-
-              <div className="pt-2 border-t border-[var(--line)] flex items-center justify-between gap-2">
-                <button
-                  type="button"
-                  disabled={isLocked}
-                  onClick={() => handleTaskToggle(task.id)}
-                  className="flex items-center gap-1.5 min-h-[44px] px-1 text-xs font-mono font-semibold transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                >
-                  {task.completed ? (
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                  ) : (
-                    <Circle className="w-4 h-4 text-[var(--text-tertiary)]" />
-                  )}
-                  <span>{task.completed ? 'Selesai' : 'Centang'}</span>
-                </button>
 
                 <button
                   type="button"
                   onClick={() => onTabChange(task.targetTab, task.targetOptions)}
                   className={clsx(
-                    'px-3.5 py-2 min-h-[44px] rounded-xl text-xs font-mono font-bold transition-all flex items-center gap-1 cursor-pointer',
+                    'px-3.5 min-h-[38px] rounded-full text-xs font-bold inline-flex items-center gap-1 shrink-0 transition-all',
                     task.completed
                       ? 'apple-sub-box text-[var(--text-secondary)]'
-                      : 'bg-[var(--accent)] text-[var(--accent-ink)] hover:opacity-90 shadow-xs',
+                      : 'bg-[var(--accent)] text-[var(--accent-ink)] shadow-xs',
                   )}
                 >
-                  <span>{isLocked ? 'Pratinjau' : 'Buka'}</span>
+                  <span>{isLocked ? 'Lihat' : task.completed ? 'Ulang' : 'Mulai'}</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </div>
     );
   };
 
   return (
-    <div className="space-y-6 max-w-6xl mx-auto">
-      {/* Hero Header Card */}
-      <div className="c-crimson p-6 sm:p-8 space-y-5">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="space-y-1.5">
-            <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#F7FFB8] animate-pulse" />
-              <span className="text-[11px] text-white/85 uppercase tracking-wider font-bold">
-                Smart Curriculum Roadmap
-              </span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-serif font-bold text-white">
-              {roadmap.targetTitle}
-            </h1>
-            <p className="text-xs sm:text-sm text-white/85 max-w-2xl leading-relaxed">
-              Jalur belajar harian terstruktur: 1 materi teori, 1 lab penguatan praktis, dan 1 sesi review memori spasial setiap hari.
-            </p>
+    <div className="space-y-4">
+      {/* Compact Hero Summary Card (.c-crimson) */}
+      <div className="c-crimson p-5 space-y-4">
+        <div className="space-y-1.5">
+          <div className="flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-[#F7FFB8]" />
+            <span className="text-[10.5px] text-white/85 uppercase tracking-wider font-bold">
+              Peta Kurikulum Adaptif
+            </span>
           </div>
+          <h2 className="text-xl sm:text-2xl font-serif font-bold text-white m-0 leading-tight">
+            {roadmap.targetTitle}
+          </h2>
+          <p className="text-xs text-white/85 m-0 leading-relaxed">
+            3 langkah ringkas per hari: 1 teori modul, 1 praktik, dan 1 pengulangan memori.
+          </p>
+        </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            <button
-              type="button"
-              onClick={scrollToActiveDay}
-              className="px-4 py-2.5 min-h-[44px] rounded-full bg-white text-[#0b0b0d] text-xs font-bold hover:opacity-90 transition-all flex items-center gap-1.5 shadow cursor-pointer"
-            >
-              <Calendar className="w-3.5 h-3.5" />
-              <span>Fokus Hari {activeDayPlan?.dayNumber || 1}</span>
-            </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={scrollToActiveDay}
+            className="px-4 py-2 min-h-[40px] rounded-full bg-white text-[#0b0b0d] text-xs font-bold inline-flex items-center gap-1.5 shadow-xs"
+          >
+            <Calendar className="w-3.5 h-3.5" />
+            <span>Fokus Hari {activeDayPlan?.dayNumber || 1}</span>
+          </button>
 
-            <button
-              type="button"
-              onClick={() => setIsModalOpen(true)}
-              className="px-4 py-2.5 min-h-[44px] rounded-full bg-white/15 border border-white/25 text-xs font-semibold text-white hover:bg-white/25 transition-all flex items-center gap-1.5 cursor-pointer"
-            >
-              <Settings2 className="w-3.5 h-3.5" />
-              <span>Ganti Target Jalur</span>
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => setIsModalOpen(true)}
+            className="px-4 py-2 min-h-[40px] rounded-full bg-white/15 border border-white/25 text-xs font-semibold text-white inline-flex items-center gap-1.5"
+          >
+            <Settings2 className="w-3.5 h-3.5" />
+            <span>Ganti Target Jalur</span>
+          </button>
         </div>
 
         {/* Global Progress Bar */}
-        <div className="pt-3 border-t border-white/20 space-y-2">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between text-xs gap-1">
+        <div className="pt-3 border-t border-white/20 space-y-1.5">
+          <div className="flex items-center justify-between text-xs gap-2">
             <span className="text-white/85">
-              Progres Keseluruhan: <strong>{completedDaysCount} dari {roadmap.totalDays} Hari Tuntas</strong>
+              <strong>{completedDaysCount}/{roadmap.totalDays}</strong> Hari Tuntas
             </span>
             <span className="font-bold text-white">
-              {completedTasksCount}/{totalTasks} Tugas Selesai ({overallPercentage}%)
+              {completedTasksCount}/{totalTasks} Langkah ({overallPercentage}%)
             </span>
           </div>
           <div
@@ -332,56 +348,41 @@ export function RoadmapView({ onTabChange }: RoadmapViewProps) {
           >
             <div
               style={{ width: `${overallPercentage}%` }}
-              className="h-full rounded-full transition-all duration-700 bg-white"
+              className="h-full rounded-full transition-all duration-500 bg-white"
             />
           </div>
         </div>
-
-        {/* Phase Filter Tabs */}
-        <div className="chips-scroll pt-1">
-          {[
-            { id: 'all', label: `Semua Fase (${roadmap.days.length} Hari)` },
-            { id: 1, label: 'Fase 1: Fondasi' },
-            { id: 2, label: 'Fase 2: Struktur' },
-            { id: 3, label: 'Fase 3: Akselerasi' },
-          ].map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => {
-                setSelectedPhase(tab.id as number | 'all');
-                if (typeof tab.id === 'number') {
-                  setExpandedPhases((prev) => ({ ...prev, [tab.id]: true }));
-                }
-              }}
-              className={clsx(
-                'px-3.5 py-2 min-h-[40px] rounded-full text-xs transition-all cursor-pointer font-semibold shrink-0',
-                selectedPhase === tab.id
-                  ? 'bg-white text-[#0b0b0d] shadow-xs'
-                  : 'bg-black/25 text-white/85 hover:text-white border border-white/15',
-              )}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
       </div>
 
-      {/* Spotlight: Today's Active Day pinned at the top */}
-      {activeDayPlan && (
-        <div className="space-y-2.5">
-          <div className="flex items-center justify-between px-1">
-            <span className="eyebrow">Prioritas Hari Ini</span>
-            <span className="text-xs font-mono text-[var(--text-tertiary)]">
-              {activeDayPlan.tasks.filter((t) => t.completed).length}/{activeDayPlan.tasks.length} langkah tuntas
-            </span>
-          </div>
-          {renderDayCard(activeDayPlan, true)}
-        </div>
-      )}
+      {/* Phase Filter Chips (Outside card overflow for smooth horizontal scrolling) */}
+      <div className="chips-scroll" role="tablist" aria-label="Filter fase peta harian">
+        {[
+          { id: 'all', label: `Semua (${roadmap.days.length} Hari)` },
+          { id: 1, label: 'Fase 1: Fondasi' },
+          { id: 2, label: 'Fase 2: Struktur' },
+          { id: 3, label: 'Fase 3: Akselerasi' },
+        ].map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            role="tab"
+            aria-selected={selectedPhase === tab.id}
+            onClick={() => {
+              setSelectedPhase(tab.id as number | 'all');
+              if (typeof tab.id === 'number') {
+                setExpandedPhases((prev) => ({ ...prev, [tab.id]: true }));
+              }
+            }}
+            className={`chip-pill${selectedPhase === tab.id ? ' on' : ''}`}
+            style={{ minHeight: 38, padding: '0 14px', fontSize: 12 }}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
 
-      {/* Collapsible Phase Accordions (prevents rendering 180 cards at once) */}
-      <div className="space-y-4">
+      {/* Single Unified Phase List (No duplicate Day 01 card) */}
+      <div className="space-y-3">
         {visiblePhases.map((phaseGroup) => {
           const isOpen = selectedPhase !== 'all' || Boolean(expandedPhases[phaseGroup.phase]);
           const phasePct = Math.round((phaseGroup.doneDays / Math.max(1, phaseGroup.days.length)) * 100);
@@ -397,31 +398,25 @@ export function RoadmapView({ onTabChange }: RoadmapViewProps) {
                     [phaseGroup.phase]: !isOpen,
                   }))
                 }
-                className="w-full p-5 flex items-center justify-between gap-3 text-left cursor-pointer min-h-[56px]"
+                className="w-full p-4 flex items-center justify-between gap-3 text-left min-h-[54px]"
               >
-                <div className="space-y-0.5 min-w-0">
-                  <h2 className="font-serif text-lg font-bold text-[var(--text-primary)]">
+                <div className="min-w-0">
+                  <h3 className="font-serif text-base font-bold text-[var(--text-primary)] m-0">
                     {phaseGroup.title}
-                  </h2>
-                  <p className="text-xs font-mono text-[var(--text-tertiary)]">
-                    {phaseGroup.doneDays}/{phaseGroup.days.length} hari selesai ({phasePct}%)
+                  </h3>
+                  <p className="text-[11.5px] text-[var(--text-tertiary)] m-0 mt-0.5">
+                    {phaseGroup.doneDays}/{phaseGroup.days.length} hari tuntas ({phasePct}%)
                   </p>
                 </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  <span className="text-xs font-mono font-bold text-[var(--text-secondary)]">
-                    {isOpen ? 'Tutup' : 'Buka'}
-                  </span>
-                  {isOpen ? (
-                    <ChevronUp className="w-5 h-5 text-[var(--text-tertiary)]" />
-                  ) : (
-                    <ChevronDown className="w-5 h-5 text-[var(--text-tertiary)]" />
-                  )}
+                <div className="flex items-center gap-1.5 shrink-0 text-[var(--text-secondary)]">
+                  <span className="text-xs font-semibold">{isOpen ? 'Tutup' : 'Buka'}</span>
+                  {isOpen ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                 </div>
               </button>
 
               {isOpen && (
-                <div className="px-4 pb-5 pt-1 space-y-4 border-t border-[var(--line)]">
-                  {phaseGroup.days.map((dayPlan) => renderDayCard(dayPlan, false))}
+                <div className="px-3.5 pb-4 pt-1 space-y-2.5 border-t border-[var(--line)]">
+                  {phaseGroup.days.map((dayPlan) => renderDayCard(dayPlan))}
                 </div>
               )}
             </div>

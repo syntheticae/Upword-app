@@ -32,11 +32,13 @@ const TOTAL_ADAPTIVE_QUESTIONS = 15;
 export interface DiagnosticViewProps {
   onRecordAttempt?: (attempt: Omit<AttemptRecord, "id" | "created_at">) => void;
   onCalibrateCefr?: (cefrLevel: string) => void;
+  onOpenRoadmap?: () => void;
 }
 
 export function DiagnosticView({
   onRecordAttempt,
   onCalibrateCefr,
+  onOpenRoadmap,
 }: DiagnosticViewProps = {}) {
   const questionPool: AdaptiveQuestion[] = useMemo(() => {
     const list: AdaptiveQuestion[] = [];
@@ -271,10 +273,22 @@ export function DiagnosticView({
             </p>
           )}
 
+          {onOpenRoadmap && (
+            <button
+              type="button"
+              className="cta"
+              style={{ marginTop: 14 }}
+              onClick={onOpenRoadmap}
+            >
+              <span>Buka Peta Harian Level {savedResult.cefrLevel}</span>
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          )}
+
           <button
             type="button"
             className="cta-soft"
-            style={{ marginTop: 14 }}
+            style={{ marginTop: 10 }}
             onClick={() => setRetakeConfirmOpen(true)}
           >
             <RotateCcw className="w-4 h-4" />

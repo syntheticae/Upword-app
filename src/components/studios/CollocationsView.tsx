@@ -570,29 +570,29 @@ export function CollocationsView() {
   };
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-12">
-      {/* Header Hero */}
-      <div className="apple-card rounded-3xl p-5 sm:p-7 shadow-xs space-y-4">
-        <div className="space-y-1">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--ctrl)] text-[var(--text-primary)] border border-[var(--line)] text-xs font-mono font-medium">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Academic Collocations List &amp; Anti-Literal Studio</span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-serif font-bold text-[var(--text-primary)]">
-            Studio Kolokasi Baku &amp; Diksi On-Point
-          </h1>
-          <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
-            Pelajari 200+ frasa akademis alami, singkirkan terjemahan kata-per-kata Indonesia, dan kuasai preposisi terikat.
-          </p>
+    <div className="space-y-4 max-w-6xl mx-auto pb-8">
+      {/* Compact Sub-Tab Strip + Mobile Quick Drill Launcher */}
+      <div className="apple-card rounded-3xl p-4 space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <span className="eyebrow">Band 8+ Kolokasi &amp; Anti-Literal</span>
+          {(collocationSubTab === 'acl' || collocationSubTab === 'prep' || collocationSubTab === 'traps') && (
+            <button
+              type="button"
+              onClick={() => setMobileDrillOpen(true)}
+              className="lg:hidden px-3.5 min-h-[36px] rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold shrink-0"
+            >
+              Latihan Aktif →
+            </button>
+          )}
         </div>
 
-        <div className="chips-scroll pt-2 border-t border-[var(--line)]">
+        <div className="chips-scroll">
           {[
             { id: 'acl' as const, label: 'ACL Collocations' },
             { id: 'on-point' as const, label: 'On-Point Verbs' },
-            { id: 'prep' as const, label: 'Dependent Prepositions' },
-            { id: 'confusables' as const, label: 'Confusable Words' },
-            { id: 'traps' as const, label: 'Anti-Literal Traps' },
+            { id: 'prep' as const, label: 'Prepositions' },
+            { id: 'confusables' as const, label: 'Confusables' },
+            { id: 'traps' as const, label: 'L1 Traps' },
           ].map((tab) => (
             <button
               key={tab.id}
@@ -602,10 +602,10 @@ export function CollocationsView() {
                 setMobileDrillOpen(false);
               }}
               className={clsx(
-                'px-3.5 py-2 min-h-[42px] rounded-xl text-xs font-medium transition-all whitespace-nowrap shrink-0 cursor-pointer',
+                'px-3.5 py-2 min-h-[38px] rounded-full text-xs font-bold transition-all whitespace-nowrap shrink-0',
                 collocationSubTab === tab.id
-                  ? 'bg-[var(--accent)] text-[var(--accent-ink)] font-bold shadow-xs'
-                  : 'apple-sub-box text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
+                  ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
+                  : 'apple-sub-box text-[var(--text-secondary)]',
               )}
             >
               {tab.label}

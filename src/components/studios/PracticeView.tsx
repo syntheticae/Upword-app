@@ -259,55 +259,38 @@ export function PracticeView({
     }
   };
 
-  return (
-    <div className="space-y-5">
-      {/* Mode Selector Header */}
-      <div className="p-5 rounded-3xl apple-card space-y-3">
-        <div>
-          <span className="eyebrow">Bank Latihan Terpadu</span>
-          <h2 className="text-xl sm:text-2xl font-serif font-bold text-[var(--text-primary)] mt-1 mb-0">
-            Uji Pemahaman &amp; Analisis Kesalahan
-          </h2>
-          <p className="text-xs text-[var(--text-secondary)] mt-1 mb-0">
-            Jawaban keliru otomatis masuk ke Bank Khilaf terpadu untuk pengulangan SRS.
-          </p>
-        </div>
+  const modeTabs: Array<{ id: 'doctor' | 'ielts' | 'quiz'; label: string }> = [
+    { id: 'doctor', label: 'Doctor' },
+    { id: 'ielts', label: 'Reading' },
+    { id: 'quiz', label: 'Bank Soal' },
+  ];
+  const modeIdx = Math.max(
+    0,
+    modeTabs.findIndex((m) => m.id === activeMode),
+  );
 
-        <div className="chips-scroll" role="tablist" aria-label="Mode latihan">
+  return (
+    <div className="space-y-4">
+      {/* Compact 1-Row 3-Way Segmented Switch */}
+      <div
+        className="glass seg"
+        role="tablist"
+        aria-label="Mode latihan"
+        style={{ '--s': modeIdx, '--n': 3, margin: '0 0 6px' } as React.CSSProperties}
+      >
+        <span className="th" aria-hidden="true" />
+        {modeTabs.map((tab) => (
           <button
+            key={tab.id}
             type="button"
             role="tab"
-            aria-selected={activeMode === 'doctor'}
-            onClick={() => switchMode('doctor')}
-            className={`chip-pill${activeMode === 'doctor' ? ' on' : ''}`}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
+            aria-selected={activeMode === tab.id}
+            className={activeMode === tab.id ? 'on' : undefined}
+            onClick={() => switchMode(tab.id)}
           >
-            <Stethoscope className="w-4 h-4" />
-            <span>Grammar Doctor ({allDoctorTasks.length})</span>
+            {tab.label}
           </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeMode === 'ielts'}
-            onClick={() => switchMode('ielts')}
-            className={`chip-pill${activeMode === 'ielts' ? ' on' : ''}`}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
-          >
-            <BookOpenCheck className="w-4 h-4" />
-            <span>IELTS Reading ({IELTS_READING_QUESTIONS.length})</span>
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeMode === 'quiz'}
-            onClick={() => switchMode('quiz')}
-            className={`chip-pill${activeMode === 'quiz' ? ' on' : ''}`}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
-          >
-            <ListCheck className="w-4 h-4" />
-            <span>Bank Soal ({allQuestions.length})</span>
-          </button>
-        </div>
+        ))}
       </div>
 
       {/* MODE 1: Multiple Choice Quiz Engine */}
@@ -481,9 +464,32 @@ export function PracticeView({
                     key={key}
                     type="button"
                     onClick={() => {
+                      const cleanWord = word.replace(/[^a-zA-Z0-9'-]/g, '').toLowerCase();
+                      const correctedWords = new Set(
+                        currentDoc.correctedSentence
+                          .split(/\s+/)
+                          .map((w) => w.replace(/[^a-zA-Z0-9'-]/g, '').toLowerCase()),
+                      );
+                      const isFlawedToken = cleanWord.length > 0 && !correctedWords.has(cleanWord);
                       setDoctorPickedTokens((prev) => ({ ...prev, [currentDoc.id]: key }));
                       setDoctorRevealed((prev) => ({ ...prev, [currentDoc.id]: true }));
                       void progressRepository.syncExternalRoadmapActivity({ practiceDone: true });
+                      if (!isFlawedToken) {
+                        recordMistakes([
+                          {
+                            id: `doctor-${currentDoc.id}`,
+                            sourceType: 'doctor',
+                            question: `Temukan kesalahan: "${currentDoc.flawedSentence}"`,
+                            correctAnswer: currentDoc.correctedSentence,
+                            userAnswer: word,
+                            explanation: currentDoc.linguisticExplanation,
+                            ruleCategory: `Grammar Doctor · ${currentDoc.topicTitle}`,
+                          },
+                        ]);
+                        upwordToast.vault('Kasus Grammar Doctor tersimpan ke Bank Khilaf.');
+                      } else {
+                        upwordToast.success('Tepat! Kamu menemukan kata yang keliru.');
+                      }
                     }}
                     className={clsx(
                       'px-3.5 min-h-[44px] rounded-2xl text-sm font-semibold border transition-all tactile-btn cursor-pointer',
@@ -537,14 +543,14 @@ export function PracticeView({
             </div>
           )}
 
-          <div className="flex items-center justify-between pt-3 border-t border-[var(--line)]">
+          <div className="studio-bottombar">
             <button
               type="button"
               disabled={currentDoctorIndex === 0}
               onClick={() => setCurrentDoctorIndex((p) => Math.max(0, p - 1))}
-              className="px-4 min-h-[44px] rounded-full apple-sub-box text-xs font-semibold text-[var(--text-primary)] disabled:opacity-35 cursor-pointer"
+              className="px-4 min-h-[44px] rounded-2xl apple-sub-box text-xs font-semibold text-[var(--text-primary)] disabled:opacity-35"
             >
-              ← Kasus Sebelumnya
+              ← Sebelumnya
             </button>
             <button
               type="button"
@@ -552,7 +558,7 @@ export function PracticeView({
               onClick={() =>
                 setCurrentDoctorIndex((p) => Math.min(allDoctorTasks.length - 1, p + 1))
               }
-              className="px-5 min-h-[44px] rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold disabled:opacity-35 cursor-pointer"
+              className="flex-1 px-5 min-h-[44px] rounded-2xl bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold disabled:opacity-35"
             >
               Kasus Berikutnya →
             </button>

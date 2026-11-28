@@ -477,23 +477,24 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
         </div>
       )}
 
-      {/* Safe-Area Bottom Navigation Row */}
-      <div className="two" style={{ marginTop: "auto", paddingTop: 14 }}>
+      {/* Sticky Safe-Area Bottom Navigation Bar */}
+      <div className="studio-bottombar" style={{ marginTop: "auto" }}>
         <button
           type="button"
           className="cta-soft"
+          style={{ width: "auto", minWidth: 112, borderRadius: 18 }}
           disabled={idx === 0}
           onClick={() => setIdx((p) => Math.max(0, p - 1))}
         >
           <ChevronLeft className="i" style={{ width: 16, height: 16 }} />
-          <span>Sebelumnya</span>
+          <span>Prev</span>
         </button>
 
         {idx < questions.length - 1 ? (
           <button
             type="button"
             className="cta"
-            style={{ marginTop: 0 }}
+            style={{ marginTop: 0, flex: 1, borderRadius: 18 }}
             onClick={() => setIdx((p) => Math.min(questions.length - 1, p + 1))}
           >
             <span>Selanjutnya</span>
@@ -503,7 +504,7 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
           <button
             type="button"
             className="cta"
-            style={{ marginTop: 0 }}
+            style={{ marginTop: 0, flex: 1, borderRadius: 18 }}
             onClick={handleSubmit}
           >
             <CheckCircle2 className="i" style={{ width: 16, height: 16 }} />

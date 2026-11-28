@@ -1,15 +1,29 @@
-import React, { Suspense } from "react";
+import React, { Suspense, useEffect, useMemo, useState } from "react";
 import {
-  ArrowLeft,
+  Archive,
   ArrowRight,
   AudioLines,
   BookA,
+  FileSearch,
   GitBranch,
   Layers,
   Link2,
+  Lock,
   PenTool,
+  Settings2,
+  Sparkles,
+  Stethoscope,
   Table2,
+  Zap,
 } from "lucide-react";
+import { StudioTopBar } from "../components/ui/StudioTopBar";
+import { canStartMeteredSession, type DailyQuotaStatus } from "../lib/tierAccess";
+import {
+  getDueMistakes,
+  getMistakeCount,
+  MISTAKES_UPDATED_EVENT,
+} from "../lib/mistakeBankService";
+import type { AttemptRecord, QuizSessionConfig } from "../types";
 
 const FlashcardsView = React.lazy(() =>
   import("../components/studios/FlashcardsView").then((m) => ({
@@ -46,11 +60,22 @@ const VocabularyView = React.lazy(() =>
     default: m.VocabularyView,
   })),
 );
-
-import type { AttemptRecord } from "../types";
+const VaultView = React.lazy(() =>
+  import("../components/studios/VaultView").then((m) => ({
+    default: m.VaultView,
+  })),
+);
+const PracticeView = React.lazy(() =>
+  import("../components/studios/PracticeView").then((m) => ({
+    default: m.PracticeView,
+  })),
+);
 
 export type LabToolId =
   | "hub"
+  | "vault"
+  | "doctor"
+  | "ielts"
   | "flashcards"
   | "writing-pad"
   | "phonetics"
@@ -59,14 +84,25 @@ export type LabToolId =
   | "collocations"
   | "vocabulary";
 
+type SkillCategory = "all" | "quick" | "vocab" | "speaking" | "grammar" | "writing";
+
 interface LanguageLabScreenProps {
+  quotaStatus: DailyQuotaStatus;
   activeTool: LabToolId;
   onSelectTool: (tool: LabToolId) => void;
+  onBackFromTool: () => void;
+  onStartDailySprint: () => void;
+  onStartQuickDrill: () => void;
+  onStartMistakeDrill: (config: QuizSessionConfig) => void;
+  onOpenQuizSetup: () => void;
+  onOpenPaywall: (reason?: string) => void;
+  onOpenAuth: () => void;
   onRecordAttempt?: (attempt: Omit<AttemptRecord, "id" | "created_at">) => void;
 }
 
-const LAB_TOOLS: Array<{
-  id: Exclude<LabToolId, "hub">;
+const STUDIO_ITEMS: Array<{
+  id: Exclude<LabToolId, "hub" | "vault">;
+  category: Exclude<SkillCategory, "all" | "quick">;
   title: string;
   subtitle: string;
   badge: string;
@@ -77,100 +113,197 @@ const LAB_TOOLS: Array<{
 }> = [
   {
     id: "flashcards",
+    category: "vocab",
     title: "Oxford 3000 SRS",
-    subtitle: "3.000+ kosakata A1-C1 dengan Leitner Spaced Repetition, audio US/UK, & pengecekan arti.",
-    badge: "3.000+ WORDS",
-    surfaceClass: "sol c-rose",
+    subtitle: "Flip cepat 3.000+ kosakata A1–C1 dengan Leitner SRS & audio US/UK.",
+    badge: "3.000+ KATA",
+    surfaceClass: "sol c-dune",
     icon: Layers,
     wide: true,
   },
   {
+    id: "phonetics",
+    category: "speaking",
+    title: "Speaking & 44 IPA",
+    subtitle: "Soundboard 44 bunyi, minimal pairs, tes telinga & shadowing mic.",
+    badge: "44 IPA",
+    surfaceClass: "glass sol",
+    iconAccent: "ico-rose",
+    icon: AudioLines,
+  },
+  {
+    id: "doctor",
+    category: "grammar",
+    title: "Grammar Doctor",
+    subtitle: "Ketuk kata keliru & bedah cacat gramatika kalimat akademis.",
+    badge: "BEDAH KALIMAT",
+    surfaceClass: "glass sol",
+    iconAccent: "ico-crimson",
+    icon: Stethoscope,
+  },
+  {
     id: "writing-pad",
+    category: "writing",
     title: "Academic Writing Pad",
-    subtitle: "Esai Task 1/2, live word count & IELTS/TOEFL linter.",
+    subtitle: "Esai Task 1/2, live word count & linter rubrik IELTS/TOEFL.",
     badge: "RUBRIK PEEL",
     surfaceClass: "sol c-crimson",
     icon: PenTool,
   },
   {
-    id: "phonetics",
-    title: "Phonetics & IPA Lab",
-    subtitle: "Minimal pairs, stres suku kata, & shadowing aksen US/UK.",
-    badge: "44 IPA SOUNDS",
+    id: "ielts",
+    category: "writing",
+    title: "IELTS Reading",
+    subtitle: "Latihan wacana ilmiah: TFNG, Matching Headings & Summary.",
+    badge: "BAND 8+",
     surfaceClass: "glass sol",
-    iconAccent: "ico-dune",
-    icon: AudioLines,
+    iconAccent: "ico-graphite",
+    icon: FileSearch,
   },
   {
     id: "syntax",
-    title: "Syntax & Paraphrase Lab",
-    subtitle: "Latihan parafrase akademis, nominalisasi, klausa kompleks & inversi.",
+    category: "grammar",
+    title: "Syntax & Paraphrase",
+    subtitle: "Susun frasa cepat atau tulis mandiri: pasif, nominalisasi, klausa.",
     badge: "PARAPHRASE",
     surfaceClass: "glass sol",
     iconAccent: "ico-mauve",
     icon: GitBranch,
   },
   {
-    id: "matrices",
-    title: "6 Master Matrices",
-    subtitle: "200+ Irregular Verbs, 12 Tenses, Punctuation & Clause X-Ray.",
-    badge: "6 MATRIKS",
-    surfaceClass: "sol c-graphite",
-    icon: Table2,
-  },
-  {
     id: "collocations",
+    category: "vocab",
     title: "Academic Collocations",
-    subtitle: "Pasangan kata alami untuk skor Lexical Resource Band 8+.",
+    subtitle: "Pasangan kata alami & preposisi baku untuk skor Lexical 8+.",
     badge: "BAND 8+ LEXIS",
-    surfaceClass: "sol c-dune",
+    surfaceClass: "glass sol",
+    iconAccent: "ico-dune",
     icon: Link2,
   },
   {
     id: "vocabulary",
-    title: "Register Upgrade Vault",
-    subtitle: "Naikkan diksi sehari-hari menjadi ungkapan akademis formal.",
+    category: "vocab",
+    title: "Register Upgrade",
+    subtitle: "Naikkan diksi santai menjadi ungkapan akademis berbobot tinggi.",
     badge: "AWL VAULT",
     surfaceClass: "glass sol",
     iconAccent: "ico-rose",
     icon: BookA,
   },
+  {
+    id: "matrices",
+    category: "grammar",
+    title: "6 Master Matrices",
+    subtitle: "16 Tenses, 200+ Irregular Verbs, Tanda Baca & Bedah X-Ray.",
+    badge: "6 MATRIKS",
+    surfaceClass: "sol c-graphite",
+    icon: Table2,
+    wide: true,
+  },
 ];
 
+const TOOL_TITLES: Record<Exclude<LabToolId, "hub">, string> = {
+  vault: "Bank Khilaf SRS",
+  doctor: "Grammar Doctor",
+  ielts: "IELTS Reading",
+  flashcards: "Oxford 3000 SRS",
+  "writing-pad": "Academic Writing Pad",
+  phonetics: "Speaking & 44 IPA",
+  syntax: "Syntax & Paraphrase",
+  matrices: "6 Master Matrices",
+  collocations: "Academic Collocations",
+  vocabulary: "Register Upgrade",
+};
+
 export const LanguageLabScreen: React.FC<LanguageLabScreenProps> = ({
+  quotaStatus,
   activeTool,
   onSelectTool,
+  onBackFromTool,
+  onStartDailySprint,
+  onStartQuickDrill,
+  onStartMistakeDrill,
+  onOpenQuizSetup,
+  onOpenPaywall,
+  onOpenAuth,
   onRecordAttempt,
 }) => {
+  const [skillFilter, setSkillFilter] = useState<SkillCategory>("all");
+  const [mistakeTotal, setMistakeTotal] = useState<number>(() => getMistakeCount());
+  const [mistakeDue, setMistakeDue] = useState<number>(() => getDueMistakes().length);
+
+  useEffect(() => {
+    const sync = () => {
+      setMistakeTotal(getMistakeCount());
+      setMistakeDue(getDueMistakes().length);
+    };
+    sync();
+    window.addEventListener(MISTAKES_UPDATED_EVENT, sync);
+    return () => window.removeEventListener(MISTAKES_UPDATED_EVENT, sync);
+  }, [activeTool]);
+
+  const exerciseGate = useMemo(
+    () => canStartMeteredSession(quotaStatus, "exercise"),
+    [quotaStatus],
+  );
+
+  const handleLaunchDrill = () => {
+    if (!exerciseGate.allowed) {
+      if (quotaStatus.isGuest) onOpenAuth();
+      else onOpenPaywall(exerciseGate.reason);
+      return;
+    }
+    onStartQuickDrill();
+  };
+
   if (activeTool !== "hub") {
-    const meta = LAB_TOOLS.find((t) => t.id === activeTool);
+    const title = TOOL_TITLES[activeTool] || "Studio Praktik";
     return (
-      <section className="screen" aria-label={meta?.title || "Studio Lab Bahasa"}>
-        <div className="qtop" style={{ marginBottom: 14 }}>
-          <button
-            type="button"
-            className="glass round"
-            onClick={() => onSelectTool("hub")}
-            aria-label="Kembali ke Lab Bahasa"
-          >
-            <ArrowLeft className="i" />
-          </button>
-          <span className="glass pill">
-            <b className="dot" />
-            <span>{meta?.title || "Studio Bahasa"}</span>
-          </span>
-          <span style={{ width: 44 }} />
-        </div>
+      <section className="screen screen-full" aria-label={title}>
+        <StudioTopBar
+          onBack={onBackFromTool}
+          backLabel="Kembali ke Praktik"
+          title={title}
+        />
 
         <Suspense
           fallback={
             <div className="sf sol" style={{ padding: 24, textAlign: "center" }}>
               <span className="mut" style={{ fontSize: 13 }}>
-                Memuat studio {meta?.title}...
+                Memuat {title}...
               </span>
             </div>
           }
         >
+          {activeTool === "vault" && <VaultView onStartMistakeDrill={onStartMistakeDrill} />}
+          {activeTool === "doctor" && (
+            <PracticeView
+              initialMode="doctor"
+              onRecordAttempt={onRecordAttempt}
+              onCheckQuota={() => {
+                if (!exerciseGate.allowed) {
+                  if (quotaStatus.isGuest) onOpenAuth();
+                  else onOpenPaywall(exerciseGate.reason);
+                  return false;
+                }
+                return true;
+              }}
+            />
+          )}
+          {activeTool === "ielts" && (
+            <PracticeView
+              initialMode="ielts"
+              onRecordAttempt={onRecordAttempt}
+              onCheckQuota={() => {
+                if (!exerciseGate.allowed) {
+                  if (quotaStatus.isGuest) onOpenAuth();
+                  else onOpenPaywall(exerciseGate.reason);
+                  return false;
+                }
+                return true;
+              }}
+            />
+          )}
           {activeTool === "flashcards" && <FlashcardsView onRecordAttempt={onRecordAttempt} />}
           {activeTool === "writing-pad" && <WritingPadView onRecordAttempt={onRecordAttempt} />}
           {activeTool === "phonetics" && <PhoneticsView />}
@@ -183,102 +316,255 @@ export const LanguageLabScreen: React.FC<LanguageLabScreenProps> = ({
     );
   }
 
+  const showQuickSection = skillFilter === "all" || skillFilter === "quick";
+  const visibleStudios =
+    skillFilter === "all"
+      ? STUDIO_ITEMS
+      : skillFilter === "quick"
+        ? []
+        : STUDIO_ITEMS.filter((item) => item.category === skillFilter);
+
   return (
-    <section className="screen" aria-label="Lab Bahasa Inggris">
-      <div style={{ marginBottom: 14 }}>
-        <p className="mut" style={{ margin: "0 0 2px", fontSize: 13 }}>
-          7 Studio Pendukung Kemahiran
-        </p>
-        <h1 className="page-title">
-          Lab{" "}
-          <em
-            style={{
-              fontFamily: "var(--font-serif-editorial)",
-              fontStyle: "italic",
-              fontWeight: 600,
-            }}
-          >
-            Bahasa
-          </em>
-        </h1>
-      </div>
-
-      <div className="quota-strip" role="region" aria-label="Status akses lab bahasa">
-        <div className="quota-strip__info">
-          <span className="quota-strip__title">Semua 7 Studio Terbuka Gratis</span>
-          <span className="quota-strip__sub">
-            Oxford 3000 SRS, Writing Linter, Fonetik IPA, Sintaks, Matriks, &amp; Kolokasi bebas dipakai setiap hari.
-          </span>
+    <section className="screen" aria-label="Pusat Praktik dan Studio Kemahiran">
+      <div className="between page-actions" style={{ marginBottom: 4 }}>
+        <div>
+          <p className="mut" style={{ margin: "0 0 2px", fontSize: 12.5 }}>
+            Latihan Aktif, SRS &amp; 4-Skill Studio
+          </p>
+          <h1 className="page-title">Praktik</h1>
         </div>
+        <button
+          type="button"
+          className="glass round"
+          onClick={onOpenQuizSetup}
+          aria-label="Atur jumlah soal dan durasi drill"
+        >
+          <Settings2 className="i" />
+        </button>
       </div>
 
-      <div className="bento" style={{ gap: 11 }}>
-        {LAB_TOOLS.map((tool) => {
-          const Icon = tool.icon;
-          const isFrosted = tool.surfaceClass.includes("glass");
-          return (
+      {/* Skill Filter Pills */}
+      <div className="chips-scroll" role="tablist" aria-label="Filter kategori praktik">
+        {[
+          { id: "all" as SkillCategory, label: "Semua" },
+          { id: "quick" as SkillCategory, label: "Kilat & Khilaf" },
+          { id: "vocab" as SkillCategory, label: "Kosakata" },
+          { id: "speaking" as SkillCategory, label: "Speaking & IPA" },
+          { id: "grammar" as SkillCategory, label: "Grammar" },
+          { id: "writing" as SkillCategory, label: "Writing & Reading" },
+        ].map((chip) => (
+          <button
+            key={chip.id}
+            type="button"
+            role="tab"
+            aria-selected={skillFilter === chip.id}
+            className={`chip-pill${skillFilter === chip.id ? " on" : ""}`}
+            style={{ minHeight: 38, padding: "0 14px", fontSize: 12 }}
+            onClick={() => setSkillFilter(chip.id)}
+          >
+            {chip.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Metered Quota Strip */}
+      {!quotaStatus.isPro && (
+        <div className="quota-strip" role="region" aria-label="Kuota latihan harian">
+          <div className="quota-strip__info">
+            <span className="quota-strip__title">
+              {quotaStatus.isGuest
+                ? `Mode Tamu · Sisa ${quotaStatus.exerciseRemaining ?? 0}/1 drill terukur hari ini`
+                : `Starter · Sisa ${quotaStatus.exerciseRemaining ?? 0}/${quotaStatus.exerciseLimit ?? 3} drill terukur hari ini`}
+            </span>
+            <span className="quota-strip__sub">
+              Sprint 5 Soal, Bank Khilaf SRS, &amp; seluruh 9 studio kemahiran selalu gratis tanpa batas.
+            </span>
+          </div>
+          <button
+            type="button"
+            className="quota-strip__btn"
+            onClick={() => (quotaStatus.isGuest ? onOpenAuth() : onOpenPaywall())}
+          >
+            {quotaStatus.isGuest ? "Masuk" : "Paket"}
+          </button>
+        </div>
+      )}
+
+      {/* Priority Quick Practice & Mistake SRS Section */}
+      {showQuickSection && (
+        <div className="space-y-3" style={{ marginTop: 8 }}>
+          <div className="bento" style={{ gap: 10, marginTop: 0 }}>
             <button
-              key={tool.id}
               type="button"
-              className={`${tool.surfaceClass} bc home-action`}
-              onClick={() => onSelectTool(tool.id)}
-              style={{
-                gridColumn: tool.wide ? "1 / -1" : undefined,
-                textAlign: "left",
-                minHeight: tool.wide ? 136 : 154,
-                display: "flex",
-                flexDirection: "column",
-                justifyContent: "space-between",
-                cursor: "pointer",
-              }}
+              className="sol c-crimson bc home-action"
+              onClick={onStartDailySprint}
+              style={{ minHeight: 132, padding: 15 }}
             >
-              <div className="between" style={{ alignItems: "center", gap: 6 }}>
-                {isFrosted ? (
-                  <span className={`home-card-icon ${tool.iconAccent || ""}`}>
-                    <Icon className="i" />
-                  </span>
-                ) : (
-                  <span className="chip" style={{ fontSize: 10.5, padding: "4px 9px" }}>
-                    {tool.badge}
-                  </span>
-                )}
-                {isFrosted ? (
-                  <span className="mut" style={{ fontSize: 10.5, fontWeight: 700 }}>
-                    {tool.badge}
-                  </span>
-                ) : (
-                  <Icon className="i" style={{ width: 17, height: 17 }} />
-                )}
+              <div className="between" style={{ alignItems: "center" }}>
+                <span className="chip" style={{ fontSize: 10, padding: "3px 8px" }}>
+                  GRATIS
+                </span>
+                <Zap className="i" style={{ width: 16, height: 16 }} />
               </div>
-
-              <div style={{ marginTop: 10 }}>
-                <div
-                  style={{
-                    fontSize: tool.wide ? 19 : 16,
-                    fontWeight: 700,
-                    letterSpacing: "-0.02em",
-                    lineHeight: 1.18,
-                    marginBottom: 4,
-                  }}
-                >
-                  {tool.title}
-                </div>
-                <p
-                  className={isFrosted ? "mut" : undefined}
-                  style={{ margin: 0, fontSize: 12, lineHeight: 1.4, opacity: isFrosted ? 1 : 0.88 }}
-                >
-                  {tool.subtitle}
-                </p>
-              </div>
-
-              <div className="row" style={{ gap: 5, fontSize: 12, fontWeight: 700, marginTop: 10 }}>
-                <span>Buka Studio</span>
-                <ArrowRight className="i" style={{ width: 13, height: 13 }} />
+              <div>
+                <strong style={{ display: "block", fontSize: 15.5, lineHeight: 1.2 }}>
+                  Sprint 5 Soal
+                </strong>
+                <small style={{ display: "block", fontSize: 11.5, opacity: 0.88, marginTop: 3 }}>
+                  Pemanasan kilat 3 menit dengan Pelatih Instan
+                </small>
               </div>
             </button>
-          );
-        })}
-      </div>
+
+            <button
+              type="button"
+              className="sol c-mauve bc home-action"
+              onClick={handleLaunchDrill}
+              style={{ minHeight: 132, padding: 15 }}
+            >
+              <div className="between" style={{ alignItems: "center" }}>
+                <span className="chip" style={{ fontSize: 10, padding: "3px 8px" }}>
+                  {quotaStatus.isPro
+                    ? "PRO"
+                    : `${quotaStatus.exerciseRemaining ?? 0}/${quotaStatus.exerciseLimit ?? 3}`}
+                </span>
+                {!exerciseGate.allowed ? (
+                  <Lock className="i" style={{ width: 15, height: 15 }} />
+                ) : (
+                  <Sparkles className="i" style={{ width: 16, height: 16 }} />
+                )}
+              </div>
+              <div>
+                <strong style={{ display: "block", fontSize: 15.5, lineHeight: 1.2 }}>
+                  Drill Adaptif
+                </strong>
+                <small style={{ display: "block", fontSize: 11.5, opacity: 0.88, marginTop: 3 }}>
+                  Set terukur sesuai target level CEFR &amp; audio
+                </small>
+              </div>
+            </button>
+          </div>
+
+          {/* Bank Khilaf & Bookmark SRS Banner (.c-rose) */}
+          <button
+            type="button"
+            className="sol c-rose home-action"
+            onClick={() => onSelectTool("vault")}
+            style={{ padding: 16, textAlign: "left" }}
+          >
+            <div className="between" style={{ alignItems: "center", gap: 8 }}>
+              <div className="row" style={{ gap: 10, minWidth: 0, flex: 1 }}>
+                <span
+                  style={{
+                    width: 40,
+                    height: 40,
+                    borderRadius: 14,
+                    background: "rgba(255,255,255,0.16)",
+                    border: "1px solid rgba(255,255,255,0.24)",
+                    display: "grid",
+                    placeItems: "center",
+                    flex: "none",
+                  }}
+                >
+                  <Archive className="i" style={{ width: 18, height: 18 }} />
+                </span>
+                <div style={{ minWidth: 0 }}>
+                  <strong style={{ display: "block", fontSize: 16, lineHeight: 1.2 }}>
+                    Bank Khilaf &amp; Bookmark SRS
+                  </strong>
+                  <small style={{ display: "block", fontSize: 12, opacity: 0.9, marginTop: 2 }}>
+                    {mistakeDue > 0
+                      ? `${mistakeDue} soal jatuh tempo · ${mistakeTotal} total catatan`
+                      : mistakeTotal > 0
+                        ? `${mistakeTotal} catatan tersimpan · Siap review kapan saja`
+                        : "Semua kesalahan dari Modul, Kuis, & Mock otomatis masuk ke sini"}
+                  </small>
+                </div>
+              </div>
+              <ArrowRight className="i" style={{ width: 17, height: 17, flex: "none" }} />
+            </div>
+          </button>
+        </div>
+      )}
+
+      {/* Skill Studios Bento */}
+      {visibleStudios.length > 0 && (
+        <>
+          {skillFilter === "all" && <h2 className="sec">Studio Kemahiran Bahasa</h2>}
+          <div className="bento" style={{ gap: 10, marginTop: skillFilter === "all" ? 0 : 8 }}>
+            {visibleStudios.map((tool) => {
+              const Icon = tool.icon;
+              const isFrosted = tool.surfaceClass.includes("glass");
+              return (
+                <button
+                  key={tool.id}
+                  type="button"
+                  className={`${tool.surfaceClass} bc home-action`}
+                  onClick={() => onSelectTool(tool.id)}
+                  style={{
+                    gridColumn: tool.wide ? "1 / -1" : undefined,
+                    textAlign: "left",
+                    minHeight: tool.wide ? 120 : 144,
+                    padding: 15,
+                  }}
+                >
+                  <div className="between" style={{ alignItems: "center", gap: 6 }}>
+                    {isFrosted ? (
+                      <span
+                        className={`home-card-icon ${tool.iconAccent || ""}`}
+                        style={{ width: 32, height: 32 }}
+                      >
+                        <Icon className="i" style={{ width: 15, height: 15 }} />
+                      </span>
+                    ) : (
+                      <span className="chip" style={{ fontSize: 10, padding: "3px 8px" }}>
+                        {tool.badge}
+                      </span>
+                    )}
+                    {isFrosted ? (
+                      <span className="mut" style={{ fontSize: 10, fontWeight: 700 }}>
+                        {tool.badge}
+                      </span>
+                    ) : (
+                      <Icon className="i" style={{ width: 16, height: 16 }} />
+                    )}
+                  </div>
+
+                  <div style={{ marginTop: 8 }}>
+                    <div
+                      style={{
+                        fontSize: tool.wide ? 17.5 : 15,
+                        fontWeight: 700,
+                        letterSpacing: "-0.02em",
+                        lineHeight: 1.18,
+                        marginBottom: 3,
+                      }}
+                    >
+                      {tool.title}
+                    </div>
+                    <p
+                      className={isFrosted ? "mut" : undefined}
+                      style={{
+                        margin: 0,
+                        fontSize: 11.5,
+                        lineHeight: 1.38,
+                        opacity: isFrosted ? 1 : 0.88,
+                      }}
+                    >
+                      {tool.subtitle}
+                    </p>
+                  </div>
+
+                  <div className="row" style={{ gap: 4, fontSize: 11.5, fontWeight: 700, marginTop: 8 }}>
+                    <span>Buka</span>
+                    <ArrowRight className="i" style={{ width: 12, height: 12 }} />
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </>
+      )}
     </section>
   );
 };

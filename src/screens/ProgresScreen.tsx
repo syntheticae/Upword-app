@@ -1,31 +1,19 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Award, FileText, X } from "lucide-react";
-import { RoadmapView } from "../components/studios/RoadmapView";
-import { VaultView } from "../components/studios/VaultView";
+import { Archive, ArrowRight, Award, CalendarDays, FileText, X } from "lucide-react";
 import { SheetPortal } from "../components/SheetPortal";
 import { CURRICULUM_META, CURRICULUM_MODULE_COUNT } from "../data/curriculumMeta";
 import { progressRepository } from "../services/storage";
+import { getDueMistakes, MISTAKES_UPDATED_EVENT } from "../lib/mistakeBankService";
 import { toLocalISO, studyMinutes } from "../lib/widgetSnapshot";
-import type { AttemptRecord, ProfileRecord, QuizSessionConfig } from "../types";
+import type { AttemptRecord, ProfileRecord } from "../types";
 import type { UserProgress, WritingSubmission } from "../types/user";
-import type { RoadmapTask } from "../types/roadmap";
-
-export type ProgresSegment = "rencana" | "khilaf" | "statistik";
 
 interface ProgresScreenProps {
-  segment: ProgresSegment;
-  onChangeSegment: (seg: ProgresSegment) => void;
   attempts: AttemptRecord[];
   profile: ProfileRecord;
-  onNavigateRoadmapTask: (tabId: string, options?: RoadmapTask["targetOptions"]) => void;
-  onStartMistakeDrill?: (config: QuizSessionConfig) => void;
+  onOpenRoadmap: () => void;
+  onOpenMistakeBank: () => void;
 }
-
-const SEGMENTS: { id: ProgresSegment; label: string }[] = [
-  { id: "rencana", label: "Rencana" },
-  { id: "khilaf", label: "Bank Khilaf" },
-  { id: "statistik", label: "Statistik" },
-];
 
 const CEFR_BANDS: Array<{ band: "A1" | "A2" | "B1" | "B2" | "C1"; label: string }> = [
   { band: "A1", label: "CEFR A1 · Fondasi Awal" },
@@ -36,25 +24,26 @@ const CEFR_BANDS: Array<{ band: "A1" | "A2" | "B1" | "B2" | "C1"; label: string 
 ];
 
 export const ProgresScreen: React.FC<ProgresScreenProps> = ({
-  segment,
-  onChangeSegment,
   attempts,
   profile,
-  onNavigateRoadmapTask,
-  onStartMistakeDrill,
+  onOpenRoadmap,
+  onOpenMistakeBank,
 }) => {
   const [localProgress, setLocalProgress] = useState<UserProgress | null>(null);
+  const [dueMistakesCount, setDueMistakesCount] = useState<number>(() => getDueMistakes().length);
   const [portfolioOpen, setPortfolioOpen] = useState<"essays" | "mocks" | null>(null);
   const [selectedEssay, setSelectedEssay] = useState<WritingSubmission | null>(null);
 
   useEffect(() => {
     progressRepository.getProgress().then(setLocalProgress);
-  }, [segment, attempts.length]);
+  }, [attempts.length]);
 
-  const segIndex = Math.max(
-    0,
-    SEGMENTS.findIndex((s) => s.id === segment),
-  );
+  useEffect(() => {
+    const sync = () => setDueMistakesCount(getDueMistakes().length);
+    sync();
+    window.addEventListener(MISTAKES_UPDATED_EVENT, sync);
+    return () => window.removeEventListener(MISTAKES_UPDATED_EVENT, sync);
+  }, []);
 
   const analytics = useMemo(() => {
     const today = new Date();
@@ -128,232 +117,237 @@ export const ProgresScreen: React.FC<ProgresScreenProps> = ({
   }, [attempts, localProgress]);
 
   return (
-    <section className="screen" aria-label="Progres dan Evaluasi">
-      <div style={{ marginBottom: 6 }}>
-        <p className="mut" style={{ margin: "0 0 2px", fontSize: 13 }}>
-          Rekam Jejak &amp; Penguasaan
+    <section className="screen" aria-label="Progres dan Analitik Belajar">
+      <div style={{ marginBottom: 14 }}>
+        <p className="mut" style={{ margin: "0 0 2px", fontSize: 12.5 }}>
+          Analitik Skor &amp; Portofolio
         </p>
         <h1 className="page-title">Progres</h1>
       </div>
 
-      {/* 3-Way Liquid Glass Segmented Control */}
-      <div
-        className="glass seg progres-switch"
-        role="tablist"
-        aria-label="Submenu Progres"
-        style={{ "--s": segIndex, "--n": SEGMENTS.length } as React.CSSProperties}
-      >
-        <span className="th" aria-hidden="true" />
-        {SEGMENTS.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            role="tab"
-            aria-selected={segment === item.id}
-            className={segment === item.id ? "on" : undefined}
-            onClick={() => onChangeSegment(item.id)}
-          >
-            {item.label}
-          </button>
-        ))}
-      </div>
-
-      {segment === "rencana" && (
-        <RoadmapView onTabChange={onNavigateRoadmapTask} />
-      )}
-
-      {segment === "khilaf" && <VaultView onStartMistakeDrill={onStartMistakeDrill} />}
-
-      {segment === "statistik" && (
-        <div style={{ display: "grid", gap: 14 }}>
-          {/* Top KPI Row */}
-          <div className="bento">
-            <div className="sol c-crimson bc">
-              <span className="lb">Akurasi Terbobot</span>
-              <div className="num">
-                {analytics.avgAccuracy}
-                <small>%</small>
-              </div>
-              <span className="lb">Target {profile.target_accuracy}%</span>
+      <div style={{ display: "grid", gap: 12 }}>
+        {/* Top KPI Row */}
+        <div className="bento" style={{ marginTop: 0 }}>
+          <div className="sol c-crimson bc">
+            <span className="lb">Akurasi Terbobot</span>
+            <div className="num">
+              {analytics.avgAccuracy}
+              <small>%</small>
             </div>
-
-            <div className="sol c-dune bc">
-              <span className="lb">40 Modul Inti</span>
-              <div className="num">
-                {analytics.completedTopicsCount}
-                <small>/{CURRICULUM_MODULE_COUNT}</small>
-              </div>
-              <span className="lb">{analytics.modulePct}% tuntas</span>
-            </div>
+            <span className="lb">Target {profile.target_accuracy}% · CEFR {profile.cefrLevel}</span>
           </div>
 
-          {/* 7-Day Activity Bar Chart */}
-          <div className="sf sol" style={{ padding: 18 }}>
-            <div className="between" style={{ alignItems: "center", marginBottom: 14 }}>
-              <div>
-                <strong style={{ display: "block", fontSize: 15 }}>Aktivitas 7 Hari Terakhir</strong>
-                <span className="mut" style={{ fontSize: 12 }}>
-                  Total {analytics.totalMinutes} menit sesi tercatat
-                </span>
-              </div>
-              <span className="mut" style={{ fontSize: 12, fontWeight: 700 }}>
-                {attempts.length} sesi
+          <div className="sol c-dune bc">
+            <span className="lb">40 Modul Inti</span>
+            <div className="num">
+              {analytics.completedTopicsCount}
+              <small>/{CURRICULUM_MODULE_COUNT}</small>
+            </div>
+            <span className="lb">{analytics.modulePct}% tuntas</span>
+          </div>
+        </div>
+
+        {/* Quick Cross-Links to Roadmap & Mistake Bank */}
+        <div className="bento" style={{ marginTop: 0, gap: 10 }}>
+          <button
+            type="button"
+            className="glass home-shortcut home-action"
+            style={{ minHeight: 84, padding: 13 }}
+            onClick={onOpenRoadmap}
+          >
+            <div className="between" style={{ alignItems: "center" }}>
+              <span className="home-card-icon ico-crimson" style={{ width: 30, height: 30 }}>
+                <CalendarDays className="i" style={{ width: 14, height: 14 }} />
+              </span>
+              <ArrowRight className="i mut" style={{ width: 14, height: 14 }} />
+            </div>
+            <strong style={{ fontSize: 13.5, lineHeight: 1.2 }}>Peta Harian</strong>
+          </button>
+
+          <button
+            type="button"
+            className="glass home-shortcut home-action"
+            style={{ minHeight: 84, padding: 13 }}
+            onClick={onOpenMistakeBank}
+          >
+            <div className="between" style={{ alignItems: "center" }}>
+              <span className="home-card-icon ico-rose" style={{ width: 30, height: 30 }}>
+                <Archive className="i" style={{ width: 14, height: 14 }} />
+              </span>
+              <ArrowRight className="i mut" style={{ width: 14, height: 14 }} />
+            </div>
+            <strong style={{ fontSize: 13.5, lineHeight: 1.2 }}>
+              Bank Khilaf {dueMistakesCount > 0 ? `(${dueMistakesCount})` : ""}
+            </strong>
+          </button>
+        </div>
+
+        {/* 7-Day Activity Bar Chart */}
+        <div className="sf sol" style={{ padding: 16 }}>
+          <div className="between" style={{ alignItems: "center", marginBottom: 12 }}>
+            <div>
+              <strong style={{ display: "block", fontSize: 15 }}>Aktivitas 7 Hari Terakhir</strong>
+              <span className="mut" style={{ fontSize: 12 }}>
+                Total {analytics.totalMinutes} menit sesi tercatat
               </span>
             </div>
+            <span className="mut" style={{ fontSize: 12, fontWeight: 700 }}>
+              {attempts.length} sesi
+            </span>
+          </div>
 
-            <div
-              role="img"
-              aria-label={`Grafik aktivitas 7 hari terakhir, total ${analytics.totalMinutes} menit belajar`}
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(7, 1fr)",
-                gap: 8,
-                alignItems: "end",
-                height: 112,
-                paddingTop: 12,
-              }}
-            >
-              {analytics.days.map((d) => {
-                const h = Math.max(8, Math.round((d.mins / analytics.maxMins) * 76));
-                return (
+          <div
+            role="img"
+            aria-label={`Grafik aktivitas 7 hari terakhir, total ${analytics.totalMinutes} menit belajar`}
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(7, 1fr)",
+              gap: 8,
+              alignItems: "end",
+              height: 110,
+              paddingTop: 10,
+            }}
+          >
+            {analytics.days.map((d) => {
+              const h = Math.max(8, Math.round((d.mins / analytics.maxMins) * 74));
+              return (
+                <div
+                  key={d.iso}
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                    gap: 6,
+                  }}
+                >
+                  <span className="mut" style={{ fontSize: 10 }}>
+                    {d.mins > 0 ? `${d.mins}m` : ""}
+                  </span>
                   <div
-                    key={d.iso}
                     style={{
-                      display: "flex",
-                      flexDirection: "column",
-                      alignItems: "center",
-                      gap: 6,
+                      width: "100%",
+                      maxWidth: 26,
+                      height: h,
+                      borderRadius: 8,
+                      background:
+                        d.mins > 0
+                          ? "linear-gradient(180deg, #e05252 0%, #9c1610 100%)"
+                          : "var(--track)",
                     }}
-                  >
-                    <span className="mut" style={{ fontSize: 10 }}>
-                      {d.mins > 0 ? `${d.mins}m` : ""}
-                    </span>
-                    <div
-                      style={{
-                        width: "100%",
-                        maxWidth: 26,
-                        height: h,
-                        borderRadius: 8,
-                        background:
-                          d.mins > 0
-                            ? "linear-gradient(180deg, #e05252 0%, #9c1610 100%)"
-                            : "var(--track)",
-                      }}
-                    />
-                    <span className="mut" style={{ fontSize: 11, fontWeight: 600 }}>
-                      {d.label}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
+                  />
+                  <span className="mut" style={{ fontSize: 11, fontWeight: 600 }}>
+                    {d.label}
+                  </span>
+                </div>
+              );
+            })}
           </div>
-
-          {/* Stage Mastery Bars */}
-          <div className="sf sol" style={{ padding: 18 }}>
-            <strong style={{ display: "block", fontSize: 15, marginBottom: 12 }}>
-              Penguasaan Kurikulum CEFR A1–C1
-            </strong>
-            <div style={{ display: "grid", gap: 12 }}>
-              {analytics.stages.map((st) => (
-                <div key={st.stageName}>
-                  <div className="between" style={{ fontSize: 12.5, marginBottom: 5 }}>
-                    <span style={{ fontWeight: 600 }}>{st.stageName}</span>
-                    <span className="mut">
-                      {st.done}/{st.total} ({st.pct}%)
-                    </span>
-                  </div>
-                  <div
-                    className="hair"
-                    role="progressbar"
-                    aria-valuenow={st.pct}
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                    aria-label={st.stageName}
-                    style={{ height: 6, background: "var(--track)" }}
-                  >
-                    <i
-                      style={{
-                        width: `${Math.max(st.done ? 6 : 0, st.pct)}%`,
-                        background: "var(--acc)",
-                      }}
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Interactive Essay & Mock Exam Portfolio */}
-          {(analytics.writingHistory.length > 0 || analytics.mockHistory.length > 0) && (
-            <div className="bento" style={{ marginTop: 0 }}>
-              <button
-                type="button"
-                className="sf sol bc"
-                style={{ minHeight: 116, textAlign: "left" }}
-                onClick={() => {
-                  setSelectedEssay(null);
-                  setPortfolioOpen("essays");
-                }}
-              >
-                <div className="between">
-                  <span className="lb">Portofolio Esai</span>
-                  <FileText className="i mut" style={{ width: 16, height: 16 }} />
-                </div>
-                <div className="num">
-                  {analytics.writingHistory.length}
-                  <small>esai</small>
-                </div>
-                <span className="lb">Ketuk untuk baca ulang</span>
-              </button>
-
-              <button
-                type="button"
-                className="sf sol bc"
-                style={{ minHeight: 116, textAlign: "left" }}
-                onClick={() => setPortfolioOpen("mocks")}
-              >
-                <div className="between">
-                  <span className="lb">Riwayat Simulasi</span>
-                  <Award className="i mut" style={{ width: 16, height: 16 }} />
-                </div>
-                <div className="num">
-                  {analytics.mockHistory.length}
-                  <small>ujian</small>
-                </div>
-                <span className="lb">Ketuk untuk lihat skor</span>
-              </button>
-            </div>
-          )}
-
-          {/* Recent Attempts */}
-          <h2 className="sec">Riwayat Sesi &amp; Simulasi</h2>
-          {attempts.length === 0 ? (
-            <div className="sf sol" style={{ padding: 18 }}>
-              <p className="mut" style={{ margin: 0, fontSize: 13.5 }}>
-                Belum ada riwayat kuis atau simulasi. Mulai dari Sprint 5 Soal atau Latihan.
-              </p>
-            </div>
-          ) : (
-            <div className="sf list">
-              {attempts.slice(0, 12).map((att) => (
-                <div key={att.id} className="it">
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <b>{att.subject_category}</b>
-                    <small>
-                      {att.correct_answers}/{att.total_questions} benar
-                      {att.band_or_cefr ? ` · ${att.band_or_cefr}` : ""}
-                    </small>
-                  </div>
-                  <strong style={{ fontSize: 16, fontVariantNumeric: "tabular-nums" }}>
-                    {att.score}%
-                  </strong>
-                </div>
-              ))}
-            </div>
-          )}
         </div>
-      )}
+
+        {/* Stage Mastery Bars */}
+        <div className="sf sol" style={{ padding: 16 }}>
+          <strong style={{ display: "block", fontSize: 15, marginBottom: 12 }}>
+            Penguasaan Kurikulum CEFR A1–C1
+          </strong>
+          <div style={{ display: "grid", gap: 11 }}>
+            {analytics.stages.map((st) => (
+              <div key={st.stageName}>
+                <div className="between" style={{ fontSize: 12.5, marginBottom: 5 }}>
+                  <span style={{ fontWeight: 600 }}>{st.stageName}</span>
+                  <span className="mut">
+                    {st.done}/{st.total} ({st.pct}%)
+                  </span>
+                </div>
+                <div
+                  className="hair"
+                  role="progressbar"
+                  aria-valuenow={st.pct}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-label={st.stageName}
+                  style={{ height: 6, background: "var(--track)" }}
+                >
+                  <i
+                    style={{
+                      width: `${Math.max(st.done ? 6 : 0, st.pct)}%`,
+                      background: "var(--acc)",
+                    }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Essay & Mock Exam Portfolio */}
+        <div className="bento" style={{ marginTop: 0 }}>
+          <button
+            type="button"
+            className="sf sol bc home-action"
+            style={{ minHeight: 110, textAlign: "left", padding: 15 }}
+            onClick={() => {
+              setSelectedEssay(null);
+              setPortfolioOpen("essays");
+            }}
+          >
+            <div className="between">
+              <span className="lb">Portofolio Esai</span>
+              <FileText className="i mut" style={{ width: 15, height: 15 }} />
+            </div>
+            <div className="num">
+              {analytics.writingHistory.length}
+              <small>esai</small>
+            </div>
+            <span className="lb">Ketuk untuk arsip</span>
+          </button>
+
+          <button
+            type="button"
+            className="sf sol bc home-action"
+            style={{ minHeight: 110, textAlign: "left", padding: 15 }}
+            onClick={() => setPortfolioOpen("mocks")}
+          >
+            <div className="between">
+              <span className="lb">Riwayat Simulasi</span>
+              <Award className="i mut" style={{ width: 15, height: 15 }} />
+            </div>
+            <div className="num">
+              {analytics.mockHistory.length}
+              <small>ujian</small>
+            </div>
+            <span className="lb">Ketuk untuk skor</span>
+          </button>
+        </div>
+
+        {/* Recent Attempts */}
+        <h2 className="sec" style={{ marginTop: 10 }}>
+          Riwayat Sesi &amp; Simulasi
+        </h2>
+        {attempts.length === 0 ? (
+          <div className="sf sol" style={{ padding: 16 }}>
+            <p className="mut" style={{ margin: 0, fontSize: 13 }}>
+              Belum ada riwayat kuis atau simulasi. Mulai dari Sprint 5 Soal atau Praktik.
+            </p>
+          </div>
+        ) : (
+          <div className="sf list">
+            {attempts.slice(0, 12).map((att) => (
+              <div key={att.id} className="it">
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <b>{att.subject_category}</b>
+                  <small>
+                    {att.correct_answers}/{att.total_questions} benar
+                    {att.band_or_cefr ? ` · ${att.band_or_cefr}` : ""}
+                  </small>
+                </div>
+                <strong style={{ fontSize: 15.5, fontVariantNumeric: "tabular-nums" }}>
+                  {att.score}%
+                </strong>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
 
       {/* Portfolio Bottom Sheet */}
       {portfolioOpen && (
@@ -371,7 +365,7 @@ export const ProgresScreen: React.FC<ProgresScreenProps> = ({
             <div className="sheet" onClick={(e) => e.stopPropagation()}>
               <div className="sheet-handle" aria-hidden="true" />
               <div className="between" style={{ alignItems: "center", marginBottom: 14 }}>
-                <h2 style={{ margin: 0, fontSize: 19, fontWeight: 650 }}>
+                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 650 }}>
                   {portfolioOpen === "essays"
                     ? selectedEssay
                       ? selectedEssay.promptTitle
@@ -422,7 +416,7 @@ export const ProgresScreen: React.FC<ProgresScreenProps> = ({
                   </div>
                 ) : analytics.writingHistory.length === 0 ? (
                   <p className="mut" style={{ fontSize: 13.5 }}>
-                    Belum ada esai tersimpan. Tulis esai pertamamu di Lab Bahasa → Academic Writing Pad.
+                    Belum ada esai tersimpan. Tulis esai pertamamu di Praktik → Academic Writing Pad.
                   </p>
                 ) : (
                   <div className="sf list" style={{ maxHeight: "55vh", overflowY: "auto" }}>
@@ -443,7 +437,8 @@ export const ProgresScreen: React.FC<ProgresScreenProps> = ({
                         <div style={{ flex: 1, minWidth: 0 }}>
                           <b>{essay.promptTitle}</b>
                           <small>
-                            {essay.wordCount} kata · {new Date(essay.submittedAt).toLocaleDateString("id-ID")}
+                            {essay.wordCount} kata ·{" "}
+                            {new Date(essay.submittedAt).toLocaleDateString("id-ID")}
                           </small>
                         </div>
                         <strong style={{ fontSize: 15 }}>{essay.overallScore}</strong>
@@ -462,7 +457,8 @@ export const ProgresScreen: React.FC<ProgresScreenProps> = ({
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <b>{m.examTitle}</b>
                         <small>
-                          {m.examType.toUpperCase()} · {new Date(m.completedAt).toLocaleDateString("id-ID")}
+                          {m.examType.toUpperCase()} ·{" "}
+                          {new Date(m.completedAt).toLocaleDateString("id-ID")}
                         </small>
                       </div>
                       <strong style={{ fontSize: 15 }}>{m.bandOrScore}</strong>

@@ -3,14 +3,11 @@ import {
   ArrowLeft,
   ArrowRight,
   Bookmark,
-  BookOpen,
   CheckCircle,
   ChevronLeft,
   ChevronRight,
   Clock,
-  Lightbulb,
   List,
-  ListCheck,
   Sparkles,
   Volume2,
   X,
@@ -22,6 +19,7 @@ import { playTextToSpeech, stopTextToSpeech } from '@/services/speech';
 import { recordMistakes } from '@/lib/mistakeBankService';
 import { completeDailyMissionByAction } from '@/lib/dailyMissions';
 import { SheetPortal } from '@/components/SheetPortal';
+import { StudioTopBar } from '@/components/ui/StudioTopBar';
 import { MultipleChoice } from '@/components/exercises/MultipleChoice';
 import { FillInBlank } from '@/components/exercises/FillInBlank';
 import { MatchingPairs } from '@/components/exercises/MatchingPairs';
@@ -33,7 +31,6 @@ import { clsx } from 'clsx';
 export function LessonView({
   trackSlug,
   lessonSlug,
-  hideTopBack = false,
   onBack,
   onRecordAttempt,
   onSelectLesson,
@@ -139,132 +136,123 @@ export function LessonView({
     }
   };
 
+  const tabItems: Array<{ id: 'content' | 'practice' | 'summary'; label: string }> = [
+    { id: 'content', label: `Materi (${lesson.sections.length})` },
+    { id: 'practice', label: `Latihan (${doneCount}/${exercises.length})` },
+    { id: 'summary', label: 'Rangkuman' },
+  ];
+  const activeTabIdx = Math.max(
+    0,
+    tabItems.findIndex((t) => t.id === activeTab),
+  );
+
   return (
-    <div className="space-y-5">
-      {/* Compact Action Strip (no duplicate back button when rendered inside LearnScreen) */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          {!hideTopBack && onBack && (
-            <button
-              type="button"
-              onClick={onBack}
-              className="flex items-center gap-1.5 px-3.5 min-h-[44px] rounded-full text-xs apple-sub-box text-[var(--text-primary)] font-semibold cursor-pointer"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              <span>Kembali</span>
-            </button>
-          )}
+    <div className="space-y-4">
+      {/* Single Sticky Studio Top Bar */}
+      <StudioTopBar
+        onBack={() => onBack?.()}
+        backLabel="Kembali ke daftar jalur"
+        centerSlot={
           <button
             type="button"
             onClick={() => setTocOpen(true)}
-            className="lg:hidden flex items-center gap-1.5 px-3.5 min-h-[44px] rounded-full text-xs apple-sub-box text-[var(--text-primary)] font-semibold cursor-pointer"
+            className="flex items-center gap-1.5 px-3 min-h-[36px] rounded-full bg-[var(--ctrl)] border border-[var(--line)] text-xs font-bold text-[var(--ink)] max-w-[190px]"
             aria-label="Buka daftar isi track"
           >
-            <List className="w-4 h-4" />
-            <span>Daftar Isi ({track.lessons.length})</span>
+            <List className="w-3.5 h-3.5 shrink-0" />
+            <span className="truncate">
+              Pelajaran {lesson.order}/{track.lessons.length}
+            </span>
           </button>
-        </div>
+        }
+        rightSlot={
+          <>
+            <button
+              type="button"
+              onClick={handleToggleBookmark}
+              aria-label={isBookmarked ? 'Hapus simpanan pelajaran' : 'Simpan pelajaran'}
+              aria-pressed={isBookmarked}
+              className={clsx(
+                'w-9 h-9 rounded-full flex items-center justify-center border',
+                isBookmarked
+                  ? 'bg-[var(--accent)] text-[var(--accent-ink)] border-transparent'
+                  : 'bg-[var(--ctrl)] border-[var(--line)] text-[var(--mut)]',
+              )}
+            >
+              <Bookmark className="w-4 h-4" fill={isBookmarked ? 'currentColor' : 'none'} />
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleMarkComplete()}
+              aria-label={isCompleted ? 'Pelajaran selesai' : 'Tandai pelajaran selesai'}
+              className={clsx(
+                'w-9 h-9 rounded-full flex items-center justify-center border',
+                isCompleted
+                  ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/40'
+                  : 'bg-[var(--ctrl)] border-[var(--line)] text-[var(--mut)]',
+              )}
+            >
+              <CheckCircle className="w-4 h-4" />
+            </button>
+          </>
+        }
+      />
 
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={handleToggleBookmark}
-            aria-label={isBookmarked ? 'Hapus simpanan pelajaran' : 'Simpan pelajaran'}
-            aria-pressed={isBookmarked}
-            className={clsx(
-              'flex items-center gap-1.5 px-3.5 min-h-[44px] rounded-full text-xs transition-all cursor-pointer font-semibold',
-              isBookmarked
-                ? 'bg-[var(--ctrl)] border border-[var(--line-strong)] text-[var(--text-primary)]'
-                : 'apple-sub-box text-[var(--text-secondary)]',
-            )}
-          >
-            <Bookmark className="w-4 h-4" fill={isBookmarked ? 'currentColor' : 'none'} />
-            <span className="hidden sm:inline">{isBookmarked ? 'Tersimpan' : 'Simpan'}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => void handleMarkComplete()}
-            className={clsx(
-              'flex items-center gap-1.5 px-4 min-h-[44px] rounded-full text-xs font-bold transition-all cursor-pointer',
-              isCompleted
-                ? 'bg-[var(--ctrl)] text-[var(--ok)] border border-[var(--line-strong)]'
-                : 'bg-[var(--accent)] text-[var(--accent-ink)] hover:opacity-90',
-            )}
-          >
-            <CheckCircle className="w-4 h-4" />
-            <span>{isCompleted ? 'Selesai' : 'Tandai Selesai'}</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Lesson header card */}
-      <div className="p-5 sm:p-7 rounded-3xl apple-card space-y-4">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[11px] px-3 py-1 rounded-full bg-[var(--ctrl)] border border-[var(--line-strong)] text-[var(--text-primary)] font-bold">
-            Pelajaran {lesson.order}
-          </span>
-          <span className="text-[11px] px-3 py-1 rounded-full apple-sub-box text-[var(--text-secondary)] font-semibold">
+      {/* Compact Lesson Header Card */}
+      <div className="p-4 sm:p-5 rounded-3xl apple-card space-y-2.5">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-[10.5px] px-2.5 py-0.5 rounded-full bg-[var(--ctrl)] border border-[var(--line-strong)] text-[var(--text-primary)] font-bold">
             {track.badgeText}
           </span>
-          <span className="flex items-center gap-1.5 text-[11px] px-3 py-1 rounded-full apple-sub-box text-[var(--text-primary)] font-semibold">
-            <Clock className="w-3.5 h-3.5" />
-            {lesson.readTimeMin} menit
+          <span className="flex items-center gap-1 text-[10.5px] px-2.5 py-0.5 rounded-full apple-sub-box text-[var(--text-secondary)] font-semibold">
+            <Clock className="w-3 h-3" />
+            {lesson.readTimeMin} mnt
           </span>
+          {activeTab === 'content' && (
+            <button
+              type="button"
+              onClick={() => setShowTranslations((v) => !v)}
+              className={clsx(
+                'ml-auto px-2.5 py-1 rounded-full text-[11px] font-bold border',
+                showTranslations
+                  ? 'bg-[var(--accent)] text-[var(--accent-ink)] border-transparent'
+                  : 'apple-sub-box text-[var(--text-secondary)]',
+              )}
+            >
+              Arti ID
+            </button>
+          )}
         </div>
 
-        <h1 className="text-2xl sm:text-3xl font-serif font-bold leading-tight text-[var(--text-primary)] m-0">
+        <h1 className="text-xl sm:text-2xl font-serif font-bold leading-snug text-[var(--text-primary)] m-0">
           {lesson.title}
         </h1>
 
-        <p className="text-sm sm:text-base leading-relaxed text-[var(--text-secondary)] m-0">
+        <p className="text-xs sm:text-sm leading-relaxed text-[var(--text-secondary)] m-0">
           {lesson.summary}
         </p>
+      </div>
 
-        {/* Sub-tabs */}
-        <div className="chips-scroll" role="tablist" aria-label="Bagian materi pelajaran">
+      {/* 1-Row 3-Way Liquid Glass Segmented Switch */}
+      <div
+        className="glass seg"
+        role="tablist"
+        aria-label="Bagian materi pelajaran"
+        style={{ '--s': activeTabIdx, '--n': 3, margin: '6px 0' } as React.CSSProperties}
+      >
+        <span className="th" aria-hidden="true" />
+        {tabItems.map((tab) => (
           <button
+            key={tab.id}
             type="button"
             role="tab"
-            aria-selected={activeTab === 'content'}
-            onClick={() => setActiveTab('content')}
-            className={`chip-pill${activeTab === 'content' ? ' on' : ''}`}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
+            aria-selected={activeTab === tab.id}
+            className={activeTab === tab.id ? 'on' : undefined}
+            onClick={() => setActiveTab(tab.id)}
           >
-            <BookOpen className="w-3.5 h-3.5" />
-            <span>Materi ({lesson.sections.length})</span>
+            {tab.label}
           </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'practice'}
-            onClick={() => setActiveTab('practice')}
-            className={`chip-pill${activeTab === 'practice' ? ' on' : ''}`}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
-          >
-            <ListCheck className="w-3.5 h-3.5" />
-            <span>
-              Latihan ({doneCount}/{exercises.length})
-            </span>
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'summary'}
-            onClick={() => setActiveTab('summary')}
-            className={`chip-pill${activeTab === 'summary' ? ' on' : ''}`}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
-          >
-            <Lightbulb className="w-3.5 h-3.5" />
-            <span>Rangkuman</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setShowTranslations((v) => !v)}
-            className={`chip-pill${showTranslations ? ' on' : ''}`}
-          >
-            {showTranslations ? 'Arti ID: Aktif' : 'Arti ID: Tutup'}
-          </button>
-        </div>
+        ))}
       </div>
 
       {/* 2-column desktop / single-column mobile */}
@@ -523,8 +511,8 @@ export function LessonView({
             </div>
           )}
 
-          {/* Prev / Next navigation */}
-          <div className="pt-4 flex items-center justify-between gap-2 border-t border-[var(--line)]">
+          {/* Sticky Prev / Next navigation */}
+          <div className="studio-bottombar">
             {lesson.prevLessonId ? (
               <button
                 type="button"
@@ -532,14 +520,12 @@ export function LessonView({
                   const prev = track.lessons.find((l) => l.id === lesson.prevLessonId);
                   if (prev) onSelectLesson?.(track.slug, prev.slug);
                 }}
-                className="px-4 min-h-[44px] rounded-full text-xs flex items-center gap-2 apple-sub-box text-[var(--text-primary)] font-semibold tactile-btn cursor-pointer"
+                className="px-4 min-h-[44px] rounded-2xl text-xs flex items-center gap-1.5 apple-sub-box text-[var(--text-primary)] font-semibold tactile-btn shrink-0"
               >
                 <ChevronLeft className="w-4 h-4" />
                 <span>Sebelumnya</span>
               </button>
-            ) : (
-              <div />
-            )}
+            ) : null}
 
             {lesson.nextLessonId ? (
               <button
@@ -548,16 +534,16 @@ export function LessonView({
                   const next = track.lessons.find((l) => l.id === lesson.nextLessonId);
                   if (next) onSelectLesson?.(track.slug, next.slug);
                 }}
-                className="px-5 min-h-[44px] rounded-full text-xs font-bold flex items-center gap-2 bg-[var(--accent)] text-[var(--accent-ink)] hover:opacity-90 tactile-btn cursor-pointer"
+                className="flex-1 px-5 min-h-[44px] rounded-2xl text-xs font-bold flex items-center justify-center gap-1.5 bg-[var(--accent)] text-[var(--accent-ink)] hover:opacity-90 tactile-btn"
               >
-                <span>Selanjutnya</span>
+                <span>Pelajaran Berikutnya</span>
                 <ChevronRight className="w-4 h-4" />
               </button>
             ) : (
               <button
                 type="button"
                 onClick={onBack}
-                className="px-5 min-h-[44px] rounded-full text-xs font-bold flex items-center gap-2 bg-[var(--ctrl)] text-[var(--text-primary)] border border-[var(--line-strong)] tactile-btn cursor-pointer"
+                className="flex-1 px-5 min-h-[44px] rounded-2xl text-xs font-bold flex items-center justify-center gap-1.5 bg-[var(--accent)] text-[var(--accent-ink)] tactile-btn"
               >
                 <span>Selesai Track</span>
                 <CheckCircle className="w-4 h-4" />

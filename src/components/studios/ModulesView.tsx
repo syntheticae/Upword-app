@@ -7,11 +7,10 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  ChevronUp,
   Clock,
-  GitBranch,
   RotateCcw,
   Sparkles,
-  Stethoscope,
   Trophy,
   Volume2,
   X,
@@ -26,13 +25,17 @@ import {
   stopTextToSpeech,
 } from "@/services/speech";
 import { completeDailyMissionByAction } from "@/lib/dailyMissions";
+import { recordMistakes } from "@/lib/mistakeBankService";
+import { triggerSelectionHaptic, triggerSuccessHaptic } from "@/lib/haptics";
 import { SheetPortal } from "@/components/SheetPortal";
+import { StudioTopBar } from "@/components/ui/StudioTopBar";
 import { useAppStore } from "@/stores/useAppStore";
 import type { AttemptRecord } from "@/types";
 import { clsx } from "clsx";
 
 interface ModulesViewProps {
   initialTopicId?: string;
+  onBack?: () => void;
   onTopicChange?: (topicId: string) => void;
   onRecordAttempt?: (attempt: Omit<AttemptRecord, "id" | "created_at">) => void;
 }
@@ -43,6 +46,7 @@ const STAGE_PALETTE = ["c-crimson", "c-dune", "c-mauve", "c-rose", "c-graphite"]
 
 export function ModulesView({
   initialTopicId,
+  onBack,
   onTopicChange,
   onRecordAttempt,
 }: ModulesViewProps) {
@@ -52,6 +56,9 @@ export function ModulesView({
   const [completedTopicIds, setCompletedTopicIds] = useState<string[]>([]);
   const [isModuleSelectorOpen, setIsModuleSelectorOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<ModuleViewTab>("quick");
+  const [conceptStepIdx, setConceptStepIdx] = useState(0);
+  const [viewAllSteps, setViewAllSteps] = useState(false);
+  const [showGoldenRules, setShowGoldenRules] = useState(false);
   const [showTranslations, setShowTranslations] = useState(true);
   const [dialect, setDialect] = useState<"en-US" | "en-GB">(() => getPreferredDialect());
   const [userAnswers, setUserAnswers] = useState<Record<string, string>>({});
@@ -82,9 +89,12 @@ export function ModulesView({
 
   useEffect(() => {
     setActiveTab("quick");
+    setConceptStepIdx(0);
+    setShowGoldenRules(false);
     setUserAnswers({});
     setSubmittedQuiz({});
     setRevealedFixes({});
+    setSpottedTokens({});
     setQuizFinished(false);
   }, [selectedTopicId]);
 
@@ -93,6 +103,7 @@ export function ModulesView({
     setLastViewedTopicId(topicId);
     progressRepository.updateLastViewedTopic(topicId);
     if (onTopicChange) onTopicChange(topicId);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const currentTopicIndex = useMemo(() => {
@@ -112,6 +123,7 @@ export function ModulesView({
   const heroTone = STAGE_PALETTE[currentTopic.stageNumber % STAGE_PALETTE.length];
 
   const toggleTopicCompleted = async () => {
+    void triggerSelectionHaptic();
     if (isCurrentCompleted) {
       const updated = await progressRepository.unmarkTopicComplete(currentTopic.id);
       setCompletedTopicIds(updated.completedTopics ?? []);
@@ -124,12 +136,34 @@ export function ModulesView({
 
   const handleAnswerSelect = async (qId: string, choice: string) => {
     if (submittedQuiz[qId]) return;
+    const allQuestions = currentTopic.questions ?? [];
+    const targetQ = allQuestions.find((q) => q.id === qId);
+    const isRightNow = targetQ ? choice === targetQ.correctAnswer : false;
+
+    if (isRightNow) void triggerSuccessHaptic();
+    else void triggerSelectionHaptic();
+
     const newAnswers = { ...userAnswers, [qId]: choice };
     const newSubmitted = { ...submittedQuiz, [qId]: true };
     setUserAnswers(newAnswers);
     setSubmittedQuiz(newSubmitted);
 
-    const allQuestions = currentTopic.questions ?? [];
+    // Immediately sync wrong answers to Unified Bank Khilaf SRS
+    if (targetQ && !isRightNow) {
+      recordMistakes([
+        {
+          id: targetQ.id,
+          sourceType: "module",
+          question: targetQ.question,
+          options: targetQ.options,
+          correctAnswer: targetQ.correctAnswer,
+          userAnswer: choice,
+          explanation: targetQ.explanation,
+          ruleCategory: currentTopic.title,
+        },
+      ]);
+    }
+
     const allAnswered = allQuestions.every((q) => newSubmitted[q.id]);
     if (allAnswered && allQuestions.length > 0) {
       setQuizFinished(true);
@@ -196,228 +230,229 @@ export function ModulesView({
     playTextToSpeech(text, { lang: dialect, rate: 0.92 });
   };
 
+  const sections = currentTopic.sections ?? [];
+  const safeStepIdx = Math.min(conceptStepIdx, Math.max(0, sections.length - 1));
+  const displayedSections = viewAllSteps ? sections : sections.slice(safeStepIdx, safeStepIdx + 1);
   const practiceCount =
     (currentTopic.questions?.length ?? 0) + (currentTopic.errorCorrectionTasks?.length ?? 0);
 
+  const tabItems: Array<{ id: ModuleViewTab; label: string }> = [
+    { id: "quick", label: "Belajar" },
+    { id: "logic", label: "Logika" },
+    { id: "practice", label: `Kuis (${practiceCount})` },
+  ];
+  const activeTabIdx = Math.max(
+    0,
+    tabItems.findIndex((t) => t.id === activeTab),
+  );
+
   return (
-    <div className="space-y-5">
-      {/* Top Floating Control Bar */}
-      <div className="p-3.5 sm:p-4 rounded-[26px] apple-card flex flex-wrap items-center justify-between gap-2.5">
-        <button
-          type="button"
-          onClick={() => setIsModuleSelectorOpen(true)}
-          className="flex items-center gap-2 px-3.5 py-2 rounded-full apple-sub-box text-xs font-semibold hover:opacity-90 transition-all truncate max-w-xs sm:max-w-md cursor-pointer"
-        >
-          <span className="px-2.5 py-0.5 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-[11px] font-bold">
-            Modul {String(currentTopic.moduleNumber).padStart(2, "0")}
-          </span>
-          <span className="truncate text-[var(--text-primary)]">{currentTopic.title}</span>
-          <ChevronDown className="w-3.5 h-3.5 text-[var(--text-tertiary)] shrink-0" />
-        </button>
-
-        <div className="flex items-center gap-2 flex-wrap">
-          {/* US/UK Accent Pill */}
-          <div className="apple-segmented-track">
-            {(["en-US", "en-GB"] as const).map((acc) => (
-              <button
-                key={acc}
-                type="button"
-                onClick={() => {
-                  setDialect(acc);
-                  setPreferredDialect(acc);
-                }}
-                className={clsx(
-                  "apple-segmented-btn",
-                  dialect === acc && "apple-segmented-btn-active",
-                )}
-              >
-                {acc === "en-US" ? "US" : "UK"}
-              </button>
-            ))}
-          </div>
-
+    <div className="space-y-4">
+      {/* Single Sticky Studio Top Bar (Replaces Triple-Stacked Headers) */}
+      <StudioTopBar
+        onBack={() => onBack?.()}
+        backLabel="Kembali ke daftar modul"
+        centerSlot={
           <button
             type="button"
-            onClick={toggleTopicCompleted}
-            className={clsx(
-              "flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold transition-all cursor-pointer",
-              isCurrentCompleted
-                ? "bg-[var(--accent)] text-[var(--accent-ink)]"
-                : "apple-sub-box text-[var(--text-secondary)] hover:text-[var(--text-primary)]",
-            )}
+            onClick={() => setIsModuleSelectorOpen(true)}
+            className="flex items-center gap-1.5 px-3 min-h-[36px] rounded-full bg-[var(--ctrl)] border border-[var(--line)] text-xs font-bold text-[var(--ink)] max-w-[200px] sm:max-w-xs"
+            aria-label="Pilih dari 40 modul"
           >
-            <CheckCircle2 className="w-3.5 h-3.5" />
-            <span>{isCurrentCompleted ? "Selesai" : "Tandai Selesai"}</span>
-          </button>
-
-          <div className="flex items-center gap-1 apple-sub-box p-1 rounded-full">
-            <button
-              type="button"
-              onClick={() => prevTopic && handleSelectTopic(prevTopic.id)}
-              disabled={!prevTopic}
-              className="w-8 h-8 rounded-full disabled:opacity-30 text-[var(--text-primary)] transition-colors cursor-pointer disabled:cursor-not-allowed flex items-center justify-center"
-              aria-label="Topik Sebelumnya"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-            <span className="text-[11px] px-1.5 font-bold text-[var(--text-primary)]">
-              {currentTopicIndex + 1}/{UPWORD_CURRICULUM.length}
+            <span className="truncate">
+              Modul {String(currentTopic.moduleNumber).padStart(2, "0")} · {currentTopicIndex + 1}/
+              {UPWORD_CURRICULUM.length}
             </span>
+            <ChevronDown className="w-3.5 h-3.5 shrink-0 opacity-70" />
+          </button>
+        }
+        rightSlot={
+          <>
             <button
               type="button"
-              onClick={() => nextTopic && handleSelectTopic(nextTopic.id)}
-              disabled={!nextTopic}
-              className="w-8 h-8 rounded-full disabled:opacity-30 text-[var(--text-primary)] transition-colors cursor-pointer disabled:cursor-not-allowed flex items-center justify-center"
-              aria-label="Topik Selanjutnya"
+              onClick={() => {
+                const nextAcc = dialect === "en-US" ? "en-GB" : "en-US";
+                setDialect(nextAcc);
+                setPreferredDialect(nextAcc);
+              }}
+              aria-label={`Aksen audio ${dialect === "en-GB" ? "Inggris" : "Amerika"}`}
+              className="px-2.5 min-h-[36px] rounded-full bg-[var(--ctrl)] border border-[var(--line)] text-[11px] font-bold text-[var(--ink)]"
             >
-              <ChevronRight className="w-4 h-4" />
+              {dialect === "en-GB" ? "UK" : "US"}
             </button>
-          </div>
-        </div>
-      </div>
+            <button
+              type="button"
+              onClick={() => void toggleTopicCompleted()}
+              aria-label={isCurrentCompleted ? "Batalkan tanda selesai" : "Tandai modul selesai"}
+              aria-pressed={isCurrentCompleted}
+              className={clsx(
+                "w-9 h-9 rounded-full flex items-center justify-center transition-colors border",
+                isCurrentCompleted
+                  ? "bg-emerald-500/20 border-emerald-500/40 text-emerald-700 dark:text-emerald-300"
+                  : "bg-[var(--ctrl)] border-[var(--line)] text-[var(--mut)]",
+              )}
+            >
+              <CheckCircle2 className="w-4 h-4" />
+            </button>
+          </>
+        }
+      />
 
-      {/* Jewel Liquid Glass Module Hero Card */}
-      <div className={clsx(heroTone, "p-6 sm:p-7 rounded-[28px] space-y-4")}>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="px-3 py-1 rounded-full bg-white/15 border border-white/20 text-[11px] font-bold">
+      {/* Compact Module Hero Card */}
+      <div className={clsx(heroTone, "p-4 sm:p-5 rounded-[24px] space-y-2.5")}>
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5 min-w-0">
+            <span className="px-2.5 py-0.5 rounded-full bg-white/15 border border-white/20 text-[10.5px] font-bold truncate">
               {currentTopic.levelBadge}
             </span>
-            <span className="px-3 py-1 rounded-full bg-black/15 border border-white/15 text-[11px] font-semibold inline-flex items-center gap-1">
-              <Clock className="w-3 h-3" /> ~{currentTopic.estimatedMinutes} mnt
+            <span className="px-2.5 py-0.5 rounded-full bg-black/15 text-[10.5px] font-semibold inline-flex items-center gap-1 shrink-0">
+              <Clock className="w-3 h-3" /> ~{currentTopic.estimatedMinutes}m
             </span>
           </div>
           <button
             type="button"
             onClick={() => speak(currentTopic.title)}
-            className="px-3 py-1.5 rounded-full bg-white/15 border border-white/25 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer hover:bg-white/25 transition"
+            aria-label="Dengarkan judul modul"
+            className="w-8 h-8 rounded-full bg-white/15 border border-white/25 text-white flex items-center justify-center shrink-0"
           >
             <Volume2 className="w-3.5 h-3.5" />
-            <span>Dengar Judul</span>
           </button>
         </div>
 
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-wider opacity-80 mb-1">
-            {currentTopic.stageName}
-          </p>
-          <h1 className="text-2xl sm:text-3xl font-serif font-bold leading-tight">
+          <h1 className="text-xl sm:text-2xl font-serif font-bold leading-snug m-0">
             {currentTopic.title}
           </h1>
-          <p className="mt-2 text-xs sm:text-sm opacity-90 leading-relaxed max-w-3xl">
+          <p className="mt-1 text-xs opacity-90 leading-relaxed line-clamp-2 m-0">
             {currentTopic.subtitle}
           </p>
         </div>
 
-        {/* Golden Rules Quick Pills */}
+        {/* Collapsible Golden Rules Pill (keeps lesson content above the fold) */}
         {currentTopic.goldenRules && currentTopic.goldenRules.length > 0 && (
-          <div className="pt-3 border-t border-white/15 space-y-2">
-            <span className="text-[10.5px] font-bold uppercase tracking-wider opacity-80 inline-flex items-center gap-1.5">
-              <Sparkles className="w-3 h-3" /> Aturan Emas Modul Ini
-            </span>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-              {currentTopic.goldenRules.slice(0, 4).map((rule, rIdx) => (
-                <div
-                  key={rIdx}
-                  className="px-3.5 py-2.5 rounded-2xl bg-black/20 border border-white/15 text-xs leading-snug"
-                >
-                  {rule}
-                </div>
-              ))}
-            </div>
+          <div className="pt-1">
+            <button
+              type="button"
+              onClick={() => setShowGoldenRules((v) => !v)}
+              aria-expanded={showGoldenRules}
+              className="px-3 py-1.5 rounded-full bg-black/20 border border-white/15 text-[11px] font-bold text-white inline-flex items-center gap-1.5"
+            >
+              <Sparkles className="w-3 h-3" />
+              <span>Aturan Emas ({currentTopic.goldenRules.length})</span>
+              {showGoldenRules ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+            </button>
+
+            {showGoldenRules && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2.5">
+                {currentTopic.goldenRules.slice(0, 4).map((rule, rIdx) => (
+                  <div
+                    key={rIdx}
+                    className="px-3 py-2 rounded-2xl bg-black/22 border border-white/15 text-xs leading-snug"
+                  >
+                    {rule}
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         )}
       </div>
 
-      {/* 3 Fast-Comprehension Segmented Tabs */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div role="tablist" aria-label="Mode belajar modul" className="apple-segmented-track">
+      {/* Single-Row 3-Way Liquid Glass Segmented Control (Never wraps into oval blob) */}
+      <div
+        className="glass seg"
+        role="tablist"
+        aria-label="Mode belajar modul"
+        style={{ "--s": activeTabIdx, "--n": 3, margin: "8px 0" } as React.CSSProperties}
+      >
+        <span className="th" aria-hidden="true" />
+        {tabItems.map((tab) => (
           <button
+            key={tab.id}
             type="button"
             role="tab"
-            aria-selected={activeTab === "quick"}
-            onClick={() => setActiveTab("quick")}
-            className={clsx(
-              "apple-segmented-btn inline-flex items-center gap-1.5",
-              activeTab === "quick" && "apple-segmented-btn-active",
-            )}
+            aria-selected={activeTab === tab.id}
+            className={activeTab === tab.id ? "on" : undefined}
+            onClick={() => setActiveTab(tab.id)}
           >
-            <BookOpen className="w-3.5 h-3.5" />
-            <span>1. Inti &amp; Rumus Cepat</span>
+            {tab.label}
           </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === "logic"}
-            onClick={() => setActiveTab("logic")}
-            className={clsx(
-              "apple-segmented-btn inline-flex items-center gap-1.5",
-              activeTab === "logic" && "apple-segmented-btn-active",
-            )}
-          >
-            <GitBranch className="w-3.5 h-3.5" />
-            <span>2. Pohon Logika &amp; Skor</span>
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === "practice"}
-            onClick={() => setActiveTab("practice")}
-            className={clsx(
-              "apple-segmented-btn inline-flex items-center gap-1.5",
-              activeTab === "practice" && "apple-segmented-btn-active",
-            )}
-          >
-            <Stethoscope className="w-3.5 h-3.5" />
-            <span>3. Kuis &amp; Bedah ({practiceCount})</span>
-          </button>
-        </div>
-
-        {activeTab === "quick" && (
-          <button
-            type="button"
-            onClick={() => setShowTranslations((v) => !v)}
-            className="px-3.5 py-1.5 rounded-full apple-sub-box text-xs font-semibold text-[var(--text-primary)] cursor-pointer"
-          >
-            {showTranslations ? "Sembunyikan Arti ID" : "Tampilkan Arti ID"}
-          </button>
-        )}
+        ))}
       </div>
 
       {/* ============================================================
-          TAB 1: INTI & RUMUS CEPAT
+          TAB 1: BELAJAR (Micro-Step Interactive Cards)
          ============================================================ */}
       {activeTab === "quick" && (
-        <div className="space-y-4">
-          {currentTopic.coreConceptSummary && (
-            <div className="p-5 sm:p-6 rounded-[26px] apple-card space-y-2">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full apple-sub-box text-[11px] font-bold text-[var(--text-primary)]">
-                <Sparkles className="w-3 h-3" /> Ringkasan Konsep 30 Detik
+        <div className="space-y-3.5">
+          {/* Compact Step Utility Row */}
+          <div className="flex items-center justify-between gap-2 px-1">
+            <span className="text-xs font-bold text-[var(--text-secondary)]">
+              {viewAllSteps
+                ? `Semua Konsep (${sections.length})`
+                : `Konsep ${safeStepIdx + 1} dari ${Math.max(1, sections.length)}`}
+            </span>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setShowTranslations((v) => !v)}
+                className={clsx(
+                  "px-3 min-h-[34px] rounded-full text-[11.5px] font-semibold border",
+                  showTranslations
+                    ? "bg-[var(--accent)] text-[var(--accent-ink)] border-transparent"
+                    : "apple-sub-box text-[var(--text-secondary)]",
+                )}
+              >
+                Arti ID
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewAllSteps((v) => !v)}
+                className="px-3 min-h-[34px] rounded-full text-[11.5px] font-semibold apple-sub-box text-[var(--text-primary)]"
+              >
+                {viewAllSteps ? "Per Langkah" : "Lihat Semua"}
+              </button>
+            </div>
+          </div>
+
+          {/* Step Hairline Progress */}
+          {!viewAllSteps && sections.length > 1 && (
+            <div className="hair" aria-hidden="true">
+              <i style={{ width: `${Math.round(((safeStepIdx + 1) / sections.length) * 100)}%` }} />
+            </div>
+          )}
+
+          {/* 30-Second Core Concept Summary (Only on Step 1 or All View) */}
+          {currentTopic.coreConceptSummary && (viewAllSteps || safeStepIdx === 0) && (
+            <div className="p-4 rounded-[22px] apple-card space-y-1.5">
+              <span className="inline-flex items-center gap-1 text-[10.5px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
+                <Sparkles className="w-3 h-3" /> Inti 30 Detik
               </span>
-              <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed whitespace-pre-line">
+              <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed whitespace-pre-line m-0">
                 {currentTopic.coreConceptSummary}
               </p>
             </div>
           )}
 
-          {currentTopic.sections.map((sec, sIdx) => (
+          {/* Focused Concept Card(s) */}
+          {displayedSections.map((sec, idx) => (
             <div
-              key={sIdx}
-              className="p-5 sm:p-6 rounded-[26px] apple-card space-y-4"
+              key={`${currentTopic.id}-${sec.stepNumber}-${idx}`}
+              className="p-4 sm:p-5 rounded-[24px] apple-card space-y-3.5"
             >
-              <div className="flex items-center justify-between gap-3 pb-3 border-b border-[var(--line)]">
-                <div className="flex items-center gap-2.5 min-w-0">
+              <div className="flex items-center justify-between gap-2.5 pb-2.5 border-b border-[var(--line)]">
+                <div className="flex items-center gap-2 min-w-0">
                   <span className="px-2.5 py-0.5 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-[11px] font-bold shrink-0">
                     {sec.stepNumber}
                   </span>
-                  <h3 className="text-base sm:text-lg font-serif font-bold text-[var(--text-primary)] leading-snug">
-                    {sec.title || `Langkah ${sec.stepNumber}`}
+                  <h3 className="text-base font-serif font-bold text-[var(--text-primary)] leading-snug m-0">
+                    {sec.title || `Konsep ${sec.stepNumber}`}
                   </h3>
                 </div>
                 <button
                   type="button"
                   onClick={() => speak(sec.title || `Step ${sec.stepNumber}`)}
-                  className="w-9 h-9 rounded-full apple-sub-box text-[var(--text-primary)] flex items-center justify-center shrink-0 cursor-pointer"
+                  className="w-9 h-9 rounded-full apple-sub-box text-[var(--text-primary)] flex items-center justify-center shrink-0"
                   aria-label="Putar judul langkah"
                 >
                   <Volume2 className="w-4 h-4" />
@@ -429,7 +464,7 @@ export function ModulesView({
               </div>
 
               {sec.formula && (
-                <div className="px-4 py-3 rounded-2xl apple-sub-box border border-[var(--line-strong)] text-xs sm:text-sm font-semibold text-[var(--text-primary)]">
+                <div className="px-3.5 py-2.5 rounded-2xl apple-sub-box border border-[var(--line-strong)] text-xs sm:text-sm font-semibold text-[var(--text-primary)]">
                   <span className="px-2 py-0.5 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-[10px] font-bold uppercase mr-2">
                     Rumus
                   </span>
@@ -437,35 +472,35 @@ export function ModulesView({
                 </div>
               )}
 
-              {/* Side-by-side Contrastive Card (Wrong vs Right) */}
+              {/* Contrastive Wrong vs Right Card */}
               {sec.contrastiveAnalysis && (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  <div className="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/25 space-y-1.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div className="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/25 space-y-1">
                     <span className="inline-flex items-center gap-1 text-[11px] font-bold text-rose-600 dark:text-rose-400">
-                      <XCircle className="w-3.5 h-3.5" /> Hindari (Keliru)
+                      <XCircle className="w-3.5 h-3.5" /> Keliru
                     </span>
-                    <p className="text-xs sm:text-sm font-semibold text-[var(--text-primary)] line-through decoration-rose-500/60">
+                    <p className="text-xs sm:text-sm font-semibold text-[var(--text-primary)] line-through decoration-rose-500/60 m-0">
                       {sec.contrastiveAnalysis.incorrectSentence}
                     </p>
                   </div>
 
-                  <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 space-y-1.5">
+                  <div className="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 space-y-1">
                     <div className="flex items-center justify-between gap-2">
                       <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-400">
-                        <CheckCircle2 className="w-3.5 h-3.5" /> Gunakan (Tepat)
+                        <CheckCircle2 className="w-3.5 h-3.5" /> Tepat
                       </span>
                       <button
                         type="button"
                         onClick={() => speak(sec.contrastiveAnalysis!.correctSentence)}
-                        className="px-2.5 py-0.5 rounded-full apple-sub-box text-[10.5px] font-bold text-[var(--text-primary)] inline-flex items-center gap-1 cursor-pointer"
+                        className="px-2.5 py-0.5 rounded-full apple-sub-box text-[10.5px] font-bold text-[var(--text-primary)] inline-flex items-center gap-1"
                       >
                         <Volume2 className="w-3 h-3" /> Dengar
                       </button>
                     </div>
-                    <p className="text-xs sm:text-sm font-semibold text-[var(--text-primary)]">
+                    <p className="text-xs sm:text-sm font-semibold text-[var(--text-primary)] m-0">
                       {sec.contrastiveAnalysis.correctSentence}
                     </p>
-                    <p className="text-[11.5px] text-[var(--text-secondary)] leading-relaxed pt-1">
+                    <p className="text-[11.5px] text-[var(--text-secondary)] leading-relaxed pt-0.5 m-0">
                       {sec.contrastiveAnalysis.linguisticReason}
                     </p>
                   </div>
@@ -475,47 +510,43 @@ export function ModulesView({
               {/* Interactive Audio Examples */}
               {sec.examples && sec.examples.length > 0 && (
                 <div className="space-y-2">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-tertiary)] block">
-                    Contoh Kalimat &amp; Pelafalan ({dialect === "en-GB" ? "UK" : "US"})
+                  <span className="text-[10.5px] font-bold uppercase tracking-wider text-[var(--text-tertiary)] block">
+                    Ketuk Contoh untuk Mendengar ({dialect === "en-GB" ? "UK" : "US"})
                   </span>
                   <div className="space-y-2">
                     {sec.examples.map((ex, exIdx) => (
-                      <div
+                      <button
                         key={exIdx}
-                        className="p-3.5 rounded-2xl apple-sub-box flex items-start justify-between gap-3"
+                        type="button"
+                        onClick={() => speak(ex.sentence)}
+                        className="w-full text-left p-3 rounded-2xl apple-sub-box flex items-start justify-between gap-2.5 active:scale-[0.99] transition-transform"
                       >
                         <div className="min-w-0">
                           <span className="font-semibold text-xs sm:text-sm text-[var(--text-primary)] block leading-snug">
                             {ex.sentence}
                           </span>
                           {showTranslations && (
-                            <span className="text-xs text-[var(--text-secondary)] block mt-1">
+                            <span className="text-xs text-[var(--text-secondary)] block mt-0.5">
                               {ex.translation}
                             </span>
                           )}
                           {ex.note && (
-                            <span className="text-[11px] text-[var(--text-tertiary)] block mt-1">
+                            <span className="text-[11px] text-[var(--text-tertiary)] block mt-0.5">
                               Catatan: {ex.note}
                             </span>
                           )}
                         </div>
-                        <button
-                          type="button"
-                          onClick={() => speak(ex.sentence)}
-                          className="w-9 h-9 rounded-full apple-card text-[var(--text-primary)] flex items-center justify-center shrink-0 cursor-pointer"
-                          title="Dengarkan pengucapan kalimat"
-                          aria-label={`Dengarkan ${ex.sentence}`}
-                        >
-                          <Volume2 className="w-4 h-4" />
-                        </button>
-                      </div>
+                        <span className="w-8 h-8 rounded-full apple-card text-[var(--text-primary)] flex items-center justify-center shrink-0">
+                          <Volume2 className="w-3.5 h-3.5" />
+                        </span>
+                      </button>
                     ))}
                   </div>
                 </div>
               )}
 
               {sec.commonPitfall && (
-                <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/25 flex items-start gap-2.5 text-xs text-[var(--text-primary)]">
+                <div className="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/25 flex items-start gap-2 text-xs text-[var(--text-primary)]">
                   <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
                   <div>
                     <strong>Jebakan Umum:</strong>{" "}
@@ -525,42 +556,85 @@ export function ModulesView({
               )}
             </div>
           ))}
+
+          {/* Sticky Micro-Step Bottom Bar */}
+          <div className="studio-bottombar">
+            <button
+              type="button"
+              onClick={() => {
+                if (!viewAllSteps && safeStepIdx > 0) {
+                  setConceptStepIdx((p) => Math.max(0, p - 1));
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                } else if (prevTopic) {
+                  handleSelectTopic(prevTopic.id);
+                }
+              }}
+              disabled={!viewAllSteps && safeStepIdx === 0 && !prevTopic}
+              className="px-4 min-h-[44px] rounded-2xl apple-sub-box text-xs font-bold text-[var(--text-primary)] inline-flex items-center gap-1 disabled:opacity-35 shrink-0"
+            >
+              <ChevronLeft className="w-4 h-4" />
+              <span>{!viewAllSteps && safeStepIdx > 0 ? "Kembali" : "Prev"}</span>
+            </button>
+
+            {!viewAllSteps && safeStepIdx < sections.length - 1 ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setConceptStepIdx((p) => Math.min(sections.length - 1, p + 1));
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
+                className="flex-1 min-h-[44px] px-4 rounded-2xl bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold inline-flex items-center justify-center gap-1.5"
+              >
+                <span>Konsep Berikutnya ({safeStepIdx + 2}/{sections.length})</span>
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab("practice");
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
+                className="flex-1 min-h-[44px] px-4 rounded-2xl bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold inline-flex items-center justify-center gap-1.5"
+              >
+                <span>Mulai Kuis Modul ({practiceCount} Soal)</span>
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            )}
+          </div>
         </div>
       )}
 
       {/* ============================================================
-          TAB 2: POHON LOGIKA & SKOR UJIAN
+          TAB 2: LOGIKA & SKOR UJIAN
          ============================================================ */}
       {activeTab === "logic" && (
         <div className="space-y-4">
-          {/* Register Upgrade Ladder */}
           {currentTopic.registerLadder && (
-            <div className="p-5 sm:p-6 rounded-[26px] apple-card space-y-4">
+            <div className="p-4 sm:p-5 rounded-[24px] apple-card space-y-3.5">
               <div>
-                <span className="px-3 py-1 rounded-full apple-sub-box text-[11px] font-bold text-[var(--text-primary)]">
-                  Tangga Elevasi Gaya Bahasa (Band 5 → Band 8+)
-                </span>
-                <p className="text-xs text-[var(--text-secondary)] mt-2">
-                  Bandingkan cara menyampaikan ide yang sama dari obrolan santai hingga esai IELTS/TOEFL skor tinggi.
+                <span className="eyebrow block">Tangga Elevasi Gaya Bahasa</span>
+                <p className="text-xs text-[var(--text-secondary)] mt-1 mb-0">
+                  Bandingkan penyampaian ide yang sama dari santai hingga IELTS/TOEFL Band 8+.
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
                 {[
                   {
-                    label: "Santai (Informal)",
+                    label: "Santai",
                     badge: "Band 5.5",
                     text: currentTopic.registerLadder.informal,
                     cardClass: "apple-sub-box",
                   },
                   {
-                    label: "Standar (Clear)",
-                    badge: "Band 6.5 - 7.0",
+                    label: "Standar",
+                    badge: "Band 6.5–7.0",
                     text: currentTopic.registerLadder.standard,
                     cardClass: "c-graphite",
                   },
                   {
-                    label: "Akademis (High)",
+                    label: "Akademis",
                     badge: "Band 8.0+",
                     text: currentTopic.registerLadder.academicHigh,
                     cardClass: "c-mauve",
@@ -568,18 +642,16 @@ export function ModulesView({
                 ].map((rung) => (
                   <div
                     key={rung.label}
-                    className={clsx(rung.cardClass, "p-4 rounded-2xl flex flex-col justify-between gap-3")}
+                    className={clsx(rung.cardClass, "p-3.5 rounded-2xl flex flex-col justify-between gap-2.5")}
                   >
                     <div>
-                      <div className="flex items-center justify-between gap-2 mb-2">
-                        <span className="text-[11px] font-bold uppercase tracking-wider opacity-80">
-                          {rung.label}
-                        </span>
-                        <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-black/15">
+                      <div className="flex items-center justify-between gap-2 mb-1.5">
+                        <span className="text-[11px] font-bold uppercase opacity-80">{rung.label}</span>
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-black/15">
                           {rung.badge}
                         </span>
                       </div>
-                      <p className="text-xs sm:text-sm font-semibold leading-relaxed">
+                      <p className="text-xs sm:text-sm font-semibold leading-relaxed m-0">
                         &ldquo;{rung.text}&rdquo;
                       </p>
                     </div>
@@ -587,45 +659,44 @@ export function ModulesView({
                       type="button"
                       onClick={() => speak(rung.text)}
                       className={clsx(
-                        "self-start px-3.5 min-h-[40px] rounded-full text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer",
+                        "self-start px-3 min-h-[36px] rounded-full text-xs font-bold inline-flex items-center gap-1.5",
                         rung.cardClass === "apple-sub-box"
                           ? "apple-card text-[var(--text-primary)]"
                           : "bg-white/20 text-white",
                       )}
                     >
-                      <Volume2 className="w-3.5 h-3.5" /> Dengarkan
+                      <Volume2 className="w-3.5 h-3.5" /> Dengar
                     </button>
                   </div>
                 ))}
               </div>
 
-              <div className="p-4 rounded-2xl apple-sub-box text-xs text-[var(--text-secondary)] leading-relaxed">
+              <div className="p-3.5 rounded-2xl apple-sub-box text-xs text-[var(--text-secondary)] leading-relaxed">
                 <strong className="text-[var(--text-primary)]">Analisis Kenaikan Skor:</strong>{" "}
                 {currentTopic.registerLadder.analysis}
               </div>
             </div>
           )}
 
-          {/* Decision Tree */}
           {currentTopic.decisionTree && currentTopic.decisionTree.length > 0 && (
-            <div className="p-5 sm:p-6 rounded-[26px] apple-card space-y-4">
-              <h3 className="text-lg font-serif font-bold text-[var(--text-primary)]">
-                Pohon Keputusan Cepat (Cara Memilih Struktur Tanpa Ragu)
+            <div className="p-4 sm:p-5 rounded-[24px] apple-card space-y-3.5">
+              <h3 className="text-base font-serif font-bold text-[var(--text-primary)] m-0">
+                Pohon Keputusan Cepat
               </h3>
-              <div className="space-y-4">
+              <div className="space-y-3">
                 {currentTopic.decisionTree.map((node, nIdx) => (
-                  <div key={nIdx} className="p-4 rounded-2xl apple-sub-box space-y-3">
+                  <div key={nIdx} className="p-3.5 rounded-2xl apple-sub-box space-y-2.5">
                     <div>
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
+                      <span className="text-[10.5px] font-bold uppercase text-[var(--text-tertiary)]">
                         {node.step}
                       </span>
-                      <p className="text-sm font-bold text-[var(--text-primary)] mt-0.5">
+                      <p className="text-sm font-bold text-[var(--text-primary)] mt-0.5 mb-0">
                         {node.question}
                       </p>
                     </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                       {node.branches.map((br, bIdx) => (
-                        <div key={bIdx} className="p-3.5 rounded-2xl apple-card space-y-1">
+                        <div key={bIdx} className="p-3 rounded-2xl apple-card space-y-1">
                           <div className="text-[11px] font-bold text-[var(--text-tertiary)]">
                             JIKA: {br.condition}
                           </div>
@@ -644,33 +715,26 @@ export function ModulesView({
             </div>
           )}
 
-          {/* IELTS & TOEFL Exam Bridge */}
           {currentTopic.examBridge && (
-            <div className="p-5 sm:p-6 rounded-[26px] apple-card space-y-3">
+            <div className="p-4 sm:p-5 rounded-[24px] apple-card space-y-3">
               <div className="flex items-center gap-2">
                 <Award className="w-4 h-4 text-[var(--text-primary)]" />
-                <h3 className="text-lg font-serif font-bold text-[var(--text-primary)]">
+                <h3 className="text-base font-serif font-bold text-[var(--text-primary)] m-0">
                   Dampak ke Skor IELTS &amp; TOEFL
                 </h3>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs leading-relaxed">
-                <div className="p-4 rounded-2xl apple-sub-box space-y-1">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs leading-relaxed">
+                <div className="p-3.5 rounded-2xl apple-sub-box space-y-1">
                   <strong className="text-[var(--text-primary)] block">Aplikasi IELTS</strong>
-                  <span className="text-[var(--text-secondary)]">
-                    {currentTopic.examBridge.ieltsApplication}
-                  </span>
+                  <span className="text-[var(--text-secondary)]">{currentTopic.examBridge.ieltsApplication}</span>
                 </div>
-                <div className="p-4 rounded-2xl apple-sub-box space-y-1">
+                <div className="p-3.5 rounded-2xl apple-sub-box space-y-1">
                   <strong className="text-[var(--text-primary)] block">Aplikasi TOEFL iBT</strong>
-                  <span className="text-[var(--text-secondary)]">
-                    {currentTopic.examBridge.toeflApplication}
-                  </span>
+                  <span className="text-[var(--text-secondary)]">{currentTopic.examBridge.toeflApplication}</span>
                 </div>
-                <div className="p-4 rounded-2xl apple-sub-box space-y-1">
+                <div className="p-3.5 rounded-2xl apple-sub-box space-y-1">
                   <strong className="text-[var(--text-primary)] block">Dampak Penilaian</strong>
-                  <span className="text-[var(--text-secondary)]">
-                    {currentTopic.examBridge.scoringImpact}
-                  </span>
+                  <span className="text-[var(--text-secondary)]">{currentTopic.examBridge.scoringImpact}</span>
                 </div>
               </div>
             </div>
@@ -679,43 +743,40 @@ export function ModulesView({
       )}
 
       {/* ============================================================
-          TAB 3: KUIS & BEDAH KALIMAT
+          TAB 3: KUIS & BEDAH KALIMAT (Auto-synced to Bank Khilaf)
          ============================================================ */}
       {activeTab === "practice" && (
-        <div className="space-y-5">
+        <div className="space-y-4">
           {currentTopic.questions && currentTopic.questions.length > 0 && (
-            <div className="space-y-4">
+            <div className="space-y-3.5">
               {currentTopic.questions.map((q, qIdx) => {
                 const selected = userAnswers[q.id];
                 const isAnswered = submittedQuiz[q.id];
                 const isCorrect = selected === q.correctAnswer;
 
                 return (
-                  <div
-                    key={q.id}
-                    className="p-5 sm:p-6 rounded-[26px] apple-card space-y-4"
-                  >
+                  <div key={q.id} className="p-4 sm:p-5 rounded-[24px] apple-card space-y-3.5">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="px-3 py-1 rounded-full apple-sub-box text-[11px] font-bold text-[var(--text-primary)]">
+                      <span className="px-2.5 py-0.5 rounded-full apple-sub-box text-[11px] font-bold text-[var(--text-primary)]">
                         Soal {qIdx + 1} · {q.difficulty}
                       </span>
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-1.5">
                         {isAnswered && (
                           <span
                             className={clsx(
-                              "text-xs font-bold px-3 py-1 rounded-full",
+                              "text-[11px] font-bold px-2.5 py-0.5 rounded-full",
                               isCorrect
                                 ? "bg-emerald-500/20 text-emerald-700 dark:text-emerald-300"
                                 : "bg-rose-500/20 text-rose-700 dark:text-rose-300",
                             )}
                           >
-                            {isCorrect ? "✓ Benar" : "✗ Belum Tepat"}
+                            {isCorrect ? "✓ Tepat" : "Masuk Bank Khilaf"}
                           </span>
                         )}
                         <button
                           type="button"
                           onClick={() => speak(q.question)}
-                          className="w-8 h-8 rounded-full apple-sub-box flex items-center justify-center text-[var(--text-primary)] cursor-pointer"
+                          className="w-8 h-8 rounded-full apple-sub-box flex items-center justify-center text-[var(--text-primary)]"
                           aria-label="Dengarkan soal"
                         >
                           <Volume2 className="w-3.5 h-3.5" />
@@ -723,17 +784,16 @@ export function ModulesView({
                       </div>
                     </div>
 
-                    <p className="text-sm sm:text-base font-semibold text-[var(--text-primary)] leading-snug">
+                    <p className="text-sm sm:text-base font-semibold text-[var(--text-primary)] leading-snug m-0">
                       {q.question}
                     </p>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       {q.options.map((opt) => {
                         const isOptionSelected = selected === opt;
                         const isOptionCorrect = opt === q.correctAnswer;
 
-                        let buttonStyle =
-                          "apple-sub-box text-[var(--text-primary)] hover:opacity-90";
+                        let buttonStyle = "apple-sub-box text-[var(--text-primary)]";
                         if (isAnswered) {
                           if (isOptionCorrect) {
                             buttonStyle =
@@ -745,8 +805,7 @@ export function ModulesView({
                             buttonStyle = "apple-sub-box opacity-50";
                           }
                         } else if (isOptionSelected) {
-                          buttonStyle =
-                            "bg-[var(--accent)] text-[var(--accent-ink)] font-bold";
+                          buttonStyle = "bg-[var(--accent)] text-[var(--accent-ink)] font-bold";
                         }
 
                         return (
@@ -756,7 +815,7 @@ export function ModulesView({
                             onClick={() => void handleAnswerSelect(q.id, opt)}
                             disabled={isAnswered}
                             className={clsx(
-                              "px-4 py-3 rounded-2xl border text-left text-xs sm:text-sm transition-all cursor-pointer disabled:cursor-default",
+                              "px-3.5 py-3 min-h-[44px] rounded-2xl border text-left text-xs sm:text-sm transition-all disabled:cursor-default",
                               buttonStyle,
                             )}
                           >
@@ -767,11 +826,11 @@ export function ModulesView({
                     </div>
 
                     {isAnswered && (
-                      <div className="p-4 rounded-2xl apple-sub-box space-y-1 text-xs">
+                      <div className="p-3.5 rounded-2xl apple-sub-box space-y-1 text-xs">
                         <span className="font-bold text-[var(--text-primary)] block">
                           Pembahasan ({q.ruleReference}):
                         </span>
-                        <p className="text-[var(--text-secondary)] leading-relaxed">
+                        <p className="text-[var(--text-secondary)] leading-relaxed m-0">
                           {q.explanation}
                         </p>
                       </div>
@@ -781,16 +840,16 @@ export function ModulesView({
               })}
 
               {quizFinished && quizScore && (
-                <div className="p-5 sm:p-6 rounded-[26px] c-dune space-y-4">
+                <div className="p-5 rounded-[24px] c-dune space-y-3.5">
                   <div className="flex items-center gap-3">
-                    <div className="w-11 h-11 rounded-full bg-white/20 flex items-center justify-center shrink-0">
+                    <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center shrink-0">
                       <Trophy className="w-5 h-5" />
                     </div>
                     <div>
-                      <p className="text-[11px] font-bold uppercase tracking-wider opacity-80">
+                      <p className="text-[11px] font-bold uppercase tracking-wider opacity-80 m-0">
                         Hasil Latihan Modul
                       </p>
-                      <h3 className="font-serif font-bold text-xl">
+                      <h3 className="font-serif font-bold text-xl m-0">
                         {quizScore.correct} / {quizScore.total} Benar ({quizScore.pct}%)
                       </h3>
                     </div>
@@ -799,16 +858,16 @@ export function ModulesView({
                     <button
                       type="button"
                       onClick={resetQuiz}
-                      className="px-4 py-2 rounded-full bg-black/20 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                      className="px-4 py-2 min-h-[40px] rounded-full bg-black/20 text-white text-xs font-bold inline-flex items-center gap-1.5"
                     >
                       <RotateCcw className="w-3.5 h-3.5" />
-                      <span>Coba Lagi</span>
+                      <span>Ulangi Kuis</span>
                     </button>
                     {nextTopic && (
                       <button
                         type="button"
                         onClick={() => handleSelectTopic(nextTopic.id)}
-                        className="px-4 py-2 rounded-full bg-white text-[#111216] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                        className="px-4 py-2 min-h-[40px] rounded-full bg-white text-[#111216] text-xs font-bold inline-flex items-center gap-1.5"
                       >
                         <span>Lanjut Modul Berikutnya</span>
                         <ChevronRight className="w-3.5 h-3.5" />
@@ -823,63 +882,57 @@ export function ModulesView({
           {/* Error Correction Tasks (Bedah Kalimat) */}
           {currentTopic.errorCorrectionTasks &&
             currentTopic.errorCorrectionTasks.length > 0 && (
-              <div className="p-5 sm:p-6 rounded-[26px] apple-card space-y-4">
-                <div>
-                  <span className="px-3 py-1 rounded-full apple-sub-box text-[11px] font-bold text-[var(--text-primary)]">
-                    Bedah Kalimat (Temukan &amp; Perbaiki Kesalahan)
-                  </span>
-                </div>
-
+              <div className="p-4 sm:p-5 rounded-[24px] apple-card space-y-3.5">
+                <span className="eyebrow block">Bedah Kalimat · Ketuk Kata yang Salah</span>
                 <div className="space-y-3">
                   {currentTopic.errorCorrectionTasks.map((task, idx) => {
                     const revealed = Boolean(revealedFixes[task.id]);
                     const pickedToken = spottedTokens[task.id];
                     const words = task.flawedSentence.split(/\s+/);
                     return (
-                      <div key={task.id} className="p-4 rounded-2xl apple-sub-box space-y-3">
-                        <div className="flex items-start justify-between gap-2">
-                          <div>
-                            <span className="text-[11px] font-bold text-[var(--text-tertiary)]">
-                              Kasus #{idx + 1} · Ketuk kata yang terasa salah ({task.flawLocation})
-                            </span>
-                            <div className="flex flex-wrap gap-1.5 mt-2">
-                              {words.map((word, wIdx) => {
-                                const tokKey = `${wIdx}:${word}`;
-                                const isPicked = pickedToken === tokKey;
-                                return (
-                                  <button
-                                    key={tokKey}
-                                    type="button"
-                                    onClick={() => {
-                                      setSpottedTokens((prev) => ({ ...prev, [task.id]: tokKey }));
-                                      setRevealedFixes((prev) => ({ ...prev, [task.id]: true }));
-                                    }}
-                                    className={clsx(
-                                      "px-2.5 min-h-[38px] rounded-xl text-sm font-semibold transition-all border cursor-pointer",
-                                      isPicked
-                                        ? "bg-rose-500/20 border-rose-500 text-rose-700 dark:text-rose-300"
-                                        : "apple-card border-[var(--line)] text-[var(--text-primary)]",
-                                    )}
-                                  >
-                                    {word}
-                                  </button>
-                                );
-                              })}
-                            </div>
-                          </div>
+                      <div key={task.id} className="p-3.5 rounded-2xl apple-sub-box space-y-2.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[11px] font-bold text-[var(--text-tertiary)]">
+                            Kasus #{idx + 1} · {task.flawLocation}
+                          </span>
                           <button
                             type="button"
                             onClick={() =>
                               setRevealedFixes((prev) => ({ ...prev, [task.id]: !prev[task.id] }))
                             }
-                            className="px-4 min-h-[42px] rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold shrink-0 cursor-pointer"
+                            className="px-3 min-h-[34px] rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-[11px] font-bold shrink-0"
                           >
-                            {revealed ? "Tutup" : "Periksa"}
+                            {revealed ? "Tutup" : "Kunci"}
                           </button>
                         </div>
 
+                        <div className="flex flex-wrap gap-1.5">
+                          {words.map((word, wIdx) => {
+                            const tokKey = `${wIdx}:${word}`;
+                            const isPicked = pickedToken === tokKey;
+                            return (
+                              <button
+                                key={tokKey}
+                                type="button"
+                                onClick={() => {
+                                  setSpottedTokens((prev) => ({ ...prev, [task.id]: tokKey }));
+                                  setRevealedFixes((prev) => ({ ...prev, [task.id]: true }));
+                                }}
+                                className={clsx(
+                                  "px-2.5 min-h-[38px] rounded-xl text-sm font-semibold transition-all border",
+                                  isPicked
+                                    ? "bg-rose-500/20 border-rose-500 text-rose-700 dark:text-rose-300"
+                                    : "apple-card border-[var(--line)] text-[var(--text-primary)]",
+                                )}
+                              >
+                                {word}
+                              </button>
+                            );
+                          })}
+                        </div>
+
                         {revealed && (
-                          <div className="p-3.5 rounded-2xl apple-card space-y-2 text-xs">
+                          <div className="p-3 rounded-2xl apple-card space-y-1.5 text-xs">
                             <div className="flex items-center justify-between gap-2">
                               <strong className="text-emerald-700 dark:text-emerald-400 text-sm">
                                 ✓ {task.correctedSentence}
@@ -887,7 +940,7 @@ export function ModulesView({
                               <button
                                 type="button"
                                 onClick={() => speak(task.correctedSentence)}
-                                className="px-3 min-h-[40px] rounded-full apple-sub-box text-xs font-bold inline-flex items-center gap-1 cursor-pointer shrink-0"
+                                className="px-2.5 min-h-[36px] rounded-full apple-sub-box text-[11px] font-bold inline-flex items-center gap-1 shrink-0"
                                 aria-label="Dengarkan kalimat perbaikan"
                               >
                                 <Volume2 className="w-3.5 h-3.5" /> Dengar
@@ -904,35 +957,32 @@ export function ModulesView({
                 </div>
               </div>
             )}
+
+          {/* Sticky Bottom Module Navigation */}
+          <div className="studio-bottombar">
+            <button
+              type="button"
+              onClick={() => prevTopic && handleSelectTopic(prevTopic.id)}
+              disabled={!prevTopic}
+              className="px-4 min-h-[44px] rounded-2xl apple-sub-box text-xs font-bold text-[var(--text-primary)] inline-flex items-center gap-1 disabled:opacity-35"
+            >
+              <ChevronLeft className="w-4 h-4" />
+              <span>Modul Prev</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => nextTopic && handleSelectTopic(nextTopic.id)}
+              disabled={!nextTopic}
+              className="flex-1 min-h-[44px] px-4 rounded-2xl bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold inline-flex items-center justify-center gap-1.5 disabled:opacity-35"
+            >
+              <span className="truncate">
+                {nextTopic ? `Lanjut: Modul ${nextTopic.moduleNumber}` : "Semua 40 Modul Selesai"}
+              </span>
+              <ChevronRight className="w-4 h-4 shrink-0" />
+            </button>
+          </div>
         </div>
       )}
-
-      {/* Bottom Module Navigation */}
-      <div className="pt-2 flex flex-wrap items-center justify-between gap-3">
-        {prevTopic ? (
-          <button
-            type="button"
-            onClick={() => handleSelectTopic(prevTopic.id)}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-full apple-card text-xs font-semibold text-[var(--text-primary)] cursor-pointer"
-          >
-            <ChevronLeft className="w-4 h-4" />
-            <span className="truncate max-w-[200px] sm:max-w-xs">{prevTopic.title}</span>
-          </button>
-        ) : (
-          <div />
-        )}
-
-        {nextTopic && (
-          <button
-            type="button"
-            onClick={() => handleSelectTopic(nextTopic.id)}
-            className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold hover:opacity-90 transition-all cursor-pointer"
-          >
-            <span className="truncate max-w-[200px] sm:max-w-xs">Lanjut: {nextTopic.title}</span>
-            <ChevronRight className="w-4 h-4" />
-          </button>
-        )}
-      </div>
 
       {/* Module Selector Sheet (SheetPortal) */}
       {isModuleSelectorOpen && (
@@ -950,11 +1000,11 @@ export function ModulesView({
               onClick={(e) => e.stopPropagation()}
             >
               <div className="sheet-handle" aria-hidden="true" />
-              <div className="pb-4 border-b border-[var(--line)] flex items-center justify-between">
+              <div className="pb-3 border-b border-[var(--line)] flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <BookOpen className="w-4 h-4 text-[var(--text-primary)]" aria-hidden="true" />
                   <h3 className="font-serif text-lg font-bold text-[var(--text-primary)] m-0">
-                    Katalog 40 Modul Pembelajaran
+                    Pilih dari 40 Modul
                   </h3>
                 </div>
                 <button
@@ -967,9 +1017,9 @@ export function ModulesView({
                 </button>
               </div>
 
-              <div className="flex-1 overflow-y-auto pt-4 space-y-5 no-scrollbar max-h-[62vh]">
+              <div className="flex-1 overflow-y-auto pt-3 space-y-4 no-scrollbar max-h-[62vh]">
                 {stageGroups.map(({ stageName, topics }, sIdx) => (
-                  <div key={stageName} className="space-y-2">
+                  <div key={stageName} className="space-y-1.5">
                     <span className="eyebrow block">
                       Tahap {sIdx}: {stageName}
                     </span>
@@ -987,7 +1037,7 @@ export function ModulesView({
                               setIsModuleSelectorOpen(false);
                             }}
                             className={clsx(
-                              "px-3.5 min-h-[46px] py-2.5 rounded-2xl border text-left text-xs transition-all flex items-center justify-between gap-2 cursor-pointer",
+                              "px-3.5 min-h-[44px] py-2 rounded-2xl border text-left text-xs transition-all flex items-center justify-between gap-2",
                               isSelected
                                 ? "bg-[var(--accent)] text-[var(--accent-ink)] font-bold border-transparent"
                                 : "apple-sub-box text-[var(--text-primary)]",

@@ -146,46 +146,38 @@ export function VaultView({ onStartMistakeDrill }: VaultViewProps) {
   };
 
   return (
-    <div className="space-y-6 max-w-5xl mx-auto pb-12">
-      {/* Header Hero Liquid Glass */}
-      <div className="apple-card rounded-3xl p-5 sm:p-7 shadow-xs space-y-4">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--ctrl)] text-[var(--text-primary)] text-xs font-mono font-medium">
-              <Archive className="w-3.5 h-3.5" />
-              <span>Unified Mistake Bank &amp; Bookmarks (SRS 5-Tahap)</span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-serif font-bold text-[var(--text-primary)]">
-              Bank Khilaf &amp; Catatan Soal
-            </h1>
-            <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
-              Semua kesalahan dari Kuis, Modul, Bedah Kalimat, Simulasi, serta soal yang kamu tandai (bookmark) tersinkronisasi di satu tempat.
+    <div className="space-y-4 max-w-5xl mx-auto pb-8">
+      {/* Compact Top Action Strip */}
+      <div className="apple-card rounded-3xl p-4 sm:p-5 space-y-3">
+        <div className="flex items-start justify-between gap-3">
+          <div className="space-y-1 min-w-0">
+            <span className="eyebrow block">SRS 5-Tahap · {dueItems.length} Jatuh Tempo</span>
+            <p className="text-xs text-[var(--text-secondary)] m-0 leading-relaxed">
+              Kesalahan dari Kuis, 40 Modul, Bedah Kalimat, &amp; Simulasi otomatis terkumpul di sini.
             </p>
           </div>
-
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            {onStartMistakeDrill && drillableItems.length > 0 && (
-              <button
-                type="button"
-                onClick={handleLaunchDrill}
-                className="px-4 py-2.5 min-h-[44px] rounded-2xl bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-mono font-bold flex items-center gap-2 shadow-xs cursor-pointer"
-              >
-                <Play className="w-3.5 h-3.5" />
-                <span>Latih Ulang {Math.min(10, drillableItems.length)} Soal</span>
-              </button>
-            )}
-            {mistakeItems.length > 0 && (
-              <button
-                type="button"
-                onClick={() => setConfirmClearOpen(true)}
-                className="px-4 py-2.5 min-h-[44px] rounded-2xl apple-sub-box text-rose-600 dark:text-rose-400 border border-rose-500/35 text-xs font-mono font-bold flex items-center gap-1.5 cursor-pointer"
-              >
-                <Trash2 className="w-3.5 h-3.5" />
-                <span>Bersihkan</span>
-              </button>
-            )}
-          </div>
+          {mistakeItems.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setConfirmClearOpen(true)}
+              className="px-3 min-h-[38px] rounded-full apple-sub-box text-rose-600 dark:text-rose-400 border border-rose-500/30 text-xs font-bold inline-flex items-center gap-1 shrink-0"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              <span>Hapus</span>
+            </button>
+          )}
         </div>
+
+        {onStartMistakeDrill && drillableItems.length > 0 && (
+          <button
+            type="button"
+            onClick={handleLaunchDrill}
+            className="w-full min-h-[46px] px-4 rounded-2xl bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold inline-flex items-center justify-center gap-2 shadow-xs"
+          >
+            <Play className="w-3.5 h-3.5" />
+            <span>Latih Ulang {Math.min(10, drillableItems.length)} Soal Sekarang</span>
+          </button>
+        )}
       </div>
 
       {items.length === 0 ? (

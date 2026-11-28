@@ -1,5 +1,5 @@
 import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Award, BookOpen, FlaskConical, Home as HomeIcon, TrendingUp } from "lucide-react";
+import { Award, Compass, Home as HomeIcon, TrendingUp, Zap } from "lucide-react";
 import {
   CURRICULUM_MODULE_COUNT,
   sampleCurriculumQuestionsAsync,
@@ -69,14 +69,15 @@ import { triggerSelectionHaptic, triggerSuccessHaptic } from "./lib/haptics";
 import { maybeRequestReviewForMilestone } from "./lib/reviewPrompt";
 import type { LearnSubMode } from "./screens/LearnScreen";
 import type { ExamSubMode } from "./screens/ExamHubScreen";
-import type { ProgresSegment } from "./screens/ProgresScreen";
 import type { LabToolId } from "./screens/LanguageLabScreen";
 import type { UpwordQuizPreference } from "./components/QuizSetupSheet";
-import type { RoadmapTargetId } from "./types/roadmap";
+import type { RoadmapTargetId, RoadmapTask } from "./types/roadmap";
 import type {
   ActiveView,
   AttemptRecord,
   ExamPlan,
+  LearnSegment,
+  NavigationOrigin,
   ProfileRecord,
   QuizFontSize,
   QuizResultPayload,
@@ -271,14 +272,16 @@ export function App() {
   const [needsOnboarding, setNeedsOnboarding] = useState(false);
 
   const [activeView, setActiveView] = useState<ActiveView>("home");
+  const [returnOrigin, setReturnOrigin] = useState<NavigationOrigin | null>(null);
   const [quizOriginView, setQuizOriginView] = useState<TabId>("home");
+  const [learnSegment, setLearnSegment] = useState<LearnSegment>("roadmap");
   const [learnMode, setLearnMode] = useState<LearnSubMode>("hub");
   const [learnTopicId, setLearnTopicId] = useState<string | undefined>(undefined);
   const [learnTrackSlug, setLearnTrackSlug] = useState<string | undefined>(undefined);
   const [learnLessonSlug, setLearnLessonSlug] = useState<string | undefined>(undefined);
   const [examMode, setExamMode] = useState<ExamSubMode>("hub");
   const [labTool, setLabTool] = useState<LabToolId>("hub");
-  const [progresSeg, setProgresSeg] = useState<ProgresSegment>("rencana");
+  const [dueMistakeCount, setDueMistakeCount] = useState<number>(() => getDueMistakes().length);
 
   const [quizSession, setQuizSession] = useState<QuizSessionConfig | null>(null);
   const [activeDraft, setActiveDraft] = useState<UpwordQuizDraft | null>(null);
@@ -322,8 +325,10 @@ export function App() {
       setWidgetTick((t) => t + 1);
     };
     const syncMistakes = () => {
+      setDueMistakeCount(getDueMistakes().length);
       setWidgetTick((t) => t + 1);
     };
+    setDueMistakeCount(getDueMistakes().length);
     window.addEventListener(MISSIONS_UPDATED_EVENT, syncMissions);
     window.addEventListener(MISTAKES_UPDATED_EVENT, syncMistakes);
     return () => {
@@ -585,7 +590,11 @@ export function App() {
   const startSprintSession = useCallback(async () => {
     void triggerSelectionHaptic();
     const questions = await sampleCurriculumQuestionsAsync(5, profile.cefrLevel);
-    setQuizOriginView(activeView === "home" || activeView === "learn" || activeView === "stats" ? activeView : "home");
+    setQuizOriginView(
+      activeView === "home" || activeView === "learn" || activeView === "lab" || activeView === "assessment" || activeView === "stats"
+        ? activeView
+        : "home",
+    );
     setActiveDraft(null);
     setQuizSession({
       source: "sprint",
@@ -601,19 +610,22 @@ export function App() {
   // Deep link route listener from iOS WidgetKit
   useEffect(() => {
     return listenForWidgetRoutes((route) => {
+      setReturnOrigin(null);
       if (route === "stats") {
         setActiveView("stats");
-        setProgresSeg("statistik");
       } else if (route === "roadmap") {
-        setActiveView("stats");
-        setProgresSeg("rencana");
-      } else if (route === "mistakes") {
-        setActiveView("stats");
-        setProgresSeg("khilaf");
-      } else if (route === "learn") {
+        setLearnSegment("roadmap");
+        setLearnMode("hub");
         setActiveView("learn");
-        setLearnMode("modules");
+      } else if (route === "mistakes") {
+        setLabTool("vault");
+        setActiveView("lab");
+      } else if (route === "learn") {
+        setLearnSegment("modules");
+        setLearnMode("hub");
+        setActiveView("learn");
       } else if (route === "assessment") {
+        setExamMode("hub");
         setActiveView("assessment");
       } else if (route === "sprint") {
         void startSprintSession();
@@ -721,9 +733,9 @@ export function App() {
           profile.cefrLevel,
         );
         setQuizOriginView(
-          activeView === "home" || activeView === "learn" || activeView === "stats"
+          activeView === "home" || activeView === "learn" || activeView === "lab" || activeView === "assessment" || activeView === "stats"
             ? activeView
-            : "learn",
+            : "lab",
         );
         setActiveDraft(null);
         setQuizSession({
@@ -776,16 +788,89 @@ export function App() {
     void progressRepository.syncExternalRoadmapActivity({ practiceDone: true });
   };
 
+  const captureCurrentOrigin = useCallback((): NavigationOrigin => ({
+    view: activeView,
+    learnSegment,
+    learnMode,
+    labTool,
+    examMode,
+  }), [activeView, examMode, labTool, learnMode, learnSegment]);
+
+  const navigateWithOrigin = useCallback(
+    (navigateFn: () => void) => {
+      setReturnOrigin(captureCurrentOrigin());
+      navigateFn();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    },
+    [captureCurrentOrigin],
+  );
+
+  const handlePopSubView = useCallback(
+    (fallback: () => void) => {
+      stopTextToSpeech();
+      if (returnOrigin) {
+        const origin = returnOrigin;
+        setReturnOrigin(null);
+        if (origin.learnSegment) setLearnSegment(origin.learnSegment);
+        setLearnMode(origin.learnMode ?? "hub");
+        setLabTool((origin.labTool as LabToolId) ?? "hub");
+        setExamMode(origin.examMode ?? "hub");
+        setActiveView(origin.view);
+      } else {
+        fallback();
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    },
+    [returnOrigin],
+  );
+
+  const handleNavigateRoadmapTask = useCallback(
+    (tabId: string, opts?: RoadmapTask["targetOptions"]) => {
+      navigateWithOrigin(() => {
+        if (
+          tabId === "flashcards" ||
+          tabId === "writing-pad" ||
+          tabId === "phonetics" ||
+          tabId === "syntax" ||
+          tabId === "matrices" ||
+          tabId === "collocations" ||
+          tabId === "vocabulary" ||
+          tabId === "vault"
+        ) {
+          setLabTool(tabId as LabToolId);
+          setActiveView("lab");
+        } else if (tabId === "practice") {
+          setLabTool(opts?.subMode === "ielts" ? "ielts" : "doctor");
+          setActiveView("lab");
+        } else if (tabId === "exam") {
+          setExamMode("hub");
+          setActiveView("assessment");
+        } else {
+          if (opts?.topicId) {
+            setLearnTopicId(opts.topicId);
+            setLastViewedTopicId(opts.topicId);
+          }
+          setLearnMode("modules");
+          setActiveView("learn");
+        }
+      });
+    },
+    [navigateWithOrigin, setLastViewedTopicId],
+  );
+
   const handleSwitchTab = (tab: TabId) => {
     void triggerSelectionHaptic();
     stopTextToSpeech();
+    setReturnOrigin(null);
     if (activeView === tab) {
       // Standard iOS UITabBarController convention: tapping active tab pops to root hub
       if (tab === "learn") setLearnMode("hub");
       else if (tab === "assessment") setExamMode("hub");
       else if (tab === "lab") setLabTool("hub");
-      else if (tab === "stats") setProgresSeg("rencana");
     } else {
+      if (tab === "learn") setLearnMode("hub");
+      else if (tab === "assessment") setExamMode("hub");
+      else if (tab === "lab") setLabTool("hub");
       setActiveView(tab);
     }
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -893,6 +978,7 @@ export function App() {
                   const nextProfile: ProfileRecord = {
                     ...profile,
                     englishGoal: payload.englishGoal,
+                    cefrLevel: payload.cefrLevel || profile.cefrLevel || "B1",
                     targetBand: goalDefaults.targetBand,
                     target_accuracy: payload.targetAccuracy,
                     preferredDialect: payload.preferredDialect,
@@ -919,6 +1005,7 @@ export function App() {
                         .from("profiles")
                         .update({
                           english_goal: payload.englishGoal,
+                          cefr_level: nextProfile.cefrLevel,
                           target_band: goalDefaults.targetBand,
                           target_accuracy: payload.targetAccuracy,
                           preferred_dialect: payload.preferredDialect,
@@ -931,6 +1018,11 @@ export function App() {
                     }
                   }
                   setNeedsOnboarding(false);
+                  if (payload.launchDiagnostic) {
+                    setReturnOrigin({ view: "home" });
+                    setExamMode("diagnostic");
+                    setActiveView("assessment");
+                  }
                 }}
               />
             </Suspense>
@@ -945,19 +1037,20 @@ export function App() {
     id: TabId;
     label: string;
     icon: React.ComponentType<{ className?: string }>;
+    badgeCount?: number;
   }> = [
-    { id: "home", label: "Beranda", icon: HomeIcon },
-    { id: "learn", label: "Latihan", icon: BookOpen },
+    { id: "home", label: "Hari Ini", icon: HomeIcon },
+    { id: "learn", label: "Jalur", icon: Compass },
+    { id: "lab", label: "Praktik", icon: Zap, badgeCount: dueMistakeCount },
     { id: "assessment", label: "Ujian", icon: Award },
     { id: "stats", label: "Progres", icon: TrendingUp },
-    { id: "lab", label: "Lab Bahasa", icon: FlaskConical },
   ];
 
   const activeTabIndex = tabs.findIndex((t) => t.id === activeView);
   const inImmersiveSubMode =
-    (activeView === "assessment" &&
-      (examMode === "mock-ielts" || examMode === "mock-toefl" || examMode === "diagnostic")) ||
-    (activeView === "learn" && learnMode === "lesson");
+    (activeView === "learn" && learnMode !== "hub") ||
+    (activeView === "lab" && labTool !== "hub") ||
+    (activeView === "assessment" && examMode !== "hub");
   const showTabbar =
     activeView !== "quiz" &&
     activeView !== "results" &&
@@ -967,6 +1060,7 @@ export function App() {
   return (
     <div className="app-stage">
       <div className="phone">
+        <div className="status-bar-scrim" aria-hidden="true" />
         <main>
           <Suspense fallback={ScreenFallback}>
             {activeView === "home" && (
@@ -992,71 +1086,111 @@ export function App() {
                 }}
                 onToggleMissionDone={(id) => setMissions(toggleDailyMissionDone(id))}
                 onTriggerMission={(m) => {
-                  if (m.action === "sprint") void startSprintSession();
-                  else if (m.action === "flashcards") {
-                    setLabTool("flashcards");
-                    setActiveView("lab");
+                  if (m.action === "sprint") {
+                    void startSprintSession();
+                  } else if (m.action === "flashcards") {
+                    navigateWithOrigin(() => {
+                      setLabTool("flashcards");
+                      setActiveView("lab");
+                    });
                   } else if (m.action === "roadmap") {
-                    setProgresSeg("rencana");
-                    setActiveView("stats");
-                  } else {
-                    setLearnMode("modules");
+                    setReturnOrigin(null);
+                    setLearnSegment("roadmap");
+                    setLearnMode("hub");
                     setActiveView("learn");
+                  } else if (m.action === "vault") {
+                    navigateWithOrigin(() => {
+                      setLabTool("vault");
+                      setActiveView("lab");
+                    });
+                  } else {
+                    navigateWithOrigin(() => {
+                      setLearnMode("modules");
+                      setActiveView("learn");
+                    });
                   }
                 }}
                 onToggleTheme={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
-                onOpenProfile={() => setActiveView("profile")}
+                onOpenProfile={() => {
+                  setReturnOrigin(captureCurrentOrigin());
+                  setActiveView("profile");
+                }}
                 onOpenSearch={() => setSearchOpen(true)}
                 onOpenTargetSettings={() => setTargetModalOpen(true)}
                 onStartDailySprint={() => void startSprintSession()}
                 onOpenModules={(topicId) => {
-                  if (topicId) {
-                    setLearnTopicId(topicId);
-                    setLastViewedTopicId(topicId);
-                  }
-                  setLearnMode("modules");
-                  setActiveView("learn");
+                  navigateWithOrigin(() => {
+                    if (topicId) {
+                      setLearnTopicId(topicId);
+                      setLastViewedTopicId(topicId);
+                    }
+                    setLearnMode("modules");
+                    setActiveView("learn");
+                  });
                 }}
                 onOpenLesson={(trackSlug, lessonSlug) => {
-                  setLearnTrackSlug(trackSlug);
-                  setLearnLessonSlug(lessonSlug);
-                  setLearnMode("lesson");
+                  navigateWithOrigin(() => {
+                    setLearnTrackSlug(trackSlug);
+                    setLearnLessonSlug(lessonSlug);
+                    setLearnMode("lesson");
+                    setActiveView("learn");
+                  });
+                }}
+                onOpenRoadmap={() => {
+                  setReturnOrigin(null);
+                  setLearnSegment("roadmap");
+                  setLearnMode("hub");
                   setActiveView("learn");
                 }}
+                onNavigateRoadmapTask={handleNavigateRoadmapTask}
                 onOpenLabTool={(tool) => {
-                  setLabTool(tool);
-                  setActiveView("lab");
+                  navigateWithOrigin(() => {
+                    setLabTool(tool);
+                    setActiveView("lab");
+                  });
                 }}
-                onOpenProgresSegment={(seg) => {
-                  setProgresSeg(seg);
-                  setActiveView("stats");
+                onOpenMistakeBank={() => {
+                  navigateWithOrigin(() => {
+                    setLabTool("vault");
+                    setActiveView("lab");
+                  });
                 }}
               />
             )}
 
             {activeView === "learn" && (
               <LearnScreen
-                quotaStatus={quotaStatus}
+                segment={learnSegment}
+                onChangeSegment={setLearnSegment}
                 subMode={learnMode}
                 activeTopicId={learnTopicId}
                 activeTrackSlug={learnTrackSlug}
                 activeLessonSlug={learnLessonSlug}
                 onChangeSubMode={(mode, opts) => {
+                  if (mode !== "hub" && learnMode === "hub") {
+                    setReturnOrigin(null);
+                  }
                   setLearnMode(mode);
-                  if (opts?.topicId) setLearnTopicId(opts.topicId);
+                  if (opts?.topicId) {
+                    setLearnTopicId(opts.topicId);
+                    setLastViewedTopicId(opts.topicId);
+                  }
                   if (opts?.trackSlug) setLearnTrackSlug(opts.trackSlug);
                   if (opts?.lessonSlug) setLearnLessonSlug(opts.lessonSlug);
                 }}
+                onBackFromSubMode={() =>
+                  handlePopSubView(() => {
+                    if (learnMode === "lesson") {
+                      setLearnSegment("tracks");
+                    }
+                    setLearnMode("hub");
+                  })
+                }
+                onNavigateRoadmapTask={handleNavigateRoadmapTask}
+                onOpenSearch={() => setSearchOpen(true)}
                 onRecordAttempt={(att) => {
                   void recordAttempt(att);
                 }}
-                onStartQuickDrill={startQuickDrillSession}
-                onOpenQuizSetup={() => setQuizSetupOpen(true)}
-                onOpenPaywall={(reason) => {
-                  setPaywallReason(reason);
-                  setPaywallOpen(true);
-                }}
-                onOpenAuth={() => setAuthModalOpen(true)}
               />
             )}
 
@@ -1064,12 +1198,31 @@ export function App() {
               <ExamHubScreen
                 quotaStatus={quotaStatus}
                 subMode={examMode}
-                onChangeSubMode={setExamMode}
-                onOpenLesson={(trackSlug, lessonSlug) => {
-                  setLearnTrackSlug(trackSlug);
-                  setLearnLessonSlug(lessonSlug);
-                  setLearnMode("lesson");
+                onChangeSubMode={(mode) => {
+                  if (mode !== "hub" && examMode === "hub") {
+                    setReturnOrigin(null);
+                  }
+                  setExamMode(mode);
+                }}
+                onBackFromSubMode={() =>
+                  handlePopSubView(() => {
+                    setExamMode("hub");
+                  })
+                }
+                onOpenRoadmap={() => {
+                  setReturnOrigin(null);
+                  setExamMode("hub");
+                  setLearnSegment("roadmap");
+                  setLearnMode("hub");
                   setActiveView("learn");
+                }}
+                onOpenLesson={(trackSlug, lessonSlug) => {
+                  navigateWithOrigin(() => {
+                    setLearnTrackSlug(trackSlug);
+                    setLearnLessonSlug(lessonSlug);
+                    setLearnMode("lesson");
+                    setActiveView("learn");
+                  });
                 }}
                 onRecordAttempt={(att) => {
                   void recordAttempt(att);
@@ -1087,50 +1240,52 @@ export function App() {
 
             {activeView === "stats" && (
               <ProgresScreen
-                segment={progresSeg}
-                onChangeSegment={setProgresSeg}
                 attempts={attempts}
                 profile={profile}
-                onStartMistakeDrill={(config) => {
-                  setQuizOriginView("stats");
-                  setActiveDraft(null);
-                  setQuizSession(config);
-                  setActiveView("quiz");
+                onOpenRoadmap={() => {
+                  setReturnOrigin(null);
+                  setLearnSegment("roadmap");
+                  setLearnMode("hub");
+                  setActiveView("learn");
                 }}
-                onNavigateRoadmapTask={(tabId, opts) => {
-                  if (
-                    tabId === "flashcards" ||
-                    tabId === "writing-pad" ||
-                    tabId === "phonetics" ||
-                    tabId === "syntax" ||
-                    tabId === "matrices" ||
-                    tabId === "collocations" ||
-                    tabId === "vocabulary"
-                  ) {
-                    setLabTool(tabId);
+                onOpenMistakeBank={() => {
+                  navigateWithOrigin(() => {
+                    setLabTool("vault");
                     setActiveView("lab");
-                  } else if (tabId === "vault") {
-                    setProgresSeg("khilaf");
-                    setActiveView("stats");
-                  } else if (tabId === "practice") {
-                    setLearnMode(opts?.subMode === "ielts" ? "ielts" : "doctor");
-                    setActiveView("learn");
-                  } else if (tabId === "exam") {
-                    setExamMode("hub");
-                    setActiveView("assessment");
-                  } else {
-                    if (opts?.topicId) setLearnTopicId(opts.topicId);
-                    setLearnMode("modules");
-                    setActiveView("learn");
-                  }
+                  });
                 }}
               />
             )}
 
             {activeView === "lab" && (
               <LanguageLabScreen
+                quotaStatus={quotaStatus}
                 activeTool={labTool}
-                onSelectTool={setLabTool}
+                onSelectTool={(tool) => {
+                  if (tool !== "hub" && labTool === "hub") {
+                    setReturnOrigin(null);
+                  }
+                  setLabTool(tool);
+                }}
+                onBackFromTool={() =>
+                  handlePopSubView(() => {
+                    setLabTool("hub");
+                  })
+                }
+                onStartDailySprint={() => void startSprintSession()}
+                onStartQuickDrill={startQuickDrillSession}
+                onStartMistakeDrill={(config) => {
+                  setQuizOriginView("lab");
+                  setActiveDraft(null);
+                  setQuizSession(config);
+                  setActiveView("quiz");
+                }}
+                onOpenQuizSetup={() => setQuizSetupOpen(true)}
+                onOpenPaywall={(reason) => {
+                  setPaywallReason(reason);
+                  setPaywallOpen(true);
+                }}
+                onOpenAuth={() => setAuthModalOpen(true)}
                 onRecordAttempt={(att) => {
                   void recordAttempt(att);
                 }}
@@ -1144,7 +1299,11 @@ export function App() {
                 theme={theme}
                 quizFontSize={quizFontSize}
                 examPlan={examPlan}
-                onBack={() => setActiveView("home")}
+                onBack={() =>
+                  handlePopSubView(() => {
+                    setActiveView("home");
+                  })
+                }
                 onSetTheme={setTheme}
                 onSetQuizFontSize={setQuizFontSize}
                 onOpenTargetModal={() => setTargetModalOpen(true)}
@@ -1221,10 +1380,11 @@ export function App() {
                   setProfile(DEFAULT_PROFILE);
                   setExamPlan(defaultExamPlan());
                   setMissions(loadDailyMissions());
+                  setLearnSegment("roadmap");
                   setLearnMode("hub");
                   setExamMode("hub");
                   setLabTool("hub");
-                  setProgresSeg("rencana");
+                  setReturnOrigin(null);
                   setPendingDraft(null);
                   setActiveView("home");
                 }}
@@ -1239,10 +1399,11 @@ export function App() {
                   setProfile(DEFAULT_PROFILE);
                   setExamPlan(defaultExamPlan());
                   setMissions(loadDailyMissions());
+                  setLearnSegment("roadmap");
                   setLearnMode("hub");
                   setExamMode("hub");
                   setLabTool("hub");
-                  setProgresSeg("rencana");
+                  setReturnOrigin(null);
                   setPendingDraft(null);
                   setActiveView("home");
                 }}
@@ -1270,10 +1431,39 @@ export function App() {
                   if (quizResult.isDailySprint) void startSprintSession();
                   else startQuickDrillSession();
                 }}
+                onRetryWrongItems={
+                  quizResult.wrongItems.length > 0
+                    ? () => {
+                        setActiveDraft(null);
+                        setQuizSession({
+                          source: "exercise",
+                          category: "Perbaikan Soal Salah",
+                          title: `Ulang ${quizResult.wrongItems.length} Soal Keliru`,
+                          timeLimitMinutes: Math.max(4, quizResult.wrongItems.length * 2),
+                          isMistakeDrill: true,
+                          questions: quizResult.wrongItems.map((w) => ({
+                            id: w.id,
+                            question: w.question,
+                            options:
+                              w.options && w.options.length >= 2
+                                ? w.options
+                                : [w.correctAnswer, w.userAnswer].filter(Boolean),
+                            correctAnswer: w.correctAnswer,
+                            explanation: w.explanation,
+                            category: w.category || quizResult.category,
+                          })),
+                        });
+                        setActiveView("quiz");
+                      }
+                    : undefined
+                }
                 onOpenModule={(topicId) => {
-                  setLearnTopicId(topicId);
-                  setLearnMode("modules");
-                  setActiveView("learn");
+                  navigateWithOrigin(() => {
+                    setLearnTopicId(topicId);
+                    setLastViewedTopicId(topicId);
+                    setLearnMode("modules");
+                    setActiveView("learn");
+                  });
                 }}
                 onClose={() => setActiveView(quizOriginView)}
               />
@@ -1281,7 +1471,7 @@ export function App() {
           </Suspense>
         </main>
 
-        {/* Floating 5-Tab Liquid Glass Bottom Dock */}
+        {/* Floating 5-Tab Labeled Liquid Glass Bottom Dock */}
         {showTabbar && (
           <>
             <div className="tabbar-scrim" aria-hidden="true" />
@@ -1304,6 +1494,10 @@ export function App() {
                     onClick={() => handleSwitchTab(t.id)}
                   >
                     <Icon className="nav-ico" />
+                    <span className="nav-lbl">{t.label}</span>
+                    {Boolean(t.badgeCount && t.badgeCount > 0) && (
+                      <span className="nav-dot-badge" aria-hidden="true" />
+                    )}
                   </button>
                 );
               })}
@@ -1318,17 +1512,24 @@ export function App() {
               isOpen={searchOpen}
               onClose={() => setSearchOpen(false)}
               onSelectTopic={(topicId) => {
-                setLearnTopicId(topicId);
-                setLearnMode("modules");
-                setActiveView("learn");
+                navigateWithOrigin(() => {
+                  setLearnTopicId(topicId);
+                  setLastViewedTopicId(topicId);
+                  setLearnMode("modules");
+                  setActiveView("learn");
+                });
               }}
               onNavigateTab={(tabId, opts) => {
                 if (tabId === "roadmap") {
-                  setProgresSeg("rencana");
-                  setActiveView("stats");
+                  setReturnOrigin(null);
+                  setLearnSegment("roadmap");
+                  setLearnMode("hub");
+                  setActiveView("learn");
                 } else if (tabId === "vault") {
-                  setProgresSeg("khilaf");
-                  setActiveView("stats");
+                  navigateWithOrigin(() => {
+                    setLabTool("vault");
+                    setActiveView("lab");
+                  });
                 } else if (
                   tabId === "matrices" ||
                   tabId === "writing-pad" ||
@@ -1338,29 +1539,44 @@ export function App() {
                   tabId === "syntax" ||
                   tabId === "vocabulary"
                 ) {
-                  setLabTool(tabId);
-                  setActiveView("lab");
+                  navigateWithOrigin(() => {
+                    setLabTool(tabId);
+                    setActiveView("lab");
+                  });
                 } else if (tabId === "diagnostic") {
-                  setExamMode("diagnostic");
-                  setActiveView("assessment");
+                  navigateWithOrigin(() => {
+                    setExamMode("diagnostic");
+                    setActiveView("assessment");
+                  });
                 } else if (tabId === "exam") {
                   if (opts?.examType === "toefl" || opts?.examType === "ielts") {
                     guardMeteredSession("assessment", () => {
-                      setExamMode(opts.examType === "toefl" ? "mock-toefl" : "mock-ielts");
-                      setActiveView("assessment");
+                      navigateWithOrigin(() => {
+                        setExamMode(opts.examType === "toefl" ? "mock-toefl" : "mock-ielts");
+                        setActiveView("assessment");
+                      });
                     });
                   } else {
-                    setExamMode("blueprint");
-                    setActiveView("assessment");
+                    navigateWithOrigin(() => {
+                      setExamMode("blueprint");
+                      setActiveView("assessment");
+                    });
                   }
                 } else if (tabId === "tracks") {
+                  setReturnOrigin(null);
                   if (opts?.trackSlug) setLearnTrackSlug(opts.trackSlug);
-                  setLearnMode("tracks");
+                  setLearnSegment("tracks");
+                  setLearnMode("hub");
                   setActiveView("learn");
                 } else {
-                  if (opts?.topicId) setLearnTopicId(opts.topicId);
-                  setLearnMode("modules");
-                  setActiveView("learn");
+                  navigateWithOrigin(() => {
+                    if (opts?.topicId) {
+                      setLearnTopicId(opts.topicId);
+                      setLastViewedTopicId(opts.topicId);
+                    }
+                    setLearnMode("modules");
+                    setActiveView("learn");
+                  });
                 }
               }}
             />
