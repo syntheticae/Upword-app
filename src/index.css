@@ -190,6 +190,21 @@ html[data-quiz-font="lg"] {
   overflow-x: clip;
 }
 
+/* Frosted top safe-area shield so scrolled text never bleeds behind iOS clock/signal/battery */
+.phone::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: env(safe-area-inset-top, 0px);
+  z-index: 32;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--stage) 88%, transparent);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+}
+
 .phone::after {
   content: "";
   position: fixed;
@@ -1224,28 +1239,35 @@ svg.i {
 }
 
 /* Compact Sticky Studio Chrome (Full-Screen Push Mode) */
-.studio-topbar {
+.studio-topbar-wrap {
   position: sticky;
-  top: max(calc(env(safe-area-inset-top, 0px) + 6px), 8px);
-  z-index: 24;
-  min-height: 50px;
-  padding: 5px 8px;
+  top: 0;
+  z-index: 26;
+  margin: calc(max(calc(env(safe-area-inset-top, 0px) + 14px), 20px) * -1) -18px 12px;
+  padding: max(calc(env(safe-area-inset-top, 0px) + 6px), 10px) 18px 8px;
+  background: color-mix(in srgb, var(--stage) 88%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  border-bottom: 1px solid var(--line);
+}
+
+.studio-topbar {
+  position: relative;
+  min-height: 48px;
+  padding: 4px 6px;
   border-radius: 999px;
-  margin-bottom: 12px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  background: linear-gradient(145deg, color-mix(in srgb, var(--ga) 92%, transparent), color-mix(in srgb, var(--gb) 86%, transparent));
-  -webkit-backdrop-filter: blur(28px) saturate(190%);
-  backdrop-filter: blur(28px) saturate(190%);
+  background: var(--surf);
   border: 1px solid var(--gbd);
-  box-shadow: inset 0 1px 0 var(--ghi), 0 8px 22px -10px var(--gsh);
+  box-shadow: 0 4px 14px -8px var(--gsh);
 }
 
 :root:not([data-theme="dark"]) .studio-topbar {
-  background: rgba(255, 255, 255, 0.82);
-  border-color: rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(15, 23, 42, 0.08);
 }
 
 .studio-topbar__back {
@@ -1292,24 +1314,23 @@ svg.i {
 
 .studio-bottombar {
   position: sticky;
-  bottom: max(calc(env(safe-area-inset-bottom, 0px) + 10px), 12px);
+  bottom: 0;
   z-index: 24;
-  margin-top: 14px;
-  padding: 8px 10px;
-  border-radius: 24px;
+  margin: 18px -18px calc(max(calc(env(safe-area-inset-bottom, 0px) + 28px), 34px) * -1);
+  padding: 10px 18px max(calc(env(safe-area-inset-bottom, 0px) + 12px), 16px);
+  border-radius: 0;
   display: flex;
   align-items: center;
   gap: 8px;
-  background: linear-gradient(145deg, color-mix(in srgb, var(--ga) 94%, transparent), color-mix(in srgb, var(--gb) 88%, transparent));
-  -webkit-backdrop-filter: blur(28px) saturate(190%);
-  backdrop-filter: blur(28px) saturate(190%);
-  border: 1px solid var(--gbd);
-  box-shadow: inset 0 1px 0 var(--ghi), 0 12px 28px -10px var(--gsh);
+  background: color-mix(in srgb, var(--stage) 92%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  border-top: 1px solid var(--line);
 }
 
 :root:not([data-theme="dark"]) .studio-bottombar {
-  background: rgba(255, 255, 255, 0.88);
-  border-color: rgba(255, 255, 255, 0.94);
+  background: rgba(244, 244, 246, 0.92);
+  border-top-color: rgba(15, 23, 42, 0.08);
 }
 
 /* Stats & Charts */
@@ -4320,4 +4341,398 @@ input.field-input[type="time"] {
   font-weight: 600;
   line-height: 1.45;
   color: var(--ink);
+}
+
+/* ============================================================================
+   Opsi 1: Interactive Gradient Matrix, Restrained Phase Accent & IPA Pills
+   ============================================================================ */
+.module-reader-root,
+[data-phase-tone="c-rose"] {
+  --phase-grad: linear-gradient(155deg, #6b2446 0%, #45162d 58%, #240c18 100%);
+  --phase-soft: linear-gradient(155deg, rgba(107, 36, 70, 0.11) 0%, rgba(69, 22, 45, 0.04) 100%);
+  --phase-border: rgba(107, 36, 70, 0.24);
+  --phase-ink: #6b2446;
+  --phase-pill: #ffd6ea;
+}
+
+:root[data-theme="dark"] .module-reader-root,
+:root[data-theme="dark"] [data-phase-tone="c-rose"] {
+  --phase-soft: linear-gradient(155deg, rgba(107, 36, 70, 0.28) 0%, rgba(36, 12, 24, 0.18) 100%);
+  --phase-border: rgba(255, 214, 234, 0.22);
+  --phase-ink: #ffd6ea;
+}
+
+[data-phase-tone="c-dune"] {
+  --phase-grad: linear-gradient(155deg, #3f4a24 0%, #283017 58%, #161b0d 100%);
+  --phase-soft: linear-gradient(155deg, rgba(63, 74, 36, 0.12) 0%, rgba(40, 48, 23, 0.04) 100%);
+  --phase-border: rgba(63, 74, 36, 0.26);
+  --phase-ink: #38431e;
+  --phase-pill: #f7ffb8;
+}
+
+:root[data-theme="dark"] [data-phase-tone="c-dune"] {
+  --phase-soft: linear-gradient(155deg, rgba(63, 74, 36, 0.34) 0%, rgba(22, 27, 13, 0.22) 100%);
+  --phase-border: rgba(247, 255, 184, 0.22);
+  --phase-ink: #f7ffb8;
+}
+
+[data-phase-tone="c-mauve"] {
+  --phase-grad: linear-gradient(155deg, #4f2d6e 0%, #331c49 58%, #1c1029 100%);
+  --phase-soft: linear-gradient(155deg, rgba(79, 45, 110, 0.12) 0%, rgba(51, 28, 73, 0.04) 100%);
+  --phase-border: rgba(79, 45, 110, 0.26);
+  --phase-ink: #4f2d6e;
+  --phase-pill: #eed6fb;
+}
+
+:root[data-theme="dark"] [data-phase-tone="c-mauve"] {
+  --phase-soft: linear-gradient(155deg, rgba(79, 45, 110, 0.34) 0%, rgba(28, 16, 41, 0.22) 100%);
+  --phase-border: rgba(238, 214, 251, 0.22);
+  --phase-ink: #eed6fb;
+}
+
+[data-phase-tone="c-graphite"] {
+  --phase-grad: linear-gradient(155deg, #333640 0%, #22242c 58%, #15171c 100%);
+  --phase-soft: linear-gradient(155deg, rgba(51, 54, 64, 0.10) 0%, rgba(34, 36, 44, 0.03) 100%);
+  --phase-border: rgba(51, 54, 64, 0.22);
+  --phase-ink: #272932;
+  --phase-pill: #e4e4e7;
+}
+
+:root[data-theme="dark"] [data-phase-tone="c-graphite"] {
+  --phase-soft: linear-gradient(155deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.03) 100%);
+  --phase-border: rgba(255, 255, 255, 0.16);
+  --phase-ink: #e4e4e7;
+}
+
+[data-phase-tone="c-crimson"] {
+  --phase-grad: linear-gradient(155deg, #8b1a1a 0%, #5c1012 58%, #2b090b 100%);
+  --phase-soft: linear-gradient(155deg, rgba(139, 26, 26, 0.11) 0%, rgba(92, 16, 18, 0.04) 100%);
+  --phase-border: rgba(139, 26, 26, 0.25);
+  --phase-ink: #7f1717;
+  --phase-pill: #ffd9d9;
+}
+
+:root[data-theme="dark"] [data-phase-tone="c-crimson"] {
+  --phase-soft: linear-gradient(155deg, rgba(139, 26, 26, 0.30) 0%, rgba(43, 9, 11, 0.20) 100%);
+  --phase-border: rgba(255, 217, 217, 0.22);
+  --phase-ink: #ffd9d9;
+}
+
+/* Clean Inline Phonetic IPA Chips (renders ɪ, ː, ʒ, ɛ, ʊ crisply in native IPA font) */
+.ipa-pair {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 1px 6px 1px 7px;
+  margin: 0 1.5px;
+  border-radius: 8px;
+  background: var(--phase-soft, var(--ctrl));
+  border: 1px solid var(--phase-border, var(--line));
+  vertical-align: baseline;
+  white-space: nowrap;
+}
+
+.ipa-pair__term {
+  font-weight: 800;
+  color: var(--ink);
+  font-size: 0.96em;
+}
+
+.ipa-pill {
+  display: inline-block;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "Noto Sans", system-ui, sans-serif;
+  font-size: 0.88em;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--phase-ink, var(--ink));
+  padding: 0 5px;
+  border-radius: 6px;
+  background: var(--phase-soft, var(--ctrl));
+  border: 1px solid var(--phase-border, var(--line));
+  line-height: 1.45;
+  white-space: nowrap;
+}
+
+.ipa-pair .ipa-pill {
+  padding: 0;
+  background: transparent;
+  border: none;
+  font-size: 0.86em;
+}
+
+/* Inverted IPA chips inside Dark Gradient Glass Hero Drawers */
+.hero-ipa-scope .ipa-pair {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.hero-ipa-scope .ipa-pair__term {
+  color: #ffffff;
+}
+
+.hero-ipa-scope .ipa-pill {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: var(--phase-pill, #ffffff);
+}
+
+.hero-ipa-scope .ipa-pair .ipa-pill {
+  background: transparent;
+  border: none;
+}
+
+/* Phase-Harmonized Interactive Controls (Zero Green/Red Clutter) */
+.gm-accent-text {
+  color: var(--phase-ink, var(--ink));
+}
+
+.gm-done-btn {
+  background: var(--phase-grad);
+  border-color: rgba(255, 255, 255, 0.22) !important;
+  color: #ffffff;
+  box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.35);
+}
+
+.gm-step-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--phase-grad);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.gm-pill-active {
+  background: var(--phase-grad);
+  border-color: rgba(255, 255, 255, 0.18) !important;
+  color: #ffffff !important;
+}
+
+.gm-cta-grad {
+  background: var(--phase-grad);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  box-shadow: 0 8px 18px -10px rgba(0, 0, 0, 0.45);
+}
+
+.gm-option-correct {
+  background: var(--phase-soft);
+  border-color: var(--phase-border) !important;
+  color: var(--ink);
+}
+
+/* Opsi 1 Interactive Gradient Matrix */
+.md-formula-single--accent {
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--phase-soft);
+  border: 1px solid var(--phase-border);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.5;
+}
+
+.gm-matrix {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.gm-matrix--single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.gm-tile {
+  display: flex !important;
+  flex-direction: column;
+  align-items: stretch !important;
+  gap: 7px;
+  width: 100%;
+  text-align: left;
+  padding: 11px 12px;
+  border-radius: 16px;
+  background: var(--ctrl);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  transition: transform 160ms ease, background 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.gm-tile--span2 {
+  grid-column: span 2;
+  flex-direction: row;
+  align-items: center !important;
+  justify-content: space-between;
+}
+
+.gm-tile__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.gm-tile__key {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--phase-ink, var(--ink));
+  line-height: 1.25;
+}
+
+.gm-tile__key .ipa-pill {
+  background: transparent;
+  border: none;
+  padding: 0;
+  font-size: 1em;
+  font-weight: 800;
+  color: inherit;
+}
+
+.gm-tile__count {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--mut);
+  flex: none;
+}
+
+.gm-tile__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.gm-chip {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 7px;
+  background: var(--surf);
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+
+.gm-tile__val {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--mut);
+  line-height: 1.4;
+}
+
+.gm-tile--active {
+  background: var(--phase-grad) !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
+  color: #ffffff !important;
+  box-shadow: 0 10px 22px -12px rgba(0, 0, 0, 0.5);
+  transform: translateY(-1px);
+}
+
+.gm-tile--active .gm-tile__key,
+.gm-tile--active .gm-tile__key .ipa-pill {
+  color: var(--phase-pill, #ffffff);
+}
+
+.gm-tile--active .gm-tile__count {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.gm-tile--active .gm-tile__val {
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.gm-tile--active .gm-chip {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+.gm-tile--active .ipa-pair,
+.gm-tile--active .ipa-pill {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+.gm-tile--active .ipa-pair__term {
+  color: #ffffff;
+}
+
+.gm-focus {
+  margin-top: 8px;
+  padding: 11px 13px;
+  border-radius: 16px;
+  background: var(--phase-soft);
+  border: 1px solid var(--phase-border);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.gm-focus__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--phase-ink, var(--ink));
+}
+
+.gm-focus__top .ipa-pill {
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: inherit;
+}
+
+.gm-focus__index {
+  opacity: 0.75;
+  font-variant-numeric: tabular-nums;
+}
+
+.gm-focus__body {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.45;
+}
+
+/* Restrained Contrast Card & Callout (Zero Traffic-Light Red/Green) */
+.gm-contrast {
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+
+.gm-contrast__muted {
+  padding: 10px 13px;
+  background: var(--ctrl);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.gm-contrast__accent {
+  padding: 11px 13px;
+  background: var(--phase-soft);
+  border-top: 1px solid var(--phase-border);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.gm-contrast__tag {
+  font-size: 10.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--mut);
+}
+
+.gm-callout {
+  padding: 12px 13px;
+  border-radius: 16px;
+  background: var(--phase-soft);
+  border: 1px solid var(--phase-border);
 }

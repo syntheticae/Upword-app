@@ -498,21 +498,33 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
                                 onClick={() => onChangeSubMode("modules", { topicId: mod.id })}
                               >
                                 <span
-                                  style={{
-                                    width: 36,
-                                    height: 36,
-                                    borderRadius: 12,
-                                    display: "grid",
-                                    placeItems: "center",
-                                    flex: "none",
-                                    fontSize: 11.5,
-                                    fontWeight: 700,
-                                    background: isDone
-                                      ? "color-mix(in srgb, var(--ok) 16%, transparent)"
-                                      : "var(--ctrl)",
-                                    color: isDone ? "var(--ok)" : "var(--ink)",
-                                    border: "1px solid var(--line)",
-                                  }}
+                                  className={isDone ? `sol ${phase.tone}` : undefined}
+                                  style={
+                                    isDone
+                                      ? {
+                                          width: 36,
+                                          height: 36,
+                                          borderRadius: 12,
+                                          display: "grid",
+                                          placeItems: "center",
+                                          flex: "none",
+                                          padding: 0,
+                                          color: "#ffffff",
+                                        }
+                                      : {
+                                          width: 36,
+                                          height: 36,
+                                          borderRadius: 12,
+                                          display: "grid",
+                                          placeItems: "center",
+                                          flex: "none",
+                                          fontSize: 11.5,
+                                          fontWeight: 700,
+                                          background: "var(--ctrl)",
+                                          color: "var(--ink)",
+                                          border: "1px solid var(--line)",
+                                        }
+                                  }
                                 >
                                   {isDone ? (
                                     <CheckCircle2 style={{ width: 17, height: 17 }} />

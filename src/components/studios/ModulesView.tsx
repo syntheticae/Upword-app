@@ -12,7 +12,6 @@ import {
   RotateCcw,
   Trophy,
   X,
-  XCircle,
 } from "lucide-react";
 import { UPWORD_CURRICULUM, LearningTopic } from "@/data/upword-curriculum";
 import { resolveModuleId } from "@/data/curriculumMeta";
@@ -53,6 +52,7 @@ export function ModulesView({
   const [conceptStepIdx, setConceptStepIdx] = useState(0);
   const [viewAllSteps, setViewAllSteps] = useState(false);
   const [showGoldenRules, setShowGoldenRules] = useState(false);
+  const [showModuleOverview, setShowModuleOverview] = useState(false);
   const [showTranslations, setShowTranslations] = useState(true);
   const [userAnswers, setUserAnswers] = useState<Record<string, string>>({});
   const [submittedQuiz, setSubmittedQuiz] = useState<Record<string, boolean>>({});
@@ -81,6 +81,7 @@ export function ModulesView({
     setActiveTab("quick");
     setConceptStepIdx(0);
     setShowGoldenRules(false);
+    setShowModuleOverview(false);
     setUserAnswers({});
     setSubmittedQuiz({});
     setRevealedFixes({});
@@ -233,7 +234,7 @@ export function ModulesView({
   );
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 module-reader-root" data-phase-tone={heroTone}>
       {/* Single Sticky Studio Top Bar */}
       <StudioTopBar
         onBack={() => onBack?.()}
@@ -259,9 +260,9 @@ export function ModulesView({
             aria-label={isCurrentCompleted ? "Batalkan tanda selesai" : "Tandai modul selesai"}
             aria-pressed={isCurrentCompleted}
             className={clsx(
-              "w-9 h-9 rounded-full flex items-center justify-center transition-colors border",
+              "w-9 h-9 rounded-full flex items-center justify-center transition-all border",
               isCurrentCompleted
-                ? "bg-emerald-500/20 border-emerald-500/40 text-[var(--ok)]"
+                ? "gm-done-btn"
                 : "bg-[var(--ctrl)] border-[var(--line)] text-[var(--mut)]",
             )}
           >
@@ -270,7 +271,7 @@ export function ModulesView({
         }
       />
 
-      {/* Focused Module Hero Card */}
+      {/* Focused Module Hero Card (Signature Gradient Glass) */}
       <article className={clsx("sol", heroTone, "p-5 rounded-[24px] space-y-2.5")}>
         <div className="flex items-center justify-between gap-2">
           <span className="chip" style={{ fontSize: 11 }}>
@@ -291,32 +292,65 @@ export function ModulesView({
           </p>
         </div>
 
-        {currentTopic.goldenRules && currentTopic.goldenRules.length > 0 && (
-          <div className="pt-1">
-            <button
-              type="button"
-              onClick={() => setShowGoldenRules((v) => !v)}
-              aria-expanded={showGoldenRules}
-              className="px-3 min-h-[34px] rounded-full bg-black/25 border border-white/15 text-[11.5px] font-bold text-white inline-flex items-center gap-1.5"
-            >
-              <span>Aturan Emas ({currentTopic.goldenRules.length})</span>
-              {showGoldenRules ? (
-                <ChevronUp className="w-3.5 h-3.5" />
-              ) : (
-                <ChevronDown className="w-3.5 h-3.5" />
+        {((currentTopic.goldenRules && currentTopic.goldenRules.length > 0) ||
+          currentTopic.mentalModelIntro) && (
+          <div className="pt-1 space-y-2.5">
+            <div className="flex flex-wrap items-center gap-2">
+              {currentTopic.goldenRules && currentTopic.goldenRules.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowGoldenRules((v) => !v);
+                    setShowModuleOverview(false);
+                  }}
+                  aria-expanded={showGoldenRules}
+                  className="px-3 min-h-[34px] rounded-full bg-black/25 border border-white/15 text-[11.5px] font-bold text-white inline-flex items-center gap-1.5"
+                >
+                  <span>Aturan Emas ({currentTopic.goldenRules.length})</span>
+                  {showGoldenRules ? (
+                    <ChevronUp className="w-3.5 h-3.5" />
+                  ) : (
+                    <ChevronDown className="w-3.5 h-3.5" />
+                  )}
+                </button>
               )}
-            </button>
 
-            {showGoldenRules && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2.5">
+              {currentTopic.mentalModelIntro && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowModuleOverview((v) => !v);
+                    setShowGoldenRules(false);
+                  }}
+                  aria-expanded={showModuleOverview}
+                  className="px-3 min-h-[34px] rounded-full bg-black/25 border border-white/15 text-[11.5px] font-bold text-white inline-flex items-center gap-1.5"
+                >
+                  <span>Gambaran Modul</span>
+                  {showModuleOverview ? (
+                    <ChevronUp className="w-3.5 h-3.5" />
+                  ) : (
+                    <ChevronDown className="w-3.5 h-3.5" />
+                  )}
+                </button>
+              )}
+            </div>
+
+            {showGoldenRules && currentTopic.goldenRules && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 hero-ipa-scope">
                 {currentTopic.goldenRules.slice(0, 4).map((rule, rIdx) => (
                   <div
                     key={rIdx}
-                    className="px-3 py-2 rounded-2xl bg-black/25 border border-white/15 text-xs leading-snug text-white"
+                    className="px-3 py-2.5 rounded-2xl bg-black/25 border border-white/15 text-xs leading-relaxed text-white"
                   >
                     {renderInlineMarkdown(rule)}
                   </div>
                 ))}
+              </div>
+            )}
+
+            {showModuleOverview && currentTopic.mentalModelIntro && (
+              <div className="px-3.5 py-3 rounded-2xl bg-black/25 border border-white/15 text-xs leading-relaxed text-white/95 space-y-2 hero-ipa-scope">
+                <RichMarkdown text={currentTopic.mentalModelIntro} className="text-white/90" />
               </div>
             )}
           </div>
@@ -345,7 +379,7 @@ export function ModulesView({
         ))}
       </div>
 
-      {/* TAB 1: BELAJAR */}
+      {/* TAB 1: BELAJAR (Opsi 1 Interactive Gradient Matrix + Complete Module Material) */}
       {activeTab === "quick" && (
         <div className="space-y-3.5">
           <div className="flex items-center justify-between gap-2 px-1">
@@ -361,7 +395,7 @@ export function ModulesView({
                 className={clsx(
                   "px-3 min-h-[34px] rounded-full text-[11.5px] font-semibold border",
                   showTranslations
-                    ? "bg-[var(--cta)] text-[var(--ctat)] border-transparent"
+                    ? "gm-pill-active"
                     : "apple-sub-box text-[var(--mut)]",
                 )}
               >
@@ -379,16 +413,11 @@ export function ModulesView({
 
           {!viewAllSteps && sections.length > 1 && (
             <div className="hair" aria-hidden="true">
-              <i style={{ width: `${Math.round(((safeStepIdx + 1) / sections.length) * 100)}%` }} />
-            </div>
-          )}
-
-          {currentTopic.coreConceptSummary && (viewAllSteps || safeStepIdx === 0) && (
-            <div className="p-4 rounded-[22px] apple-card space-y-1.5">
-              <span className="eyebrow block">Inti Ringkas</span>
-              <RichMarkdown
-                text={currentTopic.coreConceptSummary}
-                className="text-[var(--text-secondary)]"
+              <i
+                style={{
+                  width: `${Math.round(((safeStepIdx + 1) / sections.length) * 100)}%`,
+                  background: "var(--phase-grad)",
+                }}
               />
             </div>
           )}
@@ -396,43 +425,47 @@ export function ModulesView({
           {displayedSections.map((sec, idx) => (
             <div
               key={`${currentTopic.id}-${sec.stepNumber}-${idx}`}
-              className="p-4 sm:p-5 rounded-[24px] apple-card space-y-3.5"
+              className="p-4 sm:p-5 rounded-[24px] apple-card space-y-4"
             >
-              <div className="flex items-center gap-2.5 pb-2.5 border-b border-[var(--line)]">
-                <span className="px-2.5 py-0.5 rounded-full bg-[var(--cta)] text-[var(--ctat)] text-[11px] font-bold shrink-0">
-                  {sec.stepNumber}
-                </span>
-                <h3 className="text-base font-bold text-[var(--ink)] leading-snug m-0">
-                  {sec.title || `Konsep ${sec.stepNumber}`}
-                </h3>
+              <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[var(--line)]">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span className="gm-step-pill shrink-0">
+                    {sec.stepNumber}
+                  </span>
+                  <h3 className="text-base font-bold text-[var(--ink)] leading-snug m-0">
+                    {sec.title || `Konsep ${sec.stepNumber}`}
+                  </h3>
+                </div>
               </div>
 
+              {/* Complete Module Material Prose (with automatic clean IPA pills) */}
               <RichMarkdown text={sec.explanation} className="text-[var(--text-secondary)]" />
 
+              {/* Opsi 1: Interactive Gradient Matrix for Formulas & Sound Groups */}
               {sec.formula && (
-                <div className="p-3.5 rounded-2xl apple-sub-box border border-[var(--line-strong)] space-y-2">
-                  <span className="eyebrow block">Rumus</span>
-                  <FormulaDisplay text={sec.formula} />
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="eyebrow">Pola &amp; Rumus Interaktif</span>
+                    <span className="text-[11px] font-bold gm-accent-text">Ketuk kotak</span>
+                  </div>
+                  <FormulaDisplay text={sec.formula} interactiveMatrix />
                 </div>
               )}
 
+              {/* Restrained Contrast Card (Monochrome Muted -> Phase Gradient Glass Accent, Zero Red/Green) */}
               {sec.contrastiveAnalysis && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  <div className="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/25 space-y-1">
-                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[var(--bad)]">
-                      <XCircle className="w-3.5 h-3.5" /> Keliru
-                    </span>
-                    <p className="text-xs sm:text-sm font-semibold text-[var(--ink)] line-through decoration-rose-500/60 m-0">
-                      {sec.contrastiveAnalysis.incorrectSentence}
+                <div className="gm-contrast">
+                  <div className="gm-contrast__muted">
+                    <span className="gm-contrast__tag">Hindari</span>
+                    <p className="text-xs sm:text-sm font-semibold text-[var(--mut)] line-through m-0">
+                      {renderInlineMarkdown(sec.contrastiveAnalysis.incorrectSentence)}
                     </p>
                   </div>
 
-                  <div className="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 space-y-1">
-                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[var(--ok)]">
-                      <CheckCircle2 className="w-3.5 h-3.5" /> Tepat
-                    </span>
-                    <p className="text-xs sm:text-sm font-semibold text-[var(--ink)] m-0">
-                      {sec.contrastiveAnalysis.correctSentence}
+                  <div className="gm-contrast__accent">
+                    <span className="gm-contrast__tag gm-accent-text">Bentuk Baku</span>
+                    <p className="text-xs sm:text-sm font-bold text-[var(--ink)] m-0">
+                      {renderInlineMarkdown(sec.contrastiveAnalysis.correctSentence)}
                     </p>
                     <p className="text-[11.5px] text-[var(--mut)] leading-relaxed pt-0.5 m-0">
                       {renderInlineMarkdown(sec.contrastiveAnalysis.linguisticReason)}
@@ -446,17 +479,17 @@ export function ModulesView({
                   <span className="eyebrow block">Contoh Kalimat</span>
                   <div className="space-y-2">
                     {sec.examples.map((ex, exIdx) => (
-                      <div key={exIdx} className="p-3 rounded-2xl apple-sub-box space-y-0.5">
+                      <div key={exIdx} className="p-3.5 rounded-2xl apple-sub-box space-y-1">
                         <span className="font-semibold text-xs sm:text-sm text-[var(--ink)] block leading-snug">
                           {renderInlineMarkdown(ex.sentence)}
                         </span>
                         {showTranslations && (
                           <span className="text-xs text-[var(--mut)] block">
-                            {ex.translation}
+                            {renderInlineMarkdown(ex.translation)}
                           </span>
                         )}
                         {ex.note && (
-                          <span className="text-[11px] text-[var(--mut)] block opacity-85">
+                          <span className="text-[11px] text-[var(--mut)] block opacity-90">
                             Catatan: {renderInlineMarkdown(ex.note)}
                           </span>
                         )}
@@ -467,10 +500,10 @@ export function ModulesView({
               )}
 
               {sec.commonPitfall && (
-                <div className="p-3 rounded-2xl bg-[var(--ao-error-bg)] border border-[var(--ao-error-border)] flex items-start gap-2 text-xs text-[var(--ink)]">
-                  <AlertTriangle className="w-4 h-4 text-[var(--bad)] shrink-0 mt-0.5" />
-                  <div>
-                    <strong>Jebakan Umum:</strong>{" "}
+                <div className="gm-callout flex items-start gap-2.5 text-xs text-[var(--ink)]">
+                  <AlertTriangle className="w-4 h-4 gm-accent-text shrink-0 mt-0.5" />
+                  <div className="leading-relaxed">
+                    <strong className="gm-accent-text">Catatan Kritis:</strong>{" "}
                     <span className="text-[var(--mut)]">
                       {renderInlineMarkdown(sec.commonPitfall)}
                     </span>
@@ -480,7 +513,7 @@ export function ModulesView({
             </div>
           ))}
 
-          {/* Sticky Micro-Step Bottom Bar */}
+          {/* Clean Docked Bottom Bar */}
           <div className="studio-bottombar">
             <button
               type="button"
@@ -506,7 +539,7 @@ export function ModulesView({
                   setConceptStepIdx((p) => Math.min(sections.length - 1, p + 1));
                   window.scrollTo({ top: 0, behavior: "smooth" });
                 }}
-                className="flex-1 min-h-[44px] px-4 rounded-2xl bg-[var(--cta)] text-[var(--ctat)] text-xs font-bold inline-flex items-center justify-center gap-1.5"
+                className="flex-1 min-h-[44px] px-4 rounded-2xl gm-cta-grad text-xs font-bold inline-flex items-center justify-center gap-1.5"
               >
                 <span>
                   Konsep Berikutnya ({safeStepIdx + 2}/{sections.length})
@@ -520,7 +553,7 @@ export function ModulesView({
                   setActiveTab("practice");
                   window.scrollTo({ top: 0, behavior: "smooth" });
                 }}
-                className="flex-1 min-h-[44px] px-4 rounded-2xl bg-[var(--cta)] text-[var(--ctat)] text-xs font-bold inline-flex items-center justify-center gap-1.5"
+                className="flex-1 min-h-[44px] px-4 rounded-2xl gm-cta-grad text-xs font-bold inline-flex items-center justify-center gap-1.5"
               >
                 <span>Mulai Kuis Modul ({practiceCount} Soal)</span>
                 <ChevronRight className="w-4 h-4" />
@@ -605,10 +638,10 @@ export function ModulesView({
                       {node.branches.map((br, bIdx) => (
                         <div key={bIdx} className="p-3 rounded-2xl apple-card space-y-1">
                           <div className="text-[11px] font-bold text-[var(--mut)]">
-                            JIKA: {br.condition}
+                            JIKA: {renderInlineMarkdown(br.condition)}
                           </div>
                           <div className="text-xs font-bold text-[var(--ink)]">
-                            → {br.outcome}
+                            → {renderInlineMarkdown(br.outcome)}
                           </div>
                           <div className="text-[11.5px] text-[var(--mut)]">
                             {renderInlineMarkdown(br.rule)}
@@ -671,21 +704,20 @@ export function ModulesView({
                       </span>
                       {isAnswered && (
                         <span
-                          className="text-[11px] font-bold px-2.5 py-0.5 rounded-full"
-                          style={{
-                            background: isCorrect
-                              ? "color-mix(in srgb, var(--ok) 16%, transparent)"
-                              : "var(--ao-error-bg)",
-                            color: isCorrect ? "var(--ok)" : "var(--bad)",
-                          }}
+                          className={clsx(
+                            "text-[11px] font-bold px-2.5 py-0.5 rounded-full",
+                            isCorrect
+                              ? "gm-pill-active"
+                              : "apple-sub-box text-[var(--mut)] border border-[var(--line)]",
+                          )}
                         >
-                          {isCorrect ? "✓ Tepat" : "Masuk Ulang Salah"}
+                          {isCorrect ? "✓ Tepat" : "Masuk Mistake Review"}
                         </span>
                       )}
                     </div>
 
                     <p className="text-sm sm:text-base font-semibold text-[var(--ink)] leading-snug m-0">
-                      {q.question}
+                      {renderInlineMarkdown(q.question)}
                     </p>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -696,16 +728,15 @@ export function ModulesView({
                         let buttonStyle = "apple-sub-box text-[var(--ink)]";
                         if (isAnswered) {
                           if (isOptionCorrect) {
-                            buttonStyle =
-                              "bg-emerald-500/18 border-emerald-500/60 text-[var(--ink)] font-bold";
+                            buttonStyle = "gm-option-correct font-bold";
                           } else if (isOptionSelected) {
                             buttonStyle =
-                              "bg-rose-500/18 border-rose-500/60 text-[var(--ink)]";
+                              "apple-sub-box border-[var(--line-strong)] text-[var(--mut)] line-through";
                           } else {
-                            buttonStyle = "apple-sub-box opacity-50";
+                            buttonStyle = "apple-sub-box opacity-45";
                           }
                         } else if (isOptionSelected) {
-                          buttonStyle = "bg-[var(--cta)] text-[var(--ctat)] font-bold";
+                          buttonStyle = "gm-pill-active font-bold";
                         }
 
                         return (
@@ -719,7 +750,7 @@ export function ModulesView({
                               buttonStyle,
                             )}
                           >
-                            {opt}
+                            {renderInlineMarkdown(opt)}
                           </button>
                         );
                       })}
@@ -741,7 +772,7 @@ export function ModulesView({
               })}
 
               {quizFinished && quizScore && (
-                <div className="p-5 rounded-[24px] sol c-dune space-y-3.5">
+                <div className={clsx("p-5 rounded-[24px] sol", heroTone, "space-y-3.5")}>
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-full bg-black/25 flex items-center justify-center shrink-0">
                       <Trophy className="w-5 h-5 text-white" />
@@ -824,7 +855,7 @@ export function ModulesView({
                                 className={clsx(
                                   "px-2.5 min-h-[38px] rounded-xl text-sm font-semibold transition-all border",
                                   isPicked
-                                    ? "bg-rose-500/20 border-rose-500 text-[var(--bad)]"
+                                    ? "gm-pill-active"
                                     : "apple-card border-[var(--line)] text-[var(--ink)]",
                                 )}
                               >
@@ -836,8 +867,8 @@ export function ModulesView({
 
                         {revealed && (
                           <div className="p-3 rounded-2xl apple-card space-y-1.5 text-xs">
-                            <strong className="text-[var(--ok)] text-sm block">
-                              ✓ {task.correctedSentence}
+                            <strong className="gm-accent-text text-sm block">
+                              ✓ {renderInlineMarkdown(task.correctedSentence)}
                             </strong>
                             <RichMarkdown
                               text={task.linguisticExplanation}
@@ -866,10 +897,12 @@ export function ModulesView({
               type="button"
               onClick={() => nextTopic && handleSelectTopic(nextTopic.id)}
               disabled={!nextTopic}
-              className="flex-1 min-h-[44px] px-4 rounded-2xl bg-[var(--cta)] text-[var(--ctat)] text-xs font-bold inline-flex items-center justify-center gap-1.5 disabled:opacity-35"
+              className="flex-1 min-h-[44px] px-4 rounded-2xl gm-cta-grad text-xs font-bold inline-flex items-center justify-center gap-1.5 disabled:opacity-35"
             >
               <span className="truncate">
-                {nextTopic ? `Lanjut: Modul ${nextTopic.moduleNumber}` : "Semua 40 Modul Selesai"}
+                {nextTopic
+                  ? `Lanjut: Modul ${nextTopic.moduleNumber}`
+                  : `Semua ${UPWORD_CURRICULUM.length} Modul Selesai`}
               </span>
               <ChevronRight className="w-4 h-4 shrink-0" />
             </button>
@@ -943,7 +976,7 @@ export function ModulesView({
                               <span>{t.title}</span>
                             </div>
                             {isCompleted && (
-                              <CheckCircle2 className="w-4 h-4 text-[var(--ok)] shrink-0" />
+                              <CheckCircle2 className="w-4 h-4 gm-accent-text shrink-0" />
                             )}
                           </button>
                         );

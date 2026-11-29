@@ -529,5 +529,35 @@ describe("Mobile UI/UX reform, CSS cascade hygiene & unified mistake sync", () =
     expect(progSrc).not.toContain("Bank Khilaf");
     expect(progSrc).not.toContain("VocabSizeTestModal");
     expect(vaultSrc).not.toContain("Bank Khilaf");
+
+    // 6. Opsi 1 Interactive Gradient Matrix, IPA Phonetic Chips & Restrained Phase Accent
+    const renderedIpa = renderToStaticMarkup(
+      React.createElement(RichMarkdown, {
+        text: "Hafalkan bunyi A (/eɪ/), E (/iː/), I (/aɪ/), G (/dʒiː/), dan J (/dʒeɪ/).",
+      }),
+    );
+    expect(renderedIpa).toContain("ipa-pair");
+    expect(renderedIpa).toContain("ipa-pill");
+    expect(renderedIpa).not.toContain("(/eɪ/)");
+
+    const renderedMatrix = renderToStaticMarkup(
+      React.createElement(FormulaDisplay, {
+        text: "/eɪ/: A H J K | /iː/: B C D E G P T V (Z-US) | /ɛ/: F L M N S X (Z-UK)",
+        interactiveMatrix: true,
+      }),
+    );
+    expect(renderedMatrix).toContain("gm-matrix");
+    expect(renderedMatrix).toContain("gm-tile--active");
+    expect(renderedMatrix).toContain("gm-chip");
+    expect(renderedMatrix).toContain("gm-focus");
+
+    const modSrc = fs.readFileSync(
+      path.join(APP_ROOT, "src/components/studios/ModulesView.tsx"),
+      "utf8",
+    );
+    expect(modSrc).toContain("interactiveMatrix");
+    expect(modSrc).toContain("data-phase-tone");
+    expect(modSrc).not.toContain("bg-emerald-500");
+    expect(modSrc).not.toContain("bg-rose-500");
   });
 });
