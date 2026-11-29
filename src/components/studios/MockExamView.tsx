@@ -294,9 +294,9 @@ export function MockExamView({
         </div>
       )}
 
-      {/* Mobile 2-Way Liquid Glass Passage / Questions Switcher */}
+      {/* Mobile 2-Way Passage / Questions Switcher */}
       <div
-        className="lg:hidden glass seg"
+        className="lg:hidden sf seg"
         role="tablist"
         aria-label="Pilih wacana atau soal"
         style={{ '--s': mobileTab === 'passage' ? 0 : 1, '--n': 2, margin: '4px 0' } as React.CSSProperties}

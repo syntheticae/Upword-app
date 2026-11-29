@@ -394,4 +394,21 @@ describe("Mobile UI/UX reform, CSS cascade hygiene & unified mistake sync", () =
       expect(src, rel).not.toMatch(/playTextToSpeech|playNativeAudio|playDialogueSequence/);
     }
   });
+
+  it("enforces Stage 4 Ujian reform: zero overlapping .stk cards, monochrome quota CTA, and audio-free DiagnosticView", () => {
+    const examHubSrc = fs.readFileSync(
+      path.join(APP_ROOT, "src/screens/ExamHubScreen.tsx"),
+      "utf8",
+    );
+    const diagSrc = fs.readFileSync(
+      path.join(APP_ROOT, "src/components/studios/DiagnosticView.tsx"),
+      "utf8",
+    );
+    const css = fs.readFileSync(path.join(APP_ROOT, "src/index.css"), "utf8");
+
+    expect(examHubSrc).not.toContain("sol stk");
+    expect(examHubSrc).not.toContain("quota-strip__btn");
+    expect(diagSrc).not.toMatch(/playTextToSpeech|playNativeAudio/);
+    expect(css).toMatch(/\.quota-strip__btn\s*\{[\s\S]*?background:\s*var\(--cta\);/);
+  });
 });

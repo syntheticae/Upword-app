@@ -3790,14 +3790,14 @@ input.field-input[type="time"] {
 
 .quota-strip__btn {
   flex: none;
-  min-height: 42px;
-  padding: 8px 14px;
+  min-height: 38px;
+  padding: 6px 14px;
   border-radius: 999px;
   font-size: 12px;
-  font-weight: 600;
-  border: 1px solid var(--gbd);
-  background: var(--navy);
-  color: #ffffff;
+  font-weight: 700;
+  border: 1px solid transparent;
+  background: var(--cta);
+  color: var(--ctat);
   white-space: nowrap;
 }
 

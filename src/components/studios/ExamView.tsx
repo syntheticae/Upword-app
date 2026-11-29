@@ -257,7 +257,7 @@ export function ExamView({ onStartMock, onOpenLesson }: ExamViewProps = {}) {
               value={ieltsRawInput}
               onChange={(e) => setIeltsRawInput(Number(e.target.value))}
               className="w-full min-h-[44px] cursor-pointer"
-              style={{ accentColor: 'var(--red)' }}
+              style={{ accentColor: 'var(--cta)' }}
               aria-label="Skor mentah IELTS Reading"
               aria-valuetext={`${ieltsRawInput} benar, Band ${ieltsBandResult.bandScore.toFixed(1)}`}
             />
@@ -293,7 +293,7 @@ export function ExamView({ onStartMock, onOpenLesson }: ExamViewProps = {}) {
               value={toeflRawInput}
               onChange={(e) => setToeflRawInput(Number(e.target.value))}
               className="w-full min-h-[44px] cursor-pointer"
-              style={{ accentColor: 'var(--navy)' }}
+              style={{ accentColor: 'var(--cta)' }}
               aria-label="Akurasi bagian TOEFL iBT"
               aria-valuetext={`${toeflRawInput} benar, Band ${toeflResult.band1to6.toFixed(1)} (transisi ${toeflResult.legacyScore120} dari 120)`}
             />

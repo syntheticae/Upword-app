@@ -1,11 +1,10 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import {
   Award,
   CheckCircle2,
   ChevronRight,
   RotateCcw,
   Sparkles,
-  Volume2,
   XCircle,
 } from "lucide-react";
 import { UPWORD_CURRICULUM } from "@/data/upword-curriculum";
@@ -22,7 +21,6 @@ import {
 import { recordMistakes } from "@/lib/mistakeBankService";
 import { applyPlacementSkipToMasteryPath } from "@/lib/masteryPathService";
 import { progressRepository } from "@/services/storage";
-import { playTextToSpeech, stopTextToSpeech } from "@/services/speech";
 import { triggerSelectionHaptic, triggerSuccessHaptic } from "@/lib/haptics";
 import { ConfirmSheetModal } from "@/components/ConfirmSheetModal";
 import type { AttemptRecord } from "@/types";
@@ -82,12 +80,6 @@ export function DiagnosticView({
   const usedIdsRef = useRef<Set<string>>(new Set());
   const startedAtRef = useRef<number>(Date.now());
 
-  useEffect(() => {
-    return () => {
-      stopTextToSpeech();
-    };
-  }, []);
-
   const startTest = () => {
     void triggerSelectionHaptic();
     usedIdsRef.current = new Set();
@@ -109,7 +101,6 @@ export function DiagnosticView({
 
   const handleNextStep = async () => {
     if (!currentQuestion || !selectedOption) return;
-    stopTextToSpeech();
 
     const isCorrect =
       selectedOption.trim().toLowerCase() ===
@@ -341,16 +332,6 @@ export function DiagnosticView({
       <div className="q-stage">
         <div className="qn">
           <span className="truncate">{currentQuestion.category}</span>
-          <button
-            type="button"
-            className="chip-pill"
-            style={{ minHeight: 40, padding: "0 12px", fontSize: 12, display: "inline-flex", alignItems: "center", gap: 4 }}
-            onClick={() => playTextToSpeech(currentQuestion.question)}
-            aria-label="Dengarkan soal diagnostik"
-          >
-            <Volume2 className="w-3.5 h-3.5" />
-            <span>Audio</span>
-          </button>
         </div>
         <p className="q">{currentQuestion.question}</p>
       </div>

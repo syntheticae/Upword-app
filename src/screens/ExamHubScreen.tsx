@@ -1,5 +1,5 @@
 import React, { Suspense, useMemo, useState } from "react";
-import { ArrowRight, Award, Lock } from "lucide-react";
+import { ArrowRight, Award, Calculator, Lock } from "lucide-react";
 import { ConfirmSheetModal } from "../components/ConfirmSheetModal";
 import { StudioTopBar } from "../components/ui/StudioTopBar";
 import { canStartMeteredSession, type DailyQuotaStatus } from "../lib/tierAccess";
@@ -63,11 +63,8 @@ export const ExamHubScreen: React.FC<ExamHubScreenProps> = ({
 
   const handleStartMock = (examType: "ielts" | "toefl") => {
     if (!assessmentGate.allowed) {
-      if (quotaStatus.isGuest) {
-        onOpenAuth();
-      } else {
-        onOpenPaywall(assessmentGate.reason);
-      }
+      if (quotaStatus.isGuest) onOpenAuth();
+      else onOpenPaywall(assessmentGate.reason);
       return;
     }
     onChangeSubMode(examType === "toefl" ? "mock-toefl" : "mock-ielts");
@@ -75,11 +72,8 @@ export const ExamHubScreen: React.FC<ExamHubScreenProps> = ({
 
   const handleLaunchBattery = (battery: AssessmentBatteryMeta) => {
     if (!assessmentGate.allowed) {
-      if (quotaStatus.isGuest) {
-        onOpenAuth();
-      } else {
-        onOpenPaywall(assessmentGate.reason);
-      }
+      if (quotaStatus.isGuest) onOpenAuth();
+      else onOpenPaywall(assessmentGate.reason);
       return;
     }
     onStartAssessmentBattery(battery);
@@ -109,7 +103,7 @@ export const ExamHubScreen: React.FC<ExamHubScreenProps> = ({
 
         <Suspense
           fallback={
-            <div className="sf sol" style={{ padding: 24, textAlign: "center" }}>
+            <div className="sf" style={{ padding: 24, textAlign: "center" }}>
               <span className="mut" style={{ fontSize: 13 }}>
                 Memuat {subTitle}...
               </span>
@@ -124,10 +118,7 @@ export const ExamHubScreen: React.FC<ExamHubScreenProps> = ({
             />
           )}
           {subMode === "blueprint" && (
-            <ExamView
-              onStartMock={handleStartMock}
-              onOpenLesson={onOpenLesson}
-            />
+            <ExamView onStartMock={handleStartMock} onOpenLesson={onOpenLesson} />
           )}
           {isMockExam && (
             <MockExamView
@@ -170,55 +161,47 @@ export const ExamHubScreen: React.FC<ExamHubScreenProps> = ({
     );
   }
 
-  const deckItems = [
+  const featuredExams = [
     {
       id: "diagnostic" as const,
-      tone: "c-mauve",
-      statusText: "Gratis",
-      title: "Tes Diagnostik CEFR (A1–C1)",
-      desc: "15 soal adaptif 4 menit untuk memetakan level CEFR & estimasi skor IELTS/TOEFL secara presisi.",
-      tags: ["Penempatan Level", "Tanpa Batas", "A1–C1"],
+      tone: "sol c-mauve",
+      badge: "Gratis · 4 Menit",
+      title: "Tes Diagnostik CEFR",
+      desc: "15 soal adaptif untuk memetakan level A1 hingga C1 secara instan.",
+      meta: "Penempatan Level · Tanpa Batas",
       locked: false,
       onClick: () => onChangeSubMode("diagnostic"),
     },
     {
       id: "ielts" as const,
-      tone: "c-crimson",
-      statusText: "Band 0–9.0",
-      title: "IELTS Academic Mock Exam",
-      desc: "Simulasi Reading akademis berwaktu nyata lengkap dengan konversi resmi ke skala Band IELTS.",
-      tags: ["Simulasi CBT", "Cambridge/IDP", "Konversi Band"],
+      tone: "sol c-crimson",
+      badge: "Band 0-9.0",
+      title: "IELTS Academic Mock",
+      desc: "Simulasi Reading akademis berwaktu nyata lengkap konversi Band resmi.",
+      meta: "3 Paket CBT · Cambridge/IDP",
       locked: !assessmentGate.allowed,
       onClick: () => handleStartMock("ielts"),
     },
     {
       id: "toefl" as const,
-      tone: "c-dune",
-      statusText: "Band 1-6 (2026)",
-      title: "TOEFL iBT Format 2026",
-      desc: "Simulasi Reading & Listening adaptif (~90 mnt) skala baru Band 1.0-6.0 + skor transisi 0-120. Untuk syarat ITP (310-677), pilih TOEFL ITP (SWE) di atas.",
-      tags: ["ETS 2026", "Band 1-6", "Terpisah dari ITP"],
+      tone: "sol c-dune",
+      badge: "Format 2026",
+      title: "TOEFL iBT CBT",
+      desc: "Simulasi adaptif skala Band 1.0-6.0 dan skor transisi 0-120.",
+      meta: "3 Paket CBT · ETS 2026",
       locked: !assessmentGate.allowed,
       onClick: () => handleStartMock("toefl"),
     },
-    {
-      id: "blueprint" as const,
-      tone: "c-graphite",
-      statusText: "Kalkulator",
-      title: "Kalkulator Band & Blueprint",
-      desc: "Simulasikan skor komposit 4-skill resmi (pembulatan 0.25/0.75) dan bandingkan silabus IELTS vs TOEFL.",
-      tags: ["Kalibrasi 4-Skill", "Silabus Resmi", "Gratis"],
-      locked: false,
-      onClick: () => onChangeSubMode("blueprint"),
-    },
   ];
 
-  const visibleItems =
+  const visibleFeatured =
     filter === "all"
-      ? deckItems
-      : filter === "structured"
+      ? featuredExams
+      : filter === "structured" || filter === "blueprint"
         ? []
-        : deckItems.filter((item) => item.id === filter);
+        : featuredExams.filter((item) => item.id === filter);
+
+  const showCalculator = filter === "all" || filter === "blueprint";
 
   const visibleBatteries = useMemo(() => {
     if (filter === "all" || filter === "structured") return ASSESSMENT_BATTERIES;
@@ -231,7 +214,7 @@ export const ExamHubScreen: React.FC<ExamHubScreenProps> = ({
     <section className="screen" aria-label="Pusat Ujian IELTS dan TOEFL">
       <div style={{ marginBottom: 4 }}>
         <p className="mut" style={{ margin: "0 0 2px", fontSize: 12.5 }}>
-          Assessment Ber-PG, Simulasi Resmi &amp; CEFR
+          Diagnostik CEFR, Evaluasi &amp; Simulasi CBT
         </p>
         <h1 className="page-title">Ujian</h1>
       </div>
@@ -239,12 +222,12 @@ export const ExamHubScreen: React.FC<ExamHubScreenProps> = ({
       {/* Category Filter Chips */}
       <div className="chips-scroll" role="tablist" aria-label="Kategori simulasi ujian">
         {[
-          { id: "all" as ExamFilter, label: `Semua (${ASSESSMENT_BATTERIES.length + deckItems.length})` },
-          { id: "structured" as ExamFilter, label: `Assessment PG (${ASSESSMENT_BATTERIES.length})` },
-          { id: "diagnostic" as ExamFilter, label: "Diagnostik CEFR" },
-          { id: "ielts" as ExamFilter, label: "IELTS Academic" },
-          { id: "toefl" as ExamFilter, label: "TOEFL iBT" },
-          { id: "blueprint" as ExamFilter, label: "Kalkulator Skor" },
+          { id: "all" as ExamFilter, label: "Semua" },
+          { id: "diagnostic" as ExamFilter, label: "Diagnostik" },
+          { id: "structured" as ExamFilter, label: `Evaluasi (${ASSESSMENT_BATTERIES.length})` },
+          { id: "ielts" as ExamFilter, label: "IELTS" },
+          { id: "toefl" as ExamFilter, label: "TOEFL" },
+          { id: "blueprint" as ExamFilter, label: "Kalkulator" },
         ].map((chip) => (
           <button
             key={chip.id}
@@ -260,22 +243,36 @@ export const ExamHubScreen: React.FC<ExamHubScreenProps> = ({
         ))}
       </div>
 
-      {/* Assessment Quota Strip */}
+      {/* Monochrome Assessment Quota Banner */}
       {!quotaStatus.isPro && (
-        <div className="quota-strip" role="region" aria-label="Kuota simulasi harian">
-          <div className="quota-strip__info">
-            <span className="quota-strip__title">
+        <div
+          className="sf"
+          role="region"
+          aria-label="Kuota simulasi harian"
+          style={{
+            padding: "12px 14px",
+            borderRadius: 20,
+            marginBottom: 14,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 10,
+          }}
+        >
+          <div style={{ minWidth: 0, flex: 1 }}>
+            <strong style={{ display: "block", fontSize: 13, color: "var(--ink)" }}>
               {quotaStatus.isGuest
-                ? "Daftar Akun Gratis → 1 Simulasi CBT / Hari"
-                : `Starter · Sisa ${quotaStatus.assessmentRemaining ?? 0}/${quotaStatus.assessmentLimit ?? 1} simulasi hari ini`}
-            </span>
-            <span className="quota-strip__sub">
-              Tes Diagnostik CEFR &amp; Kalkulator Band selalu tersedia tanpa batas.
+                ? "Masuk gratis untuk 1 simulasi CBT / hari"
+                : `Sisa ${quotaStatus.assessmentRemaining ?? 0}/${quotaStatus.assessmentLimit ?? 1} simulasi hari ini`}
+            </strong>
+            <span className="mut" style={{ display: "block", fontSize: 11.5, marginTop: 1 }}>
+              Diagnostik CEFR &amp; Kalkulator Band selalu gratis.
             </span>
           </div>
           <button
             type="button"
-            className="quota-strip__btn"
+            className="chip-pill on"
+            style={{ minHeight: 36, padding: "0 14px", fontSize: 12, flex: "none" }}
             onClick={() => (quotaStatus.isGuest ? onOpenAuth() : onOpenPaywall())}
           >
             {quotaStatus.isGuest ? "Masuk" : "Paket"}
@@ -283,134 +280,190 @@ export const ExamHubScreen: React.FC<ExamHubScreenProps> = ({
         </div>
       )}
 
-      {/* 6 Progressive Passing-Grade Assessment Batteries */}
-      {visibleBatteries.length > 0 && (
-        <div style={{ marginTop: 8 }}>
-          <h2 className="sec" style={{ marginBottom: 10 }}>
-            Assessment Bertahap Ber-Passing Grade
-          </h2>
-          {visibleBatteries.map((battery) => {
-            const stat = batteryScores[battery.id];
-            const passed = stat ? stat.bestScore >= battery.passingScore : false;
-            const locked = !assessmentGate.allowed;
-            return (
-              <button
-                key={battery.id}
-                type="button"
-                className={`sol stk ${battery.tone}`}
-                onClick={() => handleLaunchBattery(battery)}
-              >
-                <div className="between" style={{ alignItems: "flex-start" }}>
-                  <span className="tc" style={{ fontSize: 20 }}>
-                    {battery.title}
-                  </span>
-                  <span
-                    style={{
-                      fontSize: 12,
-                      fontWeight: 700,
-                      fontVariantNumeric: "tabular-nums",
-                      flex: "none",
-                      marginLeft: 10,
-                      display: "inline-flex",
-                      alignItems: "center",
-                      gap: 4,
-                    }}
-                  >
-                    {locked ? (
-                      <Lock className="i" style={{ width: 15, height: 15 }} />
-                    ) : stat ? (
-                      <>
-                        {passed && <Award className="i" style={{ width: 14, height: 14 }} />}
-                        <span>
-                          {passed ? `Lulus ${stat.bestScore}%` : `${stat.lastScore}%`}
-                        </span>
-                      </>
-                    ) : (
-                      <span>PG {battery.passingScore}%</span>
-                    )}
-                  </span>
-                </div>
-
-                <p
-                  className="mut stk-desc"
-                  style={{ fontSize: 12.5, margin: "7px 0 0", lineHeight: 1.42 }}
-                >
-                  {battery.subtitle}
-                </p>
-
-                <div
-                  className="row"
-                  style={{ gap: 7, marginTop: 14, flexWrap: "wrap", alignItems: "center" }}
-                >
-                  {battery.tags.map((tag) => (
-                    <span key={tag} className="tag">
-                      {tag}
-                    </span>
-                  ))}
-                  <span className="go" aria-hidden="true">
-                    <ArrowRight className="i" />
-                  </span>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      )}
-
-      {/* Apple Wallet Stacked Card Deck */}
-      {visibleItems.length > 0 && (
-        <div style={{ marginTop: 6 }}>
-          {visibleBatteries.length > 0 && (
-            <h2 className="sec" style={{ marginBottom: 10 }}>
-              Diagnostik CEFR, Reading CBT &amp; Kalkulator
-            </h2>
-          )}
-          {visibleItems.map((item) => (
+      {/* Clean Spaced Featured Exams (Zero Overlapping .stk Cards) */}
+      {visibleFeatured.length > 0 && (
+        <div style={{ display: "grid", gap: 10, marginTop: 4 }}>
+          {visibleFeatured.map((item) => (
             <button
               key={item.id}
               type="button"
-              className={`sol stk ${item.tone}`}
+              className={`${item.tone} home-action`}
               onClick={item.onClick}
+              style={{
+                width: "100%",
+                padding: 18,
+                textAlign: "left",
+                display: "grid",
+                gap: 8,
+              }}
             >
-              <div className="between" style={{ alignItems: "flex-start" }}>
-                <span className="tc" style={{ fontSize: 22 }}>
-                  {item.title}
-                </span>
-                <span
+              <div className="between" style={{ alignItems: "center", gap: 8 }}>
+                <span className="chip">{item.badge}</span>
+                {item.locked ? (
+                  <Lock className="i" style={{ width: 15, height: 15, opacity: 0.88 }} />
+                ) : (
+                  <ArrowRight className="i" style={{ width: 16, height: 16, opacity: 0.9 }} />
+                )}
+              </div>
+
+              <div>
+                <strong
                   style={{
-                    fontSize: 12.5,
-                    fontWeight: 650,
-                    fontVariantNumeric: "tabular-nums",
-                    flex: "none",
-                    marginLeft: 10,
+                    display: "block",
+                    fontSize: 18,
+                    lineHeight: 1.24,
+                    color: "#ffffff",
                   }}
                 >
-                  {item.locked ? <Lock className="i" style={{ width: 15, height: 15 }} /> : item.statusText}
-                </span>
+                  {item.title}
+                </strong>
+                <p
+                  style={{
+                    margin: "4px 0 0",
+                    fontSize: 12.5,
+                    lineHeight: 1.45,
+                    color: "rgba(255, 255, 255, 0.84)",
+                  }}
+                >
+                  {item.desc}
+                </p>
               </div>
 
-              <p
-                className="mut stk-desc"
-                style={{ fontSize: 12.5, margin: "7px 0 0", lineHeight: 1.42 }}
-              >
-                {item.desc}
-              </p>
-
-              <div
-                className="row"
-                style={{ gap: 7, marginTop: 14, flexWrap: "wrap", alignItems: "center" }}
-              >
-                {item.tags.map((tag) => (
-                  <span key={tag} className="tag">
-                    {tag}
-                  </span>
-                ))}
-                <span className="go" aria-hidden="true">
-                  <ArrowRight className="i" />
-                </span>
-              </div>
+              <span style={{ fontSize: 11.5, fontWeight: 600, color: "rgba(255, 255, 255, 0.78)" }}>
+                {item.meta}
+              </span>
             </button>
           ))}
+        </div>
+      )}
+
+      {/* Monochrome Band Calculator Entry */}
+      {showCalculator && (
+        <button
+          type="button"
+          className="sf home-action"
+          onClick={() => onChangeSubMode("blueprint")}
+          style={{
+            width: "100%",
+            marginTop: 10,
+            padding: "14px 16px",
+            borderRadius: 22,
+            textAlign: "left",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 12,
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0, flex: 1 }}>
+            <span
+              style={{
+                width: 40,
+                height: 40,
+                borderRadius: 12,
+                background: "var(--ctrl)",
+                border: "1px solid var(--line)",
+                display: "grid",
+                placeItems: "center",
+                flex: "none",
+                color: "var(--ink)",
+              }}
+            >
+              <Calculator style={{ width: 18, height: 18 }} />
+            </span>
+            <div style={{ minWidth: 0 }}>
+              <strong style={{ display: "block", fontSize: 14.5, color: "var(--ink)" }}>
+                Kalkulator Band &amp; Blueprint
+              </strong>
+              <small className="mut" style={{ display: "block", fontSize: 12, marginTop: 1 }}>
+                Simulasi skor 4-skill IELTS &amp; TOEFL 2026 · Gratis
+              </small>
+            </div>
+          </div>
+          <ArrowRight className="i mut" style={{ width: 16, height: 16, flex: "none" }} />
+        </button>
+      )}
+
+      {/* Sequential 6 Passing-Grade Assessments (Monochrome Numbered List) */}
+      {visibleBatteries.length > 0 && (
+        <div style={{ marginTop: 20 }}>
+          <div className="between" style={{ alignItems: "baseline", marginBottom: 10, paddingInline: 2 }}>
+            <h2 style={{ margin: 0, fontSize: 14.5, fontWeight: 700, color: "var(--ink)" }}>
+              Evaluasi Bertahap Ber-PG
+            </h2>
+            <span className="mut" style={{ fontSize: 11.5, fontWeight: 600 }}>
+              {visibleBatteries.length} tahap
+            </span>
+          </div>
+
+          <div className="sf list" style={{ borderRadius: 24 }}>
+            {visibleBatteries.map((battery, idx) => {
+              const stat = batteryScores[battery.id];
+              const passed = stat ? stat.bestScore >= battery.passingScore : false;
+              const locked = !assessmentGate.allowed;
+
+              return (
+                <button
+                  key={battery.id}
+                  type="button"
+                  className="it"
+                  style={{ padding: "13px 2px" }}
+                  onClick={() => handleLaunchBattery(battery)}
+                >
+                  <span
+                    style={{
+                      width: 36,
+                      height: 36,
+                      borderRadius: 12,
+                      display: "grid",
+                      placeItems: "center",
+                      flex: "none",
+                      fontSize: 11.5,
+                      fontWeight: 700,
+                      background: passed
+                        ? "color-mix(in srgb, var(--ok) 16%, transparent)"
+                        : "var(--ctrl)",
+                      color: passed ? "var(--ok)" : "var(--ink)",
+                      border: "1px solid var(--line)",
+                    }}
+                  >
+                    {passed ? (
+                      <Award style={{ width: 16, height: 16 }} />
+                    ) : (
+                      String(idx + 1).padStart(2, "0")
+                    )}
+                  </span>
+
+                  <span style={{ flex: 1, minWidth: 0 }}>
+                    <b
+                      style={{
+                        display: "block",
+                        fontSize: 14,
+                        lineHeight: 1.3,
+                        color: "var(--ink)",
+                        whiteSpace: "nowrap",
+                        overflow: "hidden",
+                        textOverflow: "ellipsis",
+                      }}
+                    >
+                      {battery.title}
+                    </b>
+                    <small className="mut" style={{ display: "block", marginTop: 2 }}>
+                      PG {battery.passingScore}% · {battery.questionCount} soal ·{" "}
+                      {battery.timeLimitMinutes} mnt
+                      {stat ? ` · ${passed ? `Lulus ${stat.bestScore}%` : `Skor ${stat.lastScore}%`}` : ""}
+                    </small>
+                  </span>
+
+                  {locked ? (
+                    <Lock className="i mut" style={{ width: 15, height: 15, flex: "none" }} />
+                  ) : (
+                    <ArrowRight className="i mut" style={{ width: 15, height: 15, flex: "none" }} />
+                  )}
+                </button>
+              );
+            })}
+          </div>
         </div>
       )}
     </section>
