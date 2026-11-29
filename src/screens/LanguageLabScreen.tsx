@@ -62,6 +62,11 @@ const SpeakingSimulatorView = React.lazy(() =>
     default: m.SpeakingSimulatorView,
   })),
 );
+const GradedInputView = React.lazy(() =>
+  import("../components/studios/GradedInputView").then((m) => ({
+    default: m.GradedInputView,
+  })),
+);
 const SyntaxView = React.lazy(() =>
   import("../components/studios/SyntaxView").then((m) => ({
     default: m.SyntaxView,
@@ -101,6 +106,7 @@ export type LabToolId =
   | "ielts"
   | "listening"
   | "speaking"
+  | "graded-reading"
   | "flashcards"
   | "writing-pad"
   | "phonetics"
@@ -115,6 +121,7 @@ interface LanguageLabScreenProps {
   quotaStatus: DailyQuotaStatus;
   attempts: AttemptRecord[];
   activeTool: LabToolId;
+  initialGradedPassageId?: string;
   onSelectTool: (tool: LabToolId) => void;
   onBackFromTool: () => void;
   onStartDailySprint: () => void;
@@ -141,6 +148,16 @@ const STUDIO_ITEMS: Array<{
   icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }>;
   wide?: boolean;
 }> = [
+  {
+    id: "graded-reading",
+    category: "vocab",
+    title: "Graded Reading & Audio",
+    subtitle: "15 bacaan Pra-A1 ke C1 beraudio US/UK, klik glosarium SRS & isian produksi.",
+    badge: "15 BACAAN",
+    surfaceClass: "sol c-dune",
+    icon: FileSearch,
+    wide: true,
+  },
   {
     id: "flashcards",
     category: "vocab",
@@ -257,6 +274,7 @@ const TOOL_TITLES: Record<Exclude<LabToolId, "hub">, string> = {
   ielts: "IELTS Reading",
   listening: "Listening CBT Studio",
   speaking: "Speaking Simulator",
+  "graded-reading": "Graded Reading & Audio",
   flashcards: "Oxford 3000 SRS",
   "writing-pad": "Academic Writing Pad",
   phonetics: "Phonetics & 44 IPA",
@@ -270,6 +288,7 @@ export const LanguageLabScreen: React.FC<LanguageLabScreenProps> = ({
   quotaStatus,
   attempts,
   activeTool,
+  initialGradedPassageId,
   onSelectTool,
   onBackFromTool,
   onStartDailySprint,
@@ -373,6 +392,9 @@ export const LanguageLabScreen: React.FC<LanguageLabScreenProps> = ({
           )}
           {activeTool === "speaking" && (
             <SpeakingSimulatorView onRecordAttempt={onRecordAttempt} />
+          )}
+          {activeTool === "graded-reading" && (
+            <GradedInputView initialPassageId={initialGradedPassageId} />
           )}
           {activeTool === "flashcards" && <FlashcardsView onRecordAttempt={onRecordAttempt} />}
           {activeTool === "writing-pad" && <WritingPadView onRecordAttempt={onRecordAttempt} />}

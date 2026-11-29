@@ -18,6 +18,8 @@ import {
 import { loadOxford3000Vocabulary, OxfordWord, checkMeaningAccuracy } from '@/data/oxford-3000';
 import { playTextToSpeech, stopTextToSpeech } from '@/services/speech';
 import { calculateNextReviewDate } from '@/lib/srsEngine';
+import { readSavedVocabSize, type VocabSizeResult } from '@/data/vocab-size-test';
+import { VocabSizeTestModal } from './VocabSizeTestModal';
 import { UPWORD_STORAGE_KEYS, emitStudyVaultDirty } from '@/lib/storageKeys';
 import { completeDailyMissionByAction } from '@/lib/dailyMissions';
 import { progressRepository } from '@/services/storage';
@@ -72,6 +74,10 @@ export function FlashcardsView({ onRecordAttempt }: FlashcardsViewProps) {
   const [isFlipped, setIsFlipped] = useState<boolean>(false);
   const [typingMode, setTypingMode] = useState<boolean>(false);
   const [mobileCatalogOpen, setMobileCatalogOpen] = useState<boolean>(false);
+  const [vocabTestOpen, setVocabTestOpen] = useState<boolean>(false);
+  const [savedVocabSize, setSavedVocabSize] = useState<VocabSizeResult | null>(() =>
+    readSavedVocabSize(),
+  );
 
   // Sprint state (10-card daily focus)
   const [sprintIds, setSprintIds] = useState<string[]>([]);
@@ -359,6 +365,33 @@ export function FlashcardsView({ onRecordAttempt }: FlashcardsViewProps) {
 
   return (
     <div className="space-y-4 max-w-6xl mx-auto pb-8">
+      {/* Vocab Size Estimator Strip */}
+      <div className="apple-card rounded-3xl p-4 flex flex-wrap items-center justify-between gap-2.5">
+        <div className="min-w-0 flex-1">
+          <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
+            Tes Ukuran Kosakata NGSL + AWL
+          </div>
+          <div className="text-xs sm:text-sm font-bold text-[var(--text-primary)] mt-0.5">
+            {savedVocabSize
+              ? `~${savedVocabSize.estimatedWordFamilies.toLocaleString('id-ID')} keluarga kata (CEFR ${savedVocabSize.estimatedCefrLexis})`
+              : 'Cek estimasi jangkauan kosakata (25 butir · 3 mnt)'}
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => setVocabTestOpen(true)}
+          className="px-3.5 min-h-[38px] rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold shrink-0 cursor-pointer"
+        >
+          {savedVocabSize ? 'Ukur Ulang' : 'Ukur Kosakata'}
+        </button>
+      </div>
+
+      <VocabSizeTestModal
+        open={vocabTestOpen}
+        onClose={() => setVocabTestOpen(false)}
+        onCompleted={(res) => setSavedVocabSize(res)}
+      />
+
       {/* Compact Mode + Stats + Typing Mode Toggle Bar */}
       <div className="apple-card rounded-3xl p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">

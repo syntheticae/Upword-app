@@ -20,6 +20,7 @@ import {
   type AdaptiveQuestion,
 } from "@/lib/adaptiveDiagnosticEngine";
 import { recordMistakes } from "@/lib/mistakeBankService";
+import { applyPlacementSkipToMasteryPath } from "@/lib/masteryPathService";
 import { progressRepository } from "@/services/storage";
 import { playTextToSpeech, stopTextToSpeech } from "@/services/speech";
 import { triggerSelectionHaptic, triggerSuccessHaptic } from "@/lib/haptics";
@@ -158,6 +159,7 @@ export function DiagnosticView({
         placed.correctCount,
         placed.totalQuestions,
       );
+      applyPlacementSkipToMasteryPath(placed.cefrLevel);
       onCalibrateCefr?.(placed.cefrLevel);
       onRecordAttempt?.({
         attempt_type: "diagnostic",
@@ -192,7 +194,7 @@ export function DiagnosticView({
             <span className="chip">A1 – C1</span>
           </div>
           <div style={{ marginTop: 14 }}>
-            <h1 className="text-2xl sm:text-3xl font-serif font-bold m-0">
+            <h1 className="text-2xl sm:text-3xl font-bold m-0">
               Tes Penempatan Adaptif CEFR
             </h1>
             <p className="text-sm opacity-90 mt-2 leading-relaxed">

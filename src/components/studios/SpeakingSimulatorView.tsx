@@ -21,6 +21,7 @@ import {
   type SpeakingDiagnosticReport,
 } from "../../services/speakingEvaluator";
 import { BrowserAudioRecorder } from "../../services/audio-recorder";
+import { Toefl2026SpeakingPanel } from "./Toefl2026SpeakingPanel";
 import { getPreferredDialect, playTextToSpeech, stopTextToSpeech } from "../../services/speech";
 import type { AttemptRecord } from "../../types";
 
@@ -63,6 +64,7 @@ interface SpeakingSimulatorViewProps {
 export const SpeakingSimulatorView: React.FC<SpeakingSimulatorViewProps> = ({
   onRecordAttempt,
 }) => {
+  const [studioMode, setStudioMode] = useState<"cue-card" | "toefl-2026">("cue-card");
   const [selectedPromptId, setSelectedPromptId] = useState<string>(SPEAKING_PROMPTS[0].id);
   const [phase, setPhase] = useState<Phase>("idle");
   const [secondsLeft, setSecondsLeft] = useState<number>(SPEAKING_PROMPTS[0].prepSeconds);
@@ -230,8 +232,32 @@ export const SpeakingSimulatorView: React.FC<SpeakingSimulatorViewProps> = ({
 
   return (
     <div style={{ display: "grid", gap: 14, paddingBottom: 28 }}>
-      {/* Prompt Selector Chips */}
-      <div className="chips-scroll" role="tablist" aria-label="Pilih prompt speaking">
+      {/* Mode Switch: Cue Card vs TOEFL 2026 */}
+      <div className="row" style={{ gap: 8 }}>
+        <button
+          type="button"
+          className={`chip-pill${studioMode === "cue-card" ? " on" : ""}`}
+          style={{ flex: 1, minHeight: 40, fontSize: 12, justifyContent: "center" }}
+          onClick={() => setStudioMode("cue-card")}
+        >
+          Cue-Card (8 Prompt)
+        </button>
+        <button
+          type="button"
+          className={`chip-pill${studioMode === "toefl-2026" ? " on" : ""}`}
+          style={{ flex: 1, minHeight: 40, fontSize: 12, justifyContent: "center" }}
+          onClick={() => setStudioMode("toefl-2026")}
+        >
+          TOEFL 2026 Repeat + Interview
+        </button>
+      </div>
+
+      {studioMode === "toefl-2026" ? (
+        <Toefl2026SpeakingPanel dialect={getPreferredDialect()} />
+      ) : (
+        <>
+          {/* Prompt Selector Chips */}
+          <div className="chips-scroll" role="tablist" aria-label="Pilih prompt speaking">
         {SPEAKING_PROMPTS.map((item) => (
           <button
             key={item.id}
@@ -431,7 +457,7 @@ export const SpeakingSimulatorView: React.FC<SpeakingSimulatorViewProps> = ({
                 Hasil Diagnostik Speaking
               </span>
               <div style={{ fontSize: 22, fontWeight: 700 }}>
-                Band {report.overallBand.toFixed(1)}
+                Estimasi Heuristik Band {report.overallBand.toFixed(1)}
               </div>
             </div>
             <span className="chip" style={{ fontSize: 11.5, fontWeight: 700 }}>
@@ -525,6 +551,8 @@ export const SpeakingSimulatorView: React.FC<SpeakingSimulatorViewProps> = ({
           </p>
         )}
       </div>
+        </>
+      )}
     </div>
   );
 };

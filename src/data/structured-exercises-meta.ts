@@ -1544,10 +1544,10 @@ export const ASSESSMENT_BATTERIES: AssessmentBatteryMeta[] = [
     id: "assess-toefl-swe",
     code: "TOEFL-SWE",
     category: "toefl",
-    title: "TOEFL Structure & Written Expression CBT",
+    title: "TOEFL ITP: Structure & Written Expression CBT",
     subtitle:
-      "Simulasi penuh Part A (Incomplete Sentences) + Part B (Error Recognition [A][B][C][D]) lengkap dengan estimasi skor Section 2 (31 - 68).",
-    cefrBand: "TOEFL 550+",
+      "Jalur khusus TOEFL ITP Institutional (Skor 310-677 / Section 2: 31-68) untuk LPDP domestik, BUMN, CPNS & kampus Indonesia. Terpisah dari TOEFL iBT 2026.",
+    cefrBand: "TOEFL ITP 550+",
     tone: "c-crimson",
     questionCount: 25,
     timeLimitMinutes: 20,
@@ -1563,7 +1563,7 @@ export const ASSESSMENT_BATTERIES: AssessmentBatteryMeta[] = [
       "ex-exam-toefl-incomplete",
       "ex-exam-toefl-error-recognition",
     ],
-    tags: ["PG 80%", "25 Soal", "20 Menit", "Skala 31 - 68"],
+    tags: ["TOEFL ITP", "PG 80%", "25 Soal", "Skala 31 - 68"],
   },
   {
     id: "assess-ielts-gra-lexis",

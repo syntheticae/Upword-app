@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { CheckCircle2, ArrowRight } from 'lucide-react';
-import { calculateIELTSBand, calculateTOEFLScore } from '@/data/mock-exams';
+import { calculateIELTSBand, calculateTOEFL2026Band } from '@/data/mock-exams';
 import { calculateOfficialIeltsOverall } from '@/lib/adaptiveDiagnosticEngine';
 
 export interface ExamViewProps {
@@ -26,16 +26,17 @@ export function ExamView({ onStartMock, onOpenLesson }: ExamViewProps = {}) {
   const [toeflW, setToeflW] = useState<number>(24);
 
   const ieltsBandResult = calculateIELTSBand(ieltsRawInput);
-  const toeflResult = calculateTOEFLScore(toeflRawInput, 30);
+  const toeflResult = calculateTOEFL2026Band(toeflRawInput, 30);
   const ieltsOverall = calculateOfficialIeltsOverall(ieltsL, ieltsR, ieltsW, ieltsS);
   const toeflComposite = toeflR + toeflL + toeflS + toeflW;
+  const toefl2026CompositeBand = calculateTOEFL2026Band(toeflComposite, 120).band1to6;
 
   return (
     <div className="space-y-6">
       {/* Header */}
       <div className="space-y-2">
         <span className="eyebrow">International Examination Hub</span>
-        <h1 className="text-2xl sm:text-3xl font-serif text-[var(--text-primary)] font-bold m-0">
+        <h1 className="text-2xl sm:text-3xl font-sans text-[var(--text-primary)] font-bold m-0">
           Blueprint &amp; Kalkulator IELTS / TOEFL
         </h1>
         <p className="text-[var(--text-secondary)] text-sm leading-relaxed m-0">
@@ -50,11 +51,11 @@ export function ExamView({ onStartMock, onOpenLesson }: ExamViewProps = {}) {
           <div className="space-y-3.5">
             <div className="flex items-center justify-between pb-3 border-b border-white/20">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-white/15 border border-white/25 text-white flex items-center justify-center font-serif font-bold text-lg">
+                <div className="w-10 h-10 rounded-2xl bg-white/15 border border-white/25 text-white flex items-center justify-center font-sans font-bold text-lg">
                   I
                 </div>
                 <div>
-                  <h2 className="text-xl font-serif font-bold m-0">IELTS Academic</h2>
+                  <h2 className="text-xl font-sans font-bold m-0">IELTS Academic</h2>
                   <span className="text-xs opacity-85">Cambridge / British Council / IDP</span>
                 </div>
               </div>
@@ -107,35 +108,35 @@ export function ExamView({ onStartMock, onOpenLesson }: ExamViewProps = {}) {
           <div className="space-y-3.5">
             <div className="flex items-center justify-between pb-3 border-b border-white/15">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-white/15 border border-white/20 flex items-center justify-center font-serif font-bold text-lg">
+                <div className="w-10 h-10 rounded-2xl bg-white/15 border border-white/20 flex items-center justify-center font-sans font-bold text-lg">
                   T
                 </div>
                 <div>
-                  <h2 className="text-xl font-serif font-bold m-0">TOEFL iBT</h2>
-                  <span className="text-xs opacity-85">Educational Testing Service (ETS)</span>
+                  <h2 className="text-xl font-bold m-0">TOEFL iBT (Format 2026)</h2>
+                  <span className="text-xs opacity-85">ETS Adaptive ~90 Menit · Terpisah dari ITP</span>
                 </div>
               </div>
               <span className="text-xs px-3 py-1 rounded-full bg-white/15 border border-white/20 font-bold">
-                Skor 0 - 120
+                Band 1.0 - 6.0
               </span>
             </div>
 
             <ul className="space-y-2 text-xs">
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 shrink-0" />
-                <span><strong>Reading:</strong> 35 menit (2 teks bacaan universitas, 20 soal).</span>
+                <span><strong>Reading (~30 mnt, Adaptif):</strong> Complete the Words, Daily Life &amp; Academic Passage.</span>
               </li>
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 shrink-0" />
-                <span><strong>Listening:</strong> 36 menit (Percakapan kampus &amp; kuliah ilmiah).</span>
+                <span><strong>Listening (~29 mnt, Adaptif):</strong> Choose a Response, Announcements &amp; Talks.</span>
               </li>
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 shrink-0" />
-                <span><strong>Speaking:</strong> 16 menit (1 independent + 3 integrated tasks).</span>
+                <span><strong>Writing (~23 mnt):</strong> Build a Sentence, Write an Email &amp; Academic Discussion.</span>
               </li>
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 shrink-0" />
-                <span><strong>Writing:</strong> 29 menit (Integrated + Academic Discussion).</span>
+                <span><strong>Speaking (~8 mnt):</strong> Listen and Repeat &amp; Take an Interview.</span>
               </li>
             </ul>
           </div>
@@ -164,7 +165,7 @@ export function ExamView({ onStartMock, onOpenLesson }: ExamViewProps = {}) {
       <section className="space-y-4">
         <div>
           <span className="eyebrow">4-Skill Official Simulator</span>
-          <h2 className="text-xl sm:text-2xl font-serif font-bold text-[var(--text-primary)] mt-1 mb-0">
+          <h2 className="text-xl sm:text-2xl font-sans font-bold text-[var(--text-primary)] mt-1 mb-0">
             Kalkulator Komposit 4-Skill Resmi
           </h2>
         </div>
@@ -207,9 +208,9 @@ export function ExamView({ onStartMock, onOpenLesson }: ExamViewProps = {}) {
           {/* Official 4-Skill TOEFL iBT */}
           <div className="p-5 rounded-3xl apple-card space-y-4">
             <div className="between">
-              <strong className="text-sm">TOEFL iBT Composite (0 – 120)</strong>
+              <strong className="text-sm">TOEFL iBT 2026 (Band 1-6 / Transisi 0-120)</strong>
               <span className="px-3 py-1 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold">
-                {toeflComposite} / 120
+                Band {toefl2026CompositeBand.toFixed(1)} (~{toeflComposite})
               </span>
             </div>
             <div className="grid grid-cols-2 gap-3">
@@ -244,7 +245,7 @@ export function ExamView({ onStartMock, onOpenLesson }: ExamViewProps = {}) {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="p-5 rounded-3xl apple-card space-y-3">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-serif font-bold text-sm text-[var(--text-primary)]">
+              <span className="font-sans font-bold text-sm text-[var(--text-primary)]">
                 Konversi Raw IELTS Reading (40 Soal)
               </span>
               <span className="font-bold text-[var(--text-primary)]">{ieltsRawInput} / 40</span>
@@ -265,7 +266,7 @@ export function ExamView({ onStartMock, onOpenLesson }: ExamViewProps = {}) {
                 <span className="text-[11px] text-[var(--text-tertiary)] uppercase block font-semibold">
                   Estimasi Band Score
                 </span>
-                <span className="text-2xl font-serif font-bold text-[var(--text-primary)]">
+                <span className="text-2xl font-sans font-bold text-[var(--text-primary)]">
                   Band {ieltsBandResult.bandScore.toFixed(1)}
                 </span>
               </div>
@@ -280,7 +281,7 @@ export function ExamView({ onStartMock, onOpenLesson }: ExamViewProps = {}) {
 
           <div className="p-5 rounded-3xl apple-card space-y-3">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-serif font-bold text-sm text-[var(--text-primary)]">
+              <span className="font-sans font-bold text-sm text-[var(--text-primary)]">
                 Konversi Raw TOEFL Reading (30 Soal)
               </span>
               <span className="font-bold text-[var(--text-primary)]">{toeflRawInput} / 30</span>
@@ -294,15 +295,18 @@ export function ExamView({ onStartMock, onOpenLesson }: ExamViewProps = {}) {
               className="w-full min-h-[44px] cursor-pointer"
               style={{ accentColor: 'var(--navy)' }}
               aria-label="Akurasi bagian TOEFL iBT"
-              aria-valuetext={`${toeflRawInput} benar, proyeksi ${toeflResult.scoreOutOf120} dari 120`}
+              aria-valuetext={`${toeflRawInput} benar, Band ${toeflResult.band1to6.toFixed(1)} (transisi ${toeflResult.legacyScore120} dari 120)`}
             />
             <div className="p-4 rounded-2xl apple-sub-box flex items-center justify-between">
               <div>
                 <span className="text-[11px] text-[var(--text-tertiary)] uppercase block font-semibold">
-                  Proyeksi Total Skor iBT
+                  Proyeksi TOEFL iBT 2026
                 </span>
-                <span className="text-2xl font-serif font-bold text-[var(--text-primary)]">
-                  {toeflResult.scoreOutOf120} / 120
+                <span className="text-2xl font-bold text-[var(--text-primary)]">
+                  Band {toeflResult.band1to6.toFixed(1)}
+                </span>
+                <span className="text-[11px] text-[var(--text-tertiary)] block font-semibold">
+                  Transisi: ~{toeflResult.legacyScore120} / 120
                 </span>
               </div>
               <span className="px-3 py-1 rounded-full bg-[var(--ctrl)] text-[var(--text-primary)] border border-[var(--line-strong)] text-xs font-bold">

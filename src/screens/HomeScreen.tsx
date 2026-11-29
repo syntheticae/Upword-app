@@ -27,6 +27,7 @@ import { progressRepository } from "../services/storage";
 import { playTextToSpeech, stopTextToSpeech } from "../services/speech";
 import { emitSrsUpdated, UPWORD_STORAGE_KEYS } from "../lib/storageKeys";
 import { getDueMistakes, getMistakeCount, MISTAKES_UPDATED_EVENT } from "../lib/mistakeBankService";
+import { getMasterySummary } from "../lib/masteryPathService";
 import { toLocalISO, studyMinutes } from "../lib/widgetSnapshot";
 import { triggerSelectionHaptic, triggerSuccessHaptic } from "../lib/haptics";
 import type { UpwordQuizDraft } from "../lib/quizDraft";
@@ -61,9 +62,10 @@ interface HomeScreenProps {
   onOpenModules: (topicId?: string) => void;
   onOpenLesson: (trackSlug: string, lessonSlug: string) => void;
   onOpenRoadmap: () => void;
+  onOpenMasteryPath?: () => void;
   onNavigateRoadmapTask: (tabId: string, options?: RoadmapTask["targetOptions"]) => void;
   onOpenLabTool: (
-    toolId: "flashcards" | "writing-pad" | "exercises" | "listening" | "speaking",
+    toolId: "flashcards" | "writing-pad" | "exercises" | "listening" | "speaking" | "graded-reading",
   ) => void;
   onOpenMistakeBank: () => void;
 }
@@ -236,6 +238,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   onStartDailySprint,
   onOpenModules,
   onOpenRoadmap,
+  onOpenMasteryPath,
   onNavigateRoadmapTask,
   onOpenLabTool,
   onOpenMistakeBank,
@@ -413,6 +416,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   const allTodayDone = todayTasks.length > 0 && todayDoneCount === todayTasks.length;
 
   const doneMissions = missions.filter((m) => m.done).length;
+  const masterySummary = useMemo(() => getMasterySummary(attempts), [attempts]);
   const completedSegments = Math.min(
     7,
     Math.round((completedTopicsCount / Math.max(1, CURRICULUM_MODULE_COUNT)) * 7),
@@ -558,6 +562,52 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           </div>
         </div>
       )}
+
+      {/* Active Mastery Path Unit Quick Strip */}
+      <button
+        type="button"
+        className="sf sol"
+        onClick={() => (onOpenMasteryPath ? onOpenMasteryPath() : onOpenRoadmap())}
+        style={{
+          width: "100%",
+          marginBottom: 12,
+          padding: "13px 15px",
+          borderRadius: 22,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 10,
+          textAlign: "left",
+        }}
+      >
+        <div style={{ minWidth: 0, flex: 1 }}>
+          <span className="eyebrow" style={{ display: "block", marginBottom: 2 }}>
+            Jalur Inti · {masterySummary.completedCount}/{masterySummary.totalUnits} Unit ({masterySummary.pct}%)
+          </span>
+          <strong
+            style={{
+              display: "block",
+              fontSize: 14,
+              lineHeight: 1.25,
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              whiteSpace: "nowrap",
+            }}
+          >
+            U{String(masterySummary.activeUnit.unitNumber).padStart(2, "0")}: {masterySummary.activeUnit.title}
+          </strong>
+          <small className="mut" style={{ fontSize: 11.5 }}>
+            CEFR {masterySummary.activeUnit.cefr} · {masterySummary.activeUnit.estimatedMinutes} mnt · Gerbang &gt;= 80%
+          </small>
+        </div>
+        <span
+          className="chip-pill on"
+          style={{ minHeight: 36, padding: "0 12px", fontSize: 12, flex: "none", display: "inline-flex", alignItems: "center", gap: 4 }}
+        >
+          <span>Lanjut</span>
+          <ArrowRight style={{ width: 13, height: 13 }} />
+        </span>
+      </button>
 
       {/* Guided Daily Coach Hero Card (.c-crimson) */}
       <div className="sol c-crimson hc" style={{ padding: 18, minHeight: "auto" }}>

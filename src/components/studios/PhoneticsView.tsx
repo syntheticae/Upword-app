@@ -20,6 +20,7 @@ import {
   stopTextToSpeech,
 } from '@/services/speech';
 import { BrowserAudioRecorder } from '@/services/audio-recorder';
+import { Fluency432Panel, IndonesianProsodyPanel } from './ProsodyAndFluencyTabs';
 import { clsx } from 'clsx';
 
 interface PhonemeItem {
@@ -87,7 +88,9 @@ const PHONEME_DATA: PhonemeItem[] = [
 ];
 
 export function PhoneticsView() {
-  const [viewTab, setViewTab] = useState<'soundboard' | 'pairs' | 'ear-training' | 'shadowing'>('soundboard');
+  const [viewTab, setViewTab] = useState<
+    'soundboard' | 'prosody-id' | 'fluency-432' | 'pairs' | 'ear-training' | 'shadowing'
+  >('soundboard');
   const [dialect, setDialect] = useState<'en-US' | 'en-GB'>(() => getPreferredDialect());
   const [activeCategoryFilter, setActiveCategoryFilter] = useState<string>('all');
   const [selectedPhonemeSymbol, setSelectedPhonemeSymbol] = useState<string>(PHONEME_DATA[0].symbol);
@@ -268,6 +271,8 @@ export function PhoneticsView() {
         <div className="chips-scroll">
           {[
             { id: 'soundboard' as const, label: '44 Bunyi IPA', icon: Grid },
+            { id: 'prosody-id' as const, label: 'Prioritas ID & Prosodi', icon: Volume2 },
+            { id: 'fluency-432' as const, label: 'Kelancaran 4/3/2', icon: Timer },
             { id: 'pairs' as const, label: 'Minimal Pairs', icon: Layers },
             { id: 'ear-training' as const, label: 'Tes Telinga', icon: Headphones },
             { id: 'shadowing' as const, label: 'Shadowing Mic', icon: Mic },
@@ -703,6 +708,9 @@ export function PhoneticsView() {
           </div>
         </div>
       )}
+
+      {viewTab === 'prosody-id' && <IndonesianProsodyPanel dialect={dialect} />}
+      {viewTab === 'fluency-432' && <Fluency432Panel />}
     </div>
   );
 }

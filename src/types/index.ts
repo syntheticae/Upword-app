@@ -4,7 +4,7 @@ export type ThemeMode = "light" | "dark";
 export type QuizFontSize = "sm" | "md" | "lg";
 export type TabId = "home" | "learn" | "lab" | "assessment" | "stats";
 export type ActiveView = TabId | "profile" | "quiz" | "results";
-export type LearnSegment = "roadmap" | "modules" | "tracks";
+export type LearnSegment = "mastery" | "roadmap" | "modules" | "tracks";
 
 export interface NavigationOrigin {
   view: ActiveView;

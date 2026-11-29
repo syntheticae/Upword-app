@@ -203,3 +203,115 @@ export const SPEAKING_PROMPTS: SpeakingPromptItem[] = [
     modelBand85Answer: "Although science and technology clearly drive medical breakthroughs and economic growth, I disagree with dramatically underfunding the arts and humanities. First, engineers and policymakers need ethical judgment and historical perspective, which humanities disciplines cultivate, to deploy new technologies responsibly. Second, cultural arts sustain creative industries and community identity. Consequently, a balanced investment in both fields is equally indispensable for a healthy society.",
   },
 ];
+
+export interface Toefl2026SpeakingDrill {
+  id: string;
+  taskType: "listen_repeat" | "interview";
+  badge: string;
+  title: string;
+  cefrTarget: string;
+  spokenPrompt: string;
+  prepSeconds: number;
+  responseSeconds: number;
+  focusTipId: string;
+  sampleResponse: string;
+}
+
+export const TOEFL_2026_SPEAKING_DRILLS: Toefl2026SpeakingDrill[] = [
+  {
+    id: "t26-lr-1",
+    taskType: "listen_repeat",
+    badge: "TOEFL 2026 · Listen & Repeat 1",
+    title: "Library Hours Announcement",
+    cefrTarget: "B1",
+    spokenPrompt: "The science library will stay open until midnight during final exam week.",
+    prepSeconds: 0,
+    responseSeconds: 12,
+    focusTipId: "Kelompokkan menjadi 3 potongan makna: [The science library] / [will stay open until midnight] / [during final exam week].",
+    sampleResponse: "The science library will stay open until midnight during final exam week.",
+  },
+  {
+    id: "t26-lr-2",
+    taskType: "listen_repeat",
+    badge: "TOEFL 2026 · Listen & Repeat 2",
+    title: "Lab Safety Reminder",
+    cefrTarget: "B1 - B2",
+    spokenPrompt: "All undergraduate researchers must complete the online safety briefing before reserving lab equipment.",
+    prepSeconds: 0,
+    responseSeconds: 14,
+    focusTipId: "Jaga akhiran jamak 'researchers' dan tekanan kata pada 'un-der-GRA-du-ate' serta 're-SER-ving'.",
+    sampleResponse: "All undergraduate researchers must complete the online safety briefing before reserving lab equipment.",
+  },
+  {
+    id: "t26-lr-3",
+    taskType: "listen_repeat",
+    badge: "TOEFL 2026 · Listen & Repeat 3",
+    title: "Campus Shuttle Detour",
+    cefrTarget: "B2",
+    spokenPrompt: "Because road repairs start on Monday morning, the north campus shuttle will depart from the east gate instead.",
+    prepSeconds: 0,
+    responseSeconds: 15,
+    focusTipId: "Jangan potong akhiran -s di 'repairs' dan bunyikan kontras jelas pada 'north' vs 'east gate'.",
+    sampleResponse: "Because road repairs start on Monday morning, the north campus shuttle will depart from the east gate instead.",
+  },
+  {
+    id: "t26-lr-4",
+    taskType: "listen_repeat",
+    badge: "TOEFL 2026 · Listen & Repeat 4",
+    title: "Scholarship Workshop Notice",
+    cefrTarget: "B2 - C1",
+    spokenPrompt: "Applicants who submitted their transcripts early will receive preliminary feedback from the committee by Friday afternoon.",
+    prepSeconds: 0,
+    responseSeconds: 16,
+    focusTipId: "Fokus pada kata kerja lampau 'submitted' dan artikulasi akurat pada 'pre-LI-mi-na-ry' dan 'com-MIT-tee'.",
+    sampleResponse: "Applicants who submitted their transcripts early will receive preliminary feedback from the committee by Friday afternoon.",
+  },
+  {
+    id: "t26-int-1",
+    taskType: "interview",
+    badge: "TOEFL 2026 · Take an Interview 1",
+    title: "Daily Commute & Study Focus",
+    cefrTarget: "B1 - B2",
+    spokenPrompt: "Tell me about the place where you usually study or work best. What makes that environment effective for you?",
+    prepSeconds: 0,
+    responseSeconds: 45,
+    focusTipId: "Pada Take an Interview tidak ada waktu prep panjang: buka langsung dengan tempat favoritmu, beri 2 alasan, dan 1 contoh nyata.",
+    sampleResponse: "I study most effectively at a quiet corner table in my local library early in the morning. First, seeing other focused learners naturally keeps me away from my phone. Second, the bright natural lighting helps me stay alert during intensive reading. For instance, I finished my entire literature review there last month in half the time it usually takes at home.",
+  },
+  {
+    id: "t26-int-2",
+    taskType: "interview",
+    badge: "TOEFL 2026 · Take an Interview 2",
+    title: "Group Projects vs Solo Work",
+    cefrTarget: "B2",
+    spokenPrompt: "Some students prefer working independently on major assignments, while others prefer team projects. Which approach helps you learn more, and why?",
+    prepSeconds: 0,
+    responseSeconds: 45,
+    focusTipId: "Pilih satu sisi secara tegas di 5 detik pertama, lalu akui satu kelebihan sisi lain ('Admittedly...') untuk naik ke Band 5.0-6.0.",
+    sampleResponse: "Personally, I learn more from well-structured team projects, even though independent work feels faster at first. Collaborating forces me to explain complex ideas clearly and exposes blind spots I might overlook alone. Admittedly, coordinating schedules can be tricky; however, setting clear weekly milestones solves most friction and mirrors real workplace teamwork.",
+  },
+  {
+    id: "t26-int-3",
+    taskType: "interview",
+    badge: "TOEFL 2026 · Take an Interview 3",
+    title: "Learning a Difficult Skill",
+    cefrTarget: "B2",
+    spokenPrompt: "Describe a recent time when you struggled to learn something new. How did you adjust your strategy?",
+    prepSeconds: 0,
+    responseSeconds: 45,
+    focusTipId: "Gunakan kronologi Past Simple yang jelas: situasi awal -> hambatan -> penyesuaian strategi -> hasil.",
+    sampleResponse: "Last year, I struggled to understand fast academic English lectures without subtitles. At first, I kept pausing every few seconds to check single words, which broke my concentration. Then I changed strategy: I listened to short graded talks twice and practiced shadowing connected speech for ten minutes a day. Within two months, my comprehension improved noticeably.",
+  },
+  {
+    id: "t26-int-4",
+    taskType: "interview",
+    badge: "TOEFL 2026 · Take an Interview 4",
+    title: "AI Tools in Higher Education",
+    cefrTarget: "B2 - C1",
+    spokenPrompt: "How should universities guide students in using digital AI tools without weakening critical thinking skills?",
+    prepSeconds: 0,
+    responseSeconds: 45,
+    focusTipId: "Pertanyaan penutup interview biasanya lebih abstrak: tawarkan 1 kebijakan konkret + dampaknya bagi mahasiswa.",
+    sampleResponse: "Universities should treat AI tools as diagnostic feedback aids rather than ghostwriters. Specifically, instructors can require students to submit rough outlines and defend their arguments orally in short seminars. That way, students can use digital tools to spot grammar blind spots while still doing the core reasoning and synthesis themselves.",
+  },
+];

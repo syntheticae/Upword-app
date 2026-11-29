@@ -19,6 +19,8 @@ export const UPWORD_STORAGE_KEYS = {
   speechDialect: "upword_speech_dialect",
   quizDraft: "upword_quiz_draft_v1",
   studyOwner: "upword_study_owner",
+  masteryUnits: "upword_mastery_units_v1",
+  vocabSize: "upword_vocab_size_v1",
 } as const;
 
 export const VAULT_DIRTY_EVENT = "upword:vault-dirty";

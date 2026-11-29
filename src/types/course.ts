@@ -33,7 +33,7 @@ export interface Lesson {
   order: number;
   summary: string;
   readTimeMin: number;
-  difficulty: 'Beginner' | 'Intermediate' | 'Advanced' | 'IELTS 6.5+' | 'TOEFL 90+';
+  difficulty: 'Beginner' | 'Intermediate' | 'Advanced' | 'IELTS 6.5+' | 'TOEFL 90+' | 'TOEFL Band 5.0+' | 'TOEFL Band 4.5 - 5.5';
   objectives: string[];
   sections: LessonSection[];
   keyTakeaways: string[];

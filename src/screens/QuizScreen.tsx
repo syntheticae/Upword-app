@@ -6,6 +6,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Flag,
+  Keyboard,
   LayoutGrid,
   Sparkles,
   Volume2,
@@ -21,6 +22,11 @@ import { SheetPortal } from "../components/SheetPortal";
 import { ConfirmSheetModal } from "../components/ConfirmSheetModal";
 import { FourLayerExplanationCard } from "../components/exercises/FourLayerExplanationCard";
 import { TopicCheatSheetSheet } from "../components/exercises/TopicCheatSheetSheet";
+import {
+  buildProductionHint,
+  checkProductionAnswer,
+  shouldUseProductionSlot,
+} from "../lib/productionDrill";
 import {
   estimateCefrFromScore,
   estimateIeltsGrammarBand,
@@ -80,6 +86,9 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
   const [instantCoach, setInstantCoach] = useState<boolean>(
     session.source !== "assessment",
   );
+  const [productionEnabled, setProductionEnabled] = useState<boolean>(true);
+  const [productionDraft, setProductionDraft] = useState<string>("");
+  const [revealedOptionsMap, setRevealedOptionsMap] = useState<Record<string, boolean>>({});
   const [navOpen, setNavOpen] = useState(false);
   const [confirmExitOpen, setConfirmExitOpen] = useState(false);
   const isTimed = session.timeLimitMinutes > 0;
@@ -139,8 +148,7 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
 
     for (const q of questions) {
       const userAns = latestAnswers[q.id] || "";
-      const isRight =
-        userAns.trim().toLowerCase() === q.correctAnswer.trim().toLowerCase();
+      const isRight = checkProductionAnswer(userAns, q.correctAnswer);
       allItems.push({
         id: q.id,
         question: q.question,
@@ -234,6 +242,10 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isTimed, secondsLeft]);
 
+  useEffect(() => {
+    setProductionDraft(current ? answersRef.current[current.id] || "" : "");
+  }, [current?.id]);
+
   if (!current) {
     return (
       <section className="screen screen-full quiz-layout">
@@ -255,8 +267,12 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
   const isFlagged = flagged.has(idx);
   const answeredCount = Object.keys(answers).length;
   const isCorrectNow =
-    selected !== undefined &&
-    selected.trim().toLowerCase() === current.correctAnswer.trim().toLowerCase();
+    selected !== undefined && checkProductionAnswer(selected, current.correctAnswer);
+  const isProductionQuestion = Boolean(
+    productionEnabled &&
+      !revealedOptionsMap[current.id] &&
+      shouldUseProductionSlot(current, idx, session.source === "assessment"),
+  );
   const isBookmarked = bookmarkTick >= 0 && isQuestionBookmarked(current.question, current.correctAnswer);
   const currentTopicMeta = getExerciseTopicById(current.topicId || session.topicId);
 
@@ -267,6 +283,13 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
     if (instantCoach) {
       setLockedQuestions((prev) => ({ ...prev, [current.id]: true }));
     }
+  };
+
+  const handleSubmitProduction = (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    const cleaned = productionDraft.trim();
+    if (!cleaned) return;
+    handleSelectOption(cleaned);
   };
 
   const handleToggleFlag = () => {
@@ -339,6 +362,15 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
       >
         {session.source !== "assessment" ? (
           <div className="row" style={{ gap: 6, flexWrap: "wrap" }}>
+            <button
+              type="button"
+              className={`chip-pill${productionEnabled ? " on" : ""}`}
+              style={{ minHeight: 42, padding: "0 12px", fontSize: 12, display: "inline-flex", alignItems: "center", gap: 5 }}
+              onClick={() => setProductionEnabled((v) => !v)}
+            >
+              <Keyboard className="i" style={{ width: 13, height: 13 }} />
+              <span>{productionEnabled ? "Mode Ketik" : "Mode PG"}</span>
+            </button>
             <button
               type="button"
               className={`chip-pill${instantCoach ? " on" : ""}`}
@@ -456,36 +488,120 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
         <p className="q">{current.question}</p>
       </div>
 
-      {/* Rounded Liquid Glass Answer Options (.opt) */}
-      <div>
-        {current.options.map((opt, optionIdx) => {
-          const isPicked = selected === opt;
-          const isRightOption =
-            opt.trim().toLowerCase() === current.correctAnswer.trim().toLowerCase();
-          const letter = String.fromCharCode(65 + optionIdx);
-
-          let stateClass = "";
-          if (instantCoach && isLocked) {
-            if (isRightOption) stateClass = " ok";
-            else if (isPicked) stateClass = " no";
-          } else if (isPicked) {
-            stateClass = " sel";
-          }
-
-          return (
-            <button
-              key={`${current.id}-${optionIdx}`}
-              type="button"
-              onClick={() => handleSelectOption(opt)}
-              aria-pressed={isPicked}
-              className={`opt${stateClass}`}
+      {/* Active Production Recall Input OR Rounded Liquid Glass Answer Options (.opt) */}
+      {isProductionQuestion ? (
+        <div
+          className="sf sol"
+          style={{
+            padding: 16,
+            borderRadius: 22,
+            marginBottom: 14,
+            display: "flex",
+            flexDirection: "column",
+            gap: 10,
+          }}
+        >
+          <div className="between" style={{ alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+            <span
+              style={{
+                fontSize: 11,
+                fontWeight: 700,
+                textTransform: "uppercase",
+                letterSpacing: "0.06em",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 6,
+              }}
             >
-              <span className="badge">{letter}</span>
-              <span style={{ flex: 1 }}>{opt}</span>
-            </button>
-          );
-        })}
-      </div>
+              <Keyboard style={{ width: 13, height: 13 }} />
+              Recall Produksi Aktif (Ketik)
+            </span>
+            <span className="mut" style={{ fontSize: 11.5, fontWeight: 600 }}>
+              {buildProductionHint(current.correctAnswer)}
+            </span>
+          </div>
+
+          <form onSubmit={handleSubmitProduction} style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            <input
+              type="text"
+              value={productionDraft}
+              onChange={(e) => setProductionDraft(e.target.value)}
+              disabled={instantCoach && isLocked}
+              autoComplete="off"
+              autoCorrect="off"
+              autoCapitalize="none"
+              spellCheck={false}
+              placeholder="Ketik kata/frasa Inggris untuk mengisi ___ ..."
+              aria-label="Ketik jawaban Bahasa Inggris"
+              style={{
+                width: "100%",
+                minHeight: 46,
+                padding: "0 14px",
+                borderRadius: 14,
+                border: "1px solid var(--line)",
+                background: "var(--ctrl)",
+                color: "var(--ink)",
+                fontSize: 15,
+                fontWeight: 600,
+                fontFamily: "inherit",
+              }}
+            />
+            {!(instantCoach && isLocked) && (
+              <div className="row" style={{ gap: 8 }}>
+                <button
+                  type="submit"
+                  className="cta"
+                  disabled={!productionDraft.trim()}
+                  style={{ marginTop: 0, flex: 1, minHeight: 44, borderRadius: 14 }}
+                >
+                  {session.source === "assessment" ? "Simpan Jawaban" : "Kunci Jawaban"}
+                </button>
+                {session.source !== "assessment" && (
+                  <button
+                    type="button"
+                    className="cta-soft"
+                    style={{ width: "auto", minHeight: 44, padding: "0 14px", borderRadius: 14, fontSize: 12 }}
+                    onClick={() =>
+                      setRevealedOptionsMap((prev) => ({ ...prev, [current.id]: true }))
+                    }
+                  >
+                    Lihat Opsi A-D
+                  </button>
+                )}
+              </div>
+            )}
+          </form>
+        </div>
+      ) : (
+        <div>
+          {current.options.map((opt, optionIdx) => {
+            const isPicked = selected === opt;
+            const isRightOption = checkProductionAnswer(opt, current.correctAnswer);
+            const letter = String.fromCharCode(65 + optionIdx);
+
+            let stateClass = "";
+            if (instantCoach && isLocked) {
+              if (isRightOption) stateClass = " ok";
+              else if (isPicked) stateClass = " no";
+            } else if (isPicked) {
+              stateClass = " sel";
+            }
+
+            return (
+              <button
+                key={`${current.id}-${optionIdx}`}
+                type="button"
+                onClick={() => handleSelectOption(opt)}
+                aria-pressed={isPicked}
+                className={`opt${stateClass}`}
+              >
+                <span className="badge">{letter}</span>
+                <span style={{ flex: 1 }}>{opt}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       {/* Instant Coach Explanation Card (.expl) */}
       {instantCoach && isLocked && (
@@ -521,6 +637,7 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
             fourLayer={current.fourLayer}
             plainExplanation={current.explanation}
             userAnswer={selected}
+            isCorrect={isCorrectNow}
             onOpenCheatSheet={
               currentTopicMeta ? () => setCheatSheetTopic(currentTopicMeta) : undefined
             }

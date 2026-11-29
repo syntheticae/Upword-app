@@ -13,6 +13,9 @@ import {
 } from "../data/structured-exercises-meta";
 import { progressRepository } from "../services/storage";
 import { getDueMistakes, getMistakeItems, MISTAKES_UPDATED_EVENT } from "../lib/mistakeBankService";
+import { readSavedVocabSize, type VocabSizeResult } from "../data/vocab-size-test";
+import { getMasterySummary } from "../lib/masteryPathService";
+import { VocabSizeTestModal } from "../components/studios/VocabSizeTestModal";
 import { toLocalISO, studyMinutes } from "../lib/widgetSnapshot";
 import type { AttemptRecord, ProfileRecord } from "../types";
 import type { UserProgress, WritingSubmission } from "../types/user";
@@ -21,6 +24,7 @@ interface ProgresScreenProps {
   attempts: AttemptRecord[];
   profile: ProfileRecord;
   onOpenRoadmap: () => void;
+  onOpenMasteryPath?: () => void;
   onOpenMistakeBank: () => void;
   onStartTopicExercise?: (topic: ExerciseTopicMeta) => void;
   onStartAssessmentBattery?: (battery: AssessmentBatteryMeta) => void;
@@ -38,6 +42,7 @@ export const ProgresScreen: React.FC<ProgresScreenProps> = ({
   attempts,
   profile,
   onOpenRoadmap,
+  onOpenMasteryPath,
   onOpenMistakeBank,
   onStartTopicExercise,
   onStartAssessmentBattery,
@@ -46,6 +51,11 @@ export const ProgresScreen: React.FC<ProgresScreenProps> = ({
   const [dueMistakesCount, setDueMistakesCount] = useState<number>(() => getDueMistakes().length);
   const [portfolioOpen, setPortfolioOpen] = useState<"essays" | "mocks" | null>(null);
   const [selectedEssay, setSelectedEssay] = useState<WritingSubmission | null>(null);
+  const [vocabModalOpen, setVocabModalOpen] = useState(false);
+  const [savedVocabSize, setSavedVocabSize] = useState<VocabSizeResult | null>(() =>
+    readSavedVocabSize(),
+  );
+  const masterySummary = useMemo(() => getMasterySummary(attempts), [attempts]);
 
   const topicAccuracyMap = useMemo(() => computeTopicAccuracyMap(attempts), [attempts]);
   const batteryScoreMap = useMemo(() => computeBatteryScoreMap(attempts), [attempts]);
@@ -156,6 +166,62 @@ export const ProgresScreen: React.FC<ProgresScreenProps> = ({
       </div>
 
       <div style={{ display: "grid", gap: 12 }}>
+        {/* Mastery Path & Vocabulary Size Strip */}
+        <div className="sf sol" style={{ padding: 14, borderRadius: 22, display: "grid", gap: 10 }}>
+          <div className="between" style={{ alignItems: "center", gap: 8 }}>
+            <div style={{ minWidth: 0 }}>
+              <span className="eyebrow" style={{ display: "block" }}>
+                Jalur Inti (46 Unit)
+              </span>
+              <strong style={{ fontSize: 14 }}>
+                {masterySummary.completedCount}/{masterySummary.totalUnits} Unit ({masterySummary.pct}%)
+              </strong>
+            </div>
+            <button
+              type="button"
+              className="chip-pill"
+              style={{ minHeight: 36, padding: "0 12px", fontSize: 11.5, flex: "none" }}
+              onClick={() => (onOpenMasteryPath ? onOpenMasteryPath() : onOpenRoadmap())}
+            >
+              Buka Jalur
+            </button>
+          </div>
+          <div
+            className="between"
+            style={{
+              alignItems: "center",
+              gap: 8,
+              paddingTop: 10,
+              borderTop: "1px solid var(--line)",
+            }}
+          >
+            <div style={{ minWidth: 0 }}>
+              <span className="eyebrow" style={{ display: "block" }}>
+                Estimasi Kosakata NGSL + AWL
+              </span>
+              <strong style={{ fontSize: 13.5 }}>
+                {savedVocabSize
+                  ? `~${savedVocabSize.estimatedWordFamilies.toLocaleString("id-ID")} kata (CEFR ${savedVocabSize.estimatedCefrLexis})`
+                  : "Belum diukur (25 butir · 3 mnt)"}
+              </strong>
+            </div>
+            <button
+              type="button"
+              className="chip-pill on"
+              style={{ minHeight: 36, padding: "0 12px", fontSize: 11.5, flex: "none" }}
+              onClick={() => setVocabModalOpen(true)}
+            >
+              {savedVocabSize ? "Ukur Ulang" : "Ukur Sekarang"}
+            </button>
+          </div>
+        </div>
+
+        <VocabSizeTestModal
+          open={vocabModalOpen}
+          onClose={() => setVocabModalOpen(false)}
+          onCompleted={(res) => setSavedVocabSize(res)}
+        />
+
         {/* Top KPI Row */}
         <div className="bento" style={{ marginTop: 0 }}>
           <div className="sol c-crimson bc">

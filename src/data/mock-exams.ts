@@ -20,28 +20,51 @@ export function calculateIELTSBand(rawScore: number): ScoreBandConversion {
   return match || IELTS_SCORE_TABLE[IELTS_SCORE_TABLE.length - 1];
 }
 
+export function calculateTOEFL2026Band(
+  rawScore: number,
+  totalQuestions: number,
+): {
+  band1to6: number;
+  legacyScore120: number;
+  cefr: string;
+  evaluation: string;
+} {
+  const percentage = Math.min(100, Math.max(0, (rawScore / Math.max(1, totalQuestions)) * 100));
+  const rawBand = 1 + (percentage / 100) * 5;
+  const band1to6 = Math.max(1.0, Math.min(6.0, Math.round(rawBand * 2) / 2));
+  const legacyScore120 = Math.round((percentage / 100) * 120);
+
+  let cefr = "A2";
+  let evaluation = "Fondasi Awal (Perlu penguatan kosakata dan pemahaman teks dasar)";
+
+  if (band1to6 >= 6.0) {
+    cefr = "C2";
+    evaluation = "Band 6.0 (Proficient / Transisi 114-120) · Siap program doktoral & kampus papan atas.";
+  } else if (band1to6 >= 5.0) {
+    cefr = "C1";
+    evaluation = "Band 5.0-5.5 (Advanced / Transisi 95-113) · Memenuhi standar pascasarjana & beasiswa global.";
+  } else if (band1to6 >= 4.0) {
+    cefr = "B2";
+    evaluation = "Band 4.0-4.5 (Upper-Intermediate / Transisi 72-94) · Kompeten untuk studi sarjana internasional.";
+  } else if (band1to6 >= 3.0) {
+    cefr = "B1";
+    evaluation = "Band 3.0-3.5 (Intermediate / Transisi 42-71) · Perkuat kecepatan baca, kolokasi & sintaks.";
+  }
+
+  return { band1to6, legacyScore120, cefr, evaluation };
+}
+
 export function calculateTOEFLScore(
   rawScore: number,
   totalQuestions: number,
-): { scoreOutOf120: number; cefr: string; evaluation: string } {
-  const percentage = Math.min(100, Math.max(0, (rawScore / Math.max(1, totalQuestions)) * 100));
-  const scoreOutOf120 = Math.round((percentage / 100) * 120);
-
-  let cefr = "B1";
-  let evaluation = "Developing Proficiency";
-
-  if (scoreOutOf120 >= 110) {
-    cefr = "C2";
-    evaluation = "Advanced / Native-like Operational Competence";
-  } else if (scoreOutOf120 >= 95) {
-    cefr = "C1";
-    evaluation = "High Academic Proficiency (Target for Top Masters & Scholarships)";
-  } else if (scoreOutOf120 >= 72) {
-    cefr = "B2";
-    evaluation = "Good Operational Competence (Standard University Admission)";
-  }
-
-  return { scoreOutOf120, cefr, evaluation };
+): { scoreOutOf120: number; band1to6: number; cefr: string; evaluation: string } {
+  const modern = calculateTOEFL2026Band(rawScore, totalQuestions);
+  return {
+    scoreOutOf120: modern.legacyScore120,
+    band1to6: modern.band1to6,
+    cefr: modern.cefr,
+    evaluation: modern.evaluation,
+  };
 }
 
 export const SAMPLE_MOCK_EXAMS: MockExam[] = [

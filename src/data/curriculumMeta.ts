@@ -647,51 +647,51 @@ export const TRACK_PREVIEWS: TrackPreviewMeta[] = [
   {
     "id": "toefl-prep",
     "slug": "toefl-prep",
-    "title": "TOEFL iBT Mastery & Score 100+",
-    "badgeText": "Exam Prep · Score 100+",
+    "title": "TOEFL iBT Format 2026 (Skala 1-6)",
+    "badgeText": "Exam Prep · Band 5.0+ (2026)",
     "totalLessons": 6,
     "lessons": [
       {
         "id": "toefl-01",
         "slug": "toefl-ibt-structure-and-scoring",
-        "title": "TOEFL iBT Structure & 0-120 Composite Scoring",
-        "summary": "Bedah tuntas format TOEFL iBT versi modern 2 jam, sistem penilaian 0-30 per seksi menuju skor 100+, katalog soal Reading, serta komparasi resmi TOEFL vs IELTS.",
+        "title": "TOEFL iBT Format Baru 2026 (~90 Menit Adaptive) & Skala Band 1-6",
+        "summary": "Bedah tuntas pembaruan ETS 21 Januari 2026: skala baru Band 1.0-6.0 (dengan pembanding 0-120 hingga 2028), desain adaptif, serta bedanya dengan TOEFL ITP (310-677).",
         "readTimeMin": 11
       },
       {
         "id": "toefl-02",
         "slug": "academic-discussion-writing-task",
-        "title": "TOEFL Writing: Academic Discussion Mastery (10-Minute Sprint)",
-        "summary": "Format penulisan esai terbaru TOEFL iBT: Berkontribusi dalam forum diskusi akademis online bersama profesor dan dua rekan mahasiswa dalam 10 menit (minimal 100 kata).",
+        "title": "TOEFL Writing 2026: Write for an Academic Discussion (10-Min Sprint)",
+        "summary": "Satu-satunya tugas esai diskusi yang dipertahankan pada TOEFL iBT 2026: menanggapi pertanyaan profesor dan dua rekan mahasiswa secara tajam dalam 10 menit.",
         "readTimeMin": 10
       },
       {
         "id": "toefl-03",
         "slug": "integrated-writing-synthesis",
-        "title": "TOEFL Integrated Writing: Reading-Lecture Synthesis",
-        "summary": "Kuasai teknik menulis esai sintesis 20 menit (150-225 kata) yang membandingkan 3 poin bacaan akademis dengan sanggahan profesor di rekaman kuliah.",
-        "readTimeMin": 11
+        "title": "TOEFL Writing 2026: Build a Sentence & Write an Email",
+        "summary": "Kuasai dua tugas baru Writing TOEFL iBT 2026: menyusun potongan kata menjadi kalimat presisi (Build a Sentence) dan menulis email akademik/kampus (Write an Email).",
+        "readTimeMin": 10
       },
       {
         "id": "toefl-04",
         "slug": "toefl-speaking-tasks-mastery",
-        "title": "TOEFL Speaking: Independent & Integrated Tasks",
-        "summary": "Kuasai 4 tugas berbicara TOEFL iBT: Task 1 Independent (15s prep, 45s speak) serta Task 2-4 Integrated membaca/mendengar dengan manajemen waktu dan intonasi presisi.",
-        "readTimeMin": 12
+        "title": "TOEFL Speaking 2026 (~8 Menit): Listen and Repeat & Take an Interview",
+        "summary": "Kuasai dua format baru Speaking TOEFL iBT 2026: pengulangan kalimat presisi (Listen and Repeat) dan wawancara interaktif bertahap (Take an Interview).",
+        "readTimeMin": 11
       },
       {
         "id": "toefl-05",
         "slug": "toefl-listening-academic-lectures",
-        "title": "TOEFL Listening: Academic Lecture & Conversation Strategies",
-        "summary": "Kuasai pola organisasi kuliah universitas, cara menjawab pertanyaan Main Purpose dan Rhetorical Function, serta sistem notetaking Cornell untuk audio 5 menit.",
+        "title": "TOEFL Listening Adaptive 2026: Choose a Response, Announcements & Talks",
+        "summary": "Kuasai keempat jenis audio TOEFL Listening 2026 (~29 menit adaptif): respons singkat, percakapan kampus, pengumuman kampus, dan kuliah ilmiah.",
         "readTimeMin": 11
       },
       {
         "id": "toefl-06",
         "slug": "toefl-reading-advanced-strategies",
-        "title": "TOEFL Reading: Advanced Question Strategies",
-        "summary": "Kuasai teknik menaklukkan soal berbobot tinggi: Prose Summary (2 poin), Sentence Insertion (kotak hitam [■]), Negative Factual Information, dan Vocabulary-in-Context.",
-        "readTimeMin": 12
+        "title": "TOEFL Reading Adaptive 2026: Complete the Words, Daily Life & Academic",
+        "summary": "Kuasai tiga format tugas TOEFL Reading 2026 (~30 menit adaptif): melengkapi kata terpotong (Complete the Words), teks keseharian kampus, dan bacaan ilmiah ringkas.",
+        "readTimeMin": 11
       }
     ]
   },

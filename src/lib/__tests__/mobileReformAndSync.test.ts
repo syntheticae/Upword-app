@@ -17,12 +17,32 @@ import {
   buildAssessmentBatteryQuestionsAsync,
   getFullTopicQuestionPoolAsync,
 } from "../../data/structured-exercises-bank";
-import { getMockExamsByType, SAMPLE_MOCK_EXAMS } from "../../data/mock-exams";
+import { calculateTOEFL2026Band, getMockExamsByType, SAMPLE_MOCK_EXAMS } from "../../data/mock-exams";
 import { DAILY_VOCAB_CURATED, lookupWordDefinitionAsync } from "../../data/daily-vocab-curated";
 import { estimateListeningBand, LISTENING_TRACKS } from "../../data/listening-studio-data";
-import { SPEAKING_PROMPTS } from "../../data/speaking-studio-data";
+import { SPEAKING_PROMPTS, TOEFL_2026_SPEAKING_DRILLS } from "../../data/speaking-studio-data";
 import { evaluateSpeakingTranscript } from "../../services/speakingEvaluator";
 import { evaluateEssayBand } from "../../services/linter";
+import { CAMBRIDGE_CEFR_HOURS, generateRoadmap } from "../roadmapEngine";
+import { checkProductionAnswer, shouldUseProductionSlot } from "../productionDrill";
+import { MASTERY_STAGES, MASTERY_UNITS } from "../../data/mastery-units";
+import {
+  applyPlacementSkipToMasteryPath,
+  isUnitUnlocked,
+  recordMasteryUnitScore,
+} from "../masteryPathService";
+import { GRADED_INPUT_PASSAGES } from "../../data/graded-input-library";
+import {
+  CONNECTED_SPEECH_PATTERNS,
+  FLUENCY_432_TOPICS,
+  INDONESIAN_PRIORITY_SOUNDS,
+  WORD_STRESS_RULES,
+} from "../../data/prosody-indonesia-data";
+import {
+  SCAFFOLDED_WRITING_PROMPTS,
+  scanIndonesianL1Warnings,
+} from "../../data/scaffolded-writing-prompts";
+import { evaluateVocabSizeTest, VOCAB_SIZE_ITEMS } from "../../data/vocab-size-test";
 
 const APP_ROOT = path.resolve(__dirname, "../../..");
 
@@ -189,5 +209,51 @@ describe("Mobile UI/UX reform, CSS cascade hygiene & unified mistake sync", () =
     );
     expect(recs.some((r) => r.topic.id === "ex-adv-passive-causative")).toBe(true);
     expect(recs.some((r) => r.topic.id === "ex-pos-preposition-conjunction")).toBe(true);
+  });
+
+  it("maintains 1:1 iOS parity for SLA Overhaul (Roadmap fixes, TOEFL 2026, Active Production, 46-Unit Mastery Path, Graded Input, Prosody, Scaffolded Writing & Vocab Test)", () => {
+    expect(CAMBRIDGE_CEFR_HOURS.B2).toBe(550);
+    const f30 = generateRoadmap("foundation-30", "A1");
+    expect(f30.days).toHaveLength(30);
+    const f30Topics = f30.days.map((d) => d.tasks[0]?.targetOptions?.topicId);
+    expect(f30Topics).toContain("modul-26-present-dimensions");
+    expect(f30Topics).toContain("modul-27-past-dimensions");
+    expect(f30Topics).toContain("modul-28-future-dimensions");
+
+    const toefl60 = generateRoadmap("toefl-60", "B2");
+    expect(toefl60.days).toHaveLength(60);
+    expect(toefl60.days[0].tasks[0]?.targetOptions?.topicId).not.toBe("modul-00a-alphabet-phonetics");
+
+    const t26 = calculateTOEFL2026Band(18, 20);
+    expect(t26.band1to6).toBeGreaterThanOrEqual(5.0);
+    expect(t26.band1to6).toBeLessThanOrEqual(6.0);
+
+    expect(checkProductionAnswer("won't", "will not")).toBe(true);
+    expect(
+      shouldUseProductionSlot({ question: "They ___ finished already.", correctAnswer: "have" }, 0, true),
+    ).toBe(true);
+
+    expect(MASTERY_STAGES).toHaveLength(6);
+    expect(MASTERY_UNITS).toHaveLength(46);
+    const passedU1 = recordMasteryUnitScore("u01", 80);
+    expect(isUnitUnlocked(2, passedU1)).toBe(true);
+    const skippedB2 = applyPlacementSkipToMasteryPath("B2");
+    expect(isUnitUnlocked(31, skippedB2)).toBe(true);
+
+    expect(GRADED_INPUT_PASSAGES).toHaveLength(15);
+    expect(INDONESIAN_PRIORITY_SOUNDS.length).toBeGreaterThanOrEqual(7);
+    expect(WORD_STRESS_RULES.length).toBeGreaterThanOrEqual(6);
+    expect(CONNECTED_SPEECH_PATTERNS.length).toBeGreaterThanOrEqual(6);
+    expect(FLUENCY_432_TOPICS.length).toBeGreaterThanOrEqual(6);
+    expect(TOEFL_2026_SPEAKING_DRILLS).toHaveLength(8);
+    expect(SCAFFOLDED_WRITING_PROMPTS).toHaveLength(6);
+    expect(scanIndonesianL1Warnings("Despite of rain, i am go.").length).toBeGreaterThanOrEqual(2);
+
+    expect(VOCAB_SIZE_ITEMS).toHaveLength(25);
+    const vRes = evaluateVocabSizeTest(
+      Object.fromEntries(VOCAB_SIZE_ITEMS.map((item) => [item.id, item.correctMeaningId])),
+    );
+    expect(vRes.estimatedWordFamilies).toBe(7000);
+    expect(vRes.estimatedCefrLexis).toBe("C1");
   });
 });

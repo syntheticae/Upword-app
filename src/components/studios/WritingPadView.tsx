@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from 'react';
 import { PenTool, History, X, FileText } from 'lucide-react';
 import { WritingRubric } from '@/components/exercises/WritingRubric';
+import { ScaffoldedWritingPanel } from './ScaffoldedWritingPanel';
 import { SheetPortal } from '@/components/SheetPortal';
 import { WritingRubricExercise } from '@/types/exercise';
 import type { AttemptRecord } from '@/types';
@@ -696,6 +697,7 @@ function DesalinationProcessFlowchart() {
 }
 
 export function WritingPadView({ onRecordAttempt }: WritingPadViewProps) {
+  const [writingTier, setWritingTier] = useState<'scaffolded' | 'academic'>('academic');
   const [selectedPromptIndex, setSelectedPromptIndex] = useState(0);
   const [savedEssays, setSavedEssays] = useState<WritingSubmission[]>([]);
   const [historyOpen, setHistoryOpen] = useState(false);
@@ -722,8 +724,32 @@ export function WritingPadView({ onRecordAttempt }: WritingPadViewProps) {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      {/* Tier Switch: Fondasi A1-B2 vs Academic B2-C1 */}
+      <div className="row" style={{ gap: 8 }}>
+        <button
+          type="button"
+          className={`chip-pill${writingTier === 'scaffolded' ? ' on' : ''}`}
+          style={{ flex: 1, minHeight: 40, fontSize: 12, justifyContent: 'center' }}
+          onClick={() => setWritingTier('scaffolded')}
+        >
+          Fondasi &amp; Email (A1-B2)
+        </button>
+        <button
+          type="button"
+          className={`chip-pill${writingTier === 'academic' ? ' on' : ''}`}
+          style={{ flex: 1, minHeight: 40, fontSize: 12, justifyContent: 'center' }}
+          onClick={() => setWritingTier('academic')}
+        >
+          Esai IELTS/TOEFL (B2-C1)
+        </button>
+      </div>
+
+      {writingTier === 'scaffolded' ? (
+        <ScaffoldedWritingPanel />
+      ) : (
+        <>
+          {/* Header */}
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="space-y-2 max-w-2xl">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-[var(--accent)]" />
@@ -792,6 +818,8 @@ export function WritingPadView({ onRecordAttempt }: WritingPadViewProps) {
           }}
         />
       </div>
+        </>
+      )}
 
       {/* Saved Essays Sheet */}
       {historyOpen && (

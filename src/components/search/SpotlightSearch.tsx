@@ -106,6 +106,19 @@ export function SpotlightSearch({
         },
       },
       {
+        id: 'graded-input-library',
+        title: 'Graded Reading & Audio (15 Bacaan Pra-A1 ke C1)',
+        subtitle: 'Bacaan bertingkat dengan audio US/UK, glosarium sentuh & latihan produksi',
+        category: 'Studio Bahasa',
+        icon: BookOpen,
+        badge: 'Pra-A1 - C1',
+        keywords: ['graded', 'reading', 'bacaan', 'audio', 'cerita', 'pemula', 'a1', 'a2', 'b1', 'input'],
+        action: () => {
+          onNavigateTab?.('graded-reading');
+          onClose();
+        },
+      },
+      {
         id: 'mistake-vault',
         title: 'Bank Khilaf & Bookmark Soal (SRS)',
         subtitle: 'Latih ulang soal keliru dan catatan pribadimu dengan jadwal SRS',

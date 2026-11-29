@@ -557,7 +557,7 @@ export function WritingRubric({ exercise, visualSlot, onSubmitted }: Props) {
                   Evaluasi Band Otomatis (4 Kriteria)
                 </div>
                 <div className="text-xl font-bold mt-0.5">
-                  Estimasi Band {autoEval.overallBand.toFixed(1)}
+                  Estimasi Heuristik Band {autoEval.overallBand.toFixed(1)}
                 </div>
               </div>
               <div className="flex flex-wrap gap-1.5 text-[11px] font-bold">

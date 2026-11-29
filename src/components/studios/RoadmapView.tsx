@@ -21,6 +21,7 @@ import {
   computeRemedialTopicRecommendations,
   type ExerciseTopicMeta,
 } from '@/data/structured-exercises-meta';
+import { estimateHoursToNextCefr } from '@/lib/roadmapEngine';
 import { getMistakeItems } from '@/lib/mistakeBankService';
 import type { AttemptRecord } from '@/types';
 import { clsx } from 'clsx';
@@ -324,8 +325,16 @@ export function RoadmapView({
             {roadmap.targetTitle}
           </h2>
           <p className="text-xs text-white/85 m-0 leading-relaxed">
-            3 langkah ringkas per hari: 1 teori modul, 1 praktik, dan 1 pengulangan memori.
+            3 langkah ringkas per hari: 1 teori/strategi, 1 lab praktik selaras topik, dan 1 pengulangan memori.
           </p>
+          {(() => {
+            const est = estimateHoursToNextCefr(roadmap.diagnosticLevelAtStart || 'A1');
+            return (
+              <p className="text-[11px] text-white/80 m-0 font-semibold">
+                Patokan Cambridge ({est.currentCefr} -&gt; {est.nextCefr}): ~{est.hoursNeeded} jam terpandu (~{est.cumulativeTargetHours} jam kumulatif).
+              </p>
+            );
+          })()}
         </div>
 
         <div className="flex flex-wrap items-center gap-2">

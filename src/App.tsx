@@ -280,13 +280,14 @@ export function App() {
   const [activeView, setActiveView] = useState<ActiveView>("home");
   const [returnOrigin, setReturnOrigin] = useState<NavigationOrigin | null>(null);
   const [quizOriginView, setQuizOriginView] = useState<TabId>("home");
-  const [learnSegment, setLearnSegment] = useState<LearnSegment>("roadmap");
+  const [learnSegment, setLearnSegment] = useState<LearnSegment>("mastery");
   const [learnMode, setLearnMode] = useState<LearnSubMode>("hub");
   const [learnTopicId, setLearnTopicId] = useState<string | undefined>(undefined);
   const [learnTrackSlug, setLearnTrackSlug] = useState<string | undefined>(undefined);
   const [learnLessonSlug, setLearnLessonSlug] = useState<string | undefined>(undefined);
   const [examMode, setExamMode] = useState<ExamSubMode>("hub");
   const [labTool, setLabTool] = useState<LabToolId>("hub");
+  const [gradedPassageId, setGradedPassageId] = useState<string | undefined>(undefined);
   const [dueMistakeCount, setDueMistakeCount] = useState<number>(() => getDueMistakes().length);
 
   const [quizSession, setQuizSession] = useState<QuizSessionConfig | null>(null);
@@ -912,6 +913,10 @@ export function App() {
           tabId === "flashcards" ||
           tabId === "writing-pad" ||
           tabId === "phonetics" ||
+          tabId === "listening" ||
+          tabId === "speaking" ||
+          tabId === "exercises" ||
+          tabId === "graded-reading" ||
           tabId === "syntax" ||
           tabId === "matrices" ||
           tabId === "collocations" ||
@@ -920,6 +925,17 @@ export function App() {
         ) {
           setLabTool(tabId as LabToolId);
           setActiveView("lab");
+        } else if (tabId === "tracks") {
+          if (opts?.trackSlug && opts?.lessonSlug) {
+            setLearnTrackSlug(opts.trackSlug);
+            setLearnLessonSlug(opts.lessonSlug);
+            setLearnMode("lesson");
+          } else {
+            if (opts?.trackSlug) setLearnTrackSlug(opts.trackSlug);
+            setLearnSegment("tracks");
+            setLearnMode("hub");
+          }
+          setActiveView("learn");
         } else if (tabId === "practice") {
           setLabTool(opts?.subMode === "ielts" ? "ielts" : "doctor");
           setActiveView("lab");
@@ -1223,6 +1239,12 @@ export function App() {
                   setLearnMode("hub");
                   setActiveView("learn");
                 }}
+                onOpenMasteryPath={() => {
+                  setReturnOrigin(null);
+                  setLearnSegment("mastery");
+                  setLearnMode("hub");
+                  setActiveView("learn");
+                }}
                 onNavigateRoadmapTask={handleNavigateRoadmapTask}
                 onOpenLabTool={(tool) => {
                   navigateWithOrigin(() => {
@@ -1276,6 +1298,20 @@ export function App() {
                     timed: true,
                   })
                 }
+                onStartAssessmentBattery={startAssessmentBatterySession}
+                onOpenDiagnostic={() => {
+                  navigateWithOrigin(() => {
+                    setExamMode("diagnostic");
+                    setActiveView("assessment");
+                  });
+                }}
+                onOpenLabTool={(toolId, passageId) => {
+                  navigateWithOrigin(() => {
+                    if (passageId) setGradedPassageId(passageId);
+                    setLabTool(toolId as LabToolId);
+                    setActiveView("lab");
+                  });
+                }}
                 onRecordAttempt={(att) => {
                   void recordAttempt(att);
                 }}
@@ -1338,6 +1374,12 @@ export function App() {
                   setLearnMode("hub");
                   setActiveView("learn");
                 }}
+                onOpenMasteryPath={() => {
+                  setReturnOrigin(null);
+                  setLearnSegment("mastery");
+                  setLearnMode("hub");
+                  setActiveView("learn");
+                }}
                 onOpenMistakeBank={() => {
                   navigateWithOrigin(() => {
                     setLabTool("vault");
@@ -1359,6 +1401,7 @@ export function App() {
                 quotaStatus={quotaStatus}
                 attempts={attempts}
                 activeTool={labTool}
+                initialGradedPassageId={gradedPassageId}
                 onSelectTool={(tool) => {
                   if (tool !== "hub" && labTool === "hub") {
                     setReturnOrigin(null);
@@ -1479,7 +1522,7 @@ export function App() {
                   setProfile(DEFAULT_PROFILE);
                   setExamPlan(defaultExamPlan());
                   setMissions(loadDailyMissions());
-                  setLearnSegment("roadmap");
+                  setLearnSegment("mastery");
                   setLearnMode("hub");
                   setExamMode("hub");
                   setLabTool("hub");
@@ -1498,7 +1541,7 @@ export function App() {
                   setProfile(DEFAULT_PROFILE);
                   setExamPlan(defaultExamPlan());
                   setMissions(loadDailyMissions());
-                  setLearnSegment("roadmap");
+                  setLearnSegment("mastery");
                   setLearnMode("hub");
                   setExamMode("hub");
                   setLabTool("hub");
