@@ -4,8 +4,6 @@ import {
   CheckCircle2,
   Keyboard,
   Sparkles,
-  Square,
-  Volume2,
   XCircle,
 } from "lucide-react";
 import {
@@ -15,7 +13,6 @@ import {
 } from "../../data/graded-input-library";
 import { InteractivePassageReader } from "./InteractivePassageReader";
 import { checkProductionAnswer } from "../../lib/productionDrill";
-import { getPreferredDialect, playTextToSpeech, stopTextToSpeech } from "../../services/speech";
 import { triggerSelectionHaptic } from "../../lib/haptics";
 
 const CEFR_FILTERS: Array<{ id: "all" | "A1" | GradedCefrLevel; label: string }> = [
@@ -36,8 +33,6 @@ export const GradedInputView: React.FC<GradedInputViewProps> = ({ initialPassage
   const [selectedId, setSelectedId] = useState<string>(
     () => getGradedPassageById(initialPassageId)?.id || GRADED_INPUT_PASSAGES[0].id,
   );
-  const [audioRate, setAudioRate] = useState<0.85 | 1>(0.85);
-  const [speaking, setSpeaking] = useState(false);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [clozeInput, setClozeInput] = useState("");
   const [clozeSubmitted, setClozeSubmitted] = useState(false);
@@ -51,15 +46,7 @@ export const GradedInputView: React.FC<GradedInputViewProps> = ({ initialPassage
     setAnswers({});
     setClozeInput("");
     setClozeSubmitted(false);
-    stopTextToSpeech();
-    setSpeaking(false);
   }, [selectedId]);
-
-  useEffect(() => {
-    return () => {
-      stopTextToSpeech();
-    };
-  }, []);
 
   const filteredPassages = useMemo(() => {
     if (levelFilter === "all") return GRADED_INPUT_PASSAGES;
@@ -71,22 +58,6 @@ export const GradedInputView: React.FC<GradedInputViewProps> = ({ initialPassage
 
   const activePassage =
     getGradedPassageById(selectedId) || filteredPassages[0] || GRADED_INPUT_PASSAGES[0];
-
-  const handleToggleAudio = () => {
-    void triggerSelectionHaptic();
-    if (speaking) {
-      stopTextToSpeech();
-      setSpeaking(false);
-      return;
-    }
-    setSpeaking(true);
-    playTextToSpeech(activePassage.text, {
-      lang: getPreferredDialect(),
-      rate: audioRate,
-      onEnd: () => setSpeaking(false),
-      onError: () => setSpeaking(false),
-    });
-  };
 
   const clozeCorrect =
     clozeSubmitted && checkProductionAnswer(clozeInput, activePassage.productionCloze.answer);
@@ -142,42 +113,13 @@ export const GradedInputView: React.FC<GradedInputViewProps> = ({ initialPassage
         })}
       </div>
 
-      {/* Audio Narration Bar */}
-      <div className="sf sol" style={{ padding: 14, borderRadius: 22 }}>
-        <div className="between" style={{ alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-          <div className="row" style={{ gap: 6 }}>
-            {([0.85, 1] as const).map((r) => (
-              <button
-                key={r}
-                type="button"
-                className={`chip-pill${audioRate === r ? " on" : ""}`}
-                style={{ minHeight: 36, padding: "0 11px", fontSize: 11.5 }}
-                onClick={() => setAudioRate(r)}
-              >
-                {r === 0.85 ? "0.85x Jelas" : "1.0x Normal"}
-              </button>
-            ))}
-          </div>
-          <button
-            type="button"
-            className="chip-pill on"
-            style={{ minHeight: 40, padding: "0 14px", fontSize: 12, display: "inline-flex", alignItems: "center", gap: 6 }}
-            onClick={handleToggleAudio}
-          >
-            {speaking ? <Square style={{ width: 12, height: 12, fill: "currentColor" }} /> : <Volume2 style={{ width: 14, height: 14 }} />}
-            <span>{speaking ? "Stop Audio" : "Dengarkan Bacaan"}</span>
-          </button>
-        </div>
-      </div>
-
       {/* Interactive Passage Reader */}
-      <div className="sf sol" style={{ padding: 16, borderRadius: 24 }}>
+      <div className="sf" style={{ padding: 16, borderRadius: 24 }}>
         <InteractivePassageReader
           passageKey={activePassage.id}
           title={activePassage.title}
           wordCount={activePassage.wordCount}
           text={activePassage.text}
-          preferredDialect={getPreferredDialect()}
           compactMobile
         />
       </div>

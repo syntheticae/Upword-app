@@ -1,25 +1,20 @@
 import React, { useEffect, useRef, useState } from "react";
 import {
   CheckCircle2,
-  Eye,
-  EyeOff,
   Mic,
   RotateCcw,
   Square,
   Timer,
-  Volume2,
 } from "lucide-react";
 import { TOEFL_2026_SPEAKING_DRILLS } from "../../data/speaking-studio-data";
-import { playTextToSpeech, stopTextToSpeech } from "../../services/speech";
 import { BrowserAudioRecorder } from "../../services/audio-recorder";
 
 interface Toefl2026SpeakingPanelProps {
-  dialect: "en-US" | "en-GB";
+  dialect?: "en-US" | "en-GB";
 }
 
-export const Toefl2026SpeakingPanel: React.FC<Toefl2026SpeakingPanelProps> = ({ dialect }) => {
+export const Toefl2026SpeakingPanel: React.FC<Toefl2026SpeakingPanelProps> = () => {
   const [selectedId, setSelectedId] = useState<string>(TOEFL_2026_SPEAKING_DRILLS[0].id);
-  const [revealPromptText, setRevealPromptText] = useState<boolean>(false);
   const [showSample, setShowSample] = useState<boolean>(false);
   const [recording, setRecording] = useState<boolean>(false);
   const [secondsLeft, setSecondsLeft] = useState<number>(
@@ -50,18 +45,15 @@ export const Toefl2026SpeakingPanel: React.FC<Toefl2026SpeakingPanelProps> = ({ 
   useEffect(() => {
     return () => {
       if (timerRef.current !== null) window.clearInterval(timerRef.current);
-      stopTextToSpeech();
       recorderRef.current?.cleanup();
     };
   }, []);
 
   const handleSelectDrill = async (id: string) => {
     await stopRecording();
-    stopTextToSpeech();
     const target = TOEFL_2026_SPEAKING_DRILLS.find((d) => d.id === id) || TOEFL_2026_SPEAKING_DRILLS[0];
     setSelectedId(target.id);
     setSecondsLeft(target.responseSeconds);
-    setRevealPromptText(target.taskType === "interview");
     setShowSample(false);
     setRecordedUrl(null);
     setMicNote(null);
@@ -69,7 +61,6 @@ export const Toefl2026SpeakingPanel: React.FC<Toefl2026SpeakingPanelProps> = ({ 
   };
 
   const handleStartRecord = async () => {
-    stopTextToSpeech();
     setMicNote(null);
     setRecordedUrl(null);
     setSecondsLeft(drill.responseSeconds);
@@ -154,45 +145,15 @@ export const Toefl2026SpeakingPanel: React.FC<Toefl2026SpeakingPanelProps> = ({ 
           </div>
         </div>
 
-        {/* Audio Prompt Box */}
-        <div className="apple-sub-box p-4 rounded-2xl space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <button
-              type="button"
-              onClick={() =>
-                playTextToSpeech(drill.spokenPrompt, { lang: dialect, rate: 0.94 })
-              }
-              className="h-9 px-4 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
-            >
-              <Volume2 className="w-3.5 h-3.5" />
-              <span>
-                {drill.taskType === "listen_repeat"
-                  ? "Putar Kalimat Audio (Dengar Lalu Ulangi)"
-                  : "Putar Pertanyaan Pewawancara"}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setRevealPromptText((v) => !v)}
-              className="h-8 px-3 rounded-full apple-card text-[11px] font-bold text-[var(--text-secondary)] inline-flex items-center gap-1 cursor-pointer"
-            >
-              {revealPromptText ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-              <span>{revealPromptText ? "Sembunyikan Teks" : "Intip Teks Audio"}</span>
-            </button>
-          </div>
-
-          {revealPromptText ? (
-            <p className="text-sm font-bold text-[var(--text-primary)] leading-relaxed">
-              "{drill.spokenPrompt}"
-            </p>
-          ) : (
-            <p className="text-xs text-[var(--text-tertiary)] italic">
-              Mode ujian asli: dengarkan audio di atas tanpa membaca teks terlebih dahulu, lalu tekan Rekam dan ulangi dengan tepat!
-            </p>
-          )}
-
-          <p className="text-xs text-[var(--text-secondary)] leading-relaxed border-t border-[var(--line)] pt-2">
+        {/* Prompt Box */}
+        <div className="apple-sub-box p-4 rounded-2xl space-y-2.5">
+          <span className="eyebrow block">
+            {drill.taskType === "listen_repeat" ? "Kalimat Ulang Cepat" : "Pertanyaan Wawancara"}
+          </span>
+          <p className="text-sm font-bold text-[var(--text-primary)] leading-relaxed m-0">
+            &ldquo;{drill.spokenPrompt}&rdquo;
+          </p>
+          <p className="text-xs text-[var(--text-secondary)] leading-relaxed border-t border-[var(--line)] pt-2 m-0">
             <strong>Tips Strategi:</strong> {drill.focusTipId}
           </p>
         </div>

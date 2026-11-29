@@ -1,11 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
-  Headphones,
-  Volume2,
-  Play,
+  AudioLines,
   Timer,
-  CheckCircle2,
-  HelpCircle,
   Grid,
   Layers,
   Mic,
@@ -13,12 +9,6 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import { MINIMAL_PAIRS_DATA } from '@/data/upword-collocations';
-import {
-  getPreferredDialect,
-  playTextToSpeech,
-  setPreferredDialect,
-  stopTextToSpeech,
-} from '@/services/speech';
 import { BrowserAudioRecorder } from '@/services/audio-recorder';
 import { Fluency432Panel, IndonesianProsodyPanel } from './ProsodyAndFluencyTabs';
 import { clsx } from 'clsx';
@@ -89,107 +79,32 @@ const PHONEME_DATA: PhonemeItem[] = [
 
 export function PhoneticsView() {
   const [viewTab, setViewTab] = useState<
-    'soundboard' | 'prosody-id' | 'fluency-432' | 'pairs' | 'ear-training' | 'shadowing'
+    'soundboard' | 'prosody-id' | 'fluency-432' | 'pairs' | 'shadowing'
   >('soundboard');
-  const [dialect, setDialect] = useState<'en-US' | 'en-GB'>(() => getPreferredDialect());
   const [activeCategoryFilter, setActiveCategoryFilter] = useState<string>('all');
   const [selectedPhonemeSymbol, setSelectedPhonemeSymbol] = useState<string>(PHONEME_DATA[0].symbol);
   const [activeMinimalPairIndex, setActiveMinimalPairIndex] = useState<number>(0);
 
-  // Ear Training Drill State
-  const [earSecretWord, setEarSecretWord] = useState<'A' | 'B' | null>(null);
-  const [earSelectedChoice, setEarSelectedChoice] = useState<'A' | 'B' | null>(null);
-  const [earScore, setEarScore] = useState<{ correct: number; total: number }>({ correct: 0, total: 0 });
-
-  // Shadowing + Voice Recorder State
-  const [shadowingCountdown, setShadowingCountdown] = useState<number>(5);
-  const [isShadowingRunning, setIsShadowingRunning] = useState<boolean>(false);
+  // Voice Recorder State
   const [isRecording, setIsRecording] = useState<boolean>(false);
   const [recordedAudioUrl, setRecordedAudioUrl] = useState<string | null>(null);
   const [micError, setMicError] = useState<string | null>(null);
 
-  const shadowingIntervalRef = useRef<number | null>(null);
   const recorderRef = useRef<BrowserAudioRecorder | null>(null);
 
   useEffect(() => {
     recorderRef.current = new BrowserAudioRecorder();
     return () => {
-      if (shadowingIntervalRef.current !== null) {
-        window.clearInterval(shadowingIntervalRef.current);
-      }
-      stopTextToSpeech();
       recorderRef.current?.cleanup();
     };
   }, []);
 
   const activeMinimalPair = MINIMAL_PAIRS_DATA[activeMinimalPairIndex] || MINIMAL_PAIRS_DATA[0];
 
-  const speak = (text: string) => {
-    playTextToSpeech(text, { lang: dialect, rate: 0.92 });
-  };
-
   const handleSelectMinimalPair = (idx: number) => {
     setActiveMinimalPairIndex(idx);
-    setEarSecretWord(null);
-    setEarSelectedChoice(null);
-    if (shadowingIntervalRef.current !== null) {
-      window.clearInterval(shadowingIntervalRef.current);
-      shadowingIntervalRef.current = null;
-    }
-    setIsShadowingRunning(false);
-    setShadowingCountdown(5);
     recorderRef.current?.revokeAudioUrl();
     setRecordedAudioUrl(null);
-  };
-
-  const handlePlaySecretWord = () => {
-    let secret = earSecretWord;
-    if (!secret) {
-      secret = Math.random() > 0.5 ? 'A' : 'B';
-      setEarSecretWord(secret);
-    }
-    const wordToPlay = secret === 'A' ? activeMinimalPair.wordA : activeMinimalPair.wordB;
-    speak(wordToPlay);
-  };
-
-  const handleSelectEarChoice = (choice: 'A' | 'B') => {
-    if (earSelectedChoice !== null) return;
-    setEarSelectedChoice(choice);
-    const correct = choice === earSecretWord;
-    setEarScore((prev) => ({
-      correct: prev.correct + (correct ? 1 : 0),
-      total: prev.total + 1,
-    }));
-  };
-
-  const handleNextEarRound = () => {
-    const nextSecret = Math.random() > 0.5 ? 'A' : 'B';
-    setEarSecretWord(nextSecret);
-    setEarSelectedChoice(null);
-    const wordToPlay = nextSecret === 'A' ? activeMinimalPair.wordA : activeMinimalPair.wordB;
-    speak(wordToPlay);
-  };
-
-  const handleStartShadowing = () => {
-    if (shadowingIntervalRef.current !== null) {
-      window.clearInterval(shadowingIntervalRef.current);
-    }
-    speak(activeMinimalPair.contrastContext);
-    setIsShadowingRunning(true);
-    setShadowingCountdown(5);
-
-    let count = 5;
-    shadowingIntervalRef.current = window.setInterval(() => {
-      count -= 1;
-      setShadowingCountdown(count);
-      if (count <= 0) {
-        if (shadowingIntervalRef.current !== null) {
-          window.clearInterval(shadowingIntervalRef.current);
-          shadowingIntervalRef.current = null;
-        }
-        setIsShadowingRunning(false);
-      }
-    }, 1000);
   };
 
   const handleToggleRecording = async () => {
@@ -242,76 +157,41 @@ export function PhoneticsView() {
 
   return (
     <div className="space-y-4 max-w-6xl mx-auto pb-8">
-      {/* Compact Dialect & Sub-Tab Strip */}
-      <div className="apple-card rounded-3xl p-4 space-y-3">
-        <div className="flex items-center justify-between gap-2">
-          <span className="eyebrow">Aksen Audio Native</span>
-          <div className="apple-segmented-track shrink-0" role="group" aria-label="Pilih aksen pelafalan">
-            {(['en-US', 'en-GB'] as const).map((code) => (
-              <button
-                key={code}
-                type="button"
-                aria-pressed={dialect === code}
-                onClick={() => {
-                  setDialect(code);
-                  setPreferredDialect(code);
-                }}
-                className={clsx(
-                  'apple-segmented-btn',
-                  dialect === code && 'apple-segmented-btn-active',
-                )}
-              >
-                {code === 'en-US' ? 'US (GA)' : 'UK (RP)'}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* 1-Row Sub-tab Switcher */}
-        <div className="chips-scroll">
-          {[
-            { id: 'soundboard' as const, label: '44 Bunyi IPA', icon: Grid },
-            { id: 'prosody-id' as const, label: 'Prioritas ID & Prosodi', icon: Volume2 },
-            { id: 'fluency-432' as const, label: 'Kelancaran 4/3/2', icon: Timer },
-            { id: 'pairs' as const, label: 'Minimal Pairs', icon: Layers },
-            { id: 'ear-training' as const, label: 'Tes Telinga', icon: Headphones },
-            { id: 'shadowing' as const, label: 'Shadowing Mic', icon: Mic },
-          ].map((tab) => {
-            const Icon = tab.icon;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => {
-                  setViewTab(tab.id);
-                  if (tab.id === 'ear-training') {
-                    setEarSecretWord(null);
-                    setEarSelectedChoice(null);
-                  }
-                  if (tab.id !== 'shadowing' && isRecording) {
-                    recorderRef.current?.cleanup();
-                    setIsRecording(false);
-                  }
-                }}
-                className={clsx(
-                  'px-3.5 py-2 min-h-[38px] rounded-full text-xs font-semibold transition-all whitespace-nowrap flex items-center gap-1.5 shrink-0',
-                  viewTab === tab.id
-                    ? 'bg-[var(--accent)] text-[var(--accent-ink)] font-bold'
-                    : 'apple-sub-box text-[var(--text-secondary)]',
-                )}
-              >
-                <Icon className="w-3.5 h-3.5" />
-                <span>{tab.label}</span>
-              </button>
-            );
-          })}
-        </div>
+      {/* Sub-Tab Switcher */}
+      <div className="chips-scroll" style={{ marginTop: 0 }}>
+        {[
+          { id: 'soundboard' as const, label: '44 Bunyi IPA', icon: Grid },
+          { id: 'prosody-id' as const, label: 'Prioritas ID & Prosodi', icon: AudioLines },
+          { id: 'fluency-432' as const, label: 'Kelancaran 4/3/2', icon: Timer },
+          { id: 'pairs' as const, label: 'Minimal Pairs', icon: Layers },
+          { id: 'shadowing' as const, label: 'Rekam Pelafalan', icon: Mic },
+        ].map((tab) => {
+          const Icon = tab.icon;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => {
+                setViewTab(tab.id);
+                if (tab.id !== 'shadowing' && isRecording) {
+                  recorderRef.current?.cleanup();
+                  setIsRecording(false);
+                }
+              }}
+              className={clsx('chip-pill', viewTab === tab.id && 'on')}
+              style={{ minHeight: 38, padding: '0 13px', fontSize: 12 }}
+            >
+              <Icon className="w-3.5 h-3.5" />
+              <span>{tab.label}</span>
+            </button>
+          );
+        })}
       </div>
 
-      {/* TAB 1: SOUNDBOARD 44 IPA (Pinned Active Card + Compact 4-Col Grid) */}
+      {/* TAB 1: 44 IPA ARTICULATION GUIDE */}
       {viewTab === 'soundboard' && (
         <div className="space-y-3.5">
-          <div className="chips-scroll">
+          <div className="chips-scroll" style={{ marginBlock: 0 }}>
             {[
               { id: 'all', label: 'Semua (44)' },
               { id: 'vowel-short', label: 'Short Vowels' },
@@ -333,44 +213,31 @@ export function PhoneticsView() {
           </div>
 
           {/* Pinned Active Phoneme Articulation Card */}
-          <div className="p-4 sm:p-5 rounded-3xl c-rose space-y-3">
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3 min-w-0">
-                <span className="text-3xl font-mono font-bold bg-white/15 border border-white/25 px-3.5 py-1.5 rounded-2xl shrink-0">
-                  {activePhoneme.symbol}
+          <div className="p-4 sm:p-5 rounded-3xl sol c-rose space-y-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <span className="text-3xl font-mono font-bold bg-black/25 border border-white/20 px-3.5 py-1.5 rounded-2xl shrink-0">
+                {activePhoneme.symbol}
+              </span>
+              <div className="min-w-0">
+                <span className="text-[10.5px] uppercase tracking-wider font-bold opacity-80 block">
+                  Simbol Terpilih
                 </span>
-                <div className="min-w-0">
-                  <span className="text-[10.5px] uppercase tracking-wider font-bold opacity-80 block">
-                    Simbol Terpilih
-                  </span>
-                  <h3 className="font-sans text-lg font-bold m-0 truncate">{activePhoneme.name}</h3>
-                </div>
+                <h3 className="text-lg font-bold m-0 truncate text-white">{activePhoneme.name}</h3>
               </div>
-              <button
-                type="button"
-                onClick={() => speak(activePhoneme.examples[0])}
-                aria-label={`Putar bunyi ${activePhoneme.symbol}`}
-                className="w-11 h-11 rounded-full bg-white text-[#0b0b0d] flex items-center justify-center shrink-0 shadow-xs"
-              >
-                <Volume2 className="w-5 h-5" />
-              </button>
             </div>
 
-            <p className="text-xs leading-relaxed opacity-92 m-0">
+            <p className="text-xs leading-relaxed text-white/90 m-0">
               <strong>Posisi Mulut &amp; Lidah:</strong> {activePhoneme.articulationTip}
             </p>
 
             <div className="flex flex-wrap gap-2">
               {activePhoneme.examples.map((ex) => (
-                <button
+                <span
                   key={ex}
-                  type="button"
-                  onClick={() => speak(ex)}
-                  className="px-3.5 min-h-[38px] rounded-full bg-white/15 border border-white/25 text-xs font-bold text-white inline-flex items-center gap-1.5"
+                  className="px-3.5 py-1.5 rounded-full bg-black/25 border border-white/20 text-xs font-bold text-white"
                 >
-                  <Volume2 className="w-3.5 h-3.5" />
-                  <span>{ex}</span>
-                </button>
+                  {ex}
+                </span>
               ))}
             </div>
           </div>
@@ -383,16 +250,13 @@ export function PhoneticsView() {
                 <button
                   key={p.symbol}
                   type="button"
-                  onClick={() => {
-                    setSelectedPhonemeSymbol(p.symbol);
-                    speak(p.examples[0]);
-                  }}
+                  onClick={() => setSelectedPhonemeSymbol(p.symbol)}
                   aria-pressed={isSelected}
                   className={clsx(
                     'p-2.5 min-h-[68px] rounded-2xl border text-center flex flex-col items-center justify-center gap-0.5 transition-all',
                     isSelected
-                      ? 'bg-[var(--accent)] text-[var(--accent-ink)] border-transparent shadow-xs'
-                      : 'apple-card border-[var(--line)] text-[var(--text-primary)]',
+                      ? 'bg-[var(--cta)] text-[var(--ctat)] border-transparent shadow-xs'
+                      : 'apple-card border-[var(--line)] text-[var(--ink)]',
                   )}
                 >
                   <span className="text-lg font-mono font-bold leading-none">{p.symbol}</span>
@@ -408,296 +272,112 @@ export function PhoneticsView() {
 
       {/* TAB 2: MINIMAL PAIRS COMPARATIVE VIEW */}
       {viewTab === 'pairs' && (
-        <div className="space-y-5">
+        <div className="space-y-4">
           {renderMinimalPairScroller()}
 
-          <div className="p-5 sm:p-9 rounded-3xl apple-card space-y-6 text-center max-w-4xl mx-auto">
+          <div className="p-5 rounded-3xl apple-card space-y-5 text-center max-w-4xl mx-auto">
             <div className="space-y-2">
-              <span className="font-mono text-xs bg-[var(--ctrl)] text-[var(--text-primary)] border border-[var(--line)] px-3.5 py-1 rounded-full uppercase font-semibold">
-                Kontras Fonetik: {activeMinimalPair.phonemeContrast}
-              </span>
-              <p className="text-xs sm:text-sm text-[var(--text-secondary)] max-w-xl mx-auto leading-relaxed">
+              <span className="chip">{activeMinimalPair.phonemeContrast}</span>
+              <p className="text-xs sm:text-sm text-[var(--mut)] max-w-xl mx-auto leading-relaxed m-0">
                 {activeMinimalPair.description}
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="p-6 rounded-3xl apple-sub-box space-y-3">
-                <span className="font-mono text-[10px] text-[var(--text-tertiary)] uppercase block font-semibold">
-                  Kata A
-                </span>
-                <h3 className="text-4xl font-sans font-bold text-[var(--text-primary)]">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="p-5 rounded-2xl apple-sub-box space-y-1.5">
+                <span className="eyebrow block">Kata A</span>
+                <h3 className="text-3xl font-bold text-[var(--ink)] m-0">
                   {activeMinimalPair.wordA}
                 </h3>
-                <span className="font-mono text-sm text-[var(--text-primary)] block font-semibold">
+                <span className="text-sm text-[var(--ink)] block font-semibold">
                   {activeMinimalPair.ipaA}
                 </span>
-                <p className="text-xs text-[var(--text-secondary)]">{activeMinimalPair.meaningA}</p>
-                <button
-                  type="button"
-                  onClick={() => speak(activeMinimalPair.wordA)}
-                  className="px-5 py-2.5 min-h-[44px] rounded-xl bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-mono font-bold flex items-center gap-2 mx-auto hover:opacity-90 transition-opacity shadow-xs cursor-pointer"
-                >
-                  <Volume2 className="w-4 h-4" />
-                  <span>Dengarkan Kata A</span>
-                </button>
+                <p className="text-xs text-[var(--mut)] m-0">{activeMinimalPair.meaningA}</p>
               </div>
 
-              <div className="p-6 rounded-3xl apple-sub-box space-y-3">
-                <span className="font-mono text-[10px] text-[var(--text-tertiary)] uppercase block font-semibold">
-                  Kata B
-                </span>
-                <h3 className="text-4xl font-sans font-bold text-[var(--text-primary)]">
+              <div className="p-5 rounded-2xl apple-sub-box space-y-1.5">
+                <span className="eyebrow block">Kata B</span>
+                <h3 className="text-3xl font-bold text-[var(--ink)] m-0">
                   {activeMinimalPair.wordB}
                 </h3>
-                <span className="font-mono text-sm text-[var(--text-primary)] block font-semibold">
+                <span className="text-sm text-[var(--ink)] block font-semibold">
                   {activeMinimalPair.ipaB}
                 </span>
-                <p className="text-xs text-[var(--text-secondary)]">{activeMinimalPair.meaningB}</p>
-                <button
-                  type="button"
-                  onClick={() => speak(activeMinimalPair.wordB)}
-                  className="px-5 py-2.5 min-h-[44px] rounded-xl bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-mono font-bold flex items-center gap-2 mx-auto hover:opacity-90 transition-opacity shadow-xs cursor-pointer"
-                >
-                  <Volume2 className="w-4 h-4" />
-                  <span>Dengarkan Kata B</span>
-                </button>
+                <p className="text-xs text-[var(--mut)] m-0">{activeMinimalPair.meaningB}</p>
               </div>
             </div>
 
-            <div className="p-5 rounded-2xl apple-sub-box space-y-2 text-left">
-              <div className="flex items-center justify-between">
-                <span className="font-mono text-[10px] text-[var(--text-tertiary)] uppercase font-semibold">
-                  Kalimat Kontras Pembanding:
-                </span>
-                <button
-                  type="button"
-                  onClick={() => speak(activeMinimalPair.contrastContext)}
-                  className="p-2 min-h-[40px] min-w-[40px] rounded-xl text-[var(--text-primary)] hover:bg-[var(--ctrl)] flex items-center justify-center cursor-pointer"
-                  aria-label="Putar kalimat kontras"
-                >
-                  <Volume2 className="w-4 h-4" />
-                </button>
-              </div>
-              <p className="font-sans text-base sm:text-lg text-[var(--text-primary)] italic leading-relaxed">
-                "{activeMinimalPair.contrastContext}"
+            <div className="p-4 rounded-2xl apple-sub-box space-y-1.5 text-left">
+              <span className="eyebrow block">Kalimat Kontras Pembanding</span>
+              <p className="text-base text-[var(--ink)] italic leading-relaxed m-0">
+                &ldquo;{activeMinimalPair.contrastContext}&rdquo;
               </p>
             </div>
           </div>
         </div>
       )}
 
-      {/* TAB 3: EAR TRAINING LISTENING DRILL */}
-      {viewTab === 'ear-training' && (
-        <div className="max-w-3xl mx-auto space-y-5">
+      {/* TAB 3: SELF-RECORDING ARTICULATION SANDBOX */}
+      {viewTab === 'shadowing' && (
+        <div className="max-w-3xl mx-auto space-y-4">
           {renderMinimalPairScroller()}
 
-          <div className="p-6 sm:p-9 rounded-3xl apple-card space-y-6 text-center">
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[var(--line)]">
-              <span className="font-mono text-xs bg-[var(--ctrl)] text-[var(--text-primary)] border border-[var(--line)] px-3 py-1 rounded-full uppercase font-semibold">
-                Drill Telinga: {activeMinimalPair.phonemeContrast}
-              </span>
-              <div className="font-mono text-xs text-[var(--text-tertiary)]">
-                Akurasi:{' '}
-                <strong className="text-[var(--text-primary)]">
-                  {earScore.correct} / {earScore.total}
-                </strong>{' '}
-                ({earScore.total > 0 ? Math.round((earScore.correct / earScore.total) * 100) : 0}%)
-              </div>
+          <div className="p-5 rounded-3xl apple-card space-y-4 text-center">
+            <div className="space-y-1.5">
+              <span className="chip">{activeMinimalPair.phonemeContrast}</span>
+              <h3 className="text-xl font-bold text-[var(--ink)] m-0">
+                Rekam &amp; Evaluasi Artikulasi
+              </h3>
+              <p className="text-xs text-[var(--mut)] max-w-md mx-auto leading-relaxed m-0">
+                Lafalkan kalimat kontras di bawah dengan lantang, lalu putar ulang rekamanmu untuk memeriksa perbedaan bunyinya.
+              </p>
             </div>
 
-            <div className="space-y-4 max-w-md mx-auto">
-              <h3 className="font-sans text-2xl font-bold text-[var(--text-primary)]">
-                Dengarkan &amp; Tebak Kata yang Diucapkan
-              </h3>
-              <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-                Putar suara acak antara{' '}
-                <strong className="font-mono text-[var(--text-primary)]">{activeMinimalPair.wordA}</strong> ({activeMinimalPair.ipaA}) atau{' '}
-                <strong className="font-mono text-[var(--text-primary)]">{activeMinimalPair.wordB}</strong> ({activeMinimalPair.ipaB}).
+            <div className="p-4 rounded-2xl apple-sub-box space-y-4 max-w-xl mx-auto text-left">
+              <span className="eyebrow block">Kalimat Target</span>
+              <p className="text-base font-semibold text-[var(--ink)] italic leading-relaxed m-0">
+                &ldquo;{activeMinimalPair.contrastContext}&rdquo;
               </p>
 
               <button
                 type="button"
-                onClick={handlePlaySecretWord}
-                className="px-6 py-3.5 min-h-[48px] rounded-2xl bg-[var(--accent)] text-[var(--accent-ink)] hover:opacity-90 text-sm font-mono font-bold flex items-center justify-center gap-2 mx-auto shadow-sm transition-opacity cursor-pointer"
-              >
-                <Volume2 className="w-5 h-5" />
-                <span>{earSecretWord !== null ? 'Putar Ulang Suara' : 'Mulai Putar Suara'}</span>
-              </button>
-            </div>
-
-            {earSecretWord !== null && (
-              <div className="space-y-4 pt-2">
-                <span className="font-mono text-[11px] uppercase tracking-wider text-[var(--text-tertiary)] block font-semibold">
-                  Kata mana yang baru saja kamu dengar?
-                </span>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-lg mx-auto">
-                  {(['A', 'B'] as const).map((letter) => {
-                    const word = letter === 'A' ? activeMinimalPair.wordA : activeMinimalPair.wordB;
-                    const ipa = letter === 'A' ? activeMinimalPair.ipaA : activeMinimalPair.ipaB;
-                    const meaning = letter === 'A' ? activeMinimalPair.meaningA : activeMinimalPair.meaningB;
-                    const isChoice = earSelectedChoice === letter;
-                    const isTarget = earSecretWord === letter;
-
-                    let btnStyle = 'apple-sub-box border-[var(--line)] text-[var(--text-primary)]';
-                    if (earSelectedChoice !== null) {
-                      if (isTarget) {
-                        btnStyle = 'bg-emerald-500/15 border-emerald-600 text-[var(--text-primary)] font-bold';
-                      } else if (isChoice && !isTarget) {
-                        btnStyle = 'bg-rose-500/15 border-rose-500 text-rose-700 dark:text-rose-300';
-                      } else {
-                        btnStyle = 'opacity-45 apple-sub-box border-transparent text-[var(--text-tertiary)]';
-                      }
-                    }
-
-                    return (
-                      <button
-                        key={letter}
-                        type="button"
-                        onClick={() => handleSelectEarChoice(letter)}
-                        disabled={earSelectedChoice !== null}
-                        className={clsx('p-5 rounded-2xl border transition-all text-center space-y-1 cursor-pointer disabled:cursor-default', btnStyle)}
-                      >
-                        <span className="font-mono text-[10px] text-[var(--text-tertiary)] uppercase block">
-                          Opsi ({letter})
-                        </span>
-                        <h4 className="font-sans text-3xl font-bold">{word}</h4>
-                        <span className="font-mono text-xs text-[var(--text-primary)] block font-semibold">{ipa}</span>
-                        <p className="text-[11px] text-[var(--text-secondary)]">{meaning}</p>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {earSelectedChoice !== null && (
-                  <div
-                    className={clsx(
-                      'p-4 rounded-2xl border text-xs max-w-lg mx-auto space-y-3 text-left',
-                      earSelectedChoice === earSecretWord
-                        ? 'bg-emerald-500/10 border-emerald-500/45 text-[var(--text-primary)]'
-                        : 'bg-rose-500/10 border-rose-500/40 text-rose-700 dark:text-rose-300',
-                    )}
-                  >
-                    <div className="flex items-center gap-2 font-bold">
-                      {earSelectedChoice === earSecretWord ? (
-                        <>
-                          <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                          <span>Tepat Sekali! Telingamu berhasil membedakan fonem ini.</span>
-                        </>
-                      ) : (
-                        <>
-                          <HelpCircle className="w-4 h-4 text-rose-500 shrink-0" />
-                          <span>
-                            Belum Tepat! Kata yang diputar adalah "
-                            {earSecretWord === 'A' ? activeMinimalPair.wordA : activeMinimalPair.wordB}".
-                          </span>
-                        </>
-                      )}
-                    </div>
-                    <p className="text-[var(--text-secondary)] leading-relaxed">
-                      <strong>Kunci Pembeda:</strong> {activeMinimalPair.description}
-                    </p>
-                    <div className="flex justify-end pt-2 border-t border-[var(--line)]">
-                      <button
-                        type="button"
-                        onClick={handleNextEarRound}
-                        className="px-4 py-2.5 min-h-[44px] rounded-xl bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-mono font-bold hover:opacity-90 cursor-pointer"
-                      >
-                        Soal Berikutnya →
-                      </button>
-                    </div>
-                  </div>
+                onClick={handleToggleRecording}
+                className={clsx(
+                  'w-full px-4 py-2.5 min-h-[44px] rounded-full text-xs font-bold flex items-center justify-center gap-2 transition-all',
+                  isRecording
+                    ? 'bg-rose-600 text-white'
+                    : 'bg-[var(--cta)] text-[var(--ctat)]',
                 )}
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* TAB 4: SHADOWING LOOP + LIVE VOICE RECORDER */}
-      {viewTab === 'shadowing' && (
-        <div className="max-w-3xl mx-auto space-y-5">
-          {renderMinimalPairScroller()}
-
-          <div className="p-6 sm:p-9 rounded-3xl apple-card space-y-6 text-center">
-            <div className="space-y-2">
-              <span className="font-mono text-xs bg-[var(--ctrl)] text-[var(--text-primary)] border border-[var(--line)] px-3.5 py-1 rounded-full uppercase font-semibold">
-                Shadowing &amp; Voice Comparison: {activeMinimalPair.phonemeContrast}
-              </span>
-              <h3 className="font-sans text-2xl font-bold text-[var(--text-primary)]">
-                Tiru &amp; Rekam Artikulasi Kalimat Kontras
-              </h3>
-              <p className="text-xs text-[var(--text-secondary)] max-w-md mx-auto leading-relaxed">
-                Putar pelafalan penutur asli, lalu rekam suaramu sendiri untuk membandingkan artikulasi kedua fonem secara langsung.
-              </p>
-            </div>
-
-            <div className="p-5 sm:p-6 rounded-2xl apple-sub-box space-y-4 max-w-xl mx-auto text-left">
-              <span className="font-mono text-[10px] text-[var(--text-tertiary)] uppercase block font-semibold">
-                Target Kalimat Shadowing ({dialect === 'en-US' ? 'US' : 'UK'}):
-              </span>
-              <p className="font-sans text-lg text-[var(--text-primary)] italic leading-relaxed">
-                "{activeMinimalPair.contrastContext}"
-              </p>
-
-              <div className="grid grid-cols-2 gap-2.5 pt-3 border-t border-[var(--line)]">
-                <button
-                  type="button"
-                  onClick={handleStartShadowing}
-                  disabled={isShadowingRunning}
-                  className="px-3.5 py-2.5 min-h-[44px] rounded-xl bg-[var(--accent)] text-[var(--accent-ink)] hover:opacity-90 text-xs font-bold flex items-center justify-center gap-1.5 disabled:opacity-50"
-                >
-                  <Play className="w-4 h-4 shrink-0" />
-                  <span className="truncate">{isShadowingRunning ? `${shadowingCountdown} dtk...` : 'Putar Native'}</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={handleToggleRecording}
-                  className={clsx(
-                    'px-3.5 py-2.5 min-h-[44px] rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all',
-                    isRecording
-                      ? 'bg-rose-600 text-white animate-pulse'
-                      : 'apple-card border border-[var(--line)] text-[var(--text-primary)]',
-                  )}
-                >
-                  {isRecording ? (
-                    <>
-                      <Square className="w-4 h-4 shrink-0" />
-                      <span>Stop</span>
-                    </>
-                  ) : (
-                    <>
-                      <Mic className="w-4 h-4 shrink-0" />
-                      <span>Rekam Suara</span>
-                    </>
-                  )}
-                </button>
-              </div>
-              {isShadowingRunning && (
-                <div className="flex items-center justify-center gap-1.5 font-mono text-xs text-[var(--text-primary)] font-bold animate-pulse">
-                  <Timer className="w-4 h-4" />
-                  <span>Tirukan sekarang ({shadowingCountdown} dtk)</span>
-                </div>
-              )}
+              >
+                {isRecording ? (
+                  <>
+                    <Square className="w-4 h-4 shrink-0" />
+                    <span>Stop Rekaman</span>
+                  </>
+                ) : (
+                  <>
+                    <Mic className="w-4 h-4 shrink-0" />
+                    <span>Rekam Suaramu</span>
+                  </>
+                )}
+              </button>
 
               {micError && (
-                <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/35 text-xs font-mono text-rose-700 dark:text-rose-300">
+                <div className="p-3 rounded-xl bg-[var(--ao-error-bg)] border border-[var(--ao-error-border)] text-xs text-[var(--ink)]">
                   {micError}
                 </div>
               )}
 
               {recordedAudioUrl && (
                 <div className="pt-3 border-t border-[var(--line)] flex flex-wrap items-center gap-3">
-                  <audio controls src={recordedAudioUrl} aria-label="Rekaman shadowing Anda" className="h-10 max-w-full" />
+                  <audio controls src={recordedAudioUrl} aria-label="Rekaman suara Anda" className="h-10 max-w-full" />
                   <button
                     type="button"
                     onClick={() => {
                       recorderRef.current?.revokeAudioUrl();
                       setRecordedAudioUrl(null);
                     }}
-                    className="p-2 min-h-[44px] min-w-[44px] rounded-xl apple-card text-[var(--text-tertiary)] hover:text-[var(--text-primary)] flex items-center justify-center cursor-pointer"
+                    className="p-2 min-h-[40px] min-w-[40px] rounded-full apple-card text-[var(--mut)] flex items-center justify-center"
                     aria-label="Hapus rekaman dan coba lagi"
                   >
                     <RotateCcw className="w-4 h-4" />
@@ -709,7 +389,7 @@ export function PhoneticsView() {
         </div>
       )}
 
-      {viewTab === 'prosody-id' && <IndonesianProsodyPanel dialect={dialect} />}
+      {viewTab === 'prosody-id' && <IndonesianProsodyPanel />}
       {viewTab === 'fluency-432' && <Fluency432Panel />}
     </div>
   );

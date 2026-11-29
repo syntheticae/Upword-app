@@ -78,32 +78,8 @@ export const ExercisesCatalogView: React.FC<ExercisesCatalogViewProps> = ({
 
   return (
     <div style={{ display: "grid", gap: 14, paddingBottom: 24 }}>
-      {/* Telemetry Banner */}
-      <div className="sf sol" style={{ padding: 15, display: "grid", gap: 12 }}>
-        <div className="between" style={{ alignItems: "center", gap: 10 }}>
-          <div>
-            <span className="mut" style={{ fontSize: 11.5, fontWeight: 700, display: "block" }}>
-              LEVEL 0 MUTLAK KE TOEFL &amp; IELTS C1
-            </span>
-            <strong style={{ fontSize: 16.5, display: "block", marginTop: 2 }}>
-              24 Topik · Rumus &amp; Bedah 4 Lapisan
-            </strong>
-          </div>
-          <span
-            className="chip"
-            style={{
-              background: "var(--ctrl)",
-              color: "var(--ink)",
-              fontSize: 11,
-              padding: "5px 10px",
-              flex: "none",
-            }}
-          >
-            {testedCount}/24 diuji · {masteredCount} tuntas
-          </span>
-        </div>
-
-        {/* Search Input */}
+      {/* Slim Search & Session Controls */}
+      <div style={{ display: "grid", gap: 10 }}>
         <div style={{ position: "relative" }}>
           <Search
             className="i"
@@ -111,7 +87,7 @@ export const ExercisesCatalogView: React.FC<ExercisesCatalogViewProps> = ({
               width: 15,
               height: 15,
               position: "absolute",
-              left: 13,
+              left: 14,
               top: "50%",
               transform: "translateY(-50%)",
               color: "var(--mut)",
@@ -122,69 +98,68 @@ export const ExercisesCatalogView: React.FC<ExercisesCatalogViewProps> = ({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Cari topik: To Be, Noun, Gerund, Passive, TOEFL..."
+            placeholder="Cari 24 topik (To Be, Noun, Tenses, Passive)..."
             aria-label="Cari topik latihan"
             style={{
               width: "100%",
-              height: 42,
+              height: 44,
               borderRadius: 999,
-              paddingLeft: 38,
+              paddingLeft: 40,
               paddingRight: 14,
-              background: "var(--ctrl)",
-              border: "1px solid var(--line)",
+              background: "var(--surf)",
+              border: "1px solid var(--line-strong)",
               color: "var(--ink)",
-              fontSize: 13,
+              fontSize: 13.5,
               outline: "none",
             }}
           />
         </div>
 
-        {/* Count + Timer Controls */}
-        <div className="between" style={{ gap: 8, flexWrap: "wrap" }}>
-          <div className="apple-segmented-track" role="group" aria-label="Jumlah soal">
-            {(
-              [
-                { v: "default" as const, l: "Default" },
-                { v: 10 as const, l: "10 Soal" },
-                { v: 15 as const, l: "15 Soal" },
-              ]
-            ).map((opt) => (
-              <button
-                key={String(opt.v)}
-                type="button"
-                onClick={() => setCountPreset(opt.v)}
-                className={`apple-segmented-btn${countPreset === opt.v ? " apple-segmented-btn-active" : ""}`}
-              >
-                {opt.l}
-              </button>
-            ))}
+        <div className="between" style={{ gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+            <div className="apple-segmented-track" role="group" aria-label="Jumlah soal">
+              {(
+                [
+                  { v: "default" as const, l: "Auto" },
+                  { v: 10 as const, l: "10" },
+                  { v: 15 as const, l: "15" },
+                ]
+              ).map((opt) => (
+                <button
+                  key={String(opt.v)}
+                  type="button"
+                  onClick={() => setCountPreset(opt.v)}
+                  className={`apple-segmented-btn${countPreset === opt.v ? " apple-segmented-btn-active" : ""}`}
+                >
+                  {opt.l}
+                </button>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setTimedMode((t) => !t)}
+              className="chip-pill"
+              style={{ minHeight: 38, padding: "0 12px", fontSize: 12 }}
+              aria-pressed={timedMode}
+            >
+              {timedMode ? (
+                <Clock className="i" style={{ width: 13, height: 13 }} />
+              ) : (
+                <TimerOff className="i" style={{ width: 13, height: 13 }} />
+              )}
+              <span>{timedMode ? "Timer" : "Santai"}</span>
+            </button>
           </div>
 
-          <div className="apple-segmented-track" role="group" aria-label="Mode timer">
-            <button
-              type="button"
-              onClick={() => setTimedMode(true)}
-              className={`apple-segmented-btn${timedMode ? " apple-segmented-btn-active" : ""}`}
-              style={{ display: "inline-flex", alignItems: "center", gap: 4 }}
-            >
-              <Clock className="i" style={{ width: 12, height: 12 }} />
-              <span>Timer</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setTimedMode(false)}
-              className={`apple-segmented-btn${!timedMode ? " apple-segmented-btn-active" : ""}`}
-              style={{ display: "inline-flex", alignItems: "center", gap: 4 }}
-            >
-              <TimerOff className="i" style={{ width: 12, height: 12 }} />
-              <span>Santai</span>
-            </button>
-          </div>
+          <span className="mut" style={{ fontSize: 12, fontWeight: 600 }}>
+            {testedCount}/24 diuji · {masteredCount} tuntas
+          </span>
         </div>
       </div>
 
       {/* 6 Domain Filter Chips */}
-      <div className="chips-scroll" role="tablist" aria-label="Filter tahap topik">
+      <div className="chips-scroll" role="tablist" aria-label="Filter tahap topik" style={{ marginBlock: 0 }}>
         <button
           type="button"
           role="tab"
@@ -213,12 +188,12 @@ export const ExercisesCatalogView: React.FC<ExercisesCatalogViewProps> = ({
         })}
       </div>
 
-      {/* Domain Sections & 24 Topic Cards */}
+      {/* Domain Sections & Clean Monochrome Topic Cards */}
       {groupedDomains.length === 0 ? (
-        <div className="sf sol" style={{ padding: 24, textAlign: "center" }}>
+        <div className="sf" style={{ padding: 24, textAlign: "center" }}>
           <strong style={{ display: "block", fontSize: 15 }}>Topik tidak ditemukan</strong>
-          <p className="mut" style={{ fontSize: 12.5, margin: "6px 0 12px" }}>
-            Coba kata kunci seperti "To Be", "Noun", "Tenses", "Passive", atau "TOEFL".
+          <p className="mut" style={{ fontSize: 12.5, margin: "6px 0 14px" }}>
+            Coba kata kunci seperti &ldquo;To Be&rdquo;, &ldquo;Noun&rdquo;, &ldquo;Tenses&rdquo;, atau &ldquo;Passive&rdquo;.
           </p>
           <button
             type="button"
@@ -233,35 +208,36 @@ export const ExercisesCatalogView: React.FC<ExercisesCatalogViewProps> = ({
         </div>
       ) : (
         groupedDomains.map(({ domain, topics }) => (
-          <div key={domain.id} style={{ display: "grid", gap: 10 }}>
-            <div style={{ padding: "2px 2px 0" }}>
-              <span className="mut" style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase" }}>
+          <section key={domain.id} style={{ display: "grid", gap: 10 }}>
+            <div style={{ padding: "4px 2px 0" }}>
+              <span className="eyebrow" style={{ display: "block" }}>
                 {domain.cefrRange} · {topics.length} Topik
               </span>
-              <h2 style={{ margin: "2px 0 0", fontSize: 17, fontWeight: 700 }}>{domain.title}</h2>
+              <h2 style={{ margin: "3px 0 0", fontSize: 16.5, fontWeight: 700, color: "var(--ink)" }}>
+                {domain.title}
+              </h2>
             </div>
 
             {topics.map((topic) => {
               const stat = accuracyMap[topic.id];
-              const isDarkCard = topic.tone === "c-crimson";
               const targetCount =
                 countPreset === "default" ? topic.defaultQuestionCount : countPreset;
 
               return (
-                <div
+                <article
                   key={topic.id}
-                  className={`sol ${topic.tone}`}
-                  style={{ padding: 16, display: "grid", gap: 10 }}
+                  className="sf"
+                  style={{ padding: 16, borderRadius: 22, display: "grid", gap: 10 }}
                 >
                   <div className="between" style={{ alignItems: "center", gap: 8 }}>
-                    <span className="chip" style={{ fontSize: 10.5, padding: "4px 9px" }}>
+                    <span className="chip">
                       {topic.code} · {topic.cefrLevel}
                     </span>
                     <span
-                      className="chip"
                       style={{
-                        fontSize: 10.5,
-                        padding: "4px 9px",
+                        fontSize: 11.5,
+                        fontWeight: 700,
+                        color: stat && stat.bestScore >= 80 ? "var(--ok)" : "var(--mut)",
                         display: "inline-flex",
                         alignItems: "center",
                         gap: 4,
@@ -270,32 +246,42 @@ export const ExercisesCatalogView: React.FC<ExercisesCatalogViewProps> = ({
                       {stat ? (
                         <>
                           {stat.bestScore >= 80 && (
-                            <CheckCircle2 className="i" style={{ width: 12, height: 12 }} />
+                            <CheckCircle2 className="i" style={{ width: 13, height: 13 }} />
                           )}
-                          <span>Terakhir {stat.lastScore}%</span>
+                          <span>Skor {stat.lastScore}%</span>
                         </>
                       ) : (
-                        <span>Belum diuji</span>
+                        <span>{targetCount} soal</span>
                       )}
                     </span>
                   </div>
 
                   <div>
-                    <strong style={{ display: "block", fontSize: 16, lineHeight: 1.25 }}>
+                    <h3
+                      style={{
+                        margin: 0,
+                        fontSize: 15.5,
+                        fontWeight: 700,
+                        lineHeight: 1.28,
+                        color: "var(--ink)",
+                      }}
+                    >
                       {topic.title}
-                    </strong>
-                    <p style={{ margin: "5px 0 0", fontSize: 12.5, lineHeight: 1.42, opacity: 0.9 }}>
-                      {topic.summary}
+                    </h3>
+                    <p
+                      className="mut"
+                      style={{
+                        margin: "4px 0 0",
+                        fontSize: 12.5,
+                        lineHeight: 1.45,
+                        display: "-webkit-box",
+                        WebkitLineClamp: 2,
+                        WebkitBoxOrient: "vertical",
+                        overflow: "hidden",
+                      }}
+                    >
+                      Kunci: {topic.focusRule}
                     </p>
-                  </div>
-
-                  <div className="row" style={{ gap: 6, flexWrap: "wrap" }}>
-                    <span className="tag" style={{ fontSize: 11 }}>
-                      Aturan: {topic.focusRule}
-                    </span>
-                    <span className="tag" style={{ fontSize: 11 }}>
-                      {targetCount} soal · {timedMode ? "Timer" : "Santai"}
-                    </span>
                   </div>
 
                   <div
@@ -303,7 +289,7 @@ export const ExercisesCatalogView: React.FC<ExercisesCatalogViewProps> = ({
                       display: "grid",
                       gridTemplateColumns: "1fr 1fr",
                       gap: 8,
-                      paddingTop: 4,
+                      paddingTop: 2,
                     }}
                   >
                     <button
@@ -312,20 +298,15 @@ export const ExercisesCatalogView: React.FC<ExercisesCatalogViewProps> = ({
                       style={{
                         minHeight: 42,
                         borderRadius: 999,
-                        border: isDarkCard
-                          ? "1px solid rgba(255,255,255,0.28)"
-                          : "1px solid rgba(0,0,0,0.14)",
-                        background: isDarkCard
-                          ? "rgba(0,0,0,0.24)"
-                          : "rgba(255,255,255,0.42)",
-                        color: "inherit",
-                        fontSize: 12.5,
+                        border: "1px solid var(--line-strong)",
+                        background: "var(--ctrl)",
+                        color: "var(--ink)",
+                        fontSize: 13,
                         fontWeight: 700,
                         display: "inline-flex",
                         alignItems: "center",
                         justifyContent: "center",
                         gap: 6,
-                        cursor: "pointer",
                       }}
                     >
                       <BookOpen className="i" style={{ width: 14, height: 14 }} />
@@ -339,29 +320,28 @@ export const ExercisesCatalogView: React.FC<ExercisesCatalogViewProps> = ({
                         minHeight: 42,
                         borderRadius: 999,
                         border: "none",
-                        background: isDarkCard ? "#ffffff" : "#111114",
-                        color: isDarkCard ? "#0b0b0d" : "#ffffff",
-                        fontSize: 12.5,
+                        background: "var(--cta)",
+                        color: "var(--ctat)",
+                        fontSize: 13,
                         fontWeight: 700,
                         display: "inline-flex",
                         alignItems: "center",
                         justifyContent: "center",
                         gap: 6,
-                        cursor: "pointer",
                       }}
                     >
                       <span>Latih</span>
                       <ArrowRight className="i" style={{ width: 14, height: 14 }} />
                     </button>
                   </div>
-                </div>
+                </article>
               );
             })}
-          </div>
+          </section>
         ))
       )}
 
-      {/* Mobile Bottom Sheet Cheat-Sheet */}
+      {/* Full-Screen Topic Formula Guide */}
       <TopicCheatSheetSheet
         topic={cheatSheetTopic}
         onClose={() => setCheatSheetTopic(null)}

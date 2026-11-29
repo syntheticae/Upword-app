@@ -1,7 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { Volume2, RotateCcw, CheckCircle2, Sparkles, Keyboard, Puzzle } from 'lucide-react';
+import { RotateCcw, CheckCircle2, Sparkles, Keyboard, Puzzle } from 'lucide-react';
 import { PARAPHRASING_TASKS_DATA, ParaphraseTask } from '@/data/upword-matrices';
-import { playTextToSpeech } from '@/services/speech';
 import { clsx } from 'clsx';
 
 const STOP_WORDS = new Set(['the', 'a', 'an', 'of', 'to', 'in', 'on', 'at', 'is', 'are', 'was', 'were', 'and', 'or', 'that', 'this']);
@@ -214,18 +213,8 @@ export function SyntaxView() {
 
           {/* Original Sentence */}
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between">
-              <span className="eyebrow">Kalimat Asal</span>
-              <button
-                type="button"
-                onClick={() => playTextToSpeech(currentTask.originalSentence)}
-                aria-label="Dengarkan kalimat asal"
-                className="w-9 h-9 rounded-full apple-sub-box text-[var(--text-primary)] flex items-center justify-center"
-              >
-                <Volume2 className="w-4 h-4" />
-              </button>
-            </div>
-            <div className="p-3.5 rounded-2xl apple-sub-box text-sm sm:text-base font-serif font-bold text-[var(--text-primary)] leading-relaxed">
+            <span className="eyebrow block">Kalimat Asal</span>
+            <div className="p-3.5 rounded-2xl apple-sub-box text-sm sm:text-base font-bold text-[var(--text-primary)] leading-relaxed">
               &ldquo;{currentTask.originalSentence}&rdquo;
             </div>
           </div>
@@ -350,20 +339,10 @@ export function SyntaxView() {
               )}
 
               <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <span className="font-bold text-emerald-700 dark:text-emerald-400">
-                    ✓ Model Parafrase Akademis
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => playTextToSpeech(currentTask.sampleParaphrase)}
-                    aria-label="Dengarkan parafrase acuan"
-                    className="w-8 h-8 rounded-full apple-card flex items-center justify-center text-[var(--text-primary)]"
-                  >
-                    <Volume2 className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-                <div className="p-3 rounded-xl apple-card text-sm font-serif font-bold text-[var(--text-primary)]">
+                <span className="font-bold text-emerald-700 dark:text-emerald-400 block">
+                  ✓ Model Parafrase Akademis
+                </span>
+                <div className="p-3 rounded-xl apple-card text-sm font-bold text-[var(--text-primary)]">
                   &ldquo;{currentTask.sampleParaphrase}&rdquo;
                 </div>
               </div>

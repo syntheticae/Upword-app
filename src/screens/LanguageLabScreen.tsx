@@ -4,16 +4,16 @@ import {
   ArrowRight,
   AudioLines,
   BookA,
+  BookOpen,
   FileSearch,
   GitBranch,
-  Headphones,
   Layers,
   Link2,
   Lock,
+  MessageSquareText,
   Mic,
   PenTool,
   Settings2,
-  Sparkles,
   Stethoscope,
   Table2,
   Zap,
@@ -142,142 +142,118 @@ const STUDIO_ITEMS: Array<{
   category: Exclude<SkillCategory, "all" | "quick">;
   title: string;
   subtitle: string;
-  badge: string;
-  surfaceClass: string;
-  iconAccent?: string;
+  meta: string;
   icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }>;
-  wide?: boolean;
 }> = [
   {
     id: "graded-reading",
     category: "vocab",
-    title: "Graded Reading & Audio",
-    subtitle: "15 bacaan Pra-A1 ke C1 beraudio US/UK, klik glosarium SRS & isian produksi.",
-    badge: "15 BACAAN",
-    surfaceClass: "sol c-dune",
-    icon: FileSearch,
-    wide: true,
+    title: "Bacaan Bertingkat",
+    subtitle: "15 bacaan Pra-A1 ke C1 dengan glosarium SRS & isian produksi.",
+    meta: "15 Bacaan",
+    icon: BookOpen,
   },
   {
     id: "flashcards",
     category: "vocab",
     title: "Oxford 3000 SRS",
-    subtitle: "Flip cepat 3.000+ kosakata A1–C1 dengan Leitner SRS & audio US/UK.",
-    badge: "3.000+ KATA",
-    surfaceClass: "sol c-dune",
+    subtitle: "Kartu kosakata A1 sampai C1 dengan jadwal ulang Leitner.",
+    meta: "3.000+ Kata",
     icon: Layers,
-    wide: true,
-  },
-  {
-    id: "listening",
-    category: "speaking",
-    title: "Listening CBT Studio",
-    subtitle: "6 track audio IELTS & TOEFL (30 soal), mode ujian 1x putar & transkrip.",
-    badge: "6 TRACK",
-    surfaceClass: "sol c-graphite",
-    icon: Headphones,
-  },
-  {
-    id: "speaking",
-    category: "speaking",
-    title: "Speaking Simulator",
-    subtitle: "8 prompt Cue Card IELTS/TOEFL, timer Prep, rekam mic & skor Band.",
-    badge: "8 PROMPT",
-    surfaceClass: "sol c-mauve",
-    icon: Mic,
-  },
-  {
-    id: "phonetics",
-    category: "speaking",
-    title: "Phonetics & 44 IPA",
-    subtitle: "Soundboard 44 bunyi, minimal pairs, tes telinga & shadowing mic.",
-    badge: "44 IPA",
-    surfaceClass: "glass sol",
-    iconAccent: "ico-rose",
-    icon: AudioLines,
-  },
-  {
-    id: "doctor",
-    category: "grammar",
-    title: "Grammar Doctor",
-    subtitle: "Ketuk kata keliru & bedah cacat gramatika kalimat akademis.",
-    badge: "BEDAH KALIMAT",
-    surfaceClass: "glass sol",
-    iconAccent: "ico-crimson",
-    icon: Stethoscope,
   },
   {
     id: "writing-pad",
     category: "writing",
     title: "Academic Writing Pad",
-    subtitle: "Esai Task 1/2, live word count & linter rubrik IELTS/TOEFL.",
-    badge: "RUBRIK PEEL",
-    surfaceClass: "sol c-crimson",
+    subtitle: "Latihan esai Task 1/2, hitung kata & evaluasi rubrik PEEL.",
+    meta: "Esai & Rubrik",
     icon: PenTool,
   },
   {
     id: "ielts",
     category: "writing",
     title: "IELTS Reading",
-    subtitle: "Latihan wacana ilmiah: TFNG, Matching Headings & Summary.",
-    badge: "BAND 8+",
-    surfaceClass: "glass sol",
-    iconAccent: "ico-graphite",
+    subtitle: "Wacana ilmiah dengan soal TFNG, Matching Headings & Summary.",
+    meta: "Band 8+",
     icon: FileSearch,
+  },
+  {
+    id: "doctor",
+    category: "grammar",
+    title: "Grammar Doctor",
+    subtitle: "Temukan kata keliru & bedah kesalahan kalimat akademis.",
+    meta: "Bedah Kalimat",
+    icon: Stethoscope,
+  },
+  {
+    id: "matrices",
+    category: "grammar",
+    title: "6 Master Matrices",
+    subtitle: "16 Tenses, 200+ Irregular Verbs, tanda baca & struktur cepat.",
+    meta: "6 Matriks",
+    icon: Table2,
   },
   {
     id: "syntax",
     category: "grammar",
     title: "Syntax & Paraphrase",
-    subtitle: "Susun frasa cepat atau tulis mandiri: pasif, nominalisasi, klausa.",
-    badge: "PARAPHRASE",
-    surfaceClass: "glass sol",
-    iconAccent: "ico-mauve",
+    subtitle: "Latihan kalimat pasif, nominalisasi, dan variasi klausa.",
+    meta: "Paraphrase",
     icon: GitBranch,
+  },
+  {
+    id: "speaking",
+    category: "speaking",
+    title: "Speaking Simulator",
+    subtitle: "8 prompt Cue Card IELTS/TOEFL, timer persiapan & evaluasi.",
+    meta: "8 Prompt",
+    icon: Mic,
+  },
+  {
+    id: "listening",
+    category: "speaking",
+    title: "Dialog & Transkrip",
+    subtitle: "6 skenario percakapan akademis IELTS & TOEFL dengan 30 soal.",
+    meta: "6 Dialog",
+    icon: MessageSquareText,
+  },
+  {
+    id: "phonetics",
+    category: "speaking",
+    title: "Panduan 44 IPA & Prosodi",
+    subtitle: "Tabel 44 bunyi IPA, pasangan kontras, stress kata & kelancaran.",
+    meta: "44 IPA",
+    icon: AudioLines,
   },
   {
     id: "collocations",
     category: "vocab",
     title: "Academic Collocations",
     subtitle: "Pasangan kata alami & preposisi baku untuk skor Lexical 8+.",
-    badge: "BAND 8+ LEXIS",
-    surfaceClass: "glass sol",
-    iconAccent: "ico-dune",
+    meta: "Kolokasi",
     icon: Link2,
   },
   {
     id: "vocabulary",
     category: "vocab",
     title: "Register Upgrade",
-    subtitle: "Naikkan diksi santai menjadi ungkapan akademis berbobot tinggi.",
-    badge: "AWL VAULT",
-    surfaceClass: "glass sol",
-    iconAccent: "ico-rose",
+    subtitle: "Ubah diksi sehari-hari menjadi ungkapan akademis formal.",
+    meta: "AWL Vault",
     icon: BookA,
-  },
-  {
-    id: "matrices",
-    category: "grammar",
-    title: "6 Master Matrices",
-    subtitle: "16 Tenses, 200+ Irregular Verbs, Tanda Baca & Bedah X-Ray.",
-    badge: "6 MATRIKS",
-    surfaceClass: "sol c-graphite",
-    icon: Table2,
-    wide: true,
   },
 ];
 
 const TOOL_TITLES: Record<Exclude<LabToolId, "hub">, string> = {
-  exercises: "Exercises (24 Topik)",
-  vault: "Bank Khilaf SRS",
+  exercises: "Latihan 24 Topik",
+  vault: "Ulang Salah (SRS)",
   doctor: "Grammar Doctor",
   ielts: "IELTS Reading",
-  listening: "Listening CBT Studio",
+  listening: "Dialog & Transkrip",
   speaking: "Speaking Simulator",
-  "graded-reading": "Graded Reading & Audio",
+  "graded-reading": "Bacaan Bertingkat",
   flashcards: "Oxford 3000 SRS",
   "writing-pad": "Academic Writing Pad",
-  phonetics: "Phonetics & 44 IPA",
+  phonetics: "Panduan 44 IPA",
   syntax: "Syntax & Paraphrase",
   matrices: "6 Master Matrices",
   collocations: "Academic Collocations",
@@ -345,7 +321,7 @@ export const LanguageLabScreen: React.FC<LanguageLabScreenProps> = ({
 
         <Suspense
           fallback={
-            <div className="sf sol" style={{ padding: 24, textAlign: "center" }}>
+            <div className="sf" style={{ padding: 24, textAlign: "center" }}>
               <span className="mut" style={{ fontSize: 13 }}>
                 Memuat {title}...
               </span>
@@ -421,29 +397,29 @@ export const LanguageLabScreen: React.FC<LanguageLabScreenProps> = ({
       <div className="between page-actions" style={{ marginBottom: 4 }}>
         <div>
           <p className="mut" style={{ margin: "0 0 2px", fontSize: 12.5 }}>
-            Latihan Aktif, SRS &amp; 4-Skill Studio
+            Latihan Aktif &amp; Studio Kemahiran
           </p>
           <h1 className="page-title">Praktik</h1>
         </div>
         <button
           type="button"
-          className="glass round"
+          className="sf round"
           onClick={onOpenQuizSetup}
-          aria-label="Atur jumlah soal dan durasi drill"
+          aria-label="Atur jumlah soal dan durasi latihan"
         >
           <Settings2 className="i" />
         </button>
       </div>
 
-      {/* Skill Filter Pills */}
+      {/* Category Filter Pills */}
       <div className="chips-scroll" role="tablist" aria-label="Filter kategori praktik">
         {[
           { id: "all" as SkillCategory, label: "Semua" },
-          { id: "quick" as SkillCategory, label: "Kilat & Khilaf" },
+          { id: "quick" as SkillCategory, label: "Utama" },
           { id: "vocab" as SkillCategory, label: "Kosakata" },
-          { id: "speaking" as SkillCategory, label: "Listening & Speaking" },
           { id: "grammar" as SkillCategory, label: "Grammar" },
           { id: "writing" as SkillCategory, label: "Writing & Reading" },
+          { id: "speaking" as SkillCategory, label: "Speaking & IPA" },
         ].map((chip) => (
           <button
             key={chip.id}
@@ -459,22 +435,36 @@ export const LanguageLabScreen: React.FC<LanguageLabScreenProps> = ({
         ))}
       </div>
 
-      {/* Metered Quota Strip */}
+      {/* Clean Monochrome Quota Strip */}
       {!quotaStatus.isPro && (
-        <div className="quota-strip" role="region" aria-label="Kuota latihan harian">
-          <div className="quota-strip__info">
-            <span className="quota-strip__title">
+        <div
+          className="sf"
+          role="region"
+          aria-label="Kuota latihan harian"
+          style={{
+            padding: "12px 14px",
+            borderRadius: 20,
+            marginBottom: 14,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 10,
+          }}
+        >
+          <div style={{ minWidth: 0, flex: 1 }}>
+            <strong style={{ display: "block", fontSize: 13, color: "var(--ink)" }}>
               {quotaStatus.isGuest
-                ? `Mode Tamu · Sisa ${quotaStatus.exerciseRemaining ?? 0}/1 drill terukur hari ini`
-                : `Starter · Sisa ${quotaStatus.exerciseRemaining ?? 0}/${quotaStatus.exerciseLimit ?? 3} drill terukur hari ini`}
-            </span>
-            <span className="quota-strip__sub">
-              Sprint 5 Soal, Bank Khilaf SRS, &amp; seluruh 9 studio kemahiran selalu gratis tanpa batas.
+                ? `Sisa ${quotaStatus.exerciseRemaining ?? 0}/1 drill hari ini`
+                : `Sisa ${quotaStatus.exerciseRemaining ?? 0}/${quotaStatus.exerciseLimit ?? 3} drill hari ini`}
+            </strong>
+            <span className="mut" style={{ display: "block", fontSize: 11.5, marginTop: 1 }}>
+              Sprint 5 soal, Ulang Salah &amp; studio tetap gratis.
             </span>
           </div>
           <button
             type="button"
-            className="quota-strip__btn"
+            className="chip-pill on"
+            style={{ minHeight: 36, padding: "0 13px", fontSize: 12, flex: "none" }}
             onClick={() => (quotaStatus.isGuest ? onOpenAuth() : onOpenPaywall())}
           >
             {quotaStatus.isGuest ? "Masuk" : "Paket"}
@@ -482,207 +472,266 @@ export const LanguageLabScreen: React.FC<LanguageLabScreenProps> = ({
         </div>
       )}
 
-      {/* Priority Quick Practice & Mistake SRS Section */}
+      {/* Priority Practice Cards */}
       {showQuickSection && (
-        <div className="space-y-3" style={{ marginTop: 8 }}>
-          {/* Structured 24-Topic Exercises Hero Card (.c-dune) */}
+        <div style={{ display: "grid", gap: 10, marginTop: 4 }}>
           <button
             type="button"
             className="sol c-dune home-action"
             onClick={() => onSelectTool("exercises")}
-            style={{ padding: 16, textAlign: "left" }}
+            style={{ width: "100%", padding: 18, textAlign: "left" }}
           >
-            <div className="between" style={{ alignItems: "center", gap: 8, marginBottom: 8 }}>
-              <span className="chip" style={{ fontSize: 10, padding: "3px 9px" }}>
-                LEVEL 0 KE C1 · {EXERCISE_TOPICS.length} TOPIK
-              </span>
-              <span className="chip" style={{ fontSize: 10, padding: "3px 9px" }}>
+            <div className="between" style={{ alignItems: "center", gap: 8 }}>
+              <span className="chip">{EXERCISE_TOPICS.length} Topik · Pra-A1 ke C1</span>
+              <span style={{ fontSize: 12, fontWeight: 700, opacity: 0.9 }}>
                 {testedTopicCount}/{EXERCISE_TOPICS.length} diuji
               </span>
             </div>
-            <strong style={{ display: "block", fontSize: 17.5, lineHeight: 1.2 }}>
-              Exercises Terstruktur &amp; Rumus Pantangan
+            <strong
+              style={{
+                display: "block",
+                fontSize: 19,
+                lineHeight: 1.24,
+                marginTop: 10,
+                color: "#ffffff",
+              }}
+            >
+              Latihan Topik &amp; Rumus Pantangan
             </strong>
-            <p style={{ margin: "5px 0 10px", fontSize: 12, lineHeight: 1.4, opacity: 0.9 }}>
-              Latih tiap pondasi dari nol (To Be, Noun, Verb, Tenses, Passive, Clauses, Subjunctive, hingga TOEFL/IELTS) dengan bedah 4 lapisan.
+            <p
+              style={{
+                margin: "4px 0 12px",
+                fontSize: 12.5,
+                lineHeight: 1.45,
+                color: "rgba(255, 255, 255, 0.84)",
+              }}
+            >
+              Bedah soal bertahap dari dasar hingga persiapan TOEFL &amp; IELTS.
             </p>
-            <div className="row" style={{ gap: 5, fontSize: 12.5, fontWeight: 700 }}>
-              <span>Buka Katalog 24 Topik</span>
-              <ArrowRight className="i" style={{ width: 14, height: 14 }} />
-            </div>
+            <span
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 6,
+                padding: "9px 15px",
+                borderRadius: 999,
+                background: "#ffffff",
+                color: "#09090b",
+                fontSize: 12.5,
+                fontWeight: 700,
+              }}
+            >
+              <span>Buka 24 Topik</span>
+              <ArrowRight style={{ width: 14, height: 14 }} />
+            </span>
           </button>
 
-          <div className="bento" style={{ gap: 10, marginTop: 0 }}>
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+              gap: 10,
+            }}
+          >
             <button
               type="button"
-              className="sol c-crimson bc home-action"
+              className="sol c-crimson home-action"
               onClick={onStartDailySprint}
-              style={{ minHeight: 132, padding: 15 }}
+              style={{
+                padding: 15,
+                minHeight: 118,
+                textAlign: "left",
+                display: "flex",
+                flexDirection: "column",
+                justifyContent: "space-between",
+                gap: 12,
+              }}
             >
               <div className="between" style={{ alignItems: "center" }}>
-                <span className="chip" style={{ fontSize: 10, padding: "3px 8px" }}>
-                  GRATIS
-                </span>
-                <Zap className="i" style={{ width: 16, height: 16 }} />
+                <span className="chip">3 Menit</span>
+                <Zap className="i" style={{ width: 17, height: 17 }} />
               </div>
               <div>
-                <strong style={{ display: "block", fontSize: 15.5, lineHeight: 1.2 }}>
+                <strong style={{ display: "block", fontSize: 15, color: "#ffffff" }}>
                   Sprint 5 Soal
                 </strong>
-                <small style={{ display: "block", fontSize: 11.5, opacity: 0.88, marginTop: 3 }}>
-                  Pemanasan kilat 3 menit dengan Pelatih Instan
+                <small style={{ display: "block", fontSize: 12, color: "rgba(255,255,255,0.82)" }}>
+                  Pemanasan cepat harian
                 </small>
               </div>
             </button>
 
             <button
               type="button"
-              className="sol c-mauve bc home-action"
+              className="sol c-mauve home-action"
               onClick={handleLaunchDrill}
-              style={{ minHeight: 132, padding: 15 }}
+              style={{
+                padding: 15,
+                minHeight: 118,
+                textAlign: "left",
+                display: "flex",
+                flexDirection: "column",
+                justifyContent: "space-between",
+                gap: 12,
+              }}
             >
               <div className="between" style={{ alignItems: "center" }}>
-                <span className="chip" style={{ fontSize: 10, padding: "3px 8px" }}>
+                <span className="chip">
                   {quotaStatus.isPro
                     ? "PRO"
                     : `${quotaStatus.exerciseRemaining ?? 0}/${quotaStatus.exerciseLimit ?? 3}`}
                 </span>
                 {!exerciseGate.allowed ? (
-                  <Lock className="i" style={{ width: 15, height: 15 }} />
+                  <Lock className="i" style={{ width: 16, height: 16 }} />
                 ) : (
-                  <Sparkles className="i" style={{ width: 16, height: 16 }} />
+                  <ArrowRight className="i" style={{ width: 16, height: 16 }} />
                 )}
               </div>
               <div>
-                <strong style={{ display: "block", fontSize: 15.5, lineHeight: 1.2 }}>
+                <strong style={{ display: "block", fontSize: 15, color: "#ffffff" }}>
                   Drill Adaptif
                 </strong>
-                <small style={{ display: "block", fontSize: 11.5, opacity: 0.88, marginTop: 3 }}>
-                  Set terukur sesuai target level CEFR &amp; audio
+                <small style={{ display: "block", fontSize: 12, color: "rgba(255,255,255,0.82)" }}>
+                  Soal sesuai target CEFR
                 </small>
               </div>
             </button>
           </div>
 
-          {/* Bank Khilaf & Bookmark SRS Banner (.c-rose) */}
+          {/* Monochrome Mistake SRS Row */}
           <button
             type="button"
-            className="sol c-rose home-action"
+            className="sf home-action"
             onClick={() => onSelectTool("vault")}
-            style={{ padding: 16, textAlign: "left" }}
+            style={{
+              width: "100%",
+              padding: "14px 16px",
+              borderRadius: 22,
+              textAlign: "left",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 12,
+            }}
           >
-            <div className="between" style={{ alignItems: "center", gap: 8 }}>
-              <div className="row" style={{ gap: 10, minWidth: 0, flex: 1 }}>
-                <span
-                  style={{
-                    width: 40,
-                    height: 40,
-                    borderRadius: 14,
-                    background: "rgba(255,255,255,0.16)",
-                    border: "1px solid rgba(255,255,255,0.24)",
-                    display: "grid",
-                    placeItems: "center",
-                    flex: "none",
-                  }}
-                >
-                  <Archive className="i" style={{ width: 18, height: 18 }} />
-                </span>
-                <div style={{ minWidth: 0 }}>
-                  <strong style={{ display: "block", fontSize: 16, lineHeight: 1.2 }}>
-                    Bank Khilaf &amp; Bookmark SRS
-                  </strong>
-                  <small style={{ display: "block", fontSize: 12, opacity: 0.9, marginTop: 2 }}>
-                    {mistakeDue > 0
-                      ? `${mistakeDue} soal jatuh tempo · ${mistakeTotal} total catatan`
-                      : mistakeTotal > 0
-                        ? `${mistakeTotal} catatan tersimpan · Siap review kapan saja`
-                        : "Semua kesalahan dari Modul, Kuis, & Mock otomatis masuk ke sini"}
-                  </small>
-                </div>
+            <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0, flex: 1 }}>
+              <span
+                style={{
+                  width: 40,
+                  height: 40,
+                  borderRadius: 12,
+                  background: "var(--ctrl)",
+                  border: "1px solid var(--line)",
+                  display: "grid",
+                  placeItems: "center",
+                  flex: "none",
+                  color: "var(--ink)",
+                }}
+              >
+                <Archive style={{ width: 18, height: 18 }} />
+              </span>
+              <div style={{ minWidth: 0 }}>
+                <strong style={{ display: "block", fontSize: 14.5, color: "var(--ink)" }}>
+                  Ulang Salah &amp; Bookmark SRS
+                </strong>
+                <small className="mut" style={{ display: "block", fontSize: 12, marginTop: 1 }}>
+                  {mistakeDue > 0
+                    ? `${mistakeDue} jatuh tempo · ${mistakeTotal} tersimpan`
+                    : mistakeTotal > 0
+                      ? `${mistakeTotal} catatan siap diulang`
+                      : "Kesalahan kuis otomatis tersimpan di sini"}
+                </small>
               </div>
-              <ArrowRight className="i" style={{ width: 17, height: 17, flex: "none" }} />
             </div>
+            <ArrowRight className="i mut" style={{ width: 16, height: 16, flex: "none" }} />
           </button>
         </div>
       )}
 
-      {/* Skill Studios Bento */}
+      {/* Clean Monochrome Studio List */}
       {visibleStudios.length > 0 && (
-        <>
-          {skillFilter === "all" && <h2 className="sec">Studio Kemahiran Bahasa</h2>}
-          <div className="bento" style={{ gap: 10, marginTop: skillFilter === "all" ? 0 : 8 }}>
+        <div style={{ marginTop: 18 }}>
+          {skillFilter === "all" && (
+            <h2
+              style={{
+                margin: "0 0 10px 2px",
+                fontSize: 14,
+                fontWeight: 700,
+                color: "var(--ink)",
+              }}
+            >
+              Studio Kemahiran
+            </h2>
+          )}
+          <div className="sf list" style={{ borderRadius: 24 }}>
             {visibleStudios.map((tool) => {
               const Icon = tool.icon;
-              const isFrosted = tool.surfaceClass.includes("glass");
               return (
                 <button
                   key={tool.id}
                   type="button"
-                  className={`${tool.surfaceClass} bc home-action`}
+                  className="it"
+                  style={{ padding: "12px 2px" }}
                   onClick={() => onSelectTool(tool.id)}
-                  style={{
-                    gridColumn: tool.wide ? "1 / -1" : undefined,
-                    textAlign: "left",
-                    minHeight: tool.wide ? 120 : 144,
-                    padding: 15,
-                  }}
                 >
-                  <div className="between" style={{ alignItems: "center", gap: 6 }}>
-                    {isFrosted ? (
-                      <span
-                        className={`home-card-icon ${tool.iconAccent || ""}`}
-                        style={{ width: 32, height: 32 }}
-                      >
-                        <Icon className="i" style={{ width: 15, height: 15 }} />
-                      </span>
-                    ) : (
-                      <span className="chip" style={{ fontSize: 10, padding: "3px 8px" }}>
-                        {tool.badge}
-                      </span>
-                    )}
-                    {isFrosted ? (
-                      <span className="mut" style={{ fontSize: 10, fontWeight: 700 }}>
-                        {tool.badge}
-                      </span>
-                    ) : (
-                      <Icon className="i" style={{ width: 16, height: 16 }} />
-                    )}
-                  </div>
-
-                  <div style={{ marginTop: 8 }}>
+                  <span
+                    style={{
+                      width: 38,
+                      height: 38,
+                      borderRadius: 12,
+                      background: "var(--ctrl)",
+                      border: "1px solid var(--line)",
+                      display: "grid",
+                      placeItems: "center",
+                      flex: "none",
+                      color: "var(--ink)",
+                    }}
+                  >
+                    <Icon style={{ width: 17, height: 17 }} />
+                  </span>
+                  <span style={{ flex: 1, minWidth: 0 }}>
                     <div
                       style={{
-                        fontSize: tool.wide ? 17.5 : 15,
-                        fontWeight: 700,
-                        letterSpacing: "-0.02em",
-                        lineHeight: 1.18,
-                        marginBottom: 3,
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        gap: 8,
                       }}
                     >
-                      {tool.title}
+                      <b
+                        style={{
+                          fontSize: 14,
+                          color: "var(--ink)",
+                          whiteSpace: "nowrap",
+                          overflow: "hidden",
+                          textOverflow: "ellipsis",
+                        }}
+                      >
+                        {tool.title}
+                      </b>
+                      <span className="mut" style={{ fontSize: 11, fontWeight: 600, flex: "none" }}>
+                        {tool.meta}
+                      </span>
                     </div>
-                    <p
-                      className={isFrosted ? "mut" : undefined}
+                    <small
+                      className="mut"
                       style={{
-                        margin: 0,
-                        fontSize: 11.5,
-                        lineHeight: 1.38,
-                        opacity: isFrosted ? 1 : 0.88,
+                        display: "block",
+                        marginTop: 2,
+                        whiteSpace: "nowrap",
+                        overflow: "hidden",
+                        textOverflow: "ellipsis",
                       }}
                     >
                       {tool.subtitle}
-                    </p>
-                  </div>
-
-                  <div className="row" style={{ gap: 4, fontSize: 11.5, fontWeight: 700, marginTop: 8 }}>
-                    <span>Buka</span>
-                    <ArrowRight className="i" style={{ width: 12, height: 12 }} />
-                  </div>
+                    </small>
+                  </span>
+                  <ArrowRight className="i mut" style={{ width: 15, height: 15, flex: "none" }} />
                 </button>
               );
             })}
           </div>
-        </>
+        </div>
       )}
     </section>
   );

@@ -10,7 +10,6 @@ import {
   Sparkles,
   Square,
   Timer,
-  Volume2,
 } from "lucide-react";
 import {
   SPEAKING_PROMPTS,
@@ -22,7 +21,6 @@ import {
 } from "../../services/speakingEvaluator";
 import { BrowserAudioRecorder } from "../../services/audio-recorder";
 import { Toefl2026SpeakingPanel } from "./Toefl2026SpeakingPanel";
-import { getPreferredDialect, playTextToSpeech, stopTextToSpeech } from "../../services/speech";
 import type { AttemptRecord } from "../../types";
 
 type Phase = "idle" | "prep" | "recording" | "review";
@@ -113,7 +111,6 @@ export const SpeakingSimulatorView: React.FC<SpeakingSimulatorViewProps> = ({
 
   const startRecordingNow = useCallback(async () => {
     clearTimersAndCapture();
-    stopTextToSpeech();
     setMicStatus(null);
     setReport(null);
     setRecordedUrl(null);
@@ -131,7 +128,7 @@ export const SpeakingSimulatorView: React.FC<SpeakingSimulatorViewProps> = ({
       );
     }
 
-    const rec = createSpeechRecognition(getPreferredDialect());
+    const rec = createSpeechRecognition("en-US");
     if (rec) {
       rec.onresult = (event) => {
         let full = "";
@@ -161,7 +158,6 @@ export const SpeakingSimulatorView: React.FC<SpeakingSimulatorViewProps> = ({
 
   const startPrepPhase = useCallback(() => {
     clearTimersAndCapture();
-    stopTextToSpeech();
     setReport(null);
     setRecordedUrl(null);
     setMicStatus(null);
@@ -182,7 +178,6 @@ export const SpeakingSimulatorView: React.FC<SpeakingSimulatorViewProps> = ({
     (nextPrompt?: SpeakingPromptItem) => {
       const target = nextPrompt || prompt;
       clearTimersAndCapture();
-      stopTextToSpeech();
       recorderRef.current?.cleanup();
       setPhase("idle");
       setSecondsLeft(target.prepSeconds);
@@ -199,7 +194,6 @@ export const SpeakingSimulatorView: React.FC<SpeakingSimulatorViewProps> = ({
   useEffect(() => {
     return () => {
       clearTimersAndCapture();
-      stopTextToSpeech();
       recorderRef.current?.cleanup();
     };
   }, [clearTimersAndCapture]);
@@ -253,7 +247,7 @@ export const SpeakingSimulatorView: React.FC<SpeakingSimulatorViewProps> = ({
       </div>
 
       {studioMode === "toefl-2026" ? (
-        <Toefl2026SpeakingPanel dialect={getPreferredDialect()} />
+        <Toefl2026SpeakingPanel />
       ) : (
         <>
           {/* Prompt Selector Chips */}
@@ -282,14 +276,6 @@ export const SpeakingSimulatorView: React.FC<SpeakingSimulatorViewProps> = ({
           <span className="chip" style={{ fontSize: 10, padding: "4px 10px" }}>
             {prompt.badge} · {prompt.cefrTarget}
           </span>
-          <button
-            type="button"
-            className="chip"
-            onClick={() => playTextToSpeech(prompt.prompt, { rate: 0.94 })}
-            style={{ cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 5, fontSize: 11 }}
-          >
-            <Volume2 style={{ width: 13, height: 13 }} /> Dengar
-          </button>
         </div>
 
         <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, lineHeight: 1.3 }}>
@@ -491,59 +477,38 @@ export const SpeakingSimulatorView: React.FC<SpeakingSimulatorViewProps> = ({
       )}
 
       {/* C1 Boosters & Model Band 8.5 */}
-      <div className="sf sol" style={{ padding: 16, borderRadius: 22, display: "grid", gap: 10 }}>
+      <div className="sf" style={{ padding: 16, borderRadius: 22, display: "grid", gap: 10 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11.5, fontWeight: 700, color: "var(--t2)" }}>
-          <Sparkles style={{ width: 14, height: 14 }} /> FRASA TARGET C1 (KETUK AUDIO)
+          <Sparkles style={{ width: 14, height: 14 }} /> FRASA TARGET C1
         </div>
         <div style={{ display: "grid", gap: 8 }}>
           {prompt.c1Boosters.map((b) => (
-            <button
+            <div
               key={b.phrase}
-              type="button"
-              onClick={() => playTextToSpeech(b.phrase, { rate: 0.9 })}
               style={{
                 padding: "10px 12px",
                 borderRadius: 14,
                 border: "1px solid var(--line)",
                 background: "var(--ctrl)",
-                textAlign: "left",
-                cursor: "pointer",
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                gap: 8,
               }}
             >
-              <div>
-                <div style={{ fontSize: 13, fontWeight: 700, color: "var(--ink)" }}>{b.phrase}</div>
-                <div className="mut" style={{ fontSize: 11.5 }}>{b.meaningId}</div>
-              </div>
-              <Volume2 style={{ width: 15, height: 15, opacity: 0.65, flex: "none" }} />
-            </button>
+              <div style={{ fontSize: 13, fontWeight: 700, color: "var(--ink)" }}>{b.phrase}</div>
+              <div className="mut" style={{ fontSize: 11.5 }}>{b.meaningId}</div>
+            </div>
           ))}
         </div>
 
         <div className="between" style={{ paddingTop: 6, borderTop: "1px solid var(--line)" }}>
           <strong style={{ fontSize: 12.5 }}>Jawaban Model Band 8.5</strong>
-          <div className="row" style={{ gap: 6 }}>
-            <button
-              type="button"
-              className="chip-pill"
-              style={{ minHeight: 34, padding: "0 10px", fontSize: 11 }}
-              onClick={() => playTextToSpeech(prompt.modelBand85Answer, { rate: 0.94 })}
-            >
-              <Play style={{ width: 12, height: 12, marginRight: 4 }} /> Putar
-            </button>
-            <button
-              type="button"
-              className="chip-pill"
-              style={{ minHeight: 34, padding: "0 10px", fontSize: 11 }}
-              onClick={() => setShowModel((p) => !p)}
-            >
-              {showModel ? <EyeOff style={{ width: 12, height: 12, marginRight: 4 }} /> : <Eye style={{ width: 12, height: 12, marginRight: 4 }} />}
-              {showModel ? "Tutup" : "Lihat"}
-            </button>
-          </div>
+          <button
+            type="button"
+            className="chip-pill"
+            style={{ minHeight: 34, padding: "0 10px", fontSize: 11 }}
+            onClick={() => setShowModel((p) => !p)}
+          >
+            {showModel ? <EyeOff style={{ width: 12, height: 12, marginRight: 4 }} /> : <Eye style={{ width: 12, height: 12, marginRight: 4 }} />}
+            {showModel ? "Tutup" : "Lihat"}
+          </button>
         </div>
         {showModel && (
           <p className="mut" style={{ margin: 0, fontSize: 13, lineHeight: 1.55 }}>

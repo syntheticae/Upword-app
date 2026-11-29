@@ -5,14 +5,12 @@ import {
   Check,
   Eraser,
   Highlighter,
-  Volume2,
   X,
 } from "lucide-react";
 import {
   lookupWordDefinitionAsync,
   type InlineGlossaryEntry,
 } from "../../data/daily-vocab-curated";
-import { playTextToSpeech } from "../../services/speech";
 import { emitSrsUpdated, UPWORD_STORAGE_KEYS } from "../../lib/storageKeys";
 import { clsx as cn } from "clsx";
 
@@ -35,7 +33,6 @@ export const InteractivePassageReader: React.FC<InteractivePassageReaderProps> =
   title,
   wordCount,
   text,
-  preferredDialect = "en-US",
   compactMobile = false,
 }) => {
   const [toolMode, setToolMode] = useState<"define" | "highlight">("define");
@@ -169,8 +166,8 @@ export const InteractivePassageReader: React.FC<InteractivePassageReaderProps> =
 
         <p className="text-[11px] text-[var(--text-tertiary)] m-0">
           {toolMode === "highlight"
-            ? "Ketuk kalimat mana pun untuk menandai bukti jawaban dengan stabilo kuning."
-            : "Ketuk kata akademis mana pun untuk melihat arti Indonesia, audio US/UK, dan simpan ke SRS."}
+            ? "Ketuk kalimat mana pun untuk menandai bukti jawaban dengan stabilo."
+            : "Ketuk kata mana pun untuk melihat arti Indonesia dan simpan ke SRS."}
         </p>
 
         {/* Inline Dictionary Popover Bar */}
@@ -194,19 +191,6 @@ export const InteractivePassageReader: React.FC<InteractivePassageReaderProps> =
               </div>
 
               <div className="flex items-center gap-1 shrink-0">
-                <button
-                  type="button"
-                  onClick={() =>
-                    playTextToSpeech(glossaryEntry?.word || selectedWord, {
-                      lang: preferredDialect,
-                    })
-                  }
-                  aria-label="Dengarkan pengucapan kata"
-                  className="h-7 px-2.5 rounded-full apple-sub-box text-[11px] font-bold text-[var(--text-primary)] inline-flex items-center gap-1 cursor-pointer"
-                >
-                  <Volume2 className="w-3 h-3" />
-                  <span>Dengar</span>
-                </button>
                 {glossaryEntry && (
                   <button
                     type="button"

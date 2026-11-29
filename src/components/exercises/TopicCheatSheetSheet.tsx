@@ -1,14 +1,13 @@
 import React, { useEffect } from "react";
 import {
   AlertTriangle,
+  ArrowLeft,
   ArrowRight,
-  BookOpen,
   CheckCircle2,
-  Sparkles,
-  X,
   XCircle,
 } from "lucide-react";
 import { SheetPortal } from "../SheetPortal";
+import { FormulaDisplay, renderInlineMarkdown } from "../ui/RichMarkdown";
 import type { ExerciseTopicMeta } from "../../data/structured-exercises-meta";
 
 interface TopicCheatSheetSheetProps {
@@ -18,6 +17,9 @@ interface TopicCheatSheetSheetProps {
   practiceLabel?: string;
 }
 
+/**
+ * Full-screen Topic Formula & Rules Guide (replaces cramped bottom sheet).
+ */
 export const TopicCheatSheetSheet: React.FC<TopicCheatSheetSheetProps> = ({
   topic,
   onClose,
@@ -40,135 +42,139 @@ export const TopicCheatSheetSheet: React.FC<TopicCheatSheetSheetProps> = ({
   return (
     <SheetPortal>
       <div
-        className="shade"
-        onClick={onClose}
         role="dialog"
         aria-modal="true"
         aria-label={`Rumus dan Pantangan ${topic.title}`}
+        style={{
+          position: "fixed",
+          inset: 0,
+          zIndex: 70,
+          background: "var(--stage)",
+          color: "var(--ink)",
+          display: "flex",
+          flexDirection: "column",
+        }}
       >
-        <div
-          className="sheet"
-          onClick={(e) => e.stopPropagation()}
+        {/* Full-Screen Top Bar */}
+        <header
           style={{
-            maxHeight: "88vh",
-            display: "flex",
-            flexDirection: "column",
-            paddingBottom: "max(18px, env(safe-area-inset-bottom))",
+            flex: "none",
+            padding:
+              "max(calc(env(safe-area-inset-top, 0px) + 12px), 16px) 18px 12px",
+            borderBottom: "1px solid var(--line)",
+            background: "var(--stage)",
+            display: "grid",
+            gridTemplateColumns: "40px minmax(0, 1fr) 40px",
+            alignItems: "center",
+            gap: 10,
           }}
         >
-          <div className="sheet-handle" aria-hidden="true" />
+          <button
+            type="button"
+            className="studio-topbar__back"
+            onClick={onClose}
+            aria-label="Kembali ke daftar topik"
+          >
+            <ArrowLeft className="i" style={{ width: 17, height: 17 }} />
+          </button>
+          <div style={{ textAlign: "center", minWidth: 0 }}>
+            <span
+              style={{
+                display: "block",
+                fontSize: 13.5,
+                fontWeight: 700,
+                color: "var(--ink)",
+                whiteSpace: "nowrap",
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+              }}
+            >
+              Topik {topic.code} · {topic.cefrLevel}
+            </span>
+          </div>
+          <span aria-hidden="true" />
+        </header>
 
-          {/* Header */}
-          <div className="between" style={{ alignItems: "flex-start", gap: 10, marginBottom: 12 }}>
-            <div style={{ minWidth: 0, flex: 1 }}>
-              <span
-                className="chip"
+        {/* Full-Screen Scrollable Content */}
+        <div
+          style={{
+            flex: 1,
+            overflowY: "auto",
+            WebkitOverflowScrolling: "touch",
+            padding: "18px 18px 28px",
+          }}
+        >
+          <div
+            style={{
+              maxWidth: 680,
+              marginInline: "auto",
+              display: "grid",
+              gap: 18,
+            }}
+          >
+            {/* Title Block */}
+            <div>
+              <h1
                 style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: 5,
-                  fontSize: 10.5,
-                  padding: "3px 9px",
-                  background: "var(--ctrl)",
-                  color: "var(--ink)",
-                }}
-              >
-                <BookOpen className="i" style={{ width: 12, height: 12 }} />
-                Topik {topic.code} · {topic.cefrLevel}
-              </span>
-              <h2
-                style={{
-                  margin: "6px 0 3px",
-                  fontSize: 18,
+                  margin: "0 0 6px",
+                  fontSize: 22,
                   fontWeight: 700,
-                  lineHeight: 1.25,
+                  lineHeight: 1.24,
+                  letterSpacing: "-0.02em",
                   color: "var(--ink)",
                 }}
               >
                 {topic.title}
-              </h2>
-              <p className="mut" style={{ margin: 0, fontSize: 12, lineHeight: 1.4 }}>
-                Kunci cepat: <strong style={{ color: "var(--ink)" }}>{topic.focusRule}</strong>
+              </h1>
+              <p className="mut" style={{ margin: 0, fontSize: 13.5, lineHeight: 1.45 }}>
+                Kunci cepat:{" "}
+                <strong style={{ color: "var(--ink)" }}>
+                  {renderInlineMarkdown(topic.focusRule)}
+                </strong>
               </p>
             </div>
-            <button
-              type="button"
-              className="sf round"
-              onClick={onClose}
-              aria-label="Tutup rumus topik"
-              style={{ flex: "none" }}
-            >
-              <X className="i" />
-            </button>
-          </div>
 
-          {/* Scrollable Body */}
-          <div
-            style={{
-              overflowY: "auto",
-              WebkitOverflowScrolling: "touch",
-              display: "grid",
-              gap: 14,
-              paddingRight: 2,
-            }}
-          >
             {/* 1. Rumus Inti */}
-            <div style={{ display: "grid", gap: 7 }}>
-              <div
-                className="row"
-                style={{
-                  gap: 6,
-                  fontSize: 11,
-                  fontWeight: 700,
-                  textTransform: "uppercase",
-                  letterSpacing: "0.05em",
-                  color: "var(--mut)",
-                }}
-              >
-                <Sparkles className="i" style={{ width: 13, height: 13, color: "var(--ink)" }} />
-                <span>1. Rumus Inti (Pola Wajib)</span>
-              </div>
+            <section className="sf" style={{ padding: 16, borderRadius: 22, display: "grid", gap: 10 }}>
+              <span className="eyebrow">1. Rumus Inti</span>
               {cheatSheet.coreFormula.map((rule, idx) => (
                 <div
                   key={`m-form-${idx}`}
                   style={{
-                    padding: "10px 12px",
+                    padding: "12px",
                     borderRadius: 16,
                     background: "var(--ctrl)",
                     border: "1px solid var(--line)",
-                    fontSize: 12.5,
-                    lineHeight: 1.45,
-                    fontWeight: 600,
-                    color: "var(--ink)",
-                    display: "flex",
-                    gap: 8,
-                    alignItems: "flex-start",
+                    display: "grid",
+                    gridTemplateColumns: "22px minmax(0, 1fr)",
+                    gap: 10,
+                    alignItems: "start",
                   }}
                 >
                   <span
                     style={{
-                      width: 20,
-                      height: 20,
-                      borderRadius: 999,
-                      background: "var(--ink)",
-                      color: "var(--bg)",
-                      fontSize: 10.5,
+                      width: 22,
+                      height: 22,
+                      borderRadius: "50%",
+                      background: "var(--cta)",
+                      color: "var(--ctat)",
+                      fontSize: 11,
                       fontWeight: 700,
                       display: "grid",
                       placeItems: "center",
-                      flex: "none",
-                      marginTop: 1,
                     }}
                   >
                     {idx + 1}
                   </span>
-                  <span>{rule}</span>
+                  <div style={{ minWidth: 0 }}>
+                    <FormulaDisplay text={rule} />
+                  </div>
                 </div>
               ))}
-            </div>
+            </section>
 
             {/* 2. Pantangan Mutlak */}
-            <div style={{ display: "grid", gap: 7 }}>
+            <section className="sf" style={{ padding: 16, borderRadius: 22, display: "grid", gap: 10 }}>
               <div
                 className="row"
                 style={{
@@ -176,23 +182,23 @@ export const TopicCheatSheetSheet: React.FC<TopicCheatSheetSheetProps> = ({
                   fontSize: 11,
                   fontWeight: 700,
                   textTransform: "uppercase",
-                  letterSpacing: "0.05em",
+                  letterSpacing: "0.06em",
                   color: "var(--bad)",
                 }}
               >
                 <AlertTriangle className="i" style={{ width: 13, height: 13 }} />
-                <span>2. Pantangan Mutlak (Jangan Ketemu!)</span>
+                <span>2. Pantangan Mutlak</span>
               </div>
               {cheatSheet.forbiddenRules.map((rule, idx) => (
                 <div
                   key={`m-forb-${idx}`}
                   style={{
-                    padding: "10px 12px",
-                    borderRadius: 16,
-                    background: "rgba(225, 29, 72, 0.08)",
-                    border: "1px solid rgba(225, 29, 72, 0.28)",
-                    fontSize: 12.5,
-                    lineHeight: 1.45,
+                    padding: "11px 12px",
+                    borderRadius: 14,
+                    background: "var(--ao-error-bg)",
+                    border: "1px solid var(--ao-error-border)",
+                    fontSize: 13,
+                    lineHeight: 1.48,
                     color: "var(--ink)",
                     display: "flex",
                     gap: 8,
@@ -201,36 +207,32 @@ export const TopicCheatSheetSheet: React.FC<TopicCheatSheetSheetProps> = ({
                 >
                   <XCircle
                     className="i"
-                    style={{ width: 15, height: 15, color: "var(--bad)", flex: "none", marginTop: 2 }}
+                    style={{
+                      width: 15,
+                      height: 15,
+                      color: "var(--bad)",
+                      flex: "none",
+                      marginTop: 2,
+                    }}
                   />
-                  <span>{rule}</span>
+                  <span>{renderInlineMarkdown(rule)}</span>
                 </div>
               ))}
-            </div>
+            </section>
 
             {/* 3. Kata Pemicu */}
-            <div style={{ display: "grid", gap: 7 }}>
-              <div
-                style={{
-                  fontSize: 11,
-                  fontWeight: 700,
-                  textTransform: "uppercase",
-                  letterSpacing: "0.05em",
-                  color: "var(--mut)",
-                }}
-              >
-                3. Kata Pemicu &amp; Penanda Cepat
-              </div>
+            <section className="sf" style={{ padding: 16, borderRadius: 22, display: "grid", gap: 10 }}>
+              <span className="eyebrow">3. Kata Pemicu &amp; Penanda</span>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                 {cheatSheet.triggerWords.map((word, idx) => (
                   <span
                     key={`m-trig-${idx}`}
                     style={{
-                      padding: "6px 10px",
+                      padding: "6px 11px",
                       borderRadius: 999,
                       background: "var(--ctrl)",
-                      border: "1px solid var(--line)",
-                      fontSize: 11.5,
+                      border: "1px solid var(--line-strong)",
+                      fontSize: 12,
                       fontWeight: 600,
                       color: "var(--ink)",
                     }}
@@ -239,70 +241,86 @@ export const TopicCheatSheetSheet: React.FC<TopicCheatSheetSheetProps> = ({
                   </span>
                 ))}
               </div>
-            </div>
+            </section>
 
             {/* 4. Salah vs Benar */}
-            <div style={{ display: "grid", gap: 8 }}>
-              <div
-                style={{
-                  fontSize: 11,
-                  fontWeight: 700,
-                  textTransform: "uppercase",
-                  letterSpacing: "0.05em",
-                  color: "var(--mut)",
-                }}
-              >
-                4. Contoh Salah vs Benar
-              </div>
+            <section className="sf" style={{ padding: 16, borderRadius: 22, display: "grid", gap: 10 }}>
+              <span className="eyebrow">4. Contoh Salah vs Benar</span>
               {cheatSheet.contrastPairs.map((pair, idx) => (
                 <div
                   key={`m-pair-${idx}`}
                   style={{
                     padding: 12,
-                    borderRadius: 16,
+                    borderRadius: 14,
                     background: "var(--ctrl)",
                     border: "1px solid var(--line)",
                     display: "grid",
                     gap: 6,
-                    fontSize: 12.5,
-                    lineHeight: 1.42,
+                    fontSize: 13,
+                    lineHeight: 1.45,
                   }}
                 >
-                  <div className="row" style={{ gap: 6, alignItems: "flex-start", color: "var(--bad)" }}>
-                    <XCircle className="i" style={{ width: 14, height: 14, flex: "none", marginTop: 2 }} />
+                  <div
+                    className="row"
+                    style={{ gap: 6, alignItems: "flex-start", color: "var(--bad)" }}
+                  >
+                    <XCircle
+                      className="i"
+                      style={{ width: 14, height: 14, flex: "none", marginTop: 3 }}
+                    />
                     <span style={{ textDecoration: "line-through" }}>{pair.wrong}</span>
                   </div>
                   <div
                     className="row"
-                    style={{ gap: 6, alignItems: "flex-start", color: "var(--ok)", fontWeight: 700 }}
+                    style={{
+                      gap: 6,
+                      alignItems: "flex-start",
+                      color: "var(--ok)",
+                      fontWeight: 700,
+                    }}
                   >
-                    <CheckCircle2 className="i" style={{ width: 14, height: 14, flex: "none", marginTop: 2 }} />
+                    <CheckCircle2
+                      className="i"
+                      style={{ width: 14, height: 14, flex: "none", marginTop: 3 }}
+                    />
                     <span>{pair.right}</span>
                   </div>
-                  <p className="mut" style={{ margin: 0, fontSize: 11.5, paddingLeft: 20 }}>
-                    {pair.why}
+                  <p className="mut" style={{ margin: 0, fontSize: 12, paddingLeft: 20 }}>
+                    {renderInlineMarkdown(pair.why)}
                   </p>
                 </div>
               ))}
-            </div>
+            </section>
           </div>
-
-          {/* Sticky Footer */}
-          {onStartPractice && (
-            <button
-              type="button"
-              className="cta"
-              style={{ marginTop: 14, flex: "none" }}
-              onClick={() => {
-                onClose();
-                onStartPractice(topic);
-              }}
-            >
-              <span>{practiceLabel}</span>
-              <ArrowRight className="i" style={{ width: 15, height: 15 }} />
-            </button>
-          )}
         </div>
+
+        {/* Sticky Full-Screen Bottom CTA */}
+        {onStartPractice && (
+          <footer
+            style={{
+              flex: "none",
+              padding:
+                "12px 18px max(calc(env(safe-area-inset-bottom, 0px) + 14px), 18px)",
+              borderTop: "1px solid var(--line)",
+              background: "var(--stage)",
+            }}
+          >
+            <div style={{ maxWidth: 680, marginInline: "auto" }}>
+              <button
+                type="button"
+                className="cta"
+                style={{ marginTop: 0, minHeight: 48, fontSize: 14 }}
+                onClick={() => {
+                  onClose();
+                  onStartPractice(topic);
+                }}
+              >
+                <span>{practiceLabel}</span>
+                <ArrowRight className="i" style={{ width: 15, height: 15 }} />
+              </button>
+            </div>
+          </footer>
+        )}
       </div>
     </SheetPortal>
   );

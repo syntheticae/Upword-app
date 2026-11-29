@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { Search, Volume2, Eye, EyeOff } from 'lucide-react';
+import { Search, Eye, EyeOff } from 'lucide-react';
 import {
   TENSES_MASTER_DATA,
   IRREGULAR_VERBS_DATA,
@@ -8,7 +8,6 @@ import {
   HAVE_HAS_HAD_MASTER_DATA,
   XRAY_SENTENCES_DATA,
 } from '@/data/upword-matrices';
-import { playTextToSpeech } from '@/services/speech';
 import { clsx } from 'clsx';
 
 type MatrixTab = 'tenses' | 'irregular' | 'nouns' | 'punctuation' | 'have-has-had' | 'xray';
@@ -136,14 +135,6 @@ export function MatricesView() {
                     <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-md bg-[var(--ctrl)] text-[var(--text-primary)]">
                       {t.timeDimension} · {t.aspect}
                     </span>
-                    <button
-                      type="button"
-                      onClick={() => playTextToSpeech(t.academicExample)}
-                      aria-label={`Dengarkan contoh ${t.tenseName}`}
-                      className="p-2 min-h-[40px] min-w-[40px] rounded-xl apple-sub-box text-[var(--text-primary)] flex items-center justify-center cursor-pointer"
-                    >
-                      <Volume2 className="w-4 h-4" />
-                    </button>
                   </div>
 
                   <h3 className="text-lg font-serif font-bold text-[var(--text-primary)]">
@@ -249,19 +240,11 @@ export function MatricesView() {
                 <div key={v.id} className="p-4 rounded-2xl apple-card space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <span className="font-serif text-lg font-bold text-[var(--text-primary)]">{v.v1}</span>
+                      <span className="text-lg font-bold text-[var(--text-primary)]">{v.v1}</span>
                       <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-[var(--ctrl)] text-[var(--text-primary)] font-bold">
                         {v.pattern}
                       </span>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => playTextToSpeech(`${v.v1}, ${v.v2}, ${v.v3}`)}
-                      aria-label={`Dengarkan ${v.v1}`}
-                      className="p-2 min-h-[40px] min-w-[40px] rounded-xl apple-sub-box text-[var(--text-primary)] flex items-center justify-center cursor-pointer"
-                    >
-                      <Volume2 className="w-4 h-4" />
-                    </button>
                   </div>
 
                   <p className="text-xs text-[var(--text-secondary)]">{v.meaningId}</p>
@@ -301,7 +284,6 @@ export function MatricesView() {
                   <th className="p-3.5 sm:p-4 font-bold">V3 (Past Participle)</th>
                   <th className="p-3.5 sm:p-4 font-bold">Pola</th>
                   <th className="p-3.5 sm:p-4 font-bold">Makna</th>
-                  <th className="p-3.5 sm:p-4 text-right font-bold">Audio</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--line)]">
@@ -351,16 +333,6 @@ export function MatricesView() {
                         </span>
                       </td>
                       <td className="p-3.5 sm:p-4 text-[var(--text-secondary)]">{v.meaningId}</td>
-                      <td className="p-3.5 sm:p-4 text-right">
-                        <button
-                          type="button"
-                          onClick={() => playTextToSpeech(`${v.v1}, ${v.v2}, ${v.v3}`)}
-                          aria-label={`Dengarkan ${v.v1}`}
-                          className="p-2 rounded-lg text-[var(--text-tertiary)] hover:text-[var(--text-primary)] cursor-pointer"
-                        >
-                          <Volume2 className="w-4 h-4" />
-                        </button>
-                      </td>
                     </tr>
                   );
                 })}

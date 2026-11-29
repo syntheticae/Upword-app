@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Volume2, RotateCw, CheckCircle2, Search, EyeOff, Eye } from 'lucide-react';
+import { RotateCw, CheckCircle2, Search, EyeOff, Eye } from 'lucide-react';
 import { vocabularyCards } from '@/data/lessons/vocabulary';
-import { playTextToSpeech } from '@/services/speech';
 import { progressRepository } from '@/services/storage';
 import { UPWORD_STORAGE_KEYS, emitStudyVaultDirty } from '@/lib/storageKeys';
 import { clsx } from 'clsx';
@@ -147,14 +146,6 @@ export function VocabularyView() {
                       <span className="font-mono text-xs px-2.5 py-0.5 rounded-full apple-sub-box text-[var(--text-primary)] font-bold">
                         {card.level}
                       </span>
-                      <button
-                        type="button"
-                        onClick={() => playTextToSpeech(card.word)}
-                        className="p-2 min-h-[40px] min-w-[40px] rounded-xl apple-sub-box hover:bg-[var(--ctrl)] border border-[var(--line)] text-[var(--text-primary)] flex items-center justify-center cursor-pointer"
-                        aria-label={`Dengarkan pengucapan kata ${card.word}`}
-                      >
-                        <Volume2 className="w-4 h-4" />
-                      </button>
                     </div>
 
                     <button
@@ -217,16 +208,8 @@ export function VocabularyView() {
                       </div>
                     </div>
 
-                    <div className="p-3 rounded-2xl apple-sub-box text-xs text-[var(--text-primary)] italic flex items-start justify-between gap-2">
-                      <span>"{card.exampleSentence}"</span>
-                      <button
-                        type="button"
-                        onClick={() => playTextToSpeech(card.exampleSentence)}
-                        aria-label={`Dengarkan kalimat contoh ${card.word}`}
-                        className="p-1.5 rounded-lg text-[var(--text-primary)] shrink-0 cursor-pointer"
-                      >
-                        <Volume2 className="w-3.5 h-3.5" />
-                      </button>
+                    <div className="p-3 rounded-2xl apple-sub-box text-xs text-[var(--text-primary)] italic">
+                      <span>&ldquo;{card.exampleSentence}&rdquo;</span>
                     </div>
 
                     <div className="pt-2 border-t border-[var(--line)]">

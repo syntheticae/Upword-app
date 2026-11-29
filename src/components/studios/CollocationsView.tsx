@@ -2,7 +2,6 @@ import React, { useMemo, useState } from 'react';
 import {
   Sparkles,
   Search,
-  Volume2,
   CheckCircle2,
   HelpCircle,
   ShieldAlert,
@@ -15,7 +14,6 @@ import {
   CONFUSABLE_WORDS_DATA,
   DIRECT_TRANSLATION_TRAPS_DATA,
 } from '@/data/upword-collocations';
-import { playTextToSpeech } from '@/services/speech';
 import { recordMistakes } from '@/lib/mistakeBankService';
 import { SheetPortal } from '@/components/SheetPortal';
 import { clsx } from 'clsx';
@@ -135,19 +133,9 @@ export function CollocationsView() {
           <span className="font-mono text-xs text-[var(--text-tertiary)] uppercase font-semibold block">
             Uji Pasangan Kolokasi Baku (Cloze Test)
           </span>
-          <div className="flex items-center justify-between gap-2 mt-1">
-            <h3 className="font-serif text-xl sm:text-2xl text-[var(--text-primary)] font-bold">
-              {activeCol.collocation}
-            </h3>
-            <button
-              type="button"
-              onClick={() => playTextToSpeech(activeCol.collocation)}
-              aria-label={`Dengarkan ${activeCol.collocation}`}
-              className="p-2.5 min-h-[44px] min-w-[44px] rounded-xl apple-sub-box text-[var(--text-primary)] flex items-center justify-center cursor-pointer"
-            >
-              <Volume2 className="w-4 h-4" />
-            </button>
-          </div>
+          <h3 className="text-xl sm:text-2xl text-[var(--text-primary)] font-bold mt-1">
+            {activeCol.collocation}
+          </h3>
         </div>
 
         <div className="p-4 sm:p-5 rounded-2xl apple-sub-box space-y-2">
@@ -210,19 +198,9 @@ export function CollocationsView() {
 
         {collocationQuizSelected && (
           <div className="p-4 rounded-2xl apple-sub-box text-xs space-y-2.5">
-            <div className="flex items-center justify-between">
-              <span className="font-mono text-[10px] uppercase text-[var(--text-tertiary)] font-semibold">
-                Contoh Kalimat Akademik Baku:
-              </span>
-              <button
-                type="button"
-                onClick={() => playTextToSpeech(activeCol.exampleSentence)}
-                aria-label="Putar kalimat contoh"
-                className="p-1.5 rounded-lg text-[var(--text-primary)] cursor-pointer"
-              >
-                <Volume2 className="w-4 h-4" />
-              </button>
-            </div>
+            <span className="font-mono text-[10px] uppercase text-[var(--text-tertiary)] font-semibold block">
+              Contoh Kalimat Akademik Baku:
+            </span>
             <p className="font-serif text-sm text-[var(--text-primary)] italic">
               "{activeCol.exampleSentence}"
             </p>
@@ -273,21 +251,9 @@ export function CollocationsView() {
       </div>
 
       <div className="p-4 sm:p-5 rounded-2xl apple-sub-box space-y-3">
-        <div className="flex items-center justify-between gap-2">
-          <span className="font-mono text-[10px] text-[var(--text-tertiary)] uppercase font-semibold">
-            Lengkapi Preposisi Terikat:
-          </span>
-          <button
-            type="button"
-            onClick={() =>
-              playTextToSpeech(activePrep.clozeSentence.replace('_____', activePrep.requiredPreposition))
-            }
-            className="inline-flex items-center gap-1 text-[11px] font-mono text-[var(--text-primary)] hover:underline cursor-pointer"
-          >
-            <Volume2 className="w-3.5 h-3.5" />
-            <span>Dengar Kalimat</span>
-          </button>
-        </div>
+        <span className="font-mono text-[10px] text-[var(--text-tertiary)] uppercase font-semibold block">
+          Lengkapi Preposisi Terikat:
+        </span>
         <p className="font-serif text-base sm:text-lg text-[var(--text-primary)] leading-relaxed">
           "{activePrep.clozeSentence}"
         </p>
@@ -444,21 +410,11 @@ export function CollocationsView() {
           </div>
 
           <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/35 space-y-1">
-            <div className="flex items-center justify-between">
-              <span className="font-mono text-[10px] text-emerald-700 dark:text-emerald-300 uppercase font-semibold">
-                Diksi Native On-Point:
-              </span>
-              <button
-                type="button"
-                onClick={() => playTextToSpeech(activeTrap.onPointNativeEnglish)}
-                aria-label="Putar diksi native"
-                className="p-1.5 rounded-lg text-[var(--text-primary)] cursor-pointer"
-              >
-                <Volume2 className="w-3.5 h-3.5" />
-              </button>
-            </div>
-            <p className="font-serif text-sm font-bold text-[var(--text-primary)]">
-              "{activeTrap.onPointNativeEnglish}"
+            <span className="font-mono text-[10px] text-emerald-700 dark:text-emerald-300 uppercase font-semibold block">
+              Diksi Native On-Point:
+            </span>
+            <p className="text-sm font-bold text-[var(--text-primary)]">
+              &ldquo;{activeTrap.onPointNativeEnglish}&rdquo;
             </p>
           </div>
         </div>
@@ -471,20 +427,10 @@ export function CollocationsView() {
         </div>
 
         <div className="p-3.5 rounded-2xl apple-sub-box text-xs space-y-1">
-          <div className="flex items-center justify-between">
-            <span className="font-mono text-[10px] text-[var(--text-tertiary)] uppercase font-semibold">
-              Contoh Kalimat Baku:
-            </span>
-            <button
-              type="button"
-              onClick={() => playTextToSpeech(activeTrap.exampleSentence)}
-              aria-label="Putar contoh kalimat"
-              className="p-1.5 rounded-lg text-[var(--text-primary)] cursor-pointer"
-            >
-              <Volume2 className="w-3.5 h-3.5" />
-            </button>
-          </div>
-          <p className="font-serif text-[var(--text-primary)] italic">"{activeTrap.exampleSentence}"</p>
+          <span className="font-mono text-[10px] text-[var(--text-tertiary)] uppercase font-semibold block">
+            Contoh Kalimat Baku:
+          </span>
+          <p className="text-[var(--text-primary)] italic">&ldquo;{activeTrap.exampleSentence}&rdquo;</p>
         </div>
 
         <div className="p-4 sm:p-5 rounded-2xl apple-sub-box space-y-3">
@@ -653,14 +599,6 @@ export function CollocationsView() {
                       >
                         {col.type}
                       </span>
-                      <button
-                        type="button"
-                        onClick={() => playTextToSpeech(col.collocation)}
-                        aria-label={`Dengarkan ${col.collocation}`}
-                        className="p-2 min-h-[38px] min-w-[38px] rounded-lg flex items-center justify-center opacity-85 hover:opacity-100 cursor-pointer"
-                      >
-                        <Volume2 className="w-4 h-4" />
-                      </button>
                     </div>
 
                     <button
@@ -708,14 +646,6 @@ export function CollocationsView() {
                 <span className="font-mono text-[10px] bg-[var(--ctrl)] text-[var(--text-primary)] border border-[var(--line)] px-2.5 py-0.5 rounded-full font-semibold">
                   {opv.partOfSpeech}
                 </span>
-                <button
-                  type="button"
-                  onClick={() => playTextToSpeech(opv.onPointVerb)}
-                  aria-label={`Dengarkan ${opv.onPointVerb}`}
-                  className="p-2 min-h-[40px] min-w-[40px] rounded-xl apple-sub-box text-[var(--text-primary)] flex items-center justify-center cursor-pointer"
-                >
-                  <Volume2 className="w-4 h-4" />
-                </button>
               </div>
 
               <div>
@@ -834,14 +764,6 @@ export function CollocationsView() {
                         <span className="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-[var(--ctrl)] text-[var(--text-primary)] border border-[var(--line)]">
                           + {item.requiredPreposition}
                         </span>
-                        <button
-                          type="button"
-                          onClick={() => playTextToSpeech(`${item.word} ${item.requiredPreposition}`)}
-                          aria-label={`Dengarkan ${item.word} ${item.requiredPreposition}`}
-                          className="p-2 min-h-[40px] min-w-[40px] rounded-lg apple-sub-box text-[var(--text-primary)] flex items-center justify-center cursor-pointer"
-                        >
-                          <Volume2 className="w-3.5 h-3.5" />
-                        </button>
                       </div>
                     </div>
                   );

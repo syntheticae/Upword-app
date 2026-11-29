@@ -353,4 +353,45 @@ describe("Mobile UI/UX reform, CSS cascade hygiene & unified mistake sync", () =
     expect(renderedFormula).not.toContain(" | ");
     expect(renderedFormula).not.toContain("->");
   });
+
+  it("enforces Stage 3 Praktik reform: full-screen TopicCheatSheet with structured formulas, contrast-safe step badges, and zero broken TTS across Praktik studios", () => {
+    const cheatSrc = fs.readFileSync(
+      path.join(APP_ROOT, "src/components/exercises/TopicCheatSheetSheet.tsx"),
+      "utf8",
+    );
+    const catalogSrc = fs.readFileSync(
+      path.join(APP_ROOT, "src/components/studios/ExercisesCatalogView.tsx"),
+      "utf8",
+    );
+
+    // TopicCheatSheetSheet renders full-screen overlay (not bottom sheet) with FormulaDisplay & fixed var(--ctat)
+    expect(cheatSrc).not.toContain("sheet-handle");
+    expect(cheatSrc).not.toContain("var(--bg)");
+    expect(cheatSrc).toContain("FormulaDisplay");
+    expect(cheatSrc).toContain('position: "fixed"');
+
+    // ExercisesCatalogView uses monochrome contrast-safe buttons (no dark-on-dark isDarkCard bug)
+    expect(catalogSrc).not.toContain('topic.tone === "c-crimson"');
+
+    const praktikFiles = [
+      "src/screens/LanguageLabScreen.tsx",
+      "src/components/studios/GradedInputView.tsx",
+      "src/components/studios/InteractivePassageReader.tsx",
+      "src/components/studios/ListeningStudioView.tsx",
+      "src/components/studios/FlashcardsView.tsx",
+      "src/components/studios/PracticeView.tsx",
+      "src/components/studios/MatricesView.tsx",
+      "src/components/studios/SyntaxView.tsx",
+      "src/components/studios/VocabularyView.tsx",
+      "src/components/studios/CollocationsView.tsx",
+      "src/components/studios/SpeakingSimulatorView.tsx",
+      "src/components/studios/Toefl2026SpeakingPanel.tsx",
+      "src/components/studios/PhoneticsView.tsx",
+      "src/components/studios/ProsodyAndFluencyTabs.tsx",
+    ];
+    for (const rel of praktikFiles) {
+      const src = fs.readFileSync(path.join(APP_ROOT, rel), "utf8");
+      expect(src, rel).not.toMatch(/playTextToSpeech|playNativeAudio|playDialogueSequence/);
+    }
+  });
 });

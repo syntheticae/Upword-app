@@ -10,7 +10,6 @@ import {
   RotateCcw,
   Search,
   Stethoscope,
-  Volume2,
   X,
 } from 'lucide-react';
 import {
@@ -25,7 +24,6 @@ import {
   IELTSQuestionType,
 } from '@/data/ielts-reading-practice';
 import { progressRepository } from '@/services/storage';
-import { playTextToSpeech, stopTextToSpeech } from '@/services/speech';
 import { recordMistakes } from '@/lib/mistakeBankService';
 import { ConfirmSheetModal } from '@/components/ConfirmSheetModal';
 import { upwordToast } from '@/stores/useToastStore';
@@ -116,12 +114,6 @@ export function PracticeView({
   const [ieltsScore, setIeltsScore] = useState({ correct: 0, total: 0 });
   const [ieltsTextInput, setIeltsTextInput] = useState<Record<string, string>>({});
   const [mobilePassageOpen, setMobilePassageOpen] = useState(false);
-
-  useEffect(() => {
-    return () => {
-      stopTextToSpeech();
-    };
-  }, []);
 
   useEffect(() => {
     if (initialMode) setActiveMode(initialMode);
@@ -519,23 +511,13 @@ export function PracticeView({
             </button>
           ) : (
             <div className="p-4 rounded-2xl apple-sub-box space-y-3 border border-emerald-500/35">
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <span className="eyebrow block mb-1" style={{ color: 'var(--ok)' }}>
-                    ✓ Kalimat Baku &amp; Alami
-                  </span>
-                  <p className="text-base font-bold text-[var(--text-primary)] m-0">
-                    &ldquo;{currentDoc.correctedSentence}&rdquo;
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => playTextToSpeech(currentDoc.correctedSentence)}
-                  aria-label="Dengarkan kalimat perbaikan"
-                  className="min-w-[44px] min-h-[44px] rounded-full apple-card flex items-center justify-center shrink-0 cursor-pointer"
-                >
-                  <Volume2 className="w-4 h-4 text-[var(--text-primary)]" />
-                </button>
+              <div>
+                <span className="eyebrow block mb-1" style={{ color: 'var(--ok)' }}>
+                  ✓ Kalimat Baku &amp; Alami
+                </span>
+                <p className="text-base font-bold text-[var(--text-primary)] m-0">
+                  &ldquo;{currentDoc.correctedSentence}&rdquo;
+                </p>
               </div>
               <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed m-0">
                 {currentDoc.linguisticExplanation}

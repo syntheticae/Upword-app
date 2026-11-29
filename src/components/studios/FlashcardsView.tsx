@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback, useDeferredValue, useRef } from 'react';
 import {
   Shuffle,
-  Volume2,
   Search,
   Check,
   Clock,
@@ -16,7 +15,6 @@ import {
   X,
 } from 'lucide-react';
 import { loadOxford3000Vocabulary, OxfordWord, checkMeaningAccuracy } from '@/data/oxford-3000';
-import { playTextToSpeech, stopTextToSpeech } from '@/services/speech';
 import { calculateNextReviewDate } from '@/lib/srsEngine';
 import { readSavedVocabSize, type VocabSizeResult } from '@/data/vocab-size-test';
 import { VocabSizeTestModal } from './VocabSizeTestModal';
@@ -108,7 +106,6 @@ export function FlashcardsView({ onRecordAttempt }: FlashcardsViewProps) {
     });
     return () => {
       active = false;
-      stopTextToSpeech();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -717,9 +714,9 @@ export function FlashcardsView({ onRecordAttempt }: FlashcardsViewProps) {
                 )}
               </div>
 
-              {/* Big Target Word + Dual US/UK Audio */}
+              {/* Big Target Word + IPA */}
               <div className="space-y-3 py-2">
-                <h2 className="text-4xl sm:text-6xl font-serif font-bold text-[var(--text-primary)] break-words">
+                <h2 className="text-4xl sm:text-6xl font-bold text-[var(--text-primary)] break-words">
                   {currentOxfordWord.word}
                 </h2>
 
@@ -728,40 +725,11 @@ export function FlashcardsView({ onRecordAttempt }: FlashcardsViewProps) {
                   <span>·</span>
                   <span className="text-[var(--text-primary)] font-bold">{currentOxfordWord.ipa}</span>
                 </div>
-
-                <div className="flex items-center justify-center gap-2 pt-1">
-                  <button
-                    type="button"
-                    onClick={() => playTextToSpeech(currentOxfordWord.word, { lang: 'en-US' })}
-                    className="px-3.5 py-2 min-h-[40px] rounded-full apple-sub-box text-[var(--text-primary)] hover:bg-[var(--ctrl)] text-xs font-mono font-bold flex items-center gap-1.5 cursor-pointer"
-                    aria-label={`Dengarkan pengucapan Amerika (US) untuk ${currentOxfordWord.word}`}
-                  >
-                    <Volume2 className="w-4 h-4" />
-                    <span>US (GA)</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => playTextToSpeech(currentOxfordWord.word, { lang: 'en-GB' })}
-                    className="px-3.5 py-2 min-h-[40px] rounded-full apple-sub-box text-[var(--text-primary)] hover:bg-[var(--ctrl)] text-xs font-mono font-bold flex items-center gap-1.5 cursor-pointer"
-                    aria-label={`Dengarkan pengucapan Inggris (UK) untuk ${currentOxfordWord.word}`}
-                  >
-                    <Volume2 className="w-4 h-4" />
-                    <span>UK (RP)</span>
-                  </button>
-                </div>
               </div>
 
               {/* Context Sentence */}
-              <div className="p-4 sm:p-5 rounded-2xl apple-sub-box text-xs sm:text-sm text-[var(--text-primary)] italic flex items-center justify-between gap-3 text-left shadow-2xs">
-                <span>"{currentOxfordWord.exampleSentence}"</span>
-                <button
-                  type="button"
-                  onClick={() => playTextToSpeech(currentOxfordWord.exampleSentence)}
-                  className="p-2 min-h-[40px] min-w-[40px] rounded-xl text-[var(--text-tertiary)] hover:text-[var(--text-primary)] flex items-center justify-center shrink-0 cursor-pointer"
-                  aria-label="Dengarkan kalimat contoh"
-                >
-                  <Volume2 className="w-4 h-4" />
-                </button>
+              <div className="p-4 sm:p-5 rounded-2xl apple-sub-box text-xs sm:text-sm text-[var(--text-primary)] italic text-left shadow-2xs">
+                <span>&ldquo;{currentOxfordWord.exampleSentence}&rdquo;</span>
               </div>
 
               {/* Flip-First Primary Action (Default on Mobile) or Optional Typing Test */}
