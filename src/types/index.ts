@@ -9,7 +9,7 @@ export type LearnSegment = "mastery" | "roadmap" | "modules" | "tracks";
 export interface NavigationOrigin {
   view: ActiveView;
   learnSegment?: LearnSegment;
-  learnMode?: "hub" | "modules" | "lesson";
+  learnMode?: "hub" | "unit" | "modules" | "lesson";
   labTool?: string;
   examMode?: "hub" | "diagnostic" | "mock-ielts" | "mock-toefl" | "blueprint";
 }

@@ -20,6 +20,11 @@ const MasteryPathView = React.lazy(() =>
     default: m.MasteryPathView,
   })),
 );
+const MasteryUnitDetailView = React.lazy(() =>
+  import("../components/studios/MasteryPathView").then((m) => ({
+    default: m.MasteryUnitDetailView,
+  })),
+);
 const RoadmapView = React.lazy(() =>
   import("../components/studios/RoadmapView").then((m) => ({ default: m.RoadmapView })),
 );
@@ -33,18 +38,19 @@ const LessonView = React.lazy(() =>
   import("../components/studios/LessonView").then((m) => ({ default: m.LessonView })),
 );
 
-export type LearnSubMode = "hub" | "modules" | "lesson";
+export type LearnSubMode = "hub" | "unit" | "modules" | "lesson";
 
 interface LearnScreenProps {
   segment: LearnSegment;
   onChangeSegment: (seg: LearnSegment) => void;
   subMode: LearnSubMode;
+  activeUnitId?: string;
   activeTopicId?: string;
   activeTrackSlug?: string;
   activeLessonSlug?: string;
   onChangeSubMode: (
     mode: LearnSubMode,
-    opts?: { topicId?: string; trackSlug?: string; lessonSlug?: string },
+    opts?: { unitId?: string; topicId?: string; trackSlug?: string; lessonSlug?: string },
   ) => void;
   onBackFromSubMode: () => void;
   onNavigateRoadmapTask: (tabId: string, options?: RoadmapTask["targetOptions"]) => void;
@@ -69,6 +75,7 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
   segment,
   onChangeSegment,
   subMode,
+  activeUnitId,
   activeTopicId,
   activeTrackSlug,
   activeLessonSlug,
@@ -113,18 +120,40 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
   }, [cefrFilter, moduleQuery]);
 
   if (subMode !== "hub") {
-    const subTitle = subMode === "modules" ? "40 Modul Inti" : "Materi Pelajaran";
+    const subTitle =
+      subMode === "unit"
+        ? "Detail Unit Belajar"
+        : subMode === "modules"
+          ? "40 Modul Inti"
+          : "Materi Pelajaran";
+
     return (
       <section className="screen screen-full" aria-label={subTitle}>
         <Suspense
           fallback={
-            <div className="sf sol" style={{ padding: 24, textAlign: "center" }}>
+            <div className="sf" style={{ padding: 24, textAlign: "center" }}>
               <span className="mut" style={{ fontSize: 13 }}>
                 Memuat {subTitle}...
               </span>
             </div>
           }
         >
+          {subMode === "unit" && (
+            <MasteryUnitDetailView
+              unitId={activeUnitId}
+              attempts={attempts}
+              onBack={onBackFromSubMode}
+              onStartTopicExercise={onStartTopicExercise}
+              onOpenModule={(topicId) => onChangeSubMode("modules", { topicId })}
+              onOpenLesson={(trackSlug, lessonSlug) =>
+                onChangeSubMode("lesson", { trackSlug, lessonSlug })
+              }
+              onOpenLabTool={(toolId, passageId) => {
+                if (onOpenLabTool) onOpenLabTool(toolId, passageId);
+                else onNavigateRoadmapTask(toolId);
+              }}
+            />
+          )}
           {subMode === "modules" && (
             <ModulesView
               initialTopicId={activeTopicId}
@@ -149,7 +178,8 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
   }
 
   const isLibrary = segment === "modules" || segment === "tracks";
-  const topSegId = segment === "mastery" ? "mastery" : segment === "roadmap" ? "roadmap" : "library";
+  const topSegId =
+    segment === "mastery" ? "mastery" : segment === "roadmap" ? "roadmap" : "library";
   const segIndex = Math.max(
     0,
     TOP_SEGMENTS.findIndex((s) => s.id === topSegId),
@@ -163,13 +193,13 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
       <div className="between page-actions" style={{ marginBottom: 4 }}>
         <div>
           <p className="mut" style={{ margin: "0 0 2px", fontSize: 12.5 }}>
-            Kurikulum Terpadu Pra-A1 ke C1+
+            Kurikulum Pra-A1 ke C1+
           </p>
           <h1 className="page-title">Jalur</h1>
         </div>
         <button
           type="button"
-          className="glass round"
+          className="sf round"
           onClick={onOpenSearch}
           aria-label="Cari modul atau pelajaran"
         >
@@ -177,9 +207,9 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
         </button>
       </div>
 
-      {/* 3-Way Liquid Glass Segmented Switch */}
+      {/* 3-Way Segmented Switch */}
       <div
-        className="glass seg progres-switch"
+        className="sf seg progres-switch"
         role="tablist"
         aria-label="Bagian jalur belajar"
         style={{ "--s": segIndex, "--n": TOP_SEGMENTS.length } as React.CSSProperties}
@@ -205,7 +235,7 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
 
       <Suspense
         fallback={
-          <div className="sf sol" style={{ padding: 24, textAlign: "center" }}>
+          <div className="sf" style={{ padding: 24, textAlign: "center" }}>
             <span className="mut" style={{ fontSize: 13 }}>
               Memuat kurikulum...
             </span>
@@ -215,20 +245,12 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
         {segment === "mastery" && (
           <MasteryPathView
             attempts={attempts}
-            onStartTopicExercise={onStartTopicExercise}
+            onOpenUnit={(unitId) => {
+              onChangeSubMode("unit", { unitId });
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
             onStartAssessmentBattery={onStartAssessmentBattery}
             onOpenDiagnostic={onOpenDiagnostic}
-            onOpenModule={(topicId) => onChangeSubMode("modules", { topicId })}
-            onOpenLesson={(trackSlug, lessonSlug) =>
-              onChangeSubMode("lesson", { trackSlug, lessonSlug })
-            }
-            onOpenLabTool={(toolId, passageId) => {
-              if (onOpenLabTool) {
-                onOpenLabTool(toolId, passageId);
-              } else {
-                onNavigateRoadmapTask(toolId);
-              }
-            }}
           />
         )}
 
@@ -268,7 +290,7 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
                   <button
                     type="button"
                     className="sol c-dune home-action"
-                    style={{ padding: 18, textAlign: "left" }}
+                    style={{ width: "100%", padding: 18, textAlign: "left" }}
                     onClick={() => onChangeSubMode("modules", { topicId: nextModule.id })}
                   >
                     <div className="between" style={{ alignItems: "center", gap: 8 }}>
@@ -283,14 +305,26 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
                     <strong
                       style={{
                         display: "block",
-                        fontSize: 20,
-                        lineHeight: 1.2,
+                        fontSize: 19,
+                        lineHeight: 1.24,
                         marginTop: 10,
+                        color: "#ffffff",
                       }}
                     >
                       {nextModule.title}
                     </strong>
-                    <p style={{ margin: "4px 0 0", fontSize: 12.5, opacity: 0.88, lineHeight: 1.4 }}>
+                    <p
+                      style={{
+                        margin: "4px 0 0",
+                        fontSize: 12.5,
+                        color: "rgba(255, 255, 255, 0.84)",
+                        lineHeight: 1.4,
+                        display: "-webkit-box",
+                        WebkitLineClamp: 2,
+                        WebkitBoxOrient: "vertical",
+                        overflow: "hidden",
+                      }}
+                    >
                       {nextModule.subtitle}
                     </p>
                     <div
@@ -299,15 +333,15 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
                         display: "inline-flex",
                         alignItems: "center",
                         gap: 6,
-                        padding: "8px 14px",
+                        padding: "9px 15px",
                         borderRadius: 999,
                         background: "#ffffff",
-                        color: "#0b0b0d",
+                        color: "#09090b",
                         fontSize: 12.5,
                         fontWeight: 700,
                       }}
                     >
-                      <span>Lanjutkan Modul Ini</span>
+                      <span>Lanjutkan Modul</span>
                       <ArrowRight style={{ width: 14, height: 14 }} />
                     </div>
                   </button>
@@ -320,7 +354,7 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
                       type="text"
                       value={moduleQuery}
                       onChange={(e) => setModuleQuery(e.target.value)}
-                      placeholder="Cari 40 modul (contoh: Tenses, Inversion, Passive)..."
+                      placeholder="Cari 40 modul (Tenses, Passive, Inversion)..."
                       className="w-full pl-10 pr-3 py-2.5 rounded-2xl apple-sub-box text-sm text-[var(--text-primary)] outline-none"
                     />
                   </div>
@@ -335,17 +369,17 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
                         style={{ minHeight: 38, padding: "0 13px", fontSize: 12 }}
                         onClick={() => setCefrFilter(lvl)}
                       >
-                        {lvl === "all" ? `Semua (${CURRICULUM_MODULE_COUNT})` : `CEFR ${lvl}`}
+                        {lvl === "all" ? `Semua (${CURRICULUM_MODULE_COUNT})` : lvl}
                       </button>
                     ))}
                   </div>
                 </div>
 
-                <div className="sf list" style={{ borderRadius: 26 }}>
+                <div className="sf list" style={{ borderRadius: 24 }}>
                   {filteredModules.length === 0 ? (
                     <div style={{ padding: "20px 6px", textAlign: "center" }}>
                       <span className="mut" style={{ fontSize: 13 }}>
-                        Tidak ada modul yang cocok dengan pencarianmu.
+                        Tidak ada modul yang cocok.
                       </span>
                     </div>
                   ) : (
@@ -369,7 +403,7 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
                               fontSize: 11.5,
                               fontWeight: 700,
                               background: isDone
-                                ? "color-mix(in srgb, var(--ok) 18%, transparent)"
+                                ? "color-mix(in srgb, var(--ok) 16%, transparent)"
                                 : "var(--ctrl)",
                               color: isDone ? "var(--ok)" : "var(--ink)",
                               border: "1px solid var(--line)",
@@ -384,6 +418,7 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
                           <span style={{ flex: 1, minWidth: 0 }}>
                             <b
                               style={{
+                                display: "block",
                                 overflow: "hidden",
                                 textOverflow: "ellipsis",
                                 whiteSpace: "nowrap",
@@ -399,7 +434,10 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
                               </span>
                             </small>
                           </span>
-                          <ArrowRight className="i mut" style={{ width: 16, height: 16, flex: "none" }} />
+                          <ArrowRight
+                            className="i mut"
+                            style={{ width: 16, height: 16, flex: "none" }}
+                          />
                         </button>
                       );
                     })

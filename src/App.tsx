@@ -300,6 +300,7 @@ export function App() {
   const [quizOriginView, setQuizOriginView] = useState<TabId>("home");
   const [learnSegment, setLearnSegment] = useState<LearnSegment>("mastery");
   const [learnMode, setLearnMode] = useState<LearnSubMode>("hub");
+  const [learnUnitId, setLearnUnitId] = useState<string | undefined>(undefined);
   const [learnTopicId, setLearnTopicId] = useState<string | undefined>(undefined);
   const [learnTrackSlug, setLearnTrackSlug] = useState<string | undefined>(undefined);
   const [learnLessonSlug, setLearnLessonSlug] = useState<string | undefined>(undefined);
@@ -1369,6 +1370,7 @@ export function App() {
                 segment={learnSegment}
                 onChangeSegment={setLearnSegment}
                 subMode={learnMode}
+                activeUnitId={learnUnitId}
                 activeTopicId={learnTopicId}
                 activeTrackSlug={learnTrackSlug}
                 activeLessonSlug={learnLessonSlug}
@@ -1377,6 +1379,7 @@ export function App() {
                     setReturnOrigin(null);
                   }
                   setLearnMode(mode);
+                  if (opts?.unitId) setLearnUnitId(opts.unitId);
                   if (opts?.topicId) {
                     setLearnTopicId(opts.topicId);
                     setLastViewedTopicId(opts.topicId);

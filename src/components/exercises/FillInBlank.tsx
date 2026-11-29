@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { XCircle, HelpCircle, RefreshCw, Volume2, Check } from 'lucide-react';
+import { XCircle, HelpCircle, RefreshCw, Check } from 'lucide-react';
 import { FillBlankExercise } from '@/types/exercise';
-import { playNativeAudio } from '@/services/speech';
 import { clsx } from 'clsx';
 
 interface Props {
@@ -67,21 +66,6 @@ export function FillInBlank({ exercise, onAnswerChecked }: Props) {
 
   const sentenceParts = exercise.sentence.split(/\[___\]/);
 
-  const handlePlaySentence = () => {
-    if (isSubmitted) {
-      // Speak the complete natural sentence once checked
-      let idx = 0;
-      const completed = exercise.sentence.replace(/\[___\]/g, () => {
-        const ans = exercise.targets[idx]?.correctAnswers[0] || '';
-        idx += 1;
-        return ans;
-      });
-      playNativeAudio(completed);
-    } else {
-      playNativeAudio(exercise.sentence.replace(/\[___\]/g, ' blank '));
-    }
-  };
-
   const availableHints = exercise.targets
     .map((t, i) => ({ index: i + 1, hint: t.hint }))
     .filter((item): item is { index: number; hint: string } => Boolean(item.hint));
@@ -93,14 +77,6 @@ export function FillInBlank({ exercise, onAnswerChecked }: Props) {
         <span className="font-mono text-xs text-[var(--text-tertiary)] uppercase tracking-wider font-bold">
           Isian Rumpang (Cloze) · {exercise.points} Pts
         </span>
-        <button
-          type="button"
-          onClick={handlePlaySentence}
-          className="flex items-center gap-1.5 px-3 py-1.5 min-h-[40px] rounded-xl apple-sub-box text-xs text-[var(--text-primary)] font-mono font-bold cursor-pointer"
-        >
-          <Volume2 className="w-3.5 h-3.5" />
-          <span>{isSubmitted ? 'Dengar Kalimat Lengkap' : 'Audio Kalimat'}</span>
-        </button>
       </div>
 
       <p className="text-sm text-[var(--text-secondary)] leading-relaxed">

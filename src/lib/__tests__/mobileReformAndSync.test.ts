@@ -1,6 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
+import React from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it } from "vitest";
+import { FormulaDisplay, RichMarkdown } from "../../components/ui/RichMarkdown";
 import {
   clearMistakeVault,
   getDueMistakes,
@@ -277,5 +280,77 @@ describe("Mobile UI/UX reform, CSS cascade hygiene & unified mistake sync", () =
     expect(darkBlockMatch?.[0]).toContain("--spot: transparent;");
     expect(css).toMatch(/\.status-bar-scrim\s*\{\s*display:\s*none;\s*\}/);
     expect(css).toMatch(/\.chip\s*\{[\s\S]*?color:\s*var\(--ink\);/);
+  });
+
+  it("enforces Stage 2 Jalur reform: full-screen Mastery Unit, real Markdown tables & bold rendering, and zero broken TTS buttons", () => {
+    const masterySrc = fs.readFileSync(
+      path.join(APP_ROOT, "src/components/studios/MasteryPathView.tsx"),
+      "utf8",
+    );
+    const learnSrc = fs.readFileSync(path.join(APP_ROOT, "src/screens/LearnScreen.tsx"), "utf8");
+    const modulesSrc = fs.readFileSync(
+      path.join(APP_ROOT, "src/components/studios/ModulesView.tsx"),
+      "utf8",
+    );
+    const lessonSrc = fs.readFileSync(
+      path.join(APP_ROOT, "src/components/studios/LessonView.tsx"),
+      "utf8",
+    );
+    const shadowSrc = fs.readFileSync(
+      path.join(APP_ROOT, "src/components/exercises/ShadowingPlayer.tsx"),
+      "utf8",
+    );
+    const mcSrc = fs.readFileSync(
+      path.join(APP_ROOT, "src/components/exercises/MultipleChoice.tsx"),
+      "utf8",
+    );
+    const fibSrc = fs.readFileSync(
+      path.join(APP_ROOT, "src/components/exercises/FillInBlank.tsx"),
+      "utf8",
+    );
+
+    // Full-screen Mastery Unit (no SheetPortal bottom sheet) + fixed white-on-white var(--bg) bug
+    expect(masterySrc).not.toContain("SheetPortal");
+    expect(masterySrc).not.toContain("var(--bg)");
+    expect(masterySrc).toContain("MasteryUnitDetailView");
+    expect(learnSrc).toContain('subMode === "unit"');
+
+    // Zero broken TTS calls across entire Stage 2 Jalur flow
+    for (const src of [masterySrc, modulesSrc, lessonSrc, shadowSrc, mcSrc, fibSrc]) {
+      expect(src).not.toMatch(/playTextToSpeech|playNativeAudio/);
+    }
+
+    // LessonView & ModulesView use RichMarkdown + FormulaDisplay instead of raw strings
+    expect(lessonSrc).toContain("<RichMarkdown");
+    expect(modulesSrc).toContain("<RichMarkdown");
+    expect(modulesSrc).toContain("<FormulaDisplay");
+
+    // Verify RichMarkdown renders real HTML tables and bold/italic with zero raw markdown markers
+    const tableMd = [
+      "### Ringkasan",
+      "**Noun** adalah *kata benda* dan *She feels **bad**.*",
+      "",
+      "| Jenis | Contoh | Fungsi |",
+      "|------|--------|--------|",
+      "| **F**or | sebab | She rested, *for* she was tired. |",
+    ].join("\n");
+    const renderedMd = renderToStaticMarkup(React.createElement(RichMarkdown, { text: tableMd }));
+    expect(renderedMd).toContain("<table");
+    expect(renderedMd).toContain("<thead");
+    expect(renderedMd).toContain("<strong");
+    expect(renderedMd).toContain("<em");
+    expect(renderedMd).not.toContain("**");
+    expect(renderedMd).not.toContain("|------|");
+
+    // Verify FormulaDisplay converts pipe-delimited rules into structured rows
+    const renderedFormula = renderToStaticMarkup(
+      React.createElement(FormulaDisplay, {
+        text: "Pasangan Mutlak: I -> am/was | He/She/It -> is/was | You/We/They -> are/were",
+      }),
+    );
+    expect(renderedFormula).toContain("Pasangan Mutlak");
+    expect(renderedFormula).toContain("md-kv-row");
+    expect(renderedFormula).not.toContain(" | ");
+    expect(renderedFormula).not.toContain("->");
   });
 });

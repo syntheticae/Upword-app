@@ -1,14 +1,8 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { Play, Pause, Mic, Square, RotateCcw, Sparkles, CheckCircle2 } from 'lucide-react';
-import { ShadowingExercise } from '@/types/exercise';
-import {
-  getPreferredDialect,
-  playTextToSpeech,
-  setPreferredDialect,
-  stopTextToSpeech,
-} from '@/services/speech';
-import { BrowserAudioRecorder } from '@/services/audio-recorder';
-import { clsx } from 'clsx';
+import React, { useState, useRef, useEffect } from "react";
+import { Mic, Square, RotateCcw, CheckCircle2 } from "lucide-react";
+import { ShadowingExercise } from "@/types/exercise";
+import { BrowserAudioRecorder } from "@/services/audio-recorder";
+import { clsx } from "clsx";
 
 interface Props {
   exercise: ShadowingExercise;
@@ -16,11 +10,6 @@ interface Props {
 }
 
 export function ShadowingPlayer({ exercise, onCompleted }: Props) {
-  const [isPlayingModel, setIsPlayingModel] = useState(false);
-  const [playbackSpeed, setPlaybackSpeed] = useState<number>(0.9);
-  const [dialect, setDialect] = useState<'en-US' | 'en-GB'>(() =>
-    exercise.audioVoice === 'en-GB' ? 'en-GB' : getPreferredDialect(),
-  );
   const [isRecording, setIsRecording] = useState(false);
   const [userAudioUrl, setUserAudioUrl] = useState<string | null>(null);
   const [completed, setCompleted] = useState(false);
@@ -31,37 +20,17 @@ export function ShadowingPlayer({ exercise, onCompleted }: Props) {
   useEffect(() => {
     recorderRef.current = new BrowserAudioRecorder();
     return () => {
-      stopTextToSpeech();
       recorderRef.current?.cleanup();
     };
   }, []);
 
-  // Reset playback and microphone recorder cleanly when exercise changes
   useEffect(() => {
-    stopTextToSpeech();
     recorderRef.current?.cleanup();
-    setIsPlayingModel(false);
     setIsRecording(false);
     setUserAudioUrl(null);
     setCompleted(false);
     setMicError(null);
   }, [exercise.id]);
-
-  const handlePlayModel = () => {
-    if (isPlayingModel) {
-      stopTextToSpeech();
-      setIsPlayingModel(false);
-      return;
-    }
-
-    setIsPlayingModel(true);
-    playTextToSpeech(exercise.textToShadow, {
-      lang: dialect,
-      rate: playbackSpeed,
-      onEnd: () => setIsPlayingModel(false),
-      onError: () => setIsPlayingModel(false),
-    });
-  };
 
   const handleToggleRecord = async () => {
     if (!recorderRef.current) return;
@@ -81,7 +50,7 @@ export function ShadowingPlayer({ exercise, onCompleted }: Props) {
         setIsRecording(true);
         setUserAudioUrl(null);
       } else {
-        setMicError('Izin mikrofon diperlukan untuk merekam latihan suara di perangkat ini.');
+        setMicError("Izin mikrofon diperlukan untuk merekam latihan pelafalan di perangkat ini.");
       }
     }
   };
@@ -91,218 +60,135 @@ export function ShadowingPlayer({ exercise, onCompleted }: Props) {
     setUserAudioUrl(null);
   };
 
+  const handleMarkReadAloud = () => {
+    setCompleted(true);
+    onCompleted?.();
+  };
+
   return (
-    <div className="space-y-6">
-      {/* Header */}
+    <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="font-mono text-xs text-[var(--text-tertiary)] uppercase tracking-wider font-bold">
-          Speaking &amp; Shadowing Lab · {exercise.points} Pts
-        </span>
-        <span className="font-mono text-xs text-[var(--text-primary)] bg-[var(--ctrl)] border border-[var(--line)] px-2.5 py-0.5 rounded-full font-semibold">
-          Self-Comparison Mode
-        </span>
+        <span className="eyebrow">Latihan Pelafalan · {exercise.points} Poin</span>
       </div>
 
-      <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
-        {exercise.instruction}
-      </p>
+      <p className="text-sm text-[var(--mut)] leading-relaxed m-0">{exercise.instruction}</p>
 
-      {/* Target Shadowing Text Box */}
-      <div className="p-6 sm:p-8 rounded-3xl apple-sub-box border border-[var(--line)] shadow-xs space-y-4">
-        <p className="text-xl sm:text-2xl font-serif text-[var(--text-primary)] leading-relaxed italic font-medium">
-          "{exercise.textToShadow}"
+      {/* Target Reading Text & IPA */}
+      <div className="p-5 rounded-3xl apple-sub-box border border-[var(--line)] space-y-3">
+        <p className="text-lg font-bold text-[var(--ink)] leading-relaxed m-0">
+          &ldquo;{exercise.textToShadow}&rdquo;
         </p>
 
         {exercise.ipaPhonetic && (
-          <div className="font-mono text-xs text-[var(--text-primary)] tracking-wider bg-[var(--ctrl)] border border-[var(--line)] px-3 py-1.5 rounded-xl inline-block font-bold">
+          <div className="text-xs text-[var(--ink)] bg-[var(--ctrl)] border border-[var(--line)] px-3 py-1.5 rounded-xl inline-block font-semibold">
             IPA: {exercise.ipaPhonetic}
           </div>
         )}
 
         {exercise.translation && (
-          <p className="text-xs text-[var(--text-secondary)] italic border-t border-[var(--line)] pt-3">
+          <p className="text-xs text-[var(--mut)] border-t border-[var(--line)] pt-2.5 m-0">
             Arti: {exercise.translation}
           </p>
         )}
       </div>
 
-      {/* Native Audio Model Controls */}
-      <div className="p-5 rounded-3xl apple-card space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={handlePlayModel}
-              aria-label={isPlayingModel ? 'Jeda audio penutur asli' : 'Putar audio penutur asli'}
-              className="w-12 h-12 rounded-full flex items-center justify-center bg-[var(--accent)] text-[var(--accent-ink)] hover:opacity-90 transition-all shadow-xs tactile-btn cursor-pointer"
-            >
-              {isPlayingModel ? (
-                <Pause className="w-5 h-5" aria-hidden="true" />
-              ) : (
-                <Play className="w-5 h-5 ml-0.5" aria-hidden="true" />
-              )}
-            </button>
-            <div>
-              <h4 className="text-sm font-serif font-bold text-[var(--text-primary)]">Native Model Audio</h4>
-              <p className="text-xs text-[var(--text-tertiary)]">Dengarkan artikulasi dan ritme penutur asli</p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            {/* US / UK Dialect Selector */}
-            <div
-              className="flex items-center gap-1 apple-sub-box p-1 rounded-2xl border border-[var(--line)]"
-              role="group"
-              aria-label="Pilihan aksen"
-            >
-              {(['en-US', 'en-GB'] as const).map((code) => (
-                <button
-                  key={code}
-                  type="button"
-                  aria-pressed={dialect === code}
-                  onClick={() => {
-                    setDialect(code);
-                    setPreferredDialect(code);
-                  }}
-                  className={clsx(
-                    'px-2.5 py-1.5 min-h-[36px] rounded-xl text-xs font-mono transition-colors cursor-pointer',
-                    dialect === code
-                      ? 'bg-[var(--accent)] text-[var(--accent-ink)] font-bold shadow-xs'
-                      : 'text-[var(--text-tertiary)] hover:text-[var(--text-primary)]',
-                  )}
-                >
-                  {code === 'en-US' ? 'US' : 'UK'}
-                </button>
-              ))}
-            </div>
-
-            {/* Speed Selector */}
-            <div
-              className="flex items-center gap-1 apple-sub-box p-1 rounded-2xl border border-[var(--line)]"
-              role="group"
-              aria-label="Pilihan kecepatan putar audio"
-            >
-              {[0.75, 0.9, 1.0].map((rate) => (
-                <button
-                  key={rate}
-                  type="button"
-                  aria-pressed={playbackSpeed === rate}
-                  onClick={() => setPlaybackSpeed(rate)}
-                  className={clsx(
-                    'px-2.5 py-1.5 min-h-[36px] rounded-xl text-xs font-mono transition-colors cursor-pointer',
-                    playbackSpeed === rate
-                      ? 'bg-[var(--accent)] text-[var(--accent-ink)] font-bold shadow-xs'
-                      : 'text-[var(--text-tertiary)] hover:text-[var(--text-primary)]',
-                  )}
-                >
-                  {rate}x
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* User Voice Recording Sandbox */}
-      <div className="p-5 sm:p-6 rounded-3xl apple-card space-y-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 font-serif font-bold text-sm text-[var(--text-primary)]">
-            <Mic className="w-4 h-4 text-[var(--text-primary)]" />
-            <span>Rekam &amp; Bandingkan Suaramu</span>
-          </div>
-          {isRecording && (
-            <span className="flex items-center gap-1.5 text-xs font-mono text-rose-600 dark:text-rose-400 animate-pulse font-bold">
-              <span className="w-2 h-2 rounded-full bg-rose-600" />
-              Merekam...
-            </span>
+      {/* Intonation Guide */}
+      {exercise.keyIntonationPoints && exercise.keyIntonationPoints.length > 0 && (
+        <div className="p-4 rounded-2xl apple-sub-box space-y-2.5">
+          <span className="eyebrow block">Fokus Ritme &amp; Intonasi</span>
+          <ul className="space-y-1.5 text-xs text-[var(--ink)] m-0 p-0 list-none">
+            {exercise.keyIntonationPoints.map((point, idx) => (
+              <li key={idx} className="flex items-start gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-[var(--mut)] mt-1.5 shrink-0" />
+                <span>{point}</span>
+              </li>
+            ))}
+          </ul>
+          {exercise.tips && (
+            <p className="text-xs text-[var(--mut)] pt-2 border-t border-[var(--line)] m-0">
+              <strong className="text-[var(--ink)]">Catatan: </strong>
+              {exercise.tips}
+            </p>
           )}
         </div>
+      )}
 
+      {/* Optional Self-Recording + Manual Complete */}
+      <div className="p-4 rounded-2xl apple-card space-y-3">
         {micError && (
-          <div className="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/35 text-xs font-mono text-rose-700 dark:text-rose-300 flex items-center justify-between gap-2">
+          <div className="p-3 rounded-xl bg-[var(--ao-error-bg)] border border-[var(--ao-error-border)] text-xs text-[var(--ink)] flex items-center justify-between gap-2">
             <span>{micError}</span>
             <button
               type="button"
               onClick={() => setMicError(null)}
-              className="text-xs font-bold hover:underline shrink-0 cursor-pointer"
+              className="text-xs font-bold shrink-0"
             >
               Tutup
             </button>
           </div>
         )}
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
           <button
             type="button"
             onClick={handleToggleRecord}
             className={clsx(
-              'px-5 py-2.5 rounded-2xl font-mono text-xs font-bold flex items-center gap-2.5 transition-all shadow-xs tactile-btn cursor-pointer min-h-[44px]',
-              isRecording
-                ? 'bg-rose-600 hover:bg-rose-700 text-white animate-pulse'
-                : 'bg-[var(--accent)] text-[var(--accent-ink)] hover:opacity-90',
+              "px-4 min-h-[44px] rounded-full text-xs font-bold flex items-center gap-2 tactile-btn",
+              isRecording ? "bg-rose-600 text-white" : "bg-[var(--cta)] text-[var(--ctat)]",
             )}
           >
             {isRecording ? (
               <>
-                <Square className="w-4 h-4" />
+                <Square className="w-3.5 h-3.5" />
                 <span>Stop Rekaman</span>
               </>
             ) : (
               <>
-                <Mic className="w-4 h-4" />
-                <span>Mulai Rekam Suara</span>
+                <Mic className="w-3.5 h-3.5" />
+                <span>Rekam Suaramu</span>
               </>
             )}
           </button>
 
+          {!completed && (
+            <button
+              type="button"
+              onClick={handleMarkReadAloud}
+              className="px-4 min-h-[44px] rounded-full text-xs font-semibold apple-sub-box text-[var(--ink)]"
+            >
+              Tandai Sudah Dilafalkan
+            </button>
+          )}
+
           {userAudioUrl && (
-            <div className="flex items-center gap-2.5 flex-wrap">
-              <audio controls src={userAudioUrl} aria-label="Hasil rekaman suara Anda" className="h-10 rounded-2xl max-w-full" />
+            <div className="flex items-center gap-2 flex-wrap w-full pt-1">
+              <audio
+                controls
+                src={userAudioUrl}
+                aria-label="Hasil rekaman suara Anda"
+                className="h-10 rounded-2xl max-w-full"
+              />
               <button
                 type="button"
                 onClick={handleClearRecording}
-                className="p-2 rounded-xl apple-sub-box text-[var(--text-tertiary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
-                title="Hapus Rekaman & Coba Lagi"
                 aria-label="Hapus rekaman suara dan coba lagi"
+                className="min-h-[40px] min-w-[40px] rounded-full apple-sub-box text-[var(--mut)] flex items-center justify-center"
               >
-                <RotateCcw className="w-4 h-4" aria-hidden="true" />
+                <RotateCcw className="w-4 h-4" />
               </button>
             </div>
           )}
         </div>
       </div>
 
-      {/* Intonation Guide & Tips */}
-      {exercise.keyIntonationPoints && exercise.keyIntonationPoints.length > 0 && (
-        <div className="p-5 rounded-3xl apple-sub-box space-y-3 shadow-2xs">
-          <div className="flex items-center gap-2 font-mono text-xs text-[var(--text-primary)] font-bold uppercase">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Fokus Ritme &amp; Intonasi:</span>
-          </div>
-          <ul className="space-y-1.5 text-xs text-[var(--text-primary)]">
-            {exercise.keyIntonationPoints.map((point, idx) => (
-              <li key={idx} className="flex items-start gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] mt-1.5 shrink-0" />
-                <span>{point}</span>
-              </li>
-            ))}
-          </ul>
-          {exercise.tips && (
-            <p className="text-xs text-[var(--text-secondary)] pt-2 border-t border-[var(--line)]">
-              <strong>Tip Tambahan: </strong> {exercise.tips}
-            </p>
-          )}
-        </div>
-      )}
-
       {completed && (
         <div
           role="status"
           aria-live="polite"
-          className="p-4 rounded-2xl bg-[var(--ctrl)] border border-[var(--line)] flex items-center gap-2.5 text-[var(--text-primary)] text-xs font-mono font-bold"
+          className="p-3.5 rounded-2xl bg-[var(--ctrl)] border border-[var(--line)] flex items-center gap-2 text-[var(--ink)] text-xs font-bold"
         >
-          <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" aria-hidden="true" />
-          <span>Latihan Shadowing Selesai! Kamu telah berhasil membandingkan intonasi suaramu.</span>
+          <CheckCircle2 className="w-4 h-4 text-[var(--ok)] shrink-0" />
+          <span>Latihan pelafalan selesai.</span>
         </div>
       )}
     </div>

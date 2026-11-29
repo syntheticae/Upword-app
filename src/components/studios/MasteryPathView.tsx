@@ -7,15 +7,11 @@ import {
   Check,
   CheckCircle2,
   Clock,
-  Headphones,
   Layers,
   Lock,
   Mic,
   PenTool,
   Play,
-  Sparkles,
-  Volume2,
-  X,
 } from "lucide-react";
 import {
   MASTERY_STAGES,
@@ -37,40 +33,26 @@ import {
   markMasteryUnitStep,
   saveUnitChunksToSrs,
 } from "../../lib/masteryPathService";
-import { getPreferredDialect, playTextToSpeech } from "../../services/speech";
 import { triggerSelectionHaptic } from "../../lib/haptics";
-import { SheetPortal } from "../SheetPortal";
+import { StudioTopBar } from "../ui/StudioTopBar";
+import { FormulaDisplay, renderInlineMarkdown } from "../ui/RichMarkdown";
 import type { AttemptRecord } from "../../types";
 
 interface MasteryPathViewProps {
   attempts: AttemptRecord[];
-  onStartTopicExercise?: (topic: ExerciseTopicMeta) => void;
+  onOpenUnit: (unitId: string) => void;
   onStartAssessmentBattery?: (battery: AssessmentBatteryMeta) => void;
   onOpenDiagnostic?: () => void;
-  onOpenModule: (moduleId: string) => void;
-  onOpenLesson: (trackSlug: string, lessonSlug: string) => void;
-  onOpenLabTool: (toolId: string, passageId?: string) => void;
 }
 
 export const MasteryPathView: React.FC<MasteryPathViewProps> = ({
   attempts,
-  onStartTopicExercise,
+  onOpenUnit,
   onStartAssessmentBattery,
   onOpenDiagnostic,
-  onOpenModule,
-  onOpenLesson,
-  onOpenLabTool,
 }) => {
-  const [refreshTick, setRefreshTick] = useState(0);
   const [selectedStageId, setSelectedStageId] = useState<MasteryStageId | "all">("all");
-  const [openUnit, setOpenUnit] = useState<MasteryUnit | null>(null);
-  const [savedNotice, setSavedNotice] = useState<string | null>(null);
-
-  const summary = useMemo(() => {
-    void refreshTick;
-    return getMasterySummary(attempts);
-  }, [attempts, refreshTick]);
-
+  const summary = useMemo(() => getMasterySummary(attempts), [attempts]);
   const masteryMap = summary.map;
 
   const visibleStages = useMemo(
@@ -81,86 +63,15 @@ export const MasteryPathView: React.FC<MasteryPathViewProps> = ({
     [selectedStageId],
   );
 
-  const handleOpenGradedInput = (unit: MasteryUnit) => {
-    void triggerSelectionHaptic();
-    markMasteryUnitStep(unit.id, "inputDone");
-    setRefreshTick((t) => t + 1);
-    setOpenUnit(null);
-    onOpenLabTool("graded-reading", unit.gradedInputId);
-  };
-
-  const handleOpenOutputTool = (unit: MasteryUnit) => {
-    void triggerSelectionHaptic();
-    markMasteryUnitStep(unit.id, "outputDone");
-    setRefreshTick((t) => t + 1);
-    const toolMap: Record<MasteryUnit["outputTask"]["mode"], string> = {
-      writing: "writing-pad",
-      speaking: "speaking",
-      phonetics: "phonetics",
-      listening: "listening",
-    };
-    setOpenUnit(null);
-    onOpenLabTool(toolMap[unit.outputTask.mode]);
-  };
-
-  const handleSaveChunks = (unit: MasteryUnit) => {
-    void triggerSelectionHaptic();
-    const added = saveUnitChunksToSrs(unit);
-    setRefreshTick((t) => t + 1);
-    setSavedNotice(
-      added > 0
-        ? `${added} frasa inti disimpan ke antrean SRS Leitner.`
-        : "Semua frasa inti unit ini sudah ada di dek SRS kamu.",
-    );
-  };
-
   return (
     <div className="space-y-4">
-      {/* Active Unit Hero Card */}
-      <div className="sol c-crimson hc" style={{ padding: 20 }}>
-        <div className="between" style={{ alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-          <span className="chip" style={{ fontSize: 11 }}>
-            <Sparkles style={{ width: 13, height: 13 }} />
-            Jalur Inti · {summary.completedCount}/{summary.totalUnits} ({summary.pct}%)
+      {/* Focused Active Unit Hero Card */}
+      <article className="sol c-crimson" style={{ padding: 20 }}>
+        <div className="between" style={{ alignItems: "center", gap: 8 }}>
+          <span className="chip" style={{ fontSize: 11.5 }}>
+            Unit {String(summary.activeUnit.unitNumber).padStart(2, "0")}/{summary.totalUnits} ·{" "}
+            {summary.activeUnit.cefr}
           </span>
-          <span className="chip" style={{ fontSize: 11 }}>
-            Lulus &gt;= {MASTERY_PASSING_SCORE}%
-          </span>
-        </div>
-
-        <h2 style={{ margin: "12px 0 4px", fontSize: 20, fontWeight: 700, lineHeight: 1.25 }}>
-          Unit {String(summary.activeUnit.unitNumber).padStart(2, "0")}: {summary.activeUnit.title}
-        </h2>
-        <p style={{ margin: 0, fontSize: 13, opacity: 0.9, lineHeight: 1.45 }}>
-          {summary.activeUnit.canDo}
-        </p>
-
-        <div className="row" style={{ gap: 8, marginTop: 14, flexWrap: "wrap" }}>
-          <button
-            type="button"
-            onClick={() => {
-              void triggerSelectionHaptic();
-              setSavedNotice(null);
-              setOpenUnit(summary.activeUnit);
-            }}
-            style={{
-              minHeight: 42,
-              padding: "0 16px",
-              borderRadius: 999,
-              border: "none",
-              background: "#ffffff",
-              color: "#0b0b0d",
-              fontSize: 12.5,
-              fontWeight: 700,
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 6,
-            }}
-          >
-            <Play style={{ width: 13, height: 13, fill: "currentColor" }} />
-            <span>Mulai Unit {String(summary.activeUnit.unitNumber).padStart(2, "0")}</span>
-          </button>
-
           {onOpenDiagnostic && (
             <button
               type="button"
@@ -168,15 +79,82 @@ export const MasteryPathView: React.FC<MasteryPathViewProps> = ({
                 void triggerSelectionHaptic();
                 onOpenDiagnostic();
               }}
-              className="chip"
-              style={{ minHeight: 42, padding: "0 14px", fontSize: 12, fontWeight: 700 }}
+              style={{
+                minHeight: 34,
+                padding: "0 11px",
+                borderRadius: 999,
+                border: "1px solid rgba(255, 255, 255, 0.22)",
+                background: "rgba(0, 0, 0, 0.24)",
+                color: "#ffffff",
+                fontSize: 11.5,
+                fontWeight: 600,
+              }}
             >
-              <Award style={{ width: 13, height: 13 }} />
-              <span>Tes Penempatan</span>
+              Tes Level
             </button>
           )}
         </div>
-      </div>
+
+        <h2
+          style={{
+            margin: "12px 0 4px",
+            fontSize: 20,
+            fontWeight: 700,
+            lineHeight: 1.24,
+            letterSpacing: "-0.02em",
+            color: "#ffffff",
+          }}
+        >
+          {summary.activeUnit.title}
+        </h2>
+        <p
+          style={{
+            margin: 0,
+            fontSize: 13,
+            color: "rgba(255, 255, 255, 0.84)",
+            lineHeight: 1.45,
+            display: "-webkit-box",
+            WebkitLineClamp: 2,
+            WebkitBoxOrient: "vertical",
+            overflow: "hidden",
+          }}
+        >
+          {summary.activeUnit.canDo}
+        </p>
+
+        <div className="hair" style={{ margin: "12px 0" }} aria-hidden="true">
+          <i style={{ width: `${Math.max(4, summary.pct)}%` }} />
+        </div>
+
+        <button
+          type="button"
+          onClick={() => {
+            void triggerSelectionHaptic();
+            onOpenUnit(summary.activeUnit.id);
+          }}
+          style={{
+            width: "100%",
+            minHeight: 46,
+            padding: "0 18px",
+            borderRadius: 999,
+            border: "none",
+            background: "#ffffff",
+            color: "#09090b",
+            fontSize: 14,
+            fontWeight: 700,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 8,
+          }}
+        >
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 7 }}>
+            <Play style={{ width: 14, height: 14, fill: "currentColor" }} />
+            <span>Mulai Unit {String(summary.activeUnit.unitNumber).padStart(2, "0")}</span>
+          </span>
+          <span style={{ fontSize: 12, opacity: 0.72 }}>Lulus &gt;= {MASTERY_PASSING_SCORE}%</span>
+        </button>
+      </article>
 
       {/* Horizontal Stage Filter Chips */}
       <div className="chips-scroll" role="tablist" aria-label="Filter tahap Jalur Inti">
@@ -188,7 +166,7 @@ export const MasteryPathView: React.FC<MasteryPathViewProps> = ({
           style={{ minHeight: 38, padding: "0 13px", fontSize: 12 }}
           onClick={() => setSelectedStageId("all")}
         >
-          Semua (46 Unit)
+          Semua (46)
         </button>
         {MASTERY_STAGES.map((stage) => (
           <button
@@ -205,27 +183,47 @@ export const MasteryPathView: React.FC<MasteryPathViewProps> = ({
         ))}
       </div>
 
-      {/* Stages & Sequential Units */}
+      {/* Monochrome Sequential Stage Sections */}
       {visibleStages.map((stage) => {
         const stageUnits = MASTERY_UNITS.filter((u) => u.stageId === stage.id);
         const doneInStage = stageUnits.filter((u) => Boolean(masteryMap[u.id]?.passed)).length;
         const gateBattery = getAssessmentBatteryById(stage.gateBatteryId);
 
         return (
-          <div key={stage.id} className="sf sol" style={{ padding: 14, borderRadius: 26 }}>
-            <div className={`sol ${stage.tone}`} style={{ padding: 14, borderRadius: 20, marginBottom: 10 }}>
-              <div className="between" style={{ alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                <span className="chip" style={{ fontSize: 10.5 }}>
-                  {stage.cefrRange} · {stage.cambridgeHoursLabel}
+          <section key={stage.id} className="sf" style={{ padding: 16, borderRadius: 24 }}>
+            <div
+              className="between"
+              style={{
+                alignItems: "flex-start",
+                gap: 10,
+                paddingBottom: 12,
+                marginBottom: 4,
+                borderBottom: "1px solid var(--line)",
+              }}
+            >
+              <div style={{ minWidth: 0, flex: 1 }}>
+                <span className="eyebrow" style={{ display: "block" }}>
+                  Tahap {stage.order} · {stage.cefrRange} · {doneInStage}/{stageUnits.length} Unit
                 </span>
-                <span style={{ fontSize: 11.5, fontWeight: 700, opacity: 0.9 }}>
-                  {doneInStage}/{stageUnits.length} Unit
-                </span>
+                <h3
+                  style={{
+                    margin: "4px 0 0",
+                    fontSize: 16,
+                    fontWeight: 700,
+                    lineHeight: 1.25,
+                    color: "var(--ink)",
+                  }}
+                >
+                  {stage.title}
+                </h3>
+                <p
+                  className="mut"
+                  style={{ margin: "3px 0 0", fontSize: 12, lineHeight: 1.4 }}
+                >
+                  {stage.subtitle}
+                </p>
               </div>
-              <strong style={{ display: "block", fontSize: 16, marginTop: 8 }}>{stage.title}</strong>
-              <p style={{ margin: "4px 0 0", fontSize: 12, opacity: 0.88, lineHeight: 1.4 }}>
-                {stage.subtitle}
-              </p>
+
               {gateBattery && onStartAssessmentBattery && (
                 <button
                   type="button"
@@ -233,23 +231,16 @@ export const MasteryPathView: React.FC<MasteryPathViewProps> = ({
                     void triggerSelectionHaptic();
                     onStartAssessmentBattery(gateBattery);
                   }}
+                  className="chip-pill"
                   style={{
-                    marginTop: 10,
                     minHeight: 36,
-                    padding: "0 13px",
-                    borderRadius: 999,
-                    border: "none",
-                    background: "#ffffff",
-                    color: "#0b0b0d",
+                    padding: "0 11px",
                     fontSize: 11.5,
-                    fontWeight: 700,
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: 5,
+                    flex: "none",
                   }}
                 >
                   <Award style={{ width: 13, height: 13 }} />
-                  <span>Uji Tahap ({gateBattery.code})</span>
+                  <span>Uji</span>
                 </button>
               )}
             </div>
@@ -268,13 +259,12 @@ export const MasteryPathView: React.FC<MasteryPathViewProps> = ({
                     disabled={!unlocked}
                     className="it"
                     style={{
-                      opacity: unlocked ? 1 : 0.55,
-                      borderColor: isCurrent ? "var(--ink)" : undefined,
+                      opacity: unlocked ? 1 : 0.48,
+                      padding: "11px 2px",
                     }}
                     onClick={() => {
                       void triggerSelectionHaptic();
-                      setSavedNotice(null);
-                      setOpenUnit(unit);
+                      onOpenUnit(unit.id);
                     }}
                   >
                     <span
@@ -288,12 +278,16 @@ export const MasteryPathView: React.FC<MasteryPathViewProps> = ({
                         fontSize: 11.5,
                         fontWeight: 700,
                         background: passed
-                          ? "color-mix(in srgb, var(--ok) 18%, transparent)"
+                          ? "color-mix(in srgb, var(--ok) 16%, transparent)"
                           : isCurrent
-                            ? "var(--ink)"
+                            ? "var(--cta)"
                             : "var(--ctrl)",
-                        color: passed ? "var(--ok)" : isCurrent ? "var(--bg)" : "var(--ink)",
-                        border: "1px solid var(--line)",
+                        color: passed
+                          ? "var(--ok)"
+                          : isCurrent
+                            ? "var(--ctat)"
+                            : "var(--ink)",
+                        border: isCurrent ? "1px solid transparent" : "1px solid var(--line)",
                       }}
                     >
                       {passed ? (
@@ -301,12 +295,21 @@ export const MasteryPathView: React.FC<MasteryPathViewProps> = ({
                       ) : unlocked ? (
                         `U${String(unit.unitNumber).padStart(2, "0")}`
                       ) : (
-                        <Lock style={{ width: 15, height: 15 }} />
+                        <Lock style={{ width: 14, height: 14 }} />
                       )}
                     </span>
 
                     <span style={{ flex: 1, minWidth: 0 }}>
-                      <b style={{ display: "block", fontSize: 13.5, lineHeight: 1.3 }}>
+                      <b
+                        style={{
+                          display: "block",
+                          fontSize: 13.5,
+                          lineHeight: 1.3,
+                          whiteSpace: "nowrap",
+                          overflow: "hidden",
+                          textOverflow: "ellipsis",
+                        }}
+                      >
                         {unit.title}
                       </b>
                       <small style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 2 }}>
@@ -327,253 +330,423 @@ export const MasteryPathView: React.FC<MasteryPathViewProps> = ({
                     </span>
 
                     {unlocked && (
-                      <ArrowRight className="i mut" style={{ width: 16, height: 16, flex: "none" }} />
+                      <ArrowRight
+                        className="i mut"
+                        style={{ width: 16, height: 16, flex: "none" }}
+                      />
                     )}
                   </button>
                 );
               })}
             </div>
-          </div>
+          </section>
         );
       })}
+    </div>
+  );
+};
 
-      {/* 6-Step Guided Unit Bottom Sheet */}
-      {openUnit && (
-        <SheetPortal>
-          <div
-            className="shade"
-            onClick={() => setOpenUnit(null)}
-            role="dialog"
-            aria-modal="true"
-            aria-label={`Detail Unit ${openUnit.unitNumber}`}
-          >
-            <div
-              className="sheet"
-              style={{ maxHeight: "90vh", overflowY: "auto" }}
-              onClick={(e) => e.stopPropagation()}
+interface MasteryUnitDetailViewProps {
+  unitId?: string;
+  attempts: AttemptRecord[];
+  onBack: () => void;
+  onStartTopicExercise?: (topic: ExerciseTopicMeta) => void;
+  onOpenModule: (moduleId: string) => void;
+  onOpenLesson: (trackSlug: string, lessonSlug: string) => void;
+  onOpenLabTool: (toolId: string, passageId?: string) => void;
+}
+
+/**
+ * Full-screen sequential 6-step Unit study screen (replaces cramped bottom sheet).
+ */
+export const MasteryUnitDetailView: React.FC<MasteryUnitDetailViewProps> = ({
+  unitId,
+  attempts,
+  onBack,
+  onStartTopicExercise,
+  onOpenModule,
+  onOpenLesson,
+  onOpenLabTool,
+}) => {
+  const [refreshTick, setRefreshTick] = useState(0);
+  const [savedNotice, setSavedNotice] = useState<string | null>(null);
+
+  const summary = useMemo(() => {
+    void refreshTick;
+    return getMasterySummary(attempts);
+  }, [attempts, refreshTick]);
+
+  const unit: MasteryUnit = useMemo(() => {
+    return MASTERY_UNITS.find((u) => u.id === unitId) || summary.activeUnit;
+  }, [unitId, summary.activeUnit]);
+
+  const unitProg = summary.map[unit.id];
+  const refModule = CURRICULUM_META.find((m) => m.id === unit.referenceModuleId);
+
+  const handleOpenGradedInput = () => {
+    void triggerSelectionHaptic();
+    markMasteryUnitStep(unit.id, "inputDone");
+    setRefreshTick((t) => t + 1);
+    onOpenLabTool("graded-reading", unit.gradedInputId);
+  };
+
+  const handleOpenOutputTool = () => {
+    void triggerSelectionHaptic();
+    markMasteryUnitStep(unit.id, "outputDone");
+    setRefreshTick((t) => t + 1);
+    const toolMap: Record<MasteryUnit["outputTask"]["mode"], string> = {
+      writing: "writing-pad",
+      speaking: "speaking",
+      phonetics: "phonetics",
+      listening: "graded-reading",
+    };
+    onOpenLabTool(toolMap[unit.outputTask.mode], unit.gradedInputId);
+  };
+
+  const handleSaveChunks = () => {
+    void triggerSelectionHaptic();
+    const added = saveUnitChunksToSrs(unit);
+    setRefreshTick((t) => t + 1);
+    setSavedNotice(
+      added > 0
+        ? `${added} frasa inti disimpan ke antrean SRS.`
+        : "Semua frasa inti unit ini sudah ada di dek SRS.",
+    );
+  };
+
+  const stepBadgeStyle: React.CSSProperties = {
+    width: 24,
+    height: 24,
+    borderRadius: "50%",
+    display: "inline-grid",
+    placeItems: "center",
+    flex: "none",
+    fontSize: 11.5,
+    fontWeight: 700,
+    background: "var(--cta)",
+    color: "var(--ctat)",
+  };
+
+  return (
+    <div className="space-y-4">
+      <StudioTopBar
+        onBack={onBack}
+        backLabel="Kembali ke Jalur Inti"
+        title={`Unit ${String(unit.unitNumber).padStart(2, "0")} · ${unit.cefr}`}
+        rightSlot={
+          unitProg?.passed ? (
+            <span
+              style={{
+                padding: "5px 10px",
+                borderRadius: 999,
+                fontSize: 11,
+                fontWeight: 700,
+                background: "color-mix(in srgb, var(--ok) 16%, transparent)",
+                color: "var(--ok)",
+              }}
             >
-              <div className="sheet-handle" aria-hidden="true" />
-              <div className="between" style={{ alignItems: "flex-start", gap: 10 }}>
-                <div style={{ minWidth: 0 }}>
-                  <span className="mut" style={{ fontSize: 11.5, fontWeight: 700 }}>
-                    UNIT {String(openUnit.unitNumber).padStart(2, "0")} · CEFR {openUnit.cefr} · ~{openUnit.estimatedMinutes} MNT
-                  </span>
-                  <h2 style={{ margin: "3px 0 0", fontSize: 18, fontWeight: 700, lineHeight: 1.25 }}>
-                    {openUnit.title}
-                  </h2>
-                </div>
-                <button
-                  type="button"
-                  className="sf round"
-                  onClick={() => setOpenUnit(null)}
-                  aria-label="Tutup detail unit"
-                >
-                  <X className="i" />
-                </button>
-              </div>
+              Lulus
+            </span>
+          ) : (
+            <span className="mut" style={{ fontSize: 11.5, fontWeight: 600 }}>
+              ~{unit.estimatedMinutes}m
+            </span>
+          )
+        }
+      />
 
-              <p style={{ margin: "10px 0 14px", fontSize: 12.5, color: "var(--mut)", lineHeight: 1.45 }}>
-                <strong style={{ color: "var(--ink)" }}>Target Can-Do:</strong> {openUnit.canDo}
-              </p>
+      {/* Full-Screen Unit Header */}
+      <header className="sf" style={{ padding: 18, borderRadius: 24 }}>
+        <span className="eyebrow" style={{ display: "block" }}>
+          UNIT {String(unit.unitNumber).padStart(2, "0")} · CEFR {unit.cefr}
+        </span>
+        <h1
+          style={{
+            margin: "6px 0 8px",
+            fontSize: 22,
+            fontWeight: 700,
+            lineHeight: 1.24,
+            letterSpacing: "-0.02em",
+            color: "var(--ink)",
+          }}
+        >
+          {unit.title}
+        </h1>
+        <p className="mut" style={{ margin: 0, fontSize: 13.5, lineHeight: 1.5 }}>
+          <strong style={{ color: "var(--ink)" }}>Target:</strong> {unit.canDo}
+        </p>
+      </header>
 
-              {/* Step 1: Graded Input */}
-              <div className="sf" style={{ padding: 14, borderRadius: 18, marginBottom: 10 }}>
-                <div className="between" style={{ alignItems: "center", marginBottom: 6 }}>
-                  <strong style={{ fontSize: 13, display: "inline-flex", alignItems: "center", gap: 6 }}>
-                    <BookOpen style={{ width: 14, height: 14 }} />
-                    1. Input Kontekstual (5 mnt)
-                  </strong>
-                  {masteryMap[openUnit.id]?.inputDone && (
-                    <span style={{ fontSize: 11, fontWeight: 700, color: "var(--ok)", display: "inline-flex", alignItems: "center", gap: 3 }}>
-                      <Check style={{ width: 12, height: 12 }} /> Selesai
-                    </span>
-                  )}
-                </div>
-                <button
-                  type="button"
-                  className="cta"
-                  style={{ marginTop: 4, minHeight: 42, fontSize: 12.5 }}
-                  onClick={() => handleOpenGradedInput(openUnit)}
-                >
-                  <Headphones style={{ width: 14, height: 14 }} />
-                  <span>Buka Bacaan &amp; Audio Bertingkat</span>
-                </button>
-              </div>
-
-              {/* Step 2: Form Focus */}
-              <div className="sf" style={{ padding: 14, borderRadius: 18, marginBottom: 10 }}>
-                <strong style={{ fontSize: 13, display: "inline-flex", alignItems: "center", gap: 6, marginBottom: 8 }}>
-                  <Layers style={{ width: 14, height: 14 }} />
-                  2. Fokus Rumus &amp; Pantangan Indonesia
-                </strong>
-                <div style={{ display: "flex", flexDirection: "column", gap: 8, fontSize: 12.5 }}>
-                  <div>
-                    <span className="mut" style={{ fontSize: 10.5, fontWeight: 700, display: "block" }}>RUMUS INTI</span>
-                    <span style={{ fontWeight: 600 }}>{openUnit.formFocus.formula}</span>
-                  </div>
-                  <div>
-                    <span className="mut" style={{ fontSize: 10.5, fontWeight: 700, display: "block" }}>KONTRAS BAHASA INDONESIA</span>
-                    <span>{openUnit.formFocus.l1Contrast}</span>
-                  </div>
-                  <div style={{ padding: 10, borderRadius: 12, background: "color-mix(in srgb, var(--bad) 12%, transparent)" }}>
-                    <span style={{ fontSize: 10.5, fontWeight: 700, color: "var(--bad)", display: "block" }}>PANTANGAN KERAS</span>
-                    <span>{openUnit.formFocus.forbiddenTrap}</span>
-                  </div>
-                  {openUnit.formFocus.examples.map((ex, i) => (
-                    <div
-                      key={i}
-                      className="between"
-                      style={{
-                        alignItems: "center",
-                        gap: 8,
-                        padding: "8px 10px",
-                        borderRadius: 12,
-                        background: "var(--ctrl)",
-                      }}
-                    >
-                      <span style={{ fontSize: 12.5, fontWeight: 600 }}>{ex}</span>
-                      <button
-                        type="button"
-                        className="chip-pill"
-                        style={{ minHeight: 34, padding: "0 10px", flex: "none" }}
-                        onClick={() => playTextToSpeech(ex, { lang: getPreferredDialect() })}
-                        aria-label="Dengarkan contoh"
-                      >
-                        <Volume2 style={{ width: 13, height: 13 }} />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Step 3: Lexical Chunks */}
-              <div className="sf" style={{ padding: 14, borderRadius: 18, marginBottom: 10 }}>
-                <div className="between" style={{ alignItems: "center", gap: 8, marginBottom: 8 }}>
-                  <strong style={{ fontSize: 13, display: "inline-flex", alignItems: "center", gap: 6 }}>
-                    <BookmarkPlus style={{ width: 14, height: 14 }} />
-                    3. Frasa Inti NGSL/NAWL ({openUnit.lexicalChunks.length})
-                  </strong>
-                  <button
-                    type="button"
-                    className="chip-pill on"
-                    style={{ minHeight: 34, padding: "0 11px", fontSize: 11.5 }}
-                    onClick={() => handleSaveChunks(openUnit)}
-                  >
-                    Simpan ke SRS
-                  </button>
-                </div>
-                {savedNotice && (
-                  <p style={{ margin: "0 0 8px", fontSize: 11.5, fontWeight: 700, color: "var(--ok)" }}>
-                    {savedNotice}
-                  </p>
-                )}
-                <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                  {openUnit.lexicalChunks.map((chunk) => (
-                    <div
-                      key={chunk.id}
-                      style={{
-                        padding: "10px 12px",
-                        borderRadius: 14,
-                        background: "var(--ctrl)",
-                      }}
-                    >
-                      <div className="between" style={{ alignItems: "center", gap: 6 }}>
-                        <strong style={{ fontSize: 13 }}>{chunk.chunk}</strong>
-                        <button
-                          type="button"
-                          className="chip-pill"
-                          style={{ minHeight: 30, padding: "0 8px", fontSize: 11 }}
-                          onClick={() => playTextToSpeech(chunk.example, { lang: getPreferredDialect() })}
-                          aria-label={`Dengarkan ${chunk.chunk}`}
-                        >
-                          <Volume2 style={{ width: 12, height: 12 }} />
-                        </button>
-                      </div>
-                      <div style={{ fontSize: 12, color: "var(--mut)", marginTop: 2 }}>
-                        {chunk.meaningId}
-                      </div>
-                      <div style={{ fontSize: 11.5, fontStyle: "italic", marginTop: 3 }}>
-                        "{chunk.example}"
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Step 4 & 5: Production Drill & Output */}
-              <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 10 }}>
-                <button
-                  type="button"
-                  className="cta"
-                  style={{ marginTop: 0 }}
-                  onClick={() => {
-                    const topic = getExerciseTopicById(openUnit.exerciseTopicId);
-                    setOpenUnit(null);
-                    if (topic && onStartTopicExercise) {
-                      onStartTopicExercise(topic);
-                    } else {
-                      onOpenLabTool("exercises");
-                    }
-                  }}
-                >
-                  <span>
-                    4. Latihan Produksi &gt;= {MASTERY_PASSING_SCORE}% (Skor: {masteryMap[openUnit.id]?.bestScore ?? 0}%)
-                  </span>
-                  <ArrowRight style={{ width: 15, height: 15 }} />
-                </button>
-
-                <button
-                  type="button"
-                  className="cta-soft"
-                  onClick={() => handleOpenOutputTool(openUnit)}
-                >
-                  {openUnit.outputTask.mode === "writing" ? (
-                    <PenTool style={{ width: 14, height: 14 }} />
-                  ) : openUnit.outputTask.mode === "listening" ? (
-                    <Headphones style={{ width: 14, height: 14 }} />
-                  ) : (
-                    <Mic style={{ width: 14, height: 14 }} />
-                  )}
-                  <span>5. {openUnit.outputTask.ctaLabel}</span>
-                </button>
-              </div>
-
-              {/* Step 6: Reference Deep-Dive */}
-              <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
-                <button
-                  type="button"
-                  className="chip-pill"
-                  style={{ minHeight: 38, padding: "0 12px", fontSize: 11.5 }}
-                  onClick={() => {
-                    const modId = openUnit.referenceModuleId;
-                    setOpenUnit(null);
-                    onOpenModule(modId);
-                  }}
-                >
-                  6.{" "}
-                  {CURRICULUM_META.find((m) => m.id === openUnit.referenceModuleId)?.levelBadge ||
-                    "Modul Referensi"}
-                </button>
-                {openUnit.referenceTrackSlug && openUnit.referenceLessonSlug && (
-                  <button
-                    type="button"
-                    className="chip-pill"
-                    style={{ minHeight: 38, padding: "0 12px", fontSize: 11.5 }}
-                    onClick={() => {
-                      const t = openUnit.referenceTrackSlug!;
-                      const l = openUnit.referenceLessonSlug!;
-                      setOpenUnit(null);
-                      onOpenLesson(t, l);
-                    }}
-                  >
-                    Materi Track Terkait
-                  </button>
-                )}
-              </div>
-            </div>
+      {/* Step 1: Contextual Reading */}
+      <section className="sf" style={{ padding: 16, borderRadius: 22 }}>
+        <div className="between" style={{ alignItems: "center", gap: 8, marginBottom: 10 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
+            <span style={stepBadgeStyle}>1</span>
+            <strong style={{ fontSize: 14, color: "var(--ink)" }}>Input Kontekstual</strong>
           </div>
-        </SheetPortal>
-      )}
+          {unitProg?.inputDone && (
+            <span
+              style={{
+                fontSize: 11.5,
+                fontWeight: 700,
+                color: "var(--ok)",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 4,
+              }}
+            >
+              <Check style={{ width: 13, height: 13 }} /> Selesai
+            </span>
+          )}
+        </div>
+        <p className="mut" style={{ margin: "0 0 12px", fontSize: 12.5, lineHeight: 1.45 }}>
+          Baca teks bertingkat terlebih dahulu untuk melihat pola kalimat dalam konteks asli.
+        </p>
+        <button
+          type="button"
+          className="cta"
+          style={{ marginTop: 0, minHeight: 44, fontSize: 13.5 }}
+          onClick={handleOpenGradedInput}
+        >
+          <BookOpen style={{ width: 15, height: 15 }} />
+          <span>Buka Bacaan Bertingkat</span>
+        </button>
+      </section>
+
+      {/* Step 2: Core Formula & L1 Contrast */}
+      <section className="sf" style={{ padding: 16, borderRadius: 22 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 9, marginBottom: 12 }}>
+          <span style={stepBadgeStyle}>2</span>
+          <strong style={{ fontSize: 14, color: "var(--ink)" }}>Rumus &amp; Pantangan</strong>
+        </div>
+
+        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+          <div
+            style={{
+              padding: 12,
+              borderRadius: 16,
+              background: "var(--ctrl)",
+              border: "1px solid var(--line)",
+            }}
+          >
+            <span className="eyebrow" style={{ display: "block", marginBottom: 6 }}>
+              Rumus Inti
+            </span>
+            <FormulaDisplay text={unit.formFocus.formula} />
+          </div>
+
+          <div>
+            <span className="eyebrow" style={{ display: "block", marginBottom: 4 }}>
+              Kontras Bahasa Indonesia
+            </span>
+            <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5, color: "var(--ink)" }}>
+              {renderInlineMarkdown(unit.formFocus.l1Contrast)}
+            </p>
+          </div>
+
+          <div
+            style={{
+              padding: 12,
+              borderRadius: 14,
+              background: "var(--ao-error-bg)",
+              border: "1px solid var(--ao-error-border)",
+            }}
+          >
+            <span
+              style={{
+                fontSize: 11,
+                fontWeight: 700,
+                letterSpacing: "0.04em",
+                textTransform: "uppercase",
+                color: "var(--bad)",
+                display: "block",
+                marginBottom: 4,
+              }}
+            >
+              Pantangan Keras
+            </span>
+            <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5, color: "var(--ink)" }}>
+              {renderInlineMarkdown(unit.formFocus.forbiddenTrap)}
+            </p>
+          </div>
+
+          {unit.formFocus.examples.length > 0 && (
+            <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+              <span className="eyebrow">Contoh Kalimat</span>
+              {unit.formFocus.examples.map((ex, i) => (
+                <div
+                  key={i}
+                  style={{
+                    padding: "10px 12px",
+                    borderRadius: 12,
+                    background: "var(--ctrl)",
+                    border: "1px solid var(--line)",
+                    fontSize: 13,
+                    fontWeight: 600,
+                    lineHeight: 1.45,
+                    color: "var(--ink)",
+                  }}
+                >
+                  {renderInlineMarkdown(ex)}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Step 3: Lexical Chunks (Audio-Free, Clean Rows) */}
+      <section className="sf" style={{ padding: 16, borderRadius: 22 }}>
+        <div className="between" style={{ alignItems: "center", gap: 8, marginBottom: 10 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
+            <span style={stepBadgeStyle}>3</span>
+            <strong style={{ fontSize: 14, color: "var(--ink)" }}>
+              Frasa Inti ({unit.lexicalChunks.length})
+            </strong>
+          </div>
+          <button
+            type="button"
+            className="chip-pill on"
+            style={{ minHeight: 36, padding: "0 12px", fontSize: 11.5 }}
+            onClick={handleSaveChunks}
+          >
+            <BookmarkPlus style={{ width: 13, height: 13 }} />
+            <span>Simpan SRS</span>
+          </button>
+        </div>
+
+        {savedNotice && (
+          <p style={{ margin: "0 0 10px", fontSize: 12, fontWeight: 700, color: "var(--ok)" }}>
+            {savedNotice}
+          </p>
+        )}
+
+        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          {unit.lexicalChunks.map((chunk) => (
+            <div
+              key={chunk.id}
+              style={{
+                padding: "11px 12px",
+                borderRadius: 14,
+                background: "var(--ctrl)",
+                border: "1px solid var(--line)",
+              }}
+            >
+              <strong style={{ display: "block", fontSize: 13.5, color: "var(--ink)" }}>
+                {chunk.chunk}
+              </strong>
+              <span
+                className="mut"
+                style={{ display: "block", fontSize: 12.5, marginTop: 2, lineHeight: 1.4 }}
+              >
+                {chunk.meaningId}
+              </span>
+              <span
+                style={{
+                  display: "block",
+                  fontSize: 12,
+                  fontStyle: "italic",
+                  marginTop: 4,
+                  color: "var(--ink)",
+                  opacity: 0.88,
+                }}
+              >
+                &ldquo;{chunk.example}&rdquo;
+              </span>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Step 4 & 5: Production Drill & Active Output */}
+      <section className="sf" style={{ padding: 16, borderRadius: 22 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 9, marginBottom: 12 }}>
+          <span style={stepBadgeStyle}>4</span>
+          <strong style={{ fontSize: 14, color: "var(--ink)" }}>Latihan &amp; Praktik</strong>
+        </div>
+
+        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          <button
+            type="button"
+            className="cta"
+            style={{ marginTop: 0, minHeight: 46, fontSize: 13.5 }}
+            onClick={() => {
+              const topic = getExerciseTopicById(unit.exerciseTopicId);
+              if (topic && onStartTopicExercise) {
+                onStartTopicExercise(topic);
+              } else {
+                onOpenLabTool("exercises");
+              }
+            }}
+          >
+            <span>
+              Latihan Produksi (&gt;= {MASTERY_PASSING_SCORE}%)
+              {unitProg?.bestScore ? ` · Terbaik ${unitProg.bestScore}%` : ""}
+            </span>
+            <ArrowRight style={{ width: 15, height: 15 }} />
+          </button>
+
+          <button
+            type="button"
+            className="cta-soft"
+            style={{ minHeight: 44, fontSize: 13 }}
+            onClick={handleOpenOutputTool}
+          >
+            {unit.outputTask.mode === "writing" ? (
+              <PenTool style={{ width: 14, height: 14 }} />
+            ) : unit.outputTask.mode === "listening" ? (
+              <BookOpen style={{ width: 14, height: 14 }} />
+            ) : (
+              <Mic style={{ width: 14, height: 14 }} />
+            )}
+            <span>{unit.outputTask.ctaLabel}</span>
+          </button>
+        </div>
+      </section>
+
+      {/* Step 5: Reference Deep-Dive */}
+      <section className="sf" style={{ padding: 16, borderRadius: 22 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 9, marginBottom: 8 }}>
+          <span style={stepBadgeStyle}>5</span>
+          <strong style={{ fontSize: 14, color: "var(--ink)" }}>Pendalaman Referensi</strong>
+        </div>
+
+        <div className="list">
+          <button
+            type="button"
+            className="it"
+            style={{ padding: "11px 2px" }}
+            onClick={() => onOpenModule(unit.referenceModuleId)}
+          >
+            <Layers style={{ width: 16, height: 16, flex: "none" }} className="mut" />
+            <span style={{ flex: 1, minWidth: 0 }}>
+              <b style={{ display: "block", fontSize: 13.5 }}>
+                {refModule?.title || "Modul Referensi Lengkap"}
+              </b>
+              <small className="mut">{refModule?.levelBadge || "40 Modul Inti"}</small>
+            </span>
+            <ArrowRight className="i mut" style={{ width: 15, height: 15, flex: "none" }} />
+          </button>
+
+          {unit.referenceTrackSlug && unit.referenceLessonSlug && (
+            <button
+              type="button"
+              className="it"
+              style={{ padding: "11px 2px" }}
+              onClick={() =>
+                onOpenLesson(unit.referenceTrackSlug!, unit.referenceLessonSlug!)
+              }
+            >
+              <BookOpen style={{ width: 16, height: 16, flex: "none" }} className="mut" />
+              <span style={{ flex: 1, minWidth: 0 }}>
+                <b style={{ display: "block", fontSize: 13.5 }}>Materi Jalur Spesialisasi</b>
+                <small className="mut">Bacaan teori lengkap &amp; latihan terstruktur</small>
+              </span>
+              <ArrowRight className="i mut" style={{ width: 15, height: 15, flex: "none" }} />
+            </button>
+          )}
+        </div>
+      </section>
     </div>
   );
 };

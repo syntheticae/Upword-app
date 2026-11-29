@@ -1,9 +1,15 @@
-import React, { useState, useEffect } from 'react';
-import { Clock, CheckCircle2, ChevronDown, ChevronRight, ChevronUp, Bookmark } from 'lucide-react';
-import { TRACKS } from '@/data/tracks';
-import { progressRepository } from '@/services/storage';
-import { UserProgress } from '@/types/user';
-import { clsx } from 'clsx';
+import React, { useState, useEffect } from "react";
+import {
+  Clock,
+  CheckCircle2,
+  ChevronDown,
+  ChevronRight,
+  ChevronUp,
+  Bookmark,
+} from "lucide-react";
+import { TRACKS } from "@/data/tracks";
+import { progressRepository } from "@/services/storage";
+import { UserProgress } from "@/types/user";
 
 export interface TracksViewProps {
   initialTrackSlug?: string;
@@ -11,10 +17,10 @@ export interface TracksViewProps {
 }
 
 export function TracksView({ initialTrackSlug, onOpenLesson }: TracksViewProps = {}) {
-  const [selectedLevel, setSelectedLevel] = useState<string>('all');
+  const [selectedLevel, setSelectedLevel] = useState<string>("all");
   const [progress, setProgress] = useState<UserProgress | null>(null);
   const [expandedSlug, setExpandedSlug] = useState<string>(
-    initialTrackSlug || TRACKS[0]?.slug || '',
+    initialTrackSlug || TRACKS[0]?.slug || "",
   );
 
   useEffect(() => {
@@ -23,12 +29,12 @@ export function TracksView({ initialTrackSlug, onOpenLesson }: TracksViewProps =
 
   useEffect(() => {
     if (!initialTrackSlug) return;
-    setSelectedLevel('all');
+    setSelectedLevel("all");
     setExpandedSlug(initialTrackSlug);
     const timer = window.setTimeout(() => {
       document.getElementById(initialTrackSlug)?.scrollIntoView({
-        behavior: 'smooth',
-        block: 'start',
+        behavior: "smooth",
+        block: "start",
       });
     }, 120);
     return () => window.clearTimeout(timer);
@@ -38,7 +44,7 @@ export function TracksView({ initialTrackSlug, onOpenLesson }: TracksViewProps =
   const bookmarkedSet = new Set(progress?.bookmarkedLessons || []);
 
   const filteredTracks = TRACKS.filter((track) => {
-    if (selectedLevel === 'all') return true;
+    if (selectedLevel === "all") return true;
     return track.level === selectedLevel;
   });
 
@@ -47,11 +53,11 @@ export function TracksView({ initialTrackSlug, onOpenLesson }: TracksViewProps =
       {/* Compact Level Filter Chips */}
       <div className="chips-scroll" role="tablist" aria-label="Filter level jalur">
         {[
-          { id: 'all', label: `Semua (${TRACKS.length} Jalur)` },
-          { id: 'basic', label: 'Basic' },
-          { id: 'intermediate', label: 'Intermediate' },
-          { id: 'advanced', label: 'Advanced' },
-          { id: 'exam-prep', label: 'IELTS & TOEFL' },
+          { id: "all", label: `Semua (${TRACKS.length})` },
+          { id: "basic", label: "Basic" },
+          { id: "intermediate", label: "Intermediate" },
+          { id: "advanced", label: "Advanced" },
+          { id: "exam-prep", label: "IELTS & TOEFL" },
         ].map((lvl) => (
           <button
             key={lvl.id}
@@ -59,52 +65,51 @@ export function TracksView({ initialTrackSlug, onOpenLesson }: TracksViewProps =
             role="tab"
             aria-selected={selectedLevel === lvl.id}
             onClick={() => setSelectedLevel(lvl.id)}
-            className={`chip-pill${selectedLevel === lvl.id ? ' on' : ''}`}
-            style={{ minHeight: 38, padding: '0 14px', fontSize: 12 }}
+            className={`chip-pill${selectedLevel === lvl.id ? " on" : ""}`}
+            style={{ minHeight: 38, padding: "0 14px", fontSize: 12 }}
           >
             {lvl.label}
           </button>
         ))}
       </div>
 
-      {/* Collapsible Track Deck */}
+      {/* Clean Sequential Track Accordion */}
       <div className="space-y-3">
         {filteredTracks.map((track, trackIdx) => {
           const trackCompletedCount = track.lessons.filter((l) => completedSet.has(l.id)).length;
-          const trackPct = Math.round((trackCompletedCount / Math.max(1, track.totalLessons)) * 100);
-          const gradientClasses = ['c-crimson', 'c-dune', 'c-graphite', 'c-rose', 'c-mauve'];
-          const gradientClass = gradientClasses[trackIdx % gradientClasses.length];
+          const trackPct = Math.round(
+            (trackCompletedCount / Math.max(1, track.totalLessons)) * 100,
+          );
           const isOpen = expandedSlug === track.slug;
 
           return (
-            <div key={track.id} id={track.slug} className="rounded-3xl apple-card overflow-hidden">
+            <div key={track.id} id={track.slug} className="sf" style={{ borderRadius: 24, overflow: "hidden" }}>
               <button
                 type="button"
                 aria-expanded={isOpen}
-                onClick={() => setExpandedSlug(isOpen ? '' : track.slug)}
-                className="w-full p-4 sm:p-5 text-left space-y-2.5"
+                onClick={() => setExpandedSlug(isOpen ? "" : track.slug)}
+                className="w-full p-4 text-left space-y-2.5"
               >
                 <div className="flex items-start justify-between gap-2.5">
                   <div className="space-y-1 min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="text-[11px] font-bold text-[var(--text-tertiary)]">
-                        Jalur 0{trackIdx + 1}
-                      </span>
-                      <span className="text-[10px] px-2 py-0.5 rounded-full apple-sub-box text-[var(--text-primary)] font-bold">
-                        {track.badgeText}
-                      </span>
-                      <span className="text-[11px] text-[var(--text-tertiary)]">
-                        ~{track.estimatedHours} jam
-                      </span>
+                    <div className="flex items-center gap-2 text-[11px] font-bold text-[var(--mut)]">
+                      <span>JALUR {String(trackIdx + 1).padStart(2, "0")}</span>
+                      <span>·</span>
+                      <span>{track.badgeText}</span>
+                      <span>·</span>
+                      <span>~{track.estimatedHours} jam</span>
                     </div>
-                    <h2 className="text-lg sm:text-xl font-serif font-bold text-[var(--text-primary)] m-0 leading-snug">
+                    <h2 className="text-base font-bold text-[var(--ink)] m-0 leading-snug">
                       {track.title}
                     </h2>
-                    <p className="text-xs text-[var(--text-secondary)] line-clamp-2 m-0 leading-relaxed">
+                    <p className="text-xs text-[var(--mut)] line-clamp-2 m-0 leading-relaxed">
                       {track.description}
                     </p>
                   </div>
-                  <span className="w-9 h-9 rounded-full apple-sub-box flex items-center justify-center shrink-0 text-[var(--text-primary)]">
+                  <span
+                    className="w-9 h-9 rounded-full flex items-center justify-center shrink-0 text-[var(--ink)]"
+                    style={{ background: "var(--ctrl)", border: "1px solid var(--line)" }}
+                  >
                     {isOpen ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                   </span>
                 </div>
@@ -112,10 +117,10 @@ export function TracksView({ initialTrackSlug, onOpenLesson }: TracksViewProps =
                 {/* Track Progress Hairline */}
                 <div className="space-y-1">
                   <div className="flex justify-between text-[11px]">
-                    <span className="text-[var(--text-tertiary)] font-semibold">
+                    <span className="text-[var(--mut)] font-semibold">
                       {track.totalLessons} Pelajaran
                     </span>
-                    <span className="font-bold text-[var(--text-primary)]">
+                    <span className="font-bold text-[var(--ink)]">
                       {trackCompletedCount}/{track.totalLessons} ({trackPct}%)
                     </span>
                   </div>
@@ -129,14 +134,20 @@ export function TracksView({ initialTrackSlug, onOpenLesson }: TracksViewProps =
                   >
                     <div
                       style={{ width: `${trackPct}%` }}
-                      className="h-full rounded-full transition-all bg-[var(--accent)]"
+                      className="h-full rounded-full transition-all bg-[var(--cta)]"
                     />
                   </div>
                 </div>
               </button>
 
               {isOpen && (
-                <div className="px-3.5 pb-4 pt-1 border-t border-[var(--line)] grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div
+                  className="list"
+                  style={{
+                    padding: "4px 16px 12px",
+                    borderTop: "1px solid var(--line)",
+                  }}
+                >
                   {track.lessons.map((lesson, lessonIdx) => {
                     const isDone = completedSet.has(lesson.id);
                     const isSaved = bookmarkedSet.has(lesson.id);
@@ -145,51 +156,73 @@ export function TracksView({ initialTrackSlug, onOpenLesson }: TracksViewProps =
                       <button
                         type="button"
                         key={lesson.id}
+                        className="it"
+                        style={{ padding: "11px 0" }}
                         onClick={() => onOpenLesson?.(track.slug, lesson.slug)}
-                        className="text-left w-full"
                       >
-                        <div
-                          className={clsx(
-                            gradientClass,
-                            'h-full p-4 rounded-2xl flex flex-col justify-between space-y-2.5 active:scale-[0.985] transition-transform',
-                          )}
+                        <span
+                          style={{
+                            width: 34,
+                            height: 34,
+                            borderRadius: 10,
+                            display: "grid",
+                            placeItems: "center",
+                            flex: "none",
+                            fontSize: 11.5,
+                            fontWeight: 700,
+                            background: isDone
+                              ? "color-mix(in srgb, var(--ok) 16%, transparent)"
+                              : "var(--ctrl)",
+                            color: isDone ? "var(--ok)" : "var(--ink)",
+                            border: "1px solid var(--line)",
+                          }}
                         >
-                          <div className="space-y-1.5">
-                            <div className="flex items-center justify-between gap-2">
-                              <span className="text-[10.5px] font-bold uppercase tracking-wider opacity-85">
-                                Pelajaran {String(lessonIdx + 1).padStart(2, '0')}
-                              </span>
-                              <div className="flex items-center gap-1.5">
-                                {isSaved && <Bookmark className="w-3.5 h-3.5 fill-current" />}
-                                {isDone ? (
-                                  <span className="flex items-center gap-1 text-[10px] bg-white/20 px-2 py-0.5 rounded-full font-bold">
-                                    <CheckCircle2 className="w-3 h-3" /> Selesai
-                                  </span>
-                                ) : (
-                                  <span className="text-[10px] font-bold bg-black/20 px-2 py-0.5 rounded-full">
-                                    {lesson.difficulty}
-                                  </span>
-                                )}
-                              </div>
-                            </div>
+                          {isDone ? (
+                            <CheckCircle2 style={{ width: 16, height: 16 }} />
+                          ) : (
+                            String(lessonIdx + 1).padStart(2, "0")
+                          )}
+                        </span>
 
-                            <h3 className="font-serif text-base font-bold leading-snug m-0">
-                              {lesson.title}
-                            </h3>
-                            <p className="text-xs opacity-85 line-clamp-2 leading-relaxed m-0">
-                              {lesson.summary}
-                            </p>
-                          </div>
+                        <span style={{ flex: 1, minWidth: 0 }}>
+                          <b
+                            style={{
+                              display: "block",
+                              fontSize: 13.5,
+                              lineHeight: 1.3,
+                              whiteSpace: "nowrap",
+                              overflow: "hidden",
+                              textOverflow: "ellipsis",
+                            }}
+                          >
+                            {lesson.title}
+                          </b>
+                          <small
+                            style={{
+                              display: "flex",
+                              alignItems: "center",
+                              gap: 6,
+                              marginTop: 2,
+                            }}
+                          >
+                            <span style={{ display: "inline-flex", alignItems: "center", gap: 3 }}>
+                              <Clock style={{ width: 11, height: 11 }} /> {lesson.readTimeMin} mnt
+                            </span>
+                            <span>·</span>
+                            <span>{lesson.difficulty}</span>
+                            {isSaved && (
+                              <>
+                                <span>·</span>
+                                <Bookmark style={{ width: 11, height: 11, fill: "currentColor" }} />
+                              </>
+                            )}
+                          </small>
+                        </span>
 
-                          <div className="flex items-center justify-between pt-2.5 border-t border-white/15 text-xs">
-                            <span className="flex items-center gap-1 font-medium opacity-85">
-                              <Clock className="w-3.5 h-3.5" /> {lesson.readTimeMin} mnt
-                            </span>
-                            <span className="px-3 py-1 rounded-full bg-white text-[#0b0b0d] flex items-center gap-1 font-bold text-[11px]">
-                              Mulai <ChevronRight className="w-3.5 h-3.5" />
-                            </span>
-                          </div>
-                        </div>
+                        <ChevronRight
+                          className="i mut"
+                          style={{ width: 16, height: 16, flex: "none" }}
+                        />
                       </button>
                     );
                   })}

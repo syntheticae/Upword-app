@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { XCircle, Volume2, Check } from 'lucide-react';
+import { XCircle, Check } from 'lucide-react';
 import { MultipleChoiceExercise } from '@/types/exercise';
-import { playNativeAudio } from '@/services/speech';
 import { clsx } from 'clsx';
 
 interface Props {
@@ -45,15 +44,6 @@ export function MultipleChoice({ exercise, onAnswerSelected }: Props) {
           <span className="font-mono text-xs text-[var(--text-tertiary)] uppercase tracking-wider font-bold">
             Pilihan Ganda · {exercise.points} Pts
           </span>
-          <button
-            type="button"
-            onClick={() => playNativeAudio(exercise.question)}
-            className="flex items-center gap-1.5 px-3 py-1.5 min-h-[40px] rounded-xl apple-sub-box text-xs text-[var(--text-primary)] transition-colors font-mono font-bold cursor-pointer"
-            aria-label="Dengarkan pelafalan soal"
-          >
-            <Volume2 className="w-3.5 h-3.5" />
-            <span>Audio Soal</span>
-          </button>
         </div>
 
         <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
