@@ -40,6 +40,27 @@ describe("Mobile UI/UX reform, CSS cascade hygiene & unified mistake sync", () =
     expect(profileSrc).toContain("{editing && (");
   });
 
+  it("enforces 100% Urbanist typography and zero mobile passage clipping traps", () => {
+    const indexHtml = fs.readFileSync(path.join(APP_ROOT, "index.html"), "utf8");
+    const css = fs.readFileSync(path.join(APP_ROOT, "src/index.css"), "utf8");
+    const mockExamSrc = fs.readFileSync(
+      path.join(APP_ROOT, "src/components/studios/MockExamView.tsx"),
+      "utf8",
+    );
+    const practiceSrc = fs.readFileSync(
+      path.join(APP_ROOT, "src/components/studios/PracticeView.tsx"),
+      "utf8",
+    );
+
+    expect(indexHtml).toContain("family=Urbanist");
+    expect(indexHtml).not.toMatch(/Playfair|Instrument\+Serif|family=Inter/);
+    expect(css).toContain('"Urbanist"');
+    expect(css).not.toMatch(/Instrument Serif|Playfair Display/);
+
+    expect(mockExamSrc).not.toContain("max-h-[72vh]");
+    expect(practiceSrc).not.toContain("max-h-80 overflow-y-auto");
+  });
+
   it("syncs module quiz & grammar doctor mistakes into Bank Khilaf due queue", () => {
     recordMistakes([
       {

@@ -2,14 +2,16 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @theme {
-  --font-serif: var(--font-serif-editorial);
-  --font-sans: var(--font-sans);
+  --font-sans: "Urbanist", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  --font-serif: "Urbanist", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "Urbanist", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
 }
 
 :root {
   color-scheme: light;
-  --font-serif-editorial: "Playfair Display", Georgia, "Times New Roman", serif;
-  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue",
+  --font-serif-editorial: "Urbanist", -apple-system, BlinkMacSystemFont, "Helvetica Neue",
+    Arial, sans-serif;
+  --font-sans: "Urbanist", -apple-system, BlinkMacSystemFont, "Helvetica Neue",
     Arial, sans-serif;
   --ink: #0f172a;
   --mut: rgba(15, 23, 42, 0.64);
@@ -2635,7 +2637,7 @@ input.field-input[type="time"] {
 
 /* Auth Welcome & Trouvaille Apple Liquid Glass Aesthetic */
 .font-editorial {
-  font-family: var(--font-serif-editorial, "Instrument Serif", Georgia, serif);
+  font-family: var(--font-sans);
 }
 
 .screen.auth-welcome,
@@ -2717,7 +2719,7 @@ input.field-input[type="time"] {
 }
 
 .trouv-headline-em {
-  font-family: var(--font-serif-editorial, "Instrument Serif", Georgia, serif);
+  font-family: var(--font-sans);
   font-style: italic;
   font-weight: 400;
   font-size: 1.1em;

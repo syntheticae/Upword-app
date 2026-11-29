@@ -308,16 +308,16 @@ export function MockExamView({
             mobileTab === 'questions' ? 'hidden lg:block' : 'block',
           )}
         >
-          <div className="p-5 sm:p-6 rounded-3xl apple-card max-h-[72vh] overflow-y-auto space-y-4">
+          <div className="p-5 sm:p-6 rounded-3xl apple-card lg:max-h-[calc(100dvh-180px)] lg:overflow-y-auto space-y-4 pb-8">
             {passage && (
               <div className="space-y-3">
                 <div className="pb-3 border-b border-[var(--line)]">
                   <span className="eyebrow">Reading Passage ({passage.wordCount} Kata)</span>
-                  <h3 className="text-lg sm:text-xl font-serif font-bold text-[var(--text-primary)] mt-1 mb-0">
+                  <h3 className="text-lg sm:text-xl font-bold text-[var(--text-primary)] mt-1 mb-0">
                     {passage.title}
                   </h3>
                 </div>
-                <div className="text-sm sm:text-base text-[var(--text-primary)] leading-relaxed whitespace-pre-line font-serif">
+                <div className="text-sm sm:text-base text-[var(--text-primary)] leading-relaxed whitespace-pre-line">
                   {passage.text}
                 </div>
               </div>

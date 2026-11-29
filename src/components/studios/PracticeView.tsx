@@ -524,7 +524,7 @@ export function PracticeView({
                   <span className="eyebrow block mb-1" style={{ color: 'var(--ok)' }}>
                     ✓ Kalimat Baku &amp; Alami
                   </span>
-                  <p className="text-base font-serif font-bold text-[var(--text-primary)] m-0">
+                  <p className="text-base font-bold text-[var(--text-primary)] m-0">
                     &ldquo;{currentDoc.correctedSentence}&rdquo;
                   </p>
                 </div>
@@ -656,7 +656,7 @@ export function PracticeView({
                               IELTS Academic
                             </span>
                           </div>
-                          <h4 className="font-serif font-bold text-base text-[var(--text-primary)] m-0">
+                          <h4 className="font-bold text-base text-[var(--text-primary)] m-0">
                             {passage.title}
                           </h4>
                           {currentIeltsQ.keywordHint && (
@@ -664,7 +664,7 @@ export function PracticeView({
                               🔍 Kata kunci scan: <strong>&ldquo;{currentIeltsQ.keywordHint}&rdquo;</strong>
                             </p>
                           )}
-                          <div className="text-sm text-[var(--text-primary)] leading-relaxed font-serif max-h-80 overflow-y-auto pr-1 space-y-3">
+                          <div className="text-sm text-[var(--text-primary)] leading-relaxed space-y-3 pb-2">
                             {passage.body.split('\n\n').map((para, idx) => (
                               <p key={idx} className="m-0">
                                 {renderHighlightedParagraph(para, isSubmitted ? currentIeltsQ.keywordHint : undefined)}
@@ -682,7 +682,7 @@ export function PracticeView({
                         <div className="flex items-center justify-between pb-3 border-b border-[var(--line)]">
                           <div>
                             <span className="eyebrow block">IELTS Academic Reading Passage</span>
-                            <h3 className="font-serif font-bold text-xl text-[var(--text-primary)] mt-1 mb-0">
+                            <h3 className="font-bold text-xl text-[var(--text-primary)] mt-1 mb-0">
                               {passage.title}
                             </h3>
                           </div>
@@ -696,7 +696,7 @@ export function PracticeView({
                             </strong>
                           </div>
                         )}
-                        <div className="text-sm text-[var(--text-primary)] leading-relaxed font-serif lg:max-h-[calc(100vh-270px)] overflow-y-auto pr-2 space-y-4">
+                        <div className="text-sm text-[var(--text-primary)] leading-relaxed lg:max-h-[calc(100dvh-240px)] lg:overflow-y-auto pr-2 pb-6 space-y-4">
                           {passage.body.split('\n\n').map((para, idx) => (
                             <p key={idx} className="m-0 leading-relaxed">
                               {renderHighlightedParagraph(para, isSubmitted ? currentIeltsQ.keywordHint : undefined)}
