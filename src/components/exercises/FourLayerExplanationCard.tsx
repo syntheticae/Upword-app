@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { AlertTriangle, BookOpen, ChevronDown, ChevronUp, Microscope, Sparkles } from "lucide-react";
+import { FormulaDisplay, renderInlineMarkdown } from "../ui/RichMarkdown";
 import type { FourLayerExplanation } from "../../types";
 
 interface FourLayerExplanationCardProps {
@@ -23,7 +24,7 @@ export const FourLayerExplanationCard: React.FC<FourLayerExplanationCardProps> =
       <div>
         {plainExplanation && (
           <p style={{ margin: 0, color: "var(--ink)", opacity: 0.92, fontSize: 13, lineHeight: 1.5 }}>
-            {plainExplanation}
+            {renderInlineMarkdown(plainExplanation)}
           </p>
         )}
       </div>
@@ -78,9 +79,7 @@ export const FourLayerExplanationCard: React.FC<FourLayerExplanationCardProps> =
             </button>
           )}
         </div>
-        <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.45, fontWeight: 600, color: "var(--ink)" }}>
-          {fourLayer.formula}
-        </p>
+        <FormulaDisplay text={fourLayer.formula} />
       </div>
 
       {/* Layer 2: Pantangan & Jebakan */}
@@ -88,8 +87,8 @@ export const FourLayerExplanationCard: React.FC<FourLayerExplanationCardProps> =
         style={{
           padding: "10px 12px",
           borderRadius: 14,
-          background: "rgba(225, 29, 72, 0.08)",
-          border: "1px solid rgba(225, 29, 72, 0.28)",
+          background: "var(--ao-error-bg)",
+          border: "1px solid var(--ao-error-border)",
         }}
       >
         <div
@@ -108,7 +107,7 @@ export const FourLayerExplanationCard: React.FC<FourLayerExplanationCardProps> =
           <span>2. Pantangan &amp; Jebakan</span>
         </div>
         <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.45, color: "var(--ink)" }}>
-          {fourLayer.forbiddenRule}
+          {renderInlineMarkdown(fourLayer.forbiddenRule)}
         </p>
       </div>
 
@@ -171,7 +170,7 @@ export const FourLayerExplanationCard: React.FC<FourLayerExplanationCardProps> =
               <span>3. Bedah Anatomi Kalimat</span>
             </div>
             <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.45, color: "var(--ink)", opacity: 0.9 }}>
-              {fourLayer.sentenceAnatomy}
+              {renderInlineMarkdown(fourLayer.sentenceAnatomy)}
             </p>
           </div>
 
@@ -248,7 +247,7 @@ export const FourLayerExplanationCard: React.FC<FourLayerExplanationCardProps> =
                         )}
                       </div>
                       <p className="mut" style={{ margin: "2px 0 0", fontSize: 11.5, lineHeight: 1.4 }}>
-                        {item.reason}
+                        {renderInlineMarkdown(item.reason)}
                       </p>
                     </div>
                   </div>

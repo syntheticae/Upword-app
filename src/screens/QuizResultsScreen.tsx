@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import {
   AlertTriangle,
   ArrowLeft,
@@ -7,10 +7,8 @@ import {
   BookOpen,
   CheckCircle2,
   RotateCcw,
-  Volume2,
   XCircle,
 } from "lucide-react";
-import { playTextToSpeech, stopTextToSpeech } from "../services/speech";
 import { CURRICULUM_META } from "../data/curriculumMeta";
 import {
   getExerciseTopicById,
@@ -40,14 +38,7 @@ export const QuizResultsScreen: React.FC<QuizResultsScreenProps> = ({
   const [filter, setFilter] = useState<"all" | "wrong">(
     result.wrongItems.length > 0 ? "wrong" : "all",
   );
-  const [speakingId, setSpeakingId] = useState<string | null>(null);
   const [cheatSheetTopic, setCheatSheetTopic] = useState<ExerciseTopicMeta | null>(null);
-
-  useEffect(() => {
-    return () => {
-      stopTextToSpeech();
-    };
-  }, []);
 
   const allReviewItems: QuizResultReviewItem[] = useMemo(() => {
     if (result.allItems && result.allItems.length > 0) return result.allItems;
@@ -108,15 +99,6 @@ export const QuizResultsScreen: React.FC<QuizResultsScreenProps> = ({
           ? "B1 · Intermediate"
           : "A2 · Elementary";
 
-  const handlePlayAnswer = (id: string, text: string) => {
-    setSpeakingId(id);
-    playTextToSpeech(text, {
-      rate: 0.92,
-      onEnd: () => setSpeakingId(null),
-      onError: () => setSpeakingId(null),
-    });
-  };
-
   const findRelatedModuleId = (category?: string): string | undefined => {
     if (!category) return undefined;
     const low = category.toLowerCase();
@@ -131,7 +113,7 @@ export const QuizResultsScreen: React.FC<QuizResultsScreenProps> = ({
       <div className="between" style={{ alignItems: "center", marginBottom: 16 }}>
         <button
           type="button"
-          className="glass round"
+          className="sf round"
           onClick={onClose}
           aria-label="Kembali"
         >
@@ -337,22 +319,10 @@ export const QuizResultsScreen: React.FC<QuizResultsScreenProps> = ({
               const relatedModId = findRelatedModuleId(item.category);
               const itemTopic = getExerciseTopicById(item.topicId);
               return (
-                <div key={item.id} className="sf sol" style={{ padding: 18 }}>
-                  <div className="between" style={{ alignItems: "flex-start", gap: 10, marginBottom: 10 }}>
-                    <p style={{ margin: 0, fontWeight: 600, fontSize: 14.5, lineHeight: 1.45, flex: 1 }}>
-                      {item.question}
-                    </p>
-                    <button
-                      type="button"
-                      className={`chip-pill${speakingId === item.id ? " on" : ""}`}
-                      style={{ minHeight: 42, padding: "0 12px", fontSize: 12, display: "inline-flex", alignItems: "center", gap: 5, flex: "none" }}
-                      onClick={() => handlePlayAnswer(item.id, item.correctAnswer)}
-                      aria-label="Putar pengucapan jawaban benar"
-                    >
-                      <Volume2 className="i" style={{ width: 14, height: 14 }} />
-                      <span>Dengar</span>
-                    </button>
-                  </div>
+                <div key={item.id} className="sf" style={{ padding: 16, borderRadius: 22 }}>
+                  <p style={{ margin: "0 0 10px", fontWeight: 600, fontSize: 14.5, lineHeight: 1.45, color: "var(--ink)" }}>
+                    {item.question}
+                  </p>
 
                   <div style={{ display: "grid", gap: 6, fontSize: 13 }}>
                     {!item.isCorrect && (

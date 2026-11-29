@@ -9,14 +9,8 @@ import {
   Keyboard,
   LayoutGrid,
   Sparkles,
-  Volume2,
   X,
 } from "lucide-react";
-import {
-  getPreferredDialect,
-  playTextToSpeech,
-  stopTextToSpeech,
-} from "../services/speech";
 import { triggerSelectionHaptic } from "../lib/haptics";
 import { SheetPortal } from "../components/SheetPortal";
 import { ConfirmSheetModal } from "../components/ConfirmSheetModal";
@@ -96,7 +90,6 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
     initialDraft?.timeLeftSeconds ?? (isTimed ? session.timeLimitMinutes * 60 : 0),
   );
   const [finished, setFinished] = useState(false);
-  const [speaking, setSpeaking] = useState(false);
   const [bookmarkTick, setBookmarkTick] = useState(0);
   const [cheatSheetTopic, setCheatSheetTopic] = useState<ExerciseTopicMeta | null>(null);
 
@@ -112,12 +105,6 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
   useEffect(() => {
     document.documentElement.setAttribute("data-quiz-font", fontSize);
   }, [fontSize]);
-
-  useEffect(() => {
-    return () => {
-      stopTextToSpeech();
-    };
-  }, []);
 
   // Auto-save quiz draft so paused/interrupted sessions can be resumed
   useEffect(() => {
@@ -139,7 +126,6 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
     finishedRef.current = true;
     setFinished(true);
     clearQuizDraft();
-    stopTextToSpeech();
 
     const latestAnswers = answersRef.current;
     let correctCount = 0;
@@ -317,37 +303,27 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
     setBookmarkTick((t) => t + 1);
   };
 
-  const handleSpeak = (text: string, lang?: "en-US" | "en-GB") => {
-    setSpeaking(true);
-    playTextToSpeech(text, {
-      lang: lang || getPreferredDialect(),
-      rate: 0.92,
-      onEnd: () => setSpeaking(false),
-      onError: () => setSpeaking(false),
-    });
-  };
-
   return (
     <section className="screen screen-full quiz-layout" id="quiz" aria-label={session.title}>
       {/* Floating Top Bar (.qtop) */}
       <div className="qtop">
         <button
           type="button"
-          className="glass round"
+          className="sf round"
           onClick={() => setConfirmExitOpen(true)}
           aria-label="Keluar dari sesi"
         >
           <X className="i" />
         </button>
 
-        <span className="glass pill" aria-label="Sisa waktu">
+        <span className="sf pill" aria-label="Sisa waktu">
           <b className="dot" />
           <span>{isTimed ? `${mm}:${ss < 10 ? `0${ss}` : ss}` : "Santai"}</span>
         </span>
 
         <button
           type="button"
-          className="glass round"
+          className="sf round"
           onClick={() => setNavOpen(true)}
           aria-label="Buka peta nomor soal"
         >
@@ -355,7 +331,7 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
         </button>
       </div>
 
-      {/* Mode Pelatih Instan + Intip Rumus + Audio Bar */}
+      {/* Mode Pelatih Instan + Intip Rumus */}
       <div
         className="between"
         style={{ alignItems: "center", gap: 8, marginBottom: 12, flexWrap: "wrap" }}
@@ -365,7 +341,7 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
             <button
               type="button"
               className={`chip-pill${productionEnabled ? " on" : ""}`}
-              style={{ minHeight: 42, padding: "0 12px", fontSize: 12, display: "inline-flex", alignItems: "center", gap: 5 }}
+              style={{ minHeight: 38, padding: "0 12px", fontSize: 12, display: "inline-flex", alignItems: "center", gap: 5 }}
               onClick={() => setProductionEnabled((v) => !v)}
             >
               <Keyboard className="i" style={{ width: 13, height: 13 }} />
@@ -374,7 +350,7 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
             <button
               type="button"
               className={`chip-pill${instantCoach ? " on" : ""}`}
-              style={{ minHeight: 42, padding: "0 13px", fontSize: 12, display: "inline-flex", alignItems: "center", gap: 6 }}
+              style={{ minHeight: 38, padding: "0 13px", fontSize: 12, display: "inline-flex", alignItems: "center", gap: 6 }}
               onClick={() => setInstantCoach((v) => !v)}
             >
               <Sparkles className="i" style={{ width: 13, height: 13 }} />
@@ -384,11 +360,11 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
               <button
                 type="button"
                 className="chip-pill"
-                style={{ minHeight: 42, padding: "0 12px", fontSize: 12, display: "inline-flex", alignItems: "center", gap: 5 }}
+                style={{ minHeight: 38, padding: "0 12px", fontSize: 12, display: "inline-flex", alignItems: "center", gap: 5 }}
                 onClick={() => setCheatSheetTopic(currentTopicMeta)}
               >
                 <BookOpen className="i" style={{ width: 13, height: 13 }} />
-                <span>Intip Rumus</span>
+                <span>Rumus</span>
               </button>
             )}
           </div>
@@ -397,29 +373,6 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
             Simulasi CBT Resmi{session.passingScore ? ` · PG ${session.passingScore}%` : ""}
           </span>
         )}
-
-        <div className="row" style={{ gap: 6 }}>
-          <button
-            type="button"
-            className={`chip-pill${speaking ? " on" : ""}`}
-            style={{ minHeight: 42, padding: "0 12px", fontSize: 12, display: "inline-flex", alignItems: "center", gap: 5 }}
-            onClick={() => handleSpeak(current.question, "en-US")}
-            aria-label="Dengarkan soal aksen Amerika"
-          >
-            <Volume2 className="i" style={{ width: 13, height: 13 }} />
-            <span>US</span>
-          </button>
-          <button
-            type="button"
-            className="chip-pill"
-            style={{ minHeight: 42, padding: "0 12px", fontSize: 12, display: "inline-flex", alignItems: "center", gap: 5 }}
-            onClick={() => handleSpeak(current.question, "en-GB")}
-            aria-label="Dengarkan soal aksen Inggris"
-          >
-            <Volume2 className="i" style={{ width: 13, height: 13 }} />
-            <span>UK</span>
-          </button>
-        </div>
       </div>
 
       {/* Progress Hairline */}
@@ -606,28 +559,18 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
       {/* Instant Coach Explanation Card (.expl) */}
       {instantCoach && isLocked && (
         <div className="expl" style={{ marginBottom: 14 }}>
-          <div className="between" style={{ alignItems: "center", gap: 8, marginBottom: 6 }}>
-            <strong
-              style={{
-                fontSize: 13.5,
-                color: isCorrectNow ? "var(--ok)" : "var(--bad)",
-              }}
-            >
-              {isCorrectNow
-                ? "Tepat! Struktur & logika bahasa sudah pas."
-                : `Jawaban tepat: ${current.correctAnswer}`}
-            </strong>
-            <button
-              type="button"
-              className="chip-pill"
-              style={{ minHeight: 40, padding: "0 12px", fontSize: 12, display: "inline-flex", alignItems: "center", gap: 4, flex: "none" }}
-              onClick={() => handleSpeak(current.correctAnswer)}
-              aria-label="Dengarkan jawaban benar"
-            >
-              <Volume2 className="i" style={{ width: 13, height: 13 }} />
-              <span>Dengar</span>
-            </button>
-          </div>
+          <strong
+            style={{
+              display: "block",
+              fontSize: 13.5,
+              marginBottom: 6,
+              color: isCorrectNow ? "var(--ok)" : "var(--bad)",
+            }}
+          >
+            {isCorrectNow
+              ? "Tepat! Struktur & logika bahasa sudah pas."
+              : `Jawaban tepat: ${current.correctAnswer}`}
+          </strong>
           {!isCorrectNow && selected && !current.fourLayer && (
             <p style={{ margin: "0 0 6px", fontSize: 12.5, color: "var(--mut)" }}>
               Pilihanmu ({selected}) belum sesuai dengan konteks atau kaidah kalimat. Bandingkan dengan kunci benar di atas.
@@ -775,7 +718,6 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
         onCancel={() => setConfirmExitOpen(false)}
         onConfirm={() => {
           setConfirmExitOpen(false);
-          stopTextToSpeech();
           onBack();
         }}
       />

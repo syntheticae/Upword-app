@@ -167,7 +167,7 @@ export const ProgresScreen: React.FC<ProgresScreenProps> = ({
 
       <div style={{ display: "grid", gap: 12 }}>
         {/* Mastery Path & Vocabulary Size Strip */}
-        <div className="sf sol" style={{ padding: 14, borderRadius: 22, display: "grid", gap: 10 }}>
+        <div className="sf" style={{ padding: 14, borderRadius: 22, display: "grid", gap: 10 }}>
           <div className="between" style={{ alignItems: "center", gap: 8 }}>
             <div style={{ minWidth: 0 }}>
               <span className="eyebrow" style={{ display: "block" }}>
@@ -247,12 +247,21 @@ export const ProgresScreen: React.FC<ProgresScreenProps> = ({
         <div className="bento" style={{ marginTop: 0, gap: 10 }}>
           <button
             type="button"
-            className="glass home-shortcut home-action"
+            className="sf home-shortcut home-action"
             style={{ minHeight: 84, padding: 13 }}
             onClick={onOpenRoadmap}
           >
             <div className="between" style={{ alignItems: "center" }}>
-              <span className="home-card-icon ico-crimson" style={{ width: 30, height: 30 }}>
+              <span
+                className="home-card-icon"
+                style={{
+                  width: 30,
+                  height: 30,
+                  background: "var(--ctrl)",
+                  color: "var(--ink)",
+                  border: "1px solid var(--line)",
+                }}
+              >
                 <CalendarDays className="i" style={{ width: 14, height: 14 }} />
               </span>
               <ArrowRight className="i mut" style={{ width: 14, height: 14 }} />
@@ -262,12 +271,21 @@ export const ProgresScreen: React.FC<ProgresScreenProps> = ({
 
           <button
             type="button"
-            className="glass home-shortcut home-action"
+            className="sf home-shortcut home-action"
             style={{ minHeight: 84, padding: 13 }}
             onClick={onOpenMistakeBank}
           >
             <div className="between" style={{ alignItems: "center" }}>
-              <span className="home-card-icon ico-rose" style={{ width: 30, height: 30 }}>
+              <span
+                className="home-card-icon"
+                style={{
+                  width: 30,
+                  height: 30,
+                  background: "var(--ctrl)",
+                  color: "var(--ink)",
+                  border: "1px solid var(--line)",
+                }}
+              >
                 <Archive className="i" style={{ width: 14, height: 14 }} />
               </span>
               <ArrowRight className="i mut" style={{ width: 14, height: 14 }} />
@@ -279,7 +297,7 @@ export const ProgresScreen: React.FC<ProgresScreenProps> = ({
         </div>
 
         {/* 7-Day Activity Bar Chart */}
-        <div className="sf sol" style={{ padding: 16 }}>
+        <div className="sf" style={{ padding: 16 }}>
           <div className="between" style={{ alignItems: "center", marginBottom: 12 }}>
             <div>
               <strong style={{ display: "block", fontSize: 15 }}>Aktivitas 7 Hari Terakhir</strong>
@@ -325,10 +343,7 @@ export const ProgresScreen: React.FC<ProgresScreenProps> = ({
                       maxWidth: 26,
                       height: h,
                       borderRadius: 8,
-                      background:
-                        d.mins > 0
-                          ? "linear-gradient(180deg, #e05252 0%, #9c1610 100%)"
-                          : "var(--track)",
+                      background: d.mins > 0 ? "var(--cta)" : "var(--track)",
                     }}
                   />
                   <span className="mut" style={{ fontSize: 11, fontWeight: 600 }}>
@@ -341,7 +356,7 @@ export const ProgresScreen: React.FC<ProgresScreenProps> = ({
         </div>
 
         {/* Stage Mastery Bars */}
-        <div className="sf sol" style={{ padding: 16 }}>
+        <div className="sf" style={{ padding: 16 }}>
           <strong style={{ display: "block", fontSize: 15, marginBottom: 12 }}>
             Penguasaan Kurikulum CEFR A1–C1
           </strong>
@@ -366,7 +381,7 @@ export const ProgresScreen: React.FC<ProgresScreenProps> = ({
                   <i
                     style={{
                       width: `${Math.max(st.done ? 6 : 0, st.pct)}%`,
-                      background: "var(--acc)",
+                      background: "var(--cta)",
                     }}
                   />
                 </div>
@@ -376,7 +391,7 @@ export const ProgresScreen: React.FC<ProgresScreenProps> = ({
         </div>
 
         {/* 24-Topic Fundamental Exercises & 6 Assessment Passing-Grade Matrix */}
-        <div className="sf sol" style={{ padding: 16, display: "grid", gap: 12 }}>
+        <div className="sf" style={{ padding: 16, display: "grid", gap: 12 }}>
           <div className="between" style={{ alignItems: "center" }}>
             <div>
               <strong style={{ display: "block", fontSize: 15 }}>
@@ -418,14 +433,8 @@ export const ProgresScreen: React.FC<ProgresScreenProps> = ({
                         fontWeight: 700,
                         padding: "2px 6px",
                         borderRadius: 99,
-                        background: passed
-                          ? "rgba(16,185,129,0.16)"
-                          : stat
-                            ? "rgba(245,158,11,0.18)"
-                            : "var(--track)",
-                        color: passed
-                          ? "var(--ok)"
-                          : "var(--ink)",
+                        background: passed ? "rgba(16,185,129,0.16)" : "var(--track)",
+                        color: passed ? "var(--ok)" : "var(--ink)",
                       }}
                     >
                       {stat ? `${stat.bestScore}%` : "Belum"}
@@ -442,9 +451,9 @@ export const ProgresScreen: React.FC<ProgresScreenProps> = ({
 
         {/* Weak-Topic Radar */}
         {remedialRecs.length > 0 && (
-          <div className="sf sol" style={{ padding: 16, display: "grid", gap: 10 }}>
+          <div className="sf" style={{ padding: 16, display: "grid", gap: 10 }}>
             <div className="row" style={{ gap: 7, alignItems: "center" }}>
-              <Target style={{ width: 15, height: 15, color: "var(--acc)" }} />
+              <Target style={{ width: 15, height: 15, color: "var(--ink)" }} />
               <strong style={{ fontSize: 15 }}>Radar Titik Lemah</strong>
             </div>
             <div style={{ display: "grid", gap: 8 }}>
@@ -488,7 +497,7 @@ export const ProgresScreen: React.FC<ProgresScreenProps> = ({
         <div className="bento" style={{ marginTop: 0 }}>
           <button
             type="button"
-            className="sf sol bc home-action"
+            className="sf bc home-action"
             style={{ minHeight: 110, textAlign: "left", padding: 15 }}
             onClick={() => {
               setSelectedEssay(null);
@@ -508,7 +517,7 @@ export const ProgresScreen: React.FC<ProgresScreenProps> = ({
 
           <button
             type="button"
-            className="sf sol bc home-action"
+            className="sf bc home-action"
             style={{ minHeight: 110, textAlign: "left", padding: 15 }}
             onClick={() => setPortfolioOpen("mocks")}
           >
@@ -529,7 +538,7 @@ export const ProgresScreen: React.FC<ProgresScreenProps> = ({
           Riwayat Sesi &amp; Simulasi
         </h2>
         {attempts.length === 0 ? (
-          <div className="sf sol" style={{ padding: 16 }}>
+          <div className="sf" style={{ padding: 16 }}>
             <p className="mut" style={{ margin: 0, fontSize: 13 }}>
               Belum ada riwayat kuis atau simulasi. Mulai dari Sprint 5 Soal atau Praktik.
             </p>

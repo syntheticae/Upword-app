@@ -411,4 +411,49 @@ describe("Mobile UI/UX reform, CSS cascade hygiene & unified mistake sync", () =
     expect(diagSrc).not.toMatch(/playTextToSpeech|playNativeAudio/);
     expect(css).toMatch(/\.quota-strip__btn\s*\{[\s\S]*?background:\s*var\(--cta\);/);
   });
+
+  it("enforces Stage 5 & full-app hygiene: zero dead TTS/Volume2, zero var(--bg), zero sol stk across all TSX files, structured 4-layer formulas, and monochrome Progres/Profile", () => {
+    const collectTsxFiles = (dir: string): string[] => {
+      const out: string[] = [];
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) {
+          if (entry.name === "__tests__") continue;
+          out.push(...collectTsxFiles(full));
+        } else if (entry.isFile() && entry.name.endsWith(".tsx")) {
+          out.push(full);
+        }
+      }
+      return out;
+    };
+
+    const tsxFiles = collectTsxFiles(path.join(APP_ROOT, "src"));
+    expect(tsxFiles.length).toBeGreaterThan(25);
+
+    for (const filePath of tsxFiles) {
+      const rel = path.relative(APP_ROOT, filePath);
+      const src = fs.readFileSync(filePath, "utf8");
+      expect(src, `${rel} must not invoke broken TTS/audio`).not.toMatch(
+        /playTextToSpeech|playNativeAudio|playDialogueSequence|<Volume2\b/,
+      );
+      expect(src, `${rel} must not use undefined var(--bg)`).not.toContain("var(--bg)");
+      expect(src, `${rel} must not use overlapping sol stk`).not.toContain("sol stk");
+    }
+
+    const fourLayerSrc = fs.readFileSync(
+      path.join(APP_ROOT, "src/components/exercises/FourLayerExplanationCard.tsx"),
+      "utf8",
+    );
+    const progresSrc = fs.readFileSync(path.join(APP_ROOT, "src/screens/ProgresScreen.tsx"), "utf8");
+    const profileSrc = fs.readFileSync(path.join(APP_ROOT, "src/screens/ProfileScreen.tsx"), "utf8");
+
+    expect(fourLayerSrc).toContain("FormulaDisplay");
+    expect(fourLayerSrc).toContain("renderInlineMarkdown");
+
+    expect(progresSrc).not.toContain("#e05252");
+    expect(progresSrc).not.toContain("glass home-shortcut");
+
+    expect(profileSrc).not.toContain("Aksen Pengucapan Audio");
+    expect(profileSrc).toContain('requireKeyword="hapus"');
+  });
 });

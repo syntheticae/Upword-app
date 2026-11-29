@@ -107,9 +107,6 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   const [goalInput, setGoalInput] = useState(profile.englishGoal || "IELTS Academic");
   const [cefrInput, setCefrInput] = useState(profile.cefrLevel || "B1");
   const [bandInput, setBandInput] = useState(profile.targetBand || "Band 7.5");
-  const [dialectInput, setDialectInput] = useState<"en-US" | "en-GB">(
-    profile.preferredDialect || "en-US",
-  );
 
   const isPro = useMemo(
     () => isProActive(profile.tier, profile.is_premium, profile.premium_expiry_date),
@@ -144,7 +141,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
         englishGoal: goalInput,
         cefrLevel: cefrInput,
         targetBand: bandInput.trim() || "Band 7.5",
-        preferredDialect: dialectInput,
+        preferredDialect: profile.preferredDialect || "en-US",
       });
       setEditing(false);
       setFeedback("Profil Upword berhasil diperbarui.");
@@ -187,7 +184,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
       <div className="between page-actions" style={{ marginBottom: 14 }}>
         <button
           type="button"
-          className="glass round"
+          className="sf round"
           onClick={onBack}
           aria-label="Kembali ke beranda"
         >
@@ -198,13 +195,12 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
         </h1>
         <button
           type="button"
-          className="glass round"
+          className="sf round"
           onClick={() => {
             setNameInput(profile.name || "");
             setGoalInput(profile.englishGoal || "IELTS Academic");
             setCefrInput(profile.cefrLevel || "B1");
             setBandInput(profile.targetBand || "Band 7.5");
-            setDialectInput(profile.preferredDialect || "en-US");
             setEditing((prev) => !prev);
           }}
           aria-label="Ubah profil dan preferensi"
@@ -430,17 +426,6 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               />
             </label>
           </div>
-          <label className="field-label">
-            Aksen Pengucapan Audio
-            <select
-              value={dialectInput}
-              onChange={(e) => setDialectInput(e.target.value as "en-US" | "en-GB")}
-              className="glass-input"
-            >
-              <option value="en-US">American English (en-US)</option>
-              <option value="en-GB">British English (en-GB)</option>
-            </select>
-          </label>
           <div className="row" style={{ gap: 10 }}>
             <button type="submit" className="cta" disabled={savingEdit}>
               {savingEdit ? "Menyimpan..." : "Simpan Perubahan"}
@@ -555,7 +540,14 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               onClick={() => setWebLinkOpen(true)}
               style={{ width: "100%", background: "none", border: 0, textAlign: "left", color: "inherit", cursor: "pointer" }}
             >
-              <span className="home-card-icon ico-crimson">
+              <span
+                className="home-card-icon"
+                style={{
+                  background: "var(--ctrl)",
+                  color: "var(--ink)",
+                  border: "1px solid var(--line)",
+                }}
+              >
                 <QrCode className="i" />
               </span>
               <span style={{ flex: 1 }}>
@@ -580,7 +572,14 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           onClick={onOpenTargetModal}
           style={{ width: "100%", background: "none", border: 0, textAlign: "left", color: "inherit", cursor: "pointer" }}
         >
-          <span className="home-card-icon ico-dune">
+          <span
+            className="home-card-icon"
+            style={{
+              background: "var(--ctrl)",
+              color: "var(--ink)",
+              border: "1px solid var(--line)",
+            }}
+          >
             <Target className="i" />
           </span>
           <span style={{ flex: 1 }}>
@@ -597,7 +596,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           <div style={{ flex: 1 }}>
             <strong style={{ display: "block", fontSize: 14 }}>Tema Tampilan</strong>
             <small className="mut" style={{ fontSize: 12 }}>
-              Liquid Glass adaptif Siang &amp; Malam
+              Mode tema terang &amp; gelap
             </small>
           </div>
           <div className="row" style={{ gap: 6 }}>
