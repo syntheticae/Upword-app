@@ -37,6 +37,7 @@ export const isSupabaseConfigured = Boolean(
 
 const authStorageKey = `sb-${new URL(supabaseUrl).hostname.split(".")[0]}-auth-token`;
 export const PASSWORD_RECOVERY_KEY = "upword_password_recovery";
+export const PASSWORD_RECOVERY_PENDING = "pending";
 
 const nativeAuth = registerPlugin<{
   hasUrlScheme(options: { scheme: string }): Promise<{ registered: boolean }>;
@@ -273,7 +274,6 @@ export async function resendEmailSignupOtp(email: string) {
 }
 
 export async function sendPasswordReset(email: string) {
-  // An email opened on a different browser or device has no PKCE verifier.
   const resetClient = createClient(supabaseUrl, supabaseAnonKey, {
     auth: { storageKey: `${authStorageKey}-reset`, persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
   });
@@ -285,6 +285,34 @@ export async function sendPasswordReset(email: string) {
   );
   if (error) throw error;
   return data;
+}
+
+export async function verifyPasswordRecoveryOtp(email: string, token: string) {
+  localStorage.setItem(PASSWORD_RECOVERY_KEY, PASSWORD_RECOVERY_PENDING);
+  try {
+    const { data, error } = await withTimeout(
+      supabase.auth.verifyOtp({
+        email: email.trim().toLowerCase(),
+        token: token.replace(/\s+/g, ""),
+        type: "recovery",
+      }),
+      15000,
+    );
+    if (error || !data.user || !data.session) {
+      throw error ?? new Error("Kode OTP pemulihan tidak valid atau sudah kedaluwarsa.");
+    }
+    localStorage.setItem(PASSWORD_RECOVERY_KEY, data.user.id);
+    return data;
+  } catch (err) {
+    if (localStorage.getItem(PASSWORD_RECOVERY_KEY) === PASSWORD_RECOVERY_PENDING) {
+      localStorage.removeItem(PASSWORD_RECOVERY_KEY);
+    }
+    throw err;
+  }
+}
+
+export async function resendPasswordRecoveryOtp(email: string) {
+  return sendPasswordReset(email);
 }
 
 async function signInWithBrowser(provider: "apple" | "google") {

@@ -144,22 +144,20 @@ async function main() {
     site_url: "https://upword-web.upword-web.workers.dev",
     uri_allow_list: mergeCsv(current.uri_allow_list, requiredRedirects),
     mailer_autoconfirm: false,
-    mailer_subjects_confirmation: "Konfirmasi Akun Upword Anda",
+    mailer_otp_length: 6,
+    mailer_otp_exp: 3600,
+    mailer_subjects_confirmation: "Kode Verifikasi 6 Digit Upword",
     mailer_templates_confirmation_content: readTemplate("confirm-signup.html"),
-    mailer_subjects_recovery: "Atur Ulang Kata Sandi Upword",
+    mailer_subjects_recovery: "Kode OTP Pemulihan Kata Sandi Upword",
     mailer_templates_recovery_content: readTemplate("reset-password.html"),
-    mailer_subjects_magic_link: "Kode Masuk Sekali Pakai Upword",
+    mailer_subjects_magic_link: "Kode Masuk OTP 6 Digit Upword",
     mailer_templates_magic_link_content: readTemplate("magic-link.html"),
-    mailer_subjects_email_change: "Konfirmasi Perubahan Email Upword",
+    mailer_subjects_email_change: "Kode OTP Perubahan Email Upword",
     mailer_templates_email_change_content: readTemplate("change-email.html"),
   };
 
   if (googleIosClientId) {
-    const existingAdditional = String(current.external_google_additional_client_ids || "")
-      .split(",")
-      .map((s) => s.trim())
-      .filter((s) => s && s !== googleServerClientId);
-    patch.external_google_additional_client_ids = mergeCsv(existingAdditional.join(","), [googleIosClientId]);
+    patch.external_google_client_id = mergeCsv(googleServerClientId, [googleIosClientId]);
   }
 
   if (rawAppleKey && appleKeyId) {
@@ -170,8 +168,7 @@ async function main() {
       clientId: appleWebClientId,
     });
     patch.external_apple_enabled = true;
-    patch.external_apple_client_id = appleWebClientId;
-    patch.external_apple_additional_client_ids = "com.syntheticae.upword";
+    patch.external_apple_client_id = mergeCsv(appleWebClientId, ["com.syntheticae.upword"]);
     patch.external_apple_secret = appleJwt;
   }
 

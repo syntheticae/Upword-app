@@ -1,5 +1,14 @@
+import fs from "node:fs";
+import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { consumeAuthCallback, isNativeAuthCallback, supabase } from "../supabase";
+import {
+  consumeAuthCallback,
+  isNativeAuthCallback,
+  PASSWORD_RECOVERY_KEY,
+  PASSWORD_RECOVERY_PENDING,
+  supabase,
+  verifyPasswordRecoveryOtp,
+} from "../supabase";
 import { authErrorMessage, isAppleRelayEmail } from "../authFeedback";
 
 afterEach(() => vi.restoreAllMocks());
@@ -62,5 +71,37 @@ describe("authFeedback helpers", () => {
     expect(isAppleRelayEmail("abc123@privaterelay.appleid.com")).toBe(true);
     expect(isAppleRelayEmail("ABC123@PRIVATERELAY.APPLEID.COM")).toBe(true);
     expect(isAppleRelayEmail("user@example.com")).toBe(false);
+  });
+});
+
+describe("6-digit in-app OTP recovery & OTP-only templates", () => {
+  it("marks password recovery pending before verifyOtp resolves, upgrades to user id on success, and cleans up on error", async () => {
+    localStorage.clear();
+    const user = { id: "otp-recovery-user", app_metadata: {}, user_metadata: {}, aud: "authenticated", created_at: "" };
+    const session = { user, access_token: "access", refresh_token: "refresh", expires_in: 3600, token_type: "bearer" as const };
+    let markerDuringCall: string | null = null;
+    const verifySpy = vi.spyOn(supabase.auth, "verifyOtp").mockImplementation(async () => {
+      markerDuringCall = localStorage.getItem(PASSWORD_RECOVERY_KEY);
+      return { data: { user, session }, error: null };
+    });
+
+    await verifyPasswordRecoveryOtp("User@Example.com", "123 456");
+    expect(verifySpy).toHaveBeenCalledWith({ email: "user@example.com", token: "123456", type: "recovery" });
+    expect(markerDuringCall).toBe(PASSWORD_RECOVERY_PENDING);
+    expect(localStorage.getItem(PASSWORD_RECOVERY_KEY)).toBe("otp-recovery-user");
+
+    localStorage.clear();
+    verifySpy.mockResolvedValueOnce({ data: { user: null, session: null }, error: { name: "AuthApiError", message: "expired", code: "otp_expired", status: 400 } as never });
+    await expect(verifyPasswordRecoveryOtp("user@example.com", "000000")).rejects.toMatchObject({ code: "otp_expired" });
+    expect(localStorage.getItem(PASSWORD_RECOVERY_KEY)).toBeNull();
+  });
+
+  it("ensures all 4 email templates use 6-digit {{ .Token }} OTP with zero redirect links", () => {
+    const dir = path.resolve(__dirname, "../../../supabase/email-templates");
+    for (const file of ["confirm-signup.html", "reset-password.html", "magic-link.html", "change-email.html"]) {
+      const html = fs.readFileSync(path.join(dir, file), "utf8");
+      expect(html).toContain("{{ .Token }}");
+      expect(html).not.toContain("ConfirmationURL");
+    }
   });
 });

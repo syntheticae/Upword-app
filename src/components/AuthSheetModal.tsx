@@ -26,6 +26,7 @@ import {
   UPWORD_PRIVACY_URL,
   UPWORD_TERMS_URL,
   resendEmailSignupOtp,
+  resendPasswordRecoveryOtp,
   sendPasswordReset,
   signInWithAppleNative,
   signInWithEmailPassword,
@@ -33,6 +34,7 @@ import {
   signUpWithEmailPassword,
   supabase,
   verifyEmailSignupOtp,
+  verifyPasswordRecoveryOtp,
 } from "../lib/supabase";
 import { authErrorMessage } from "../lib/authFeedback";
 import type { ThemeMode } from "../types";
@@ -141,6 +143,7 @@ export const AuthSheetModal: React.FC<AuthSheetModalProps> = ({
   const [showPassword, setShowPassword] = useState(false);
 
   const [otpDigits, setOtpDigits] = useState<string[]>(["", "", "", "", "", ""]);
+  const [otpPurpose, setOtpPurpose] = useState<"signup" | "recovery">("signup");
   const [resendTimer, setResendTimer] = useState(60);
   const otpRefs = useRef<(HTMLInputElement | null)[]>([]);
 
@@ -155,6 +158,7 @@ export const AuthSheetModal: React.FC<AuthSheetModalProps> = ({
     setViewMode(asScreen ? "landing" : "login");
     setActiveSlide(0);
     setOtpDigits(["", "", "", "", "", ""]);
+    setOtpPurpose("signup");
   }, [isOpen, asScreen]);
 
   useEffect(() => {
@@ -208,8 +212,9 @@ export const AuthSheetModal: React.FC<AuthSheetModalProps> = ({
     setNotice(null);
   };
 
-  const enterOtpFlow = (message: string) => {
+  const enterOtpFlow = (message: string, purpose: "signup" | "recovery" = "signup") => {
     setOtpDigits(["", "", "", "", "", ""]);
+    setOtpPurpose(purpose);
     setResendTimer(60);
     setNotice(message);
     setError(null);
@@ -260,8 +265,10 @@ export const AuthSheetModal: React.FC<AuthSheetModalProps> = ({
     try {
       if (isReset) {
         await sendPasswordReset(cleanEmail);
-        setNotice("Jika email ini terdaftar, tautan pemulihan akan dikirim ke kotak masuk Anda.");
-        setViewMode("login");
+        enterOtpFlow(
+          "Kode OTP pemulihan 6 digit telah dikirim ke email Anda. Masukkan kode di bawah untuk membuat kata sandi baru.",
+          "recovery",
+        );
       } else if (isRegister) {
         if (!fullName.trim()) {
           setError("Nama lengkap wajib diisi.");
@@ -277,10 +284,14 @@ export const AuthSheetModal: React.FC<AuthSheetModalProps> = ({
         if (res.session) {
           onSuccess();
         } else if (res.user?.identities?.length === 0) {
-          enterOtpFlow("Jika pendaftaran masih menunggu verifikasi, gunakan kode yang sudah dikirim atau minta kode baru.");
+          enterOtpFlow(
+            "Email ini mungkin sudah terdaftar atau menunggu verifikasi. Jika baru mendaftar, masukkan kode OTP 6 digit dari email Anda; jika sudah punya akun, silakan Masuk atau gunakan Lupa Kata Sandi.",
+            "signup",
+          );
         } else {
           enterOtpFlow(
-            "Kode verifikasi telah dikirim ke email Anda. Masukkan kode di bawah untuk mengaktifkan akun.",
+            "Kode OTP 6 digit telah dikirim ke email Anda. Masukkan kode di bawah untuk mengaktifkan akun.",
+            "signup",
           );
         }
       } else {
@@ -343,22 +354,28 @@ export const AuthSheetModal: React.FC<AuthSheetModalProps> = ({
   const handleVerifyOtpSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const token = otpDigits.join("");
-    if (token.length < 6) {
-      setError("Masukkan 6 digit kode verifikasi dari email Anda.");
+    if (!/^\d{6}$/.test(token)) {
+      setError("Masukkan 6 digit kode OTP dari email Anda.");
       return;
     }
     setError(null);
     setNotice(null);
     setLoading(true);
     try {
-      const res = await verifyEmailSignupOtp(email, token);
-      if (res.session) {
-        onSuccess();
+      if (otpPurpose === "recovery") {
+        await verifyPasswordRecoveryOtp(email, token);
+        setPassword("");
+        setConfirmPassword("");
       } else {
-        setError("Kode tidak valid atau kedaluwarsa.");
+        const res = await verifyEmailSignupOtp(email, token);
+        if (res.session) {
+          onSuccess();
+        } else {
+          setError("Kode OTP tidak valid atau sudah kedaluwarsa.");
+        }
       }
     } catch (err: unknown) {
-      setError(authErrorMessage(err, "Verifikasi gagal. Periksa kembali kode Anda."));
+      setError(authErrorMessage(err, "Verifikasi kode OTP gagal. Periksa kembali 6 digit kode Anda."));
     } finally {
       setLoading(false);
     }
@@ -370,11 +387,17 @@ export const AuthSheetModal: React.FC<AuthSheetModalProps> = ({
     setNotice(null);
     setLoading(true);
     try {
-      await resendEmailSignupOtp(email);
-      setResendTimer(60);
-      setNotice("Kode verifikasi baru telah dikirim ke kotak masuk Anda.");
+      if (otpPurpose === "recovery") {
+        await resendPasswordRecoveryOtp(email);
+        setResendTimer(60);
+        setNotice("Kode OTP pemulihan 6 digit baru telah dikirim ke kotak masuk Anda.");
+      } else {
+        await resendEmailSignupOtp(email);
+        setResendTimer(60);
+        setNotice("Kode OTP verifikasi 6 digit baru telah dikirim ke kotak masuk Anda.");
+      }
     } catch (err: unknown) {
-      setError(authErrorMessage(err, "Gagal mengirim ulang kode verifikasi."));
+      setError(authErrorMessage(err, "Gagal mengirim ulang kode OTP."));
     } finally {
       setLoading(false);
     }
@@ -382,38 +405,130 @@ export const AuthSheetModal: React.FC<AuthSheetModalProps> = ({
 
   if (passwordRecovery || callbackError) {
     return (
-      <section className="screen screen-full" style={{ display: "grid", placeItems: "center", padding: 24 }}>
-        <form className="glass" style={{ width: "100%", maxWidth: 440, padding: 24, display: "grid", gap: 14 }}
+      <section className="screen screen-full auth-welcome" style={{ display: "grid", placeItems: "center", padding: 24 }}>
+        <div className="auth-aura" aria-hidden="true" />
+        <form
+          className="trouv-glass"
+          style={{ width: "100%", maxWidth: 440, padding: 24, borderRadius: 24, display: "grid", gap: 14, position: "relative", zIndex: 1 }}
           onSubmit={async (event) => {
             event.preventDefault();
             if (loading || !passwordRecovery) return;
-            if (password !== confirmPassword) { setError("Konfirmasi kata sandi harus sama."); return; }
+            if (password.length < 8) {
+              setError("Kata sandi baru minimal 8 karakter.");
+              return;
+            }
+            if (password !== confirmPassword) {
+              setError("Konfirmasi kata sandi harus sama.");
+              return;
+            }
             setLoading(true);
             setError(null);
             try {
-              const { error, data } = await supabase.auth.updateUser({ password });
-              if (error || !data.user) throw error ?? new Error();
+              const { error: updateErr, data } = await supabase.auth.updateUser({ password });
+              if (updateErr || !data.user) throw updateErr ?? new Error();
               onSuccess(data.user);
-            } catch (error) {
-              setError(authErrorMessage(error, "Gagal menyimpan kata sandi. Coba lagi atau minta tautan baru."));
+            } catch (err) {
+              setError(authErrorMessage(err, "Gagal menyimpan kata sandi baru. Coba lagi."));
             } finally {
               setLoading(false);
             }
           }}
         >
-          <h1>{passwordRecovery ? "Buat Kata Sandi Baru" : "Tautan Autentikasi"}</h1>
-          {passwordRecovery && <>
-            <label>Kata sandi baru
-              <input className="field-input" type="password" autoComplete="new-password" minLength={8} required value={password} onChange={(event) => setPassword(event.target.value)} />
-            </label>
-            <label>Konfirmasi kata sandi
-              <input className="field-input" type="password" autoComplete="new-password" minLength={8} required value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} />
-            </label>
-            <button type="submit" className="trouv-chrome-cta" disabled={loading}>{loading ? "Menyimpan…" : "Simpan kata sandi"}</button>
-            <button type="button" disabled={loading} onClick={() => void onCancelRecovery?.()}>Batalkan pemulihan</button>
-          </>}
-          {(error || callbackError) && <p role="alert">{error || callbackError}</p>}
-          {!passwordRecovery && <button type="button" onClick={onDismissCallbackError}>Kembali</button>}
+          <div>
+            <h1 style={{ fontSize: 24, margin: "0 0 6px" }}>
+              {passwordRecovery ? "Buat Kata Sandi Baru" : "Verifikasi Autentikasi"}
+            </h1>
+            {passwordRecovery && (
+              <p className="mut" style={{ fontSize: 13, margin: 0, lineHeight: 1.5 }}>
+                Kode OTP 6 digit berhasil diverifikasi. Masukkan kata sandi baru Anda (minimal 8 karakter).
+              </p>
+            )}
+          </div>
+
+          {(error || callbackError) && (
+            <div role="alert" className="c-crimson" style={{ borderRadius: 16, padding: "10px 13px", fontSize: 12.5 }}>
+              {error || callbackError}
+            </div>
+          )}
+
+          {passwordRecovery && (
+            <>
+              <div>
+                <label htmlFor="recovery-password" className="not-input-label">Kata Sandi Baru</label>
+                <div className="input-icon-wrap has-eye">
+                  <Lock className="input-icon-left" aria-hidden="true" />
+                  <input
+                    id="recovery-password"
+                    className="field-input"
+                    style={{ minHeight: 45 }}
+                    type={showPassword ? "text" : "password"}
+                    autoComplete="new-password"
+                    placeholder="Minimal 8 karakter"
+                    minLength={8}
+                    required
+                    value={password}
+                    onChange={(event) => setPassword(event.target.value)}
+                  />
+                  <button
+                    type="button"
+                    className="input-eye-btn"
+                    onClick={() => setShowPassword((v) => !v)}
+                    aria-label={showPassword ? "Sembunyikan kata sandi" : "Lihat kata sandi"}
+                  >
+                    {showPassword ? <EyeOff className="i" style={{ width: 15, height: 15 }} /> : <Eye className="i" style={{ width: 15, height: 15 }} />}
+                  </button>
+                </div>
+                {password.length > 0 && (
+                  <div className="pwd-meter">
+                    <div className="pwd-meter-bar">
+                      <i style={{ width: `${pwdStrength.pct}%` }} />
+                    </div>
+                    <span className="mut" style={{ fontSize: 11, fontWeight: 600 }}>
+                      {pwdStrength.label}
+                    </span>
+                  </div>
+                )}
+              </div>
+
+              <div>
+                <label htmlFor="recovery-confirm-password" className="not-input-label">Konfirmasi Kata Sandi</label>
+                <div className="input-icon-wrap">
+                  <Lock className="input-icon-left" aria-hidden="true" />
+                  <input
+                    id="recovery-confirm-password"
+                    className="field-input"
+                    style={{ minHeight: 45 }}
+                    type={showPassword ? "text" : "password"}
+                    autoComplete="new-password"
+                    placeholder="Ulangi kata sandi baru"
+                    minLength={8}
+                    required
+                    value={confirmPassword}
+                    onChange={(event) => setConfirmPassword(event.target.value)}
+                  />
+                </div>
+              </div>
+
+              <button type="submit" className="trouv-chrome-cta" style={{ minHeight: 48 }} disabled={loading}>
+                <span>{loading ? "Menyimpan..." : "Simpan Kata Sandi Baru"}</span>
+                {!loading && <ArrowRight className="i" style={{ width: 17, height: 17 }} />}
+              </button>
+              <button
+                type="button"
+                className="cta-soft"
+                disabled={loading}
+                onClick={() => void onCancelRecovery?.()}
+              >
+                Batalkan Pemulihan
+              </button>
+            </>
+          )}
+
+          {!passwordRecovery && (
+            <button type="button" className="trouv-chrome-cta" onClick={onDismissCallbackError}>
+              Kembali
+            </button>
+          )}
         </form>
       </section>
     );
@@ -467,7 +582,9 @@ export const AuthSheetModal: React.FC<AuthSheetModalProps> = ({
         <form onSubmit={handleVerifyOtpSubmit}>
           <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
             <KeyRound className="i" style={{ width: 16, height: 16 }} />
-            <span style={{ fontSize: 13.5, fontWeight: 600 }}>Kode Verifikasi Email</span>
+            <span style={{ fontSize: 13.5, fontWeight: 600 }}>
+              {otpPurpose === "recovery" ? "Kode OTP Pemulihan 6 Digit" : "Kode Verifikasi 6 Digit"}
+            </span>
           </div>
           <p className="mut" style={{ fontSize: 12.5, margin: 0, lineHeight: 1.45 }}>
             Dikirim ke <strong style={{ color: "var(--ink)" }}>{email}</strong>
@@ -482,18 +599,32 @@ export const AuthSheetModal: React.FC<AuthSheetModalProps> = ({
                 }}
                 type="text"
                 inputMode="numeric"
+                autoComplete={idx === 0 ? "one-time-code" : "off"}
                 maxLength={6}
                 aria-label={`Digit OTP ke-${idx + 1}`}
                 className="trouv-otp-box"
                 value={digit}
                 onChange={(e) => handleOtpChange(idx, e.target.value)}
+                onPaste={(e) => {
+                  const pasted = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6);
+                  if (pasted) {
+                    e.preventDefault();
+                    handleOtpChange(0, pasted);
+                  }
+                }}
                 onKeyDown={(e) => handleOtpKeyDown(idx, e)}
               />
             ))}
           </div>
 
           <button type="submit" className="trouv-chrome-cta" disabled={loading}>
-            <span>{loading ? "Memverifikasi..." : "Verifikasi & Masuk"}</span>
+            <span>
+              {loading
+                ? "Memverifikasi..."
+                : otpPurpose === "recovery"
+                  ? "Verifikasi Kode OTP"
+                  : "Verifikasi & Masuk"}
+            </span>
             {!loading && <ArrowRight className="i" style={{ width: 17, height: 17 }} />}
           </button>
 
@@ -672,9 +803,9 @@ export const AuthSheetModal: React.FC<AuthSheetModalProps> = ({
                 {loading
                   ? "Memproses..."
                   : isRegister
-                    ? "Buat Akun & Lanjut"
+                    ? "Buat Akun & Kirim OTP"
                     : isReset
-                      ? "Kirim Tautan Pemulihan"
+                      ? "Kirim Kode OTP 6 Digit"
                       : "Masuk ke Upword"}
               </span>
               {!loading && <ArrowRight className="i" style={{ width: 17, height: 17 }} />}
@@ -1012,9 +1143,15 @@ export const AuthSheetModal: React.FC<AuthSheetModalProps> = ({
             <div className="not-auth-header">
               <h1 id="auth-sheet-title" style={{ fontSize: 27 }}>
                 {isOtp ? (
-                  <>
-                    Verifikasi <span className="trouv-headline-em">Email.</span>
-                  </>
+                  otpPurpose === "recovery" ? (
+                    <>
+                      Pemulihan <span className="trouv-headline-em">Sandi.</span>
+                    </>
+                  ) : (
+                    <>
+                      Verifikasi <span className="trouv-headline-em">Email.</span>
+                    </>
+                  )
                 ) : isReset ? (
                   <>
                     Pemulihan <span className="trouv-headline-em">Sandi.</span>
@@ -1031,11 +1168,13 @@ export const AuthSheetModal: React.FC<AuthSheetModalProps> = ({
               </h1>
               <p>
                 {isOtp
-                  ? "Masukkan kode konfirmasi yang dikirim ke kotak masuk Anda."
+                  ? otpPurpose === "recovery"
+                    ? "Masukkan kode OTP 6 digit pemulihan yang dikirim ke email Anda."
+                    : "Masukkan kode OTP 6 digit verifikasi yang dikirim ke email Anda."
                   : isRegister
                     ? "Daftar cepat dengan Apple, Google, atau Email untuk menyimpan progres."
                     : isReset
-                      ? "Masukkan alamat email Anda untuk menerima tautan pemulihan."
+                      ? "Masukkan alamat email Anda untuk menerima kode OTP 6 digit pemulihan."
                       : "Masuk untuk menyinkronkan kurikulum, Oxford SRS, dan Bank Khilaf."}
               </p>
             </div>
@@ -1099,7 +1238,9 @@ export const AuthSheetModal: React.FC<AuthSheetModalProps> = ({
                 style={{ fontSize: 26, fontWeight: 400, lineHeight: 1.05, margin: 0 }}
               >
                 {isOtp
-                  ? "Verifikasi Email"
+                  ? otpPurpose === "recovery"
+                    ? "Kode OTP Pemulihan"
+                    : "Verifikasi Email"
                   : isReset
                     ? "Pemulihan Sandi"
                     : isRegister

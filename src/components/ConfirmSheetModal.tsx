@@ -95,6 +95,10 @@ export const ConfirmSheetModal: React.FC<ConfirmSheetModalProps> = ({
               onChange={(e) => setTyped(e.target.value)}
               placeholder={requireKeyword}
               autoComplete="off"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              disabled={loading}
             />
           </div>
         )}

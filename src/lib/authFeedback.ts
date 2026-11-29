@@ -19,6 +19,7 @@ export function authErrorMessage(error: unknown, fallback = "Autentikasi gagal. 
   if (lower.includes("invalid login credentials")) return "Email atau kata sandi salah.";
   if (lower.includes("email not confirmed")) return "Verifikasi email Anda sebelum masuk.";
   if (lower.includes("already registered")) return "Email ini sudah terdaftar. Silakan masuk atau atur ulang kata sandi.";
+  if (lower.includes("different from the old password")) return "Pilih kata sandi yang berbeda dari kata sandi lama.";
   if (lower.includes("failed to fetch") || lower.includes("network")) {
     return "Koneksi jaringan bermasalah. Periksa internet Anda lalu coba lagi.";
   }

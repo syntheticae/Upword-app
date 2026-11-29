@@ -27,6 +27,7 @@ import {
 import { formatTierBadge, isProActive } from "../lib/tierAccess";
 import { ConfirmSheetModal } from "../components/ConfirmSheetModal";
 import { SheetPortal } from "../components/SheetPortal";
+import { useToastStore } from "../stores/useToastStore";
 import type { ExamPlan, ProfileRecord, QuizFontSize, ThemeMode } from "../types";
 
 const WebDashboardLinkModal = React.lazy(() =>
@@ -813,11 +814,12 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             setDeleteOpen(false);
           } catch (err) {
             setDeleteOpen(false);
-            setFeedback(
+            const msg =
               err instanceof Error && err.message
                 ? `Gagal menghapus akun: ${err.message}`
-                : "Gagal menghapus akun. Periksa koneksi internet Anda lalu coba lagi.",
-            );
+                : "Gagal menghapus akun. Periksa koneksi internet Anda lalu coba lagi.";
+            setFeedback(msg);
+            useToastStore.getState().addToast({ type: "error", message: msg });
           } finally {
             setActionBusy(false);
           }

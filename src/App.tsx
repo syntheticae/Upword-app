@@ -23,6 +23,7 @@ import {
   initNativeAuthDeepLinkListener,
   isSupabaseConfigured,
   PASSWORD_RECOVERY_KEY,
+  PASSWORD_RECOVERY_PENDING,
   readOfflineAuthUser,
   signOutSupabase,
   supabase,
@@ -269,7 +270,14 @@ export function App() {
   });
 
   const [authReady, setAuthReady] = useState(false);
-  const [recoveryUserId, setRecoveryUserId] = useState<string | null>(() => localStorage.getItem(PASSWORD_RECOVERY_KEY));
+  const [recoveryUserId, setRecoveryUserId] = useState<string | null>(() => {
+    const stored = localStorage.getItem(PASSWORD_RECOVERY_KEY);
+    if (stored === PASSWORD_RECOVERY_PENDING) {
+      localStorage.removeItem(PASSWORD_RECOVERY_KEY);
+      return null;
+    }
+    return stored;
+  });
   const [authCallbackPending, setAuthCallbackPending] = useState(false);
   const [authCallbackError, setAuthCallbackError] = useState<string | null>(null);
   const [isGuest, setIsGuest] = useState<boolean>(
@@ -526,6 +534,7 @@ export function App() {
     const enterRecovery = (uid: string) => {
       localStorage.setItem(PASSWORD_RECOVERY_KEY, uid);
       setRecoveryUserId(uid);
+      setAuthModalOpen(false);
       setStudyVaultOwner(null);
       setUserId(null);
       activeAuthUser.current = null;
@@ -572,16 +581,18 @@ export function App() {
         return;
       }
       if (!user) return;
-      if (event === "PASSWORD_RECOVERY") { enterRecovery(user.id); return; }
+      const recoveryVal = localStorage.getItem(PASSWORD_RECOVERY_KEY);
+      if (event === "PASSWORD_RECOVERY" || recoveryVal === PASSWORD_RECOVERY_PENDING || recoveryVal === user.id) {
+        enterRecovery(user.id);
+        return;
+      }
       if (event === "USER_UPDATED" && user.user_metadata?.name && activeAuthUser.current === user.id) {
         setProfile((profile) => profile.id === user.id && profile.name === "Pembelajar Upword"
           ? { ...profile, name: user.user_metadata.name } : profile);
       }
-      if (!booting && !callback && event === "SIGNED_IN" && localStorage.getItem(PASSWORD_RECOVERY_KEY) !== user.id) {
-        if (localStorage.getItem(PASSWORD_RECOVERY_KEY) !== user.id) {
-          localStorage.removeItem(PASSWORD_RECOVERY_KEY);
-          setRecoveryUserId(null);
-        }
+      if (!booting && !callback && event === "SIGNED_IN") {
+        localStorage.removeItem(PASSWORD_RECOVERY_KEY);
+        setRecoveryUserId(null);
         window.setTimeout(() => void hydrate(user), 0);
       }
     });
