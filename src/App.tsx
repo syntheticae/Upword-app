@@ -1261,7 +1261,6 @@ export function App() {
   return (
     <div className="app-stage">
       <div className="phone">
-        <div className="status-bar-scrim" aria-hidden="true" />
         <main>
           <Suspense fallback={ScreenFallback}>
             {activeView === "home" && (
@@ -1732,7 +1731,7 @@ export function App() {
           </Suspense>
         </main>
 
-        {/* Floating 5-Tab Labeled Liquid Glass Bottom Dock */}
+        {/* Floating 5-Tab Icon-Only Bottom Dock */}
         {showTabbar && (
           <>
             <div className="tabbar-scrim" aria-hidden="true" />
@@ -1754,8 +1753,7 @@ export function App() {
                     aria-current={isOn ? "page" : undefined}
                     onClick={() => handleSwitchTab(t.id)}
                   >
-                    <Icon className="nav-ico" />
-                    <span className="nav-lbl">{t.label}</span>
+                    <Icon className="nav-ico" aria-hidden="true" />
                     {Boolean(t.badgeCount && t.badgeCount > 0) && (
                       <span className="nav-dot-badge" aria-hidden="true" />
                     )}

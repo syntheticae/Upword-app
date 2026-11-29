@@ -256,4 +256,26 @@ describe("Mobile UI/UX reform, CSS cascade hygiene & unified mistake sync", () =
     expect(vRes.estimatedWordFamilies).toBe(7000);
     expect(vRes.estimatedCefrLexis).toBe("C1");
   });
+
+  it("enforces Stage 1 UI reform: icon-only navbar, flat dark stage without top glare, contrast-safe chips, and lean audio-free HomeScreen", () => {
+    const appSrc = fs.readFileSync(path.join(APP_ROOT, "src/App.tsx"), "utf8");
+    const homeSrc = fs.readFileSync(path.join(APP_ROOT, "src/screens/HomeScreen.tsx"), "utf8");
+    const css = fs.readFileSync(path.join(APP_ROOT, "src/index.css"), "utf8").replace(/\r\n/g, "\n");
+
+    // Icon-only bottom tabbar + no top status-bar-scrim overlay
+    expect(appSrc).not.toContain("nav-lbl");
+    expect(appSrc).toContain("aria-label={t.label}");
+    expect(appSrc).not.toContain('className="status-bar-scrim"');
+
+    // Lean HomeScreen without broken TTS audio buttons
+    expect(homeSrc).not.toContain("playTextToSpeech");
+    expect(homeSrc.split("\n").length).toBeLessThan(650);
+
+    // Flat dark stage without milky top spotlight and disabled status-bar-scrim
+    const darkBlockMatch = css.match(/:root\[data-theme="dark"\]\s*\{[\s\S]*?\n\}/);
+    expect(darkBlockMatch).not.toBeNull();
+    expect(darkBlockMatch?.[0]).toContain("--spot: transparent;");
+    expect(css).toMatch(/\.status-bar-scrim\s*\{\s*display:\s*none;\s*\}/);
+    expect(css).toMatch(/\.chip\s*\{[\s\S]*?color:\s*var\(--ink\);/);
+  });
 });
