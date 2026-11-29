@@ -17,6 +17,7 @@ import {
   X,
 } from "lucide-react";
 import { openAppleSubscriptionManagement } from "../lib/revenueCatService";
+import { isAppleRelayEmail } from "../lib/authFeedback";
 import {
   UPWORD_APPLE_EULA_URL,
   UPWORD_PRIVACY_URL,
@@ -335,7 +336,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                 whiteSpace: "nowrap",
               }}
             >
-              {isGuest ? "Data tersimpan lokal di perangkat" : profile.email}
+              {isGuest ? "Data tersimpan lokal di perangkat" : isAppleRelayEmail(profile.email) ? "Email disembunyikan oleh Apple" : profile.email}
             </div>
             <div className="row" style={{ gap: 6, marginTop: 8, flexWrap: "wrap" }}>
               <span className="chip">{tierLabel}</span>

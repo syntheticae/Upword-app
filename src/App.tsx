@@ -1,5 +1,6 @@
 import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Award, Compass, Home as HomeIcon, TrendingUp, Zap } from "lucide-react";
+import type { User } from "@supabase/supabase-js";
 import {
   CURRICULUM_MODULE_COUNT,
   sampleCurriculumQuestionsAsync,
@@ -14,13 +15,18 @@ import { progressRepository } from "./services/storage";
 import { setPreferredDialect, stopTextToSpeech } from "./services/speech";
 import { useAppStore } from "./stores/useAppStore";
 import { UpwordToast } from "./components/ui/UpwordToast";
+import { useToastStore } from "./stores/useToastStore";
 import {
+  consumeAuthCallback,
   deleteRemoteAccount,
   getSafeSession,
+  initNativeAuthDeepLinkListener,
   isSupabaseConfigured,
+  PASSWORD_RECOVERY_KEY,
   readOfflineAuthUser,
   signOutSupabase,
   supabase,
+  waitForAppleProfile,
 } from "./lib/supabase";
 import { revenueCatService } from "./lib/revenueCatService";
 import {
@@ -36,6 +42,7 @@ import {
 } from "./lib/sessionCleanup";
 import {
   emitStudyVaultDirty,
+  GUEST_VAULT_PENDING_KEY,
   pullStudyVault,
   pushStudyVaultNow,
   scheduleStudyVaultPush,
@@ -262,6 +269,9 @@ export function App() {
   });
 
   const [authReady, setAuthReady] = useState(false);
+  const [recoveryUserId, setRecoveryUserId] = useState<string | null>(() => localStorage.getItem(PASSWORD_RECOVERY_KEY));
+  const [authCallbackPending, setAuthCallbackPending] = useState(false);
+  const [authCallbackError, setAuthCallbackError] = useState<string | null>(null);
   const [isGuest, setIsGuest] = useState<boolean>(
     () => localStorage.getItem(UPWORD_STORAGE_KEYS.guestMode) === "true",
   );
@@ -315,7 +325,7 @@ export function App() {
   const [widgetTick, setWidgetTick] = useState(0);
 
   const setLastViewedTopicId = useAppStore((s) => s.setLastViewedTopicId);
-  const bootstrappedRef = useRef(false);
+  const activeAuthUser = useRef<string | null>(null);
   const ownerId = userId || "guest";
 
   // Refresh pending draft whenever owner or view returns to home
@@ -394,11 +404,19 @@ export function App() {
   }, []);
 
   const hydrateAuthenticatedUser = useCallback(async (uid: string, email?: string, metaName?: string) => {
+    const isCurrentUser = () => activeAuthUser.current === uid;
+    if (!isCurrentUser()) return;
     const previousOwner = localStorage.getItem(UPWORD_STORAGE_KEYS.studyOwner);
     if (previousOwner && previousOwner !== uid && previousOwner !== "guest") {
       clearAllLocalUserSessionData({ preserveTheme: true, preserveAuthSession: true });
+      setAttempts([]);
+      setProfile(DEFAULT_PROFILE);
+      setExamPlan(defaultExamPlan());
+      setMissions(loadDailyMissions());
     }
     localStorage.setItem(UPWORD_STORAGE_KEYS.studyOwner, uid);
+    localStorage.setItem("upword_last_uid", uid);
+    if (previousOwner === "guest") localStorage.setItem(GUEST_VAULT_PENDING_KEY, uid);
 
     setUserId(uid);
     setIsGuest(false);
@@ -426,6 +444,7 @@ export function App() {
           .order("created_at", { ascending: false })
           .limit(60),
       ]);
+      if (!isCurrentUser()) return;
 
       const remoteAttempts = Array.isArray(attemptRows) ? (attemptRows as AttemptRecord[]) : [];
       const mergedAttempts = mergeAttemptLists(pending, remoteAttempts, cached);
@@ -440,7 +459,7 @@ export function App() {
         const dialect = row.preferred_dialect === "en-GB" ? "en-GB" : "en-US";
         const mapped: ProfileRecord = {
           id: uid,
-          name: (row.name as string) || metaName || "Pembelajar Upword",
+          name: (row.name && row.name !== "Learner" ? row.name as string : metaName) || "Pembelajar Upword",
           email: (row.email as string) || email || "",
           avatar_url: (row.avatar_url as string | undefined) || undefined,
           englishGoal: (row.english_goal as string) || "IELTS Academic",
@@ -475,15 +494,17 @@ export function App() {
       }
 
       const pulled = await pullStudyVault(uid);
+      if (!isCurrentUser()) return;
       progressRepository.clearCache();
       if (pulled?.examPlan && typeof pulled.examPlan.examDate === "string") {
         setExamPlan((prev) => ({ ...prev, ...pulled.examPlan }));
       }
       setWidgetTick((t) => t + 1);
+      if (localStorage.getItem(GUEST_VAULT_PENDING_KEY) === uid && pulled) scheduleStudyVaultPush(uid);
 
       await revenueCatService.initialize(uid);
       const ent = await revenueCatService.checkActiveProStatus();
-      if (ent.isPro) {
+      if (ent.isPro && isCurrentUser()) {
         setProfile((prev) => ({
           ...prev,
           tier: "Pro",
@@ -496,53 +517,103 @@ export function App() {
     }
   }, []);
 
-  // Auth Bootstrap (login handlers in supabase.ts / AuthSheetModal untouched)
   useEffect(() => {
-    if (bootstrappedRef.current) return;
-    bootstrappedRef.current = true;
+    if (!isSupabaseConfigured) { setAuthReady(true); return; }
+    let disposed = false;
+    let booting = true;
+    let callback: Promise<void> | undefined;
 
-    const init = async () => {
-      if (!isSupabaseConfigured) {
-        setAuthReady(true);
+    const enterRecovery = (uid: string) => {
+      localStorage.setItem(PASSWORD_RECOVERY_KEY, uid);
+      setRecoveryUserId(uid);
+      setStudyVaultOwner(null);
+      setUserId(null);
+      activeAuthUser.current = null;
+    };
+
+    const hydrate = async (user: User) => {
+      if (disposed || activeAuthUser.current === user.id) return;
+      activeAuthUser.current = user.id;
+      const apple = await waitForAppleProfile();
+      if (apple?.user?.id === user.id) user = apple.user;
+      if (disposed || activeAuthUser.current !== user.id) return;
+      await hydrateAuthenticatedUser(user.id, user.email, user.user_metadata?.name || user.user_metadata?.full_name);
+    };
+
+    const onCallback = (url: URL) => {
+      if (disposed || callback) return;
+      setAuthCallbackPending(true);
+      setAuthCallbackError(null);
+      callback = consumeAuthCallback(url).then(async ({ user, recovery }) => {
+        if (disposed) return;
+        if (recovery) enterRecovery(user.id);
+        else await hydrate(user);
+      }).catch(() => {
+        if (!disposed) setAuthCallbackError("Tautan autentikasi gagal atau kedaluwarsa. Buka kembali email atau minta tautan baru.");
+      }).finally(() => {
+        callback = undefined;
+        if (!disposed) setAuthCallbackPending(false);
+      });
+    };
+    const listener = Promise.resolve()
+      .then(() => disposed ? undefined : initNativeAuthDeepLinkListener(onCallback))
+      .catch(() => undefined);
+
+    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
+      const user = session?.user;
+      if (event === "SIGNED_OUT") {
+        activeAuthUser.current = null;
+        setStudyVaultOwner(null);
+        localStorage.removeItem(PASSWORD_RECOVERY_KEY);
+        setRecoveryUserId(null);
+        setUserId(null);
+        setAttempts([]);
+        setProfile(DEFAULT_PROFILE);
         return;
       }
+      if (!user) return;
+      if (event === "PASSWORD_RECOVERY") { enterRecovery(user.id); return; }
+      if (event === "USER_UPDATED" && user.user_metadata?.name && activeAuthUser.current === user.id) {
+        setProfile((profile) => profile.id === user.id && profile.name === "Pembelajar Upword"
+          ? { ...profile, name: user.user_metadata.name } : profile);
+      }
+      if (!booting && !callback && event === "SIGNED_IN" && localStorage.getItem(PASSWORD_RECOVERY_KEY) !== user.id) {
+        if (localStorage.getItem(PASSWORD_RECOVERY_KEY) !== user.id) {
+          localStorage.removeItem(PASSWORD_RECOVERY_KEY);
+          setRecoveryUserId(null);
+        }
+        window.setTimeout(() => void hydrate(user), 0);
+      }
+    });
 
-      const { session, user } = await getSafeSession();
-      const activeUser = user || readOfflineAuthUser(localStorage.getItem("upword_last_uid") || undefined);
-
-      if (session && activeUser) {
-        localStorage.setItem("upword_last_uid", activeUser.id);
-        await hydrateAuthenticatedUser(
-          activeUser.id,
-          activeUser.email,
-          (activeUser.user_metadata?.name as string | undefined) || undefined,
-        );
-      } else if (localStorage.getItem(UPWORD_STORAGE_KEYS.guestMode) === "true") {
+    void (async () => {
+      await listener;
+      await callback;
+      if (disposed) return;
+      const { user } = await getSafeSession();
+      if (disposed) return;
+      const active = user || readOfflineAuthUser(localStorage.getItem("upword_last_uid") || undefined);
+      if (!active || localStorage.getItem(PASSWORD_RECOVERY_KEY) !== active.id) {
+        localStorage.removeItem(PASSWORD_RECOVERY_KEY);
+        setRecoveryUserId(null);
+      }
+      if (active && localStorage.getItem(PASSWORD_RECOVERY_KEY) !== active.id) {
+        await hydrate(active);
+      } else if (!active && localStorage.getItem(UPWORD_STORAGE_KEYS.guestMode) === "true") {
         localStorage.setItem(UPWORD_STORAGE_KEYS.studyOwner, "guest");
         setIsGuest(true);
         setNeedsOnboarding(localStorage.getItem(onboardedKeyForUser("guest")) !== "1");
       }
+      booting = false;
+      if (!disposed) setAuthReady(true);
+    })();
 
-      setAuthReady(true);
+    return () => {
+      disposed = true;
+      activeAuthUser.current = null;
+      sub.subscription.unsubscribe();
+      void listener.then((handle) => handle?.remove());
     };
-
-    void init();
-
-    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === "SIGNED_IN" && session?.user) {
-        localStorage.setItem("upword_last_uid", session.user.id);
-        void hydrateAuthenticatedUser(
-          session.user.id,
-          session.user.email,
-          (session.user.user_metadata?.name as string | undefined) || undefined,
-        );
-      } else if (event === "SIGNED_OUT") {
-        setUserId(null);
-        setProfile(DEFAULT_PROFILE);
-      }
-    });
-
-    return () => sub.subscription.unsubscribe();
   }, [hydrateAuthenticatedUser]);
 
   // Cloud vault sync triggers + online/background flush
@@ -994,7 +1065,7 @@ export function App() {
     [profile, userId],
   );
 
-  if (!authReady) {
+  if (!authReady || authCallbackPending) {
     return (
       <div className="app-stage">
         <div className="phone">
@@ -1013,20 +1084,42 @@ export function App() {
     );
   }
 
-  // Welcome auth screen (AuthSheetModal left completely untouched)
-  if (authReady && !userId && !isGuest) {
+  if (recoveryUserId || authCallbackError || (!userId && !isGuest)) {
     return (
       <div className="app-stage">
         <div className="phone">
           <main>
             <Suspense fallback={ScreenFallback}>
               <AuthSheetModal
+                key={recoveryUserId || "welcome"}
                 isOpen
                 asScreen
+                passwordRecovery={Boolean(recoveryUserId)}
+                callbackError={authCallbackError}
+                onDismissCallbackError={() => setAuthCallbackError(null)}
                 theme={theme}
                 onToggleTheme={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
                 onClose={() => {}}
-                onSuccess={() => setAuthModalOpen(false)}
+                onSuccess={(recoveredUser) => {
+                  if (recoveredUser) {
+                    activeAuthUser.current = recoveredUser.id;
+                    void hydrateAuthenticatedUser(recoveredUser.id, recoveredUser.email,
+                      recoveredUser.user_metadata?.name || recoveredUser.user_metadata?.full_name);
+                    useToastStore.getState().addToast({ type: "success", message: "Kata sandi berhasil diperbarui." });
+                  }
+                  localStorage.removeItem(PASSWORD_RECOVERY_KEY);
+                  setRecoveryUserId(null);
+                  setAuthModalOpen(false);
+                }}
+                onCancelRecovery={async () => {
+                  await signOutSupabase();
+                  localStorage.removeItem(PASSWORD_RECOVERY_KEY);
+                  setRecoveryUserId(null);
+                  activeAuthUser.current = null;
+                  setStudyVaultOwner(null);
+                  setUserId(null);
+                  setProfile(DEFAULT_PROFILE);
+                }}
                 onContinueAsGuest={() => {
                   localStorage.setItem(UPWORD_STORAGE_KEYS.guestMode, "true");
                   localStorage.setItem(UPWORD_STORAGE_KEYS.studyOwner, "guest");
@@ -1532,9 +1625,11 @@ export function App() {
                 }}
                 onDeleteAccount={async () => {
                   stopTextToSpeech();
-                  await deleteRemoteAccount();
-                  clearAllLocalUserSessionData({ preserveTheme: true });
+                  const { appleGrantMissing } = await deleteRemoteAccount();
                   await performSessionTeardown({ preserveTheme: true });
+                  useToastStore.getState().addToast({ type: "success", message: appleGrantMissing
+                    ? "Akun dihapus. Kelola akses Upword di Pengaturan Apple Account → Masuk dengan Apple."
+                    : "Akun Upword telah dihapus.", durationMs: 9000 });
                   setUserId(null);
                   setIsGuest(false);
                   setAttempts([]);

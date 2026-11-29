@@ -1,9 +1,6 @@
 import { createClient, type Session, type User } from "@supabase/supabase-js";
-import { Capacitor } from "@capacitor/core";
-import {
-  SignInWithApple,
-  type SignInWithAppleResponse,
-} from "@capacitor-community/apple-sign-in";
+import { App as CapacitorApp } from "@capacitor/app";
+import { Capacitor, registerPlugin } from "@capacitor/core";
 import { SocialLogin } from "@capgo/capacitor-social-login";
 
 const DEFAULT_SUPABASE_URL = "https://qzgztpmidwbkvukmsdsf.supabase.co";
@@ -39,13 +36,21 @@ export const isSupabaseConfigured = Boolean(
 );
 
 const authStorageKey = `sb-${new URL(supabaseUrl).hostname.split(".")[0]}-auth-token`;
+export const PASSWORD_RECOVERY_KEY = "upword_password_recovery";
+
+const nativeAuth = registerPlugin<{
+  hasUrlScheme(options: { scheme: string }): Promise<{ registered: boolean }>;
+  openOAuth(options: { url: string }): Promise<void>;
+  closeOAuth(): Promise<void>;
+}>("UpwordAuth");
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
   auth: {
     storageKey: authStorageKey,
     persistSession: true,
     autoRefreshToken: true,
-    detectSessionInUrl: true,
+    detectSessionInUrl: false,
+    flowType: "pkce",
   },
 });
 
@@ -110,6 +115,70 @@ export function getAuthRedirectUrl(): string {
     return `${UPWORD_BUNDLE_ID}://auth/callback`;
   }
   return window.location.origin.replace(/\/+$/, "");
+}
+
+export function isNativeAuthCallback(raw: string): boolean {
+  try {
+    const url = new URL(raw);
+    return (url.protocol === `${UPWORD_BUNDLE_ID}:` || url.protocol === "upword:") &&
+      url.host === "auth" && url.pathname === "/callback" && !url.username && !url.password;
+  } catch {
+    return false;
+  }
+}
+
+export async function consumeAuthCallback(url: URL): Promise<{ user: User; recovery: boolean }> {
+  const query = url.searchParams;
+  const hash = new URLSearchParams(url.hash.slice(1));
+  const type = query.get("type") ?? hash.get("type");
+  const recovery = type === "recovery";
+  if (query.has("error") || query.has("error_code") || hash.has("error") || hash.has("error_code")) {
+    throw new Error("Tautan autentikasi gagal atau sudah kedaluwarsa.");
+  }
+
+  const code = query.get("code");
+  const flowId = query.get("sb_flow_id");
+  const tokenHash = query.get("token_hash");
+  const accessToken = hash.get("access_token");
+  const refreshToken = hash.get("refresh_token");
+  const result = code
+    ? await supabase.auth.exchangeCodeForSession(code, flowId ? { flowId } : undefined)
+    : tokenHash && (type === "recovery" || type === "signup" || type === "email")
+      ? await supabase.auth.verifyOtp({ token_hash: tokenHash, type })
+      : accessToken && refreshToken
+        ? await supabase.auth.setSession({ access_token: accessToken, refresh_token: refreshToken })
+        : null;
+  if (!result?.data.user || result.error) throw new Error("Tautan autentikasi tidak valid atau sudah kedaluwarsa.");
+  return { user: result.data.user, recovery: recovery || ("redirectType" in result.data && result.data.redirectType === "recovery") };
+}
+
+export async function initNativeAuthDeepLinkListener(onUrl: (url: URL) => void) {
+  if (!Capacitor.isNativePlatform()) {
+    const url = new URL(window.location.href);
+    const hash = new URLSearchParams(url.hash.slice(1));
+    if (["code", "token_hash", "error", "error_code"].some((key) => url.searchParams.has(key)) ||
+        ["access_token", "error", "error_code"].some((key) => hash.has(key))) {
+      window.history.replaceState(window.history.state, "", url.pathname);
+      onUrl(url);
+    }
+    return;
+  }
+
+  let lastUrl: string | undefined;
+  const handleUrl = (url: string) => {
+    if (lastUrl === url || !isNativeAuthCallback(url)) return;
+    lastUrl = url;
+    if (Capacitor.getPlatform() === "ios") void nativeAuth.closeOAuth().catch(() => undefined);
+    onUrl(new URL(url));
+  };
+  const listener = await CapacitorApp.addListener("appUrlOpen", ({ url }) => handleUrl(url));
+  try {
+    const launch = await CapacitorApp.getLaunchUrl();
+    if (launch?.url) handleUrl(launch.url);
+  } catch {
+    // The foreground listener remains available.
+  }
+  return listener;
 }
 
 export async function createLoginNonce(): Promise<{ nonce: string; digest: string }> {
@@ -204,8 +273,12 @@ export async function resendEmailSignupOtp(email: string) {
 }
 
 export async function sendPasswordReset(email: string) {
+  // An email opened on a different browser or device has no PKCE verifier.
+  const resetClient = createClient(supabaseUrl, supabaseAnonKey, {
+    auth: { storageKey: `${authStorageKey}-reset`, persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  });
   const { data, error } = await withTimeout(
-    supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
+    resetClient.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
       redirectTo: getAuthRedirectUrl(),
     }),
     15000,
@@ -214,18 +287,49 @@ export async function sendPasswordReset(email: string) {
   return data;
 }
 
+async function signInWithBrowser(provider: "apple" | "google") {
+  const native = Capacitor.getPlatform() === "ios";
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider,
+    options: { redirectTo: getAuthRedirectUrl(), skipBrowserRedirect: native },
+  });
+  if (error) throw error;
+  if (native) {
+    if (!data.url) throw new Error("Tautan masuk tidak tersedia.");
+    await nativeAuth.openOAuth({ url: data.url });
+  }
+  return null;
+}
+
+let appleSignIn: ReturnType<typeof signInWithApple> | undefined;
+let appleGrantRegistration: Promise<void> | undefined;
+
+export async function waitForAppleProfile() {
+  return appleSignIn?.catch(() => null);
+}
+
 export async function signInWithAppleNative() {
+  if (Capacitor.getPlatform() !== "ios") return signInWithBrowser("apple");
+  const attempt = signInWithApple();
+  appleSignIn = attempt;
+  try {
+    return await attempt;
+  } finally {
+    if (appleSignIn === attempt) appleSignIn = undefined;
+  }
+}
+
+async function signInWithApple() {
   if (Capacitor.isNativePlatform() && Capacitor.getPlatform() === "ios") {
     try {
       const { nonce, digest } = await createLoginNonce();
-      const result: SignInWithAppleResponse = await SignInWithApple.authorize({
-        clientId: UPWORD_BUNDLE_ID,
-        redirectURI: `${supabaseUrl}/auth/v1/callback`,
-        scopes: "email name",
-        nonce: digest,
+      await SocialLogin.initialize({ apple: { redirectUrl: "", useProperTokenExchange: true } });
+      const { result } = await SocialLogin.login({
+        provider: "apple",
+        options: { scopes: ["email", "name"], nonce: digest },
       });
 
-      const identityToken = result.response?.identityToken;
+      const identityToken = result.idToken;
       if (!identityToken) {
         throw new Error("Token identitas Apple tidak ditemukan.");
       }
@@ -242,15 +346,37 @@ export async function signInWithAppleNative() {
       );
       if (error) throw error;
 
-      const appleFullName = [result.response?.givenName, result.response?.familyName]
+      if (result.authorizationCode) {
+        appleGrantRegistration = rememberAppleGrant({ authorizationCode: result.authorizationCode });
+      }
+
+      const appleFullName = [result.profile.givenName, result.profile.familyName]
         .filter(Boolean)
         .join(" ")
         .trim();
-      if (appleFullName && data.user?.id) {
-        void supabase
-          .from("profiles")
-          .update({ name: appleFullName, updated_at: new Date().toISOString() })
-          .eq("id", data.user.id);
+      if (appleFullName && data.user?.id && !data.user.user_metadata?.name && !data.user.user_metadata?.full_name) {
+        const appleProfile = {
+          id: data.user.id,
+          name: appleFullName,
+          email: data.user.email ?? result.profile.email ?? null,
+          updated_at: new Date().toISOString(),
+        };
+        try {
+          await withTimeout(Promise.allSettled([
+            supabase.auth.updateUser({ data: { name: appleFullName, full_name: appleFullName } }),
+            (async () => {
+              const { error } = await supabase.from("profiles").upsert(appleProfile, { ignoreDuplicates: true });
+              if (!error) {
+                await supabase.from("profiles")
+                  .update({ name: appleFullName, updated_at: appleProfile.updated_at })
+                  .eq("id", appleProfile.id).in("name", ["Learner", "Pembelajar Upword"]);
+              }
+            })(),
+          ]), 8000);
+        } catch {
+          // The authenticated session remains usable if profile persistence times out.
+        }
+        data.user.user_metadata = { ...data.user.user_metadata, name: appleFullName, full_name: appleFullName };
       }
       return data;
     } catch (err: unknown) {
@@ -260,7 +386,7 @@ export async function signInWithAppleNative() {
         msg.includes("cancel") ||
         msg.includes("1001") ||
         code === 1001 ||
-        code === "1001"
+        code === "1001" || code === "USER_CANCELLED"
       ) {
         return null;
       }
@@ -268,20 +394,19 @@ export async function signInWithAppleNative() {
     }
   }
 
-  const { data, error } = await supabase.auth.signInWithOAuth({
-    provider: "apple",
-    options: { redirectTo: getAuthRedirectUrl() },
-  });
-  if (error) throw error;
-  return data;
+  return null;
 }
 
 export async function signInWithGoogleNative() {
-  if (Capacitor.isNativePlatform()) {
+  if (Capacitor.getPlatform() === "ios") {
     const iosClientId = (import.meta.env.VITE_GOOGLE_IOS_CLIENT_ID as string | undefined)?.trim();
     const serverClientId = (import.meta.env.VITE_GOOGLE_SERVER_CLIENT_ID as string | undefined)?.trim();
 
-    if (iosClientId || serverClientId) {
+    const clientIdPrefix = iosClientId?.match(/^([\w-]+)\.apps\.googleusercontent\.com$/)?.[1];
+    const registered = clientIdPrefix && (await nativeAuth.hasUrlScheme({
+      scheme: `com.googleusercontent.apps.${clientIdPrefix}`,
+    }).catch(() => ({ registered: false }))).registered;
+    if (registered && iosClientId && serverClientId) {
       try {
         await SocialLogin.initialize({
           google: {
@@ -315,18 +440,13 @@ export async function signInWithGoogleNative() {
         }
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message.toLowerCase() : "";
-        if (msg.includes("cancel")) return null;
+        if (msg.includes("cancel") || (err as { code?: string })?.code === "USER_CANCELLED") return null;
         throw err;
       }
     }
   }
 
-  const { data, error } = await supabase.auth.signInWithOAuth({
-    provider: "google",
-    options: { redirectTo: getAuthRedirectUrl() },
-  });
-  if (error) throw error;
-  return data;
+  return signInWithBrowser("google");
 }
 
 export async function signOutSupabase() {
@@ -337,11 +457,27 @@ export async function signOutSupabase() {
   }
 }
 
-export async function deleteRemoteAccount(): Promise<void> {
-  const { error } = await withTimeout(
-    supabase.rpc("delete_user_account"),
-    15000,
+async function rememberAppleGrant(credentials: { authorizationCode: string }) {
+  try {
+    const { error } = await supabase.functions.invoke("account-deletion", {
+      body: { action: "register_apple", ...credentials },
+    });
+    if (error) console.warn("Apple grant registration failed.");
+  } catch {
+    console.warn("Apple grant registration failed.");
+  }
+}
+
+export async function deleteRemoteAccount(): Promise<{ appleGrantMissing?: boolean }> {
+  await appleGrantRegistration;
+  const { data, error } = await withTimeout(
+    supabase.functions.invoke<{ deleted: boolean; appleGrantMissing?: boolean }>("account-deletion", {
+      body: { action: "delete_account" },
+    }),
+    30000,
     "Penghapusan akun melebihi batas waktu. Coba lagi.",
   );
-  if (error) throw error;
+  if (error || !data?.deleted) throw new Error("Akun belum berhasil dihapus. Coba lagi.");
+  await signOutSupabase();
+  return data;
 }

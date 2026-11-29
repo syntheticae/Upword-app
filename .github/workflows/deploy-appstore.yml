@@ -177,6 +177,10 @@ jobs:
               echo "::error::Upword App Group missing from the profile for $bundle"
               return 1
             fi
+            if [ "$bundle" = com.syntheticae.upword ] && ! /usr/libexec/PlistBuddy -c 'Print :Entitlements:com.apple.developer.applesignin' "$plist" 2>/dev/null | grep -Eq '^[[:space:]]*Default$'; then
+              echo '::error::Regenerate APPLE_PROVISION_PROFILE_BASE64 with Sign In with Apple enabled.'
+              return 1
+            fi
 
             cp "$raw" "$PROFILES_DIR/$uuid.mobileprovision"
             printf '%s=%s\n' "$profile_env" "$name" >> "$GITHUB_ENV"
@@ -211,8 +215,25 @@ jobs:
           node scripts/configure-ios-signing.mjs
 
       - name: Archive Xcode Project
+        env:
+          GOOGLE_IOS_CLIENT_ID: ${{ secrets.VITE_GOOGLE_IOS_CLIENT_ID }}
+          GOOGLE_SERVER_CLIENT_ID: ${{ secrets.VITE_GOOGLE_SERVER_CLIENT_ID }}
         run: |
           set -o pipefail
+          reversed_client_id=''
+          google_configuration=()
+          if [[ -n "$GOOGLE_IOS_CLIENT_ID" || -n "$GOOGLE_SERVER_CLIENT_ID" ]]; then
+            if [[ ! "$GOOGLE_IOS_CLIENT_ID" =~ ^([a-zA-Z0-9-]+)\.apps\.googleusercontent\.com$ ]]; then
+              echo '::error::Set a valid VITE_GOOGLE_IOS_CLIENT_ID.'
+              exit 1
+            fi
+            reversed_client_id="com.googleusercontent.apps.${BASH_REMATCH[1]}"
+            google_configuration+=("REVERSED_CLIENT_ID=$reversed_client_id")
+            if [[ ! "$GOOGLE_SERVER_CLIENT_ID" =~ ^[a-zA-Z0-9-]+\.apps\.googleusercontent\.com$ ]]; then
+              echo '::error::Set a valid VITE_GOOGLE_SERVER_CLIENT_ID.'
+              exit 1
+            fi
+          fi
           xcodebuild archive \
             -project ios/App/App.xcodeproj \
             -scheme App \
@@ -220,10 +241,15 @@ jobs:
             -destination 'generic/platform=iOS' \
             -archivePath build/App.xcarchive \
             -skipPackagePluginValidation \
+            "${google_configuration[@]}" \
             2>&1 | tee xcodebuild-archive.log || {
               grep -E -C 3 "(error:|fatal error:|BUILD FAILED|\*\* ARCHIVE FAILED \*\*)" xcodebuild-archive.log || tail -n 100 xcodebuild-archive.log
               exit 1
             }
+          if [[ -n "$reversed_client_id" ]]; then
+            app_plist=build/App.xcarchive/Products/Applications/App.app/Info.plist
+            /usr/libexec/PlistBuddy -c 'Print :CFBundleURLTypes' "$app_plist" | grep -Fq "$reversed_client_id"
+          fi
 
       - name: Export App Store IPA
         env:

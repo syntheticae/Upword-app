@@ -1,11 +1,56 @@
 import UIKit
 import Capacitor
 import WebKit
+import SafariServices
+
+@objc(UpwordAuthPlugin)
+public final class UpwordAuthPlugin: CAPPlugin, CAPBridgedPlugin {
+    public let identifier = "UpwordAuthPlugin"
+    public let jsName = "UpwordAuth"
+    public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "hasUrlScheme", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "openOAuth", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "closeOAuth", returnType: CAPPluginReturnPromise)
+    ]
+
+    private weak var browser: SFSafariViewController?
+
+    @objc func hasUrlScheme(_ call: CAPPluginCall) {
+        let urlTypes = Bundle.main.object(forInfoDictionaryKey: "CFBundleURLTypes") as? [[String: Any]] ?? []
+        let schemes = urlTypes.flatMap { $0["CFBundleURLSchemes"] as? [String] ?? [] }
+        call.resolve(["registered": schemes.contains(call.getString("scheme") ?? "")])
+    }
+
+    @objc func openOAuth(_ call: CAPPluginCall) {
+        guard let raw = call.getString("url"), let url = URL(string: raw), url.scheme == "https" else {
+            call.reject("Invalid OAuth URL")
+            return
+        }
+        DispatchQueue.main.async {
+            guard let presenter = self.bridge?.viewController, presenter.presentedViewController == nil else {
+                call.reject("OAuth browser unavailable")
+                return
+            }
+            let controller = SFSafariViewController(url: url)
+            self.browser = controller
+            presenter.present(controller, animated: true) { call.resolve() }
+        }
+    }
+
+    @objc func closeOAuth(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            self.browser?.dismiss(animated: true)
+            self.browser = nil
+            call.resolve()
+        }
+    }
+}
 
 private final class UpwordBridgeViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         super.capacitorDidLoad()
         bridge?.registerPluginInstance(UpwordWidgetBridgePlugin())
+        bridge?.registerPluginInstance(UpwordAuthPlugin())
         webView?.scrollView.bounces = false
         webView?.scrollView.showsVerticalScrollIndicator = false
         webView?.scrollView.showsHorizontalScrollIndicator = false

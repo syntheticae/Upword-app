@@ -1,10 +1,13 @@
 import { supabase } from "./supabase";
 import { UPWORD_STORAGE_KEYS, VAULT_DIRTY_EVENT, emitStudyVaultDirty } from "./storageKeys";
 import { mergeCloudMistakeVault } from "./mistakeBankService";
+import { loadMasteryMap, type MasteryProgressMap } from "./masteryPathService";
+import { readSavedVocabSize, type VocabSizeResult } from "../data/vocab-size-test";
 import type { ExamPlan } from "../types";
 import type { UserProgress, WritingSubmission } from "../types/user";
 
 export { VAULT_DIRTY_EVENT, emitStudyVaultDirty };
+export const GUEST_VAULT_PENDING_KEY = "upword_vault_guest_upgrade";
 
 interface UpwordStudyVaultRow {
   user_id: string;
@@ -14,6 +17,8 @@ interface UpwordStudyVaultRow {
   exam_plan: Partial<ExamPlan> | null;
   srs_deck?: Record<string, unknown> | null;
   mastered_vocab?: Record<string, boolean> | null;
+  mastery_units?: MasteryProgressMap | null;
+  vocab_size?: VocabSizeResult | null;
   updated_at: string;
 }
 
@@ -187,13 +192,38 @@ export async function pullStudyVault(
       // First login on cloud: seed cloud if user already has local progress
       const localRaw = localStorage.getItem(UPWORD_STORAGE_KEYS.progress);
       const localParsed = localRaw ? (JSON.parse(localRaw) as Partial<UserProgress>) : null;
-      if (hasMeaningfulProgress(localParsed)) {
+      if (localStorage.getItem(GUEST_VAULT_PENDING_KEY) !== userId && (hasMeaningfulProgress(localParsed) || [
+        UPWORD_STORAGE_KEYS.masteryUnits, UPWORD_STORAGE_KEYS.vocabSize,
+        UPWORD_STORAGE_KEYS.srsDeck, UPWORD_STORAGE_KEYS.mistakeVault,
+      ].some((key) => localStorage.getItem(key)))) {
         scheduleStudyVaultPush(userId);
       }
-      return null;
+      return {};
     }
 
     const row = data as UpwordStudyVaultRow;
+
+    if (row.mastery_units) {
+      const merged = { ...row.mastery_units };
+      for (const [id, local] of Object.entries(loadMasteryMap())) {
+        const remote = merged[id];
+        merged[id] = remote ? {
+          unitId: id,
+          bestScore: Math.max(local.bestScore, remote.bestScore),
+          passed: local.passed || remote.passed,
+          inputDone: local.inputDone || remote.inputDone,
+          outputDone: local.outputDone || remote.outputDone,
+          chunksSaved: local.chunksSaved || remote.chunksSaved,
+          skippedByPlacement: local.skippedByPlacement || remote.skippedByPlacement,
+          updatedAt: toEpoch(local.updatedAt) >= toEpoch(remote.updatedAt) ? local.updatedAt : remote.updatedAt,
+        } : local;
+      }
+      localStorage.setItem(UPWORD_STORAGE_KEYS.masteryUnits, JSON.stringify(merged));
+    }
+    const localVocabSize = readSavedVocabSize();
+    if (row.vocab_size && toEpoch(row.vocab_size.completedAt) > toEpoch(localVocabSize?.completedAt)) {
+      localStorage.setItem(UPWORD_STORAGE_KEYS.vocabSize, JSON.stringify(row.vocab_size));
+    }
 
     if (row.progress_snapshot && Object.keys(row.progress_snapshot).length > 0) {
       const localRaw = localStorage.getItem(UPWORD_STORAGE_KEYS.progress);
@@ -261,6 +291,10 @@ export async function pushStudyVaultNow(userId: string): Promise<void> {
   if (!userId || userId === "guest" || typeof window === "undefined") return;
   if (session.ownerId !== userId) return;
   try {
+    const guestHandoff = localStorage.getItem(GUEST_VAULT_PENDING_KEY) === userId;
+    const { signal } = session.controller;
+    if (guestHandoff && !await pullStudyVault(userId)) return;
+    if (signal.aborted || session.ownerId !== userId) return;
     const progressRaw = localStorage.getItem(UPWORD_STORAGE_KEYS.progress);
     const mistakesRaw = localStorage.getItem(UPWORD_STORAGE_KEYS.mistakeVault);
     const examPlanRaw = localStorage.getItem(UPWORD_STORAGE_KEYS.examPlan);
@@ -276,19 +310,28 @@ export async function pushStudyVaultNow(userId: string): Promise<void> {
     const srsDeck = srsRaw ? (JSON.parse(srsRaw) as Record<string, unknown>) : {};
     const masteredVocab = vocabRaw ? (JSON.parse(vocabRaw) as Record<string, boolean>) : {};
 
-    await supabase.from("user_study_vault").upsert(
-      {
-        user_id: userId,
-        progress_snapshot: progressSnapshot,
-        mistake_vault: mistakeVault.slice(0, 250),
-        writing_submissions: writingSubmissions,
-        exam_plan: examPlan,
-        srs_deck: srsDeck,
-        mastered_vocab: masteredVocab,
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: "user_id" },
-    );
+    const snapshot = {
+      user_id: userId,
+      progress_snapshot: progressSnapshot,
+      mistake_vault: mistakeVault.slice(0, 250),
+      writing_submissions: writingSubmissions,
+      exam_plan: examPlan,
+      srs_deck: srsDeck,
+      mastered_vocab: masteredVocab,
+      updated_at: new Date().toISOString(),
+    };
+    const vocabSize = readSavedVocabSize();
+    const extras = {
+      ...(localStorage.getItem(UPWORD_STORAGE_KEYS.masteryUnits) ? { mastery_units: loadMasteryMap() } : {}),
+      ...(vocabSize ? { vocab_size: vocabSize } : {}),
+    };
+    const table = supabase.from("user_study_vault");
+    const { error } = await table.upsert({ ...snapshot, ...extras }, { onConflict: "user_id" }).abortSignal(signal);
+    if (!error && guestHandoff && !signal.aborted) {
+      localStorage.removeItem(GUEST_VAULT_PENDING_KEY);
+    } else if (error?.code === "PGRST204" && !signal.aborted) {
+      await table.upsert(snapshot, { onConflict: "user_id" }).abortSignal(signal);
+    }
   } catch {
     // ignore offline sync error; next dirty/online event will retry
   }

@@ -1,4 +1,5 @@
 import React, { useEffect, useId, useRef, useState } from "react";
+import type { User as AuthUser } from "@supabase/supabase-js";
 import {
   ArrowLeft,
   ArrowRight,
@@ -30,17 +31,23 @@ import {
   signInWithEmailPassword,
   signInWithGoogleNative,
   signUpWithEmailPassword,
+  supabase,
   verifyEmailSignupOtp,
 } from "../lib/supabase";
+import { authErrorMessage } from "../lib/authFeedback";
 import type { ThemeMode } from "../types";
 
 interface AuthSheetModalProps {
   isOpen: boolean;
   asScreen?: boolean;
+  passwordRecovery?: boolean;
+  callbackError?: string | null;
+  onDismissCallbackError?: () => void;
+  onCancelRecovery?: () => Promise<void>;
   theme?: ThemeMode;
   onToggleTheme?: () => void;
   onClose: () => void;
-  onSuccess: () => void;
+  onSuccess: (recoveredUser?: AuthUser) => void;
   onContinueAsGuest: () => void;
 }
 
@@ -109,6 +116,10 @@ const GoogleLogo: React.FC = () => (
 export const AuthSheetModal: React.FC<AuthSheetModalProps> = ({
   isOpen,
   asScreen = false,
+  passwordRecovery = false,
+  callbackError,
+  onDismissCallbackError,
+  onCancelRecovery,
   theme,
   onToggleTheme,
   onClose,
@@ -126,6 +137,7 @@ export const AuthSheetModal: React.FC<AuthSheetModalProps> = ({
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
 
   const [otpDigits, setOtpDigits] = useState<string[]>(["", "", "", "", "", ""]);
@@ -213,7 +225,7 @@ export const AuthSheetModal: React.FC<AuthSheetModalProps> = ({
       const res = await signInWithAppleNative();
       if (res) onSuccess();
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Gagal masuk dengan Apple ID.");
+      setError(authErrorMessage(err, "Gagal masuk dengan Apple. Coba lagi."));
     } finally {
       setLoading(false);
     }
@@ -227,7 +239,7 @@ export const AuthSheetModal: React.FC<AuthSheetModalProps> = ({
       const res = await signInWithGoogleNative();
       if (res) onSuccess();
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Gagal masuk dengan Google.");
+      setError(authErrorMessage(err, "Gagal masuk dengan Google. Coba lagi."));
     } finally {
       setLoading(false);
     }
@@ -248,7 +260,7 @@ export const AuthSheetModal: React.FC<AuthSheetModalProps> = ({
     try {
       if (isReset) {
         await sendPasswordReset(cleanEmail);
-        setNotice("Tautan atur ulang kata sandi telah dikirim ke email Anda.");
+        setNotice("Jika email ini terdaftar, tautan pemulihan akan dikirim ke kotak masuk Anda.");
         setViewMode("login");
       } else if (isRegister) {
         if (!fullName.trim()) {
@@ -264,6 +276,8 @@ export const AuthSheetModal: React.FC<AuthSheetModalProps> = ({
         const res = await signUpWithEmailPassword(cleanEmail, password, fullName);
         if (res.session) {
           onSuccess();
+        } else if (res.user?.identities?.length === 0) {
+          enterOtpFlow("Jika pendaftaran masih menunggu verifikasi, gunakan kode yang sudah dikirim atau minta kode baru.");
         } else {
           enterOtpFlow(
             "Kode verifikasi telah dikirim ke email Anda. Masukkan kode di bawah untuk mengaktifkan akun.",
@@ -279,15 +293,12 @@ export const AuthSheetModal: React.FC<AuthSheetModalProps> = ({
         onSuccess();
       }
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Terjadi kesalahan.";
-      if (msg.includes("Invalid login credentials")) {
-        setError("Email atau kata sandi salah.");
-      } else if (msg.includes("Email not confirmed")) {
+      if ((err as { code?: string })?.code === "email_not_confirmed") {
         enterOtpFlow(
           "Email belum dikonfirmasi. Masukkan kode dari kotak masuk Anda atau kirim ulang kode.",
         );
       } else {
-        setError(msg);
+        setError(authErrorMessage(err));
       }
     } finally {
       setLoading(false);
@@ -341,13 +352,13 @@ export const AuthSheetModal: React.FC<AuthSheetModalProps> = ({
     setLoading(true);
     try {
       const res = await verifyEmailSignupOtp(email, token);
-      if (res.session || res.user) {
+      if (res.session) {
         onSuccess();
       } else {
         setError("Kode tidak valid atau kedaluwarsa.");
       }
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Verifikasi gagal. Periksa kembali kode Anda.");
+      setError(authErrorMessage(err, "Verifikasi gagal. Periksa kembali kode Anda."));
     } finally {
       setLoading(false);
     }
@@ -363,11 +374,50 @@ export const AuthSheetModal: React.FC<AuthSheetModalProps> = ({
       setResendTimer(60);
       setNotice("Kode verifikasi baru telah dikirim ke kotak masuk Anda.");
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Gagal mengirim ulang kode verifikasi.");
+      setError(authErrorMessage(err, "Gagal mengirim ulang kode verifikasi."));
     } finally {
       setLoading(false);
     }
   };
+
+  if (passwordRecovery || callbackError) {
+    return (
+      <section className="screen screen-full" style={{ display: "grid", placeItems: "center", padding: 24 }}>
+        <form className="glass" style={{ width: "100%", maxWidth: 440, padding: 24, display: "grid", gap: 14 }}
+          onSubmit={async (event) => {
+            event.preventDefault();
+            if (loading || !passwordRecovery) return;
+            if (password !== confirmPassword) { setError("Konfirmasi kata sandi harus sama."); return; }
+            setLoading(true);
+            setError(null);
+            try {
+              const { error, data } = await supabase.auth.updateUser({ password });
+              if (error || !data.user) throw error ?? new Error();
+              onSuccess(data.user);
+            } catch (error) {
+              setError(authErrorMessage(error, "Gagal menyimpan kata sandi. Coba lagi atau minta tautan baru."));
+            } finally {
+              setLoading(false);
+            }
+          }}
+        >
+          <h1>{passwordRecovery ? "Buat Kata Sandi Baru" : "Tautan Autentikasi"}</h1>
+          {passwordRecovery && <>
+            <label>Kata sandi baru
+              <input className="field-input" type="password" autoComplete="new-password" minLength={8} required value={password} onChange={(event) => setPassword(event.target.value)} />
+            </label>
+            <label>Konfirmasi kata sandi
+              <input className="field-input" type="password" autoComplete="new-password" minLength={8} required value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} />
+            </label>
+            <button type="submit" className="trouv-chrome-cta" disabled={loading}>{loading ? "Menyimpan…" : "Simpan kata sandi"}</button>
+            <button type="button" disabled={loading} onClick={() => void onCancelRecovery?.()}>Batalkan pemulihan</button>
+          </>}
+          {(error || callbackError) && <p role="alert">{error || callbackError}</p>}
+          {!passwordRecovery && <button type="button" onClick={onDismissCallbackError}>Kembali</button>}
+        </form>
+      </section>
+    );
+  }
 
   const renderAuthFieldsCard = (inBottomSheet: boolean) => (
     <>
@@ -488,7 +538,7 @@ export const AuthSheetModal: React.FC<AuthSheetModalProps> = ({
                   onClick={handleApple}
                 >
                   <AppleLogo />
-                  <span>{isRegister ? "Daftar dengan Apple" : "Lanjutkan dengan Apple"}</span>
+                  <span>Lanjutkan dengan Apple</span>
                 </button>
                 <button
                   type="button"
