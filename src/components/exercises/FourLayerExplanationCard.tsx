@@ -1,0 +1,224 @@
+import React from "react";
+import { AlertTriangle, BookOpen, Microscope, Sparkles } from "lucide-react";
+import type { FourLayerExplanation } from "../../types";
+
+interface FourLayerExplanationCardProps {
+  fourLayer?: FourLayerExplanation;
+  plainExplanation?: string;
+  userAnswer?: string;
+  onOpenCheatSheet?: () => void;
+}
+
+export const FourLayerExplanationCard: React.FC<FourLayerExplanationCardProps> = ({
+  fourLayer,
+  plainExplanation,
+  userAnswer,
+  onOpenCheatSheet,
+}) => {
+  if (!fourLayer) {
+    return (
+      <div>
+        {plainExplanation && (
+          <p style={{ margin: 0, color: "var(--ink)", opacity: 0.92, fontSize: 13, lineHeight: 1.5 }}>
+            {plainExplanation}
+          </p>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div style={{ display: "grid", gap: 10, marginTop: 8 }}>
+      {/* Layer 1: Rumus Inti */}
+      <div
+        style={{
+          padding: "10px 12px",
+          borderRadius: 14,
+          background: "var(--ctrl)",
+          border: "1px solid var(--line)",
+        }}
+      >
+        <div
+          className="between"
+          style={{ alignItems: "center", gap: 8, marginBottom: 4 }}
+        >
+          <span
+            className="row"
+            style={{
+              gap: 5,
+              fontSize: 10.5,
+              fontWeight: 700,
+              textTransform: "uppercase",
+              letterSpacing: "0.04em",
+              color: "var(--ok)",
+            }}
+          >
+            <Sparkles className="i" style={{ width: 12, height: 12 }} />
+            1. Rumus Inti
+          </span>
+          {onOpenCheatSheet && (
+            <button
+              type="button"
+              className="chip-pill"
+              style={{
+                minHeight: 30,
+                padding: "0 10px",
+                fontSize: 11,
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 4,
+              }}
+              onClick={onOpenCheatSheet}
+            >
+              <BookOpen className="i" style={{ width: 12, height: 12 }} />
+              <span>Rumus</span>
+            </button>
+          )}
+        </div>
+        <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.45, fontWeight: 600, color: "var(--ink)" }}>
+          {fourLayer.formula}
+        </p>
+      </div>
+
+      {/* Layer 2: Pantangan & Jebakan */}
+      <div
+        style={{
+          padding: "10px 12px",
+          borderRadius: 14,
+          background: "rgba(225, 29, 72, 0.08)",
+          border: "1px solid rgba(225, 29, 72, 0.28)",
+        }}
+      >
+        <div
+          className="row"
+          style={{
+            gap: 5,
+            fontSize: 10.5,
+            fontWeight: 700,
+            textTransform: "uppercase",
+            letterSpacing: "0.04em",
+            color: "var(--bad)",
+            marginBottom: 4,
+          }}
+        >
+          <AlertTriangle className="i" style={{ width: 12, height: 12 }} />
+          <span>2. Pantangan &amp; Jebakan</span>
+        </div>
+        <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.45, color: "var(--ink)" }}>
+          {fourLayer.forbiddenRule}
+        </p>
+      </div>
+
+      {/* Layer 3: Bedah Kalimat */}
+      <div
+        style={{
+          padding: "10px 12px",
+          borderRadius: 14,
+          background: "var(--ctrl)",
+          border: "1px solid var(--line)",
+        }}
+      >
+        <div
+          className="row"
+          style={{
+            gap: 5,
+            fontSize: 10.5,
+            fontWeight: 700,
+            textTransform: "uppercase",
+            letterSpacing: "0.04em",
+            color: "var(--mut)",
+            marginBottom: 4,
+          }}
+        >
+          <Microscope className="i" style={{ width: 12, height: 12 }} />
+          <span>3. Bedah Anatomi Kalimat</span>
+        </div>
+        <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.45, color: "var(--ink)", opacity: 0.9 }}>
+          {fourLayer.sentenceAnatomy}
+        </p>
+      </div>
+
+      {/* Layer 4: Analisis Opsi */}
+      {fourLayer.optionBreakdown.length > 0 && (
+        <div style={{ display: "grid", gap: 6 }}>
+          <div
+            style={{
+              fontSize: 10.5,
+              fontWeight: 700,
+              textTransform: "uppercase",
+              letterSpacing: "0.04em",
+              color: "var(--mut)",
+            }}
+          >
+            4. Analisis Opsi A - D
+          </div>
+          {fourLayer.optionBreakdown.map((item, idx) => {
+            const letter = String.fromCharCode(65 + idx);
+            const isWrongPick =
+              !item.isCorrect &&
+              Boolean(userAnswer) &&
+              userAnswer?.trim().toLowerCase() === item.option.trim().toLowerCase();
+            return (
+              <div
+                key={`m-opt-${letter}-${item.option}`}
+                style={{
+                  padding: "8px 10px",
+                  borderRadius: 12,
+                  border: item.isCorrect
+                    ? "1px solid rgba(16, 185, 129, 0.45)"
+                    : isWrongPick
+                      ? "1px solid rgba(225, 29, 72, 0.42)"
+                      : "1px solid var(--line)",
+                  background: item.isCorrect
+                    ? "rgba(16, 185, 129, 0.08)"
+                    : isWrongPick
+                      ? "rgba(225, 29, 72, 0.08)"
+                      : "transparent",
+                  display: "flex",
+                  gap: 8,
+                  alignItems: "flex-start",
+                }}
+              >
+                <span
+                  style={{
+                    width: 20,
+                    height: 20,
+                    borderRadius: 999,
+                    background: item.isCorrect
+                      ? "var(--ok)"
+                      : isWrongPick
+                        ? "var(--bad)"
+                        : "var(--ctrl)",
+                    color: item.isCorrect || isWrongPick ? "#ffffff" : "var(--ink)",
+                    fontSize: 10.5,
+                    fontWeight: 700,
+                    display: "grid",
+                    placeItems: "center",
+                    flex: "none",
+                    marginTop: 1,
+                  }}
+                >
+                  {letter}
+                </span>
+                <div style={{ minWidth: 0, flex: 1 }}>
+                  <div style={{ fontSize: 12.5, fontWeight: 700, color: "var(--ink)" }}>
+                    {item.option}{" "}
+                    {item.isCorrect && (
+                      <span style={{ color: "var(--ok)", fontSize: 11 }}>(Benar)</span>
+                    )}
+                    {isWrongPick && (
+                      <span style={{ color: "var(--bad)", fontSize: 11 }}>(Pilihanmu)</span>
+                    )}
+                  </div>
+                  <p className="mut" style={{ margin: "2px 0 0", fontSize: 11.5, lineHeight: 1.4 }}>
+                    {item.reason}
+                  </p>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+};

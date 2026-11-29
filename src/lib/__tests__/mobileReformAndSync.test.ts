@@ -7,6 +7,15 @@ import {
   getMistakeItems,
   recordMistakes,
 } from "../mistakeBankService";
+import {
+  ASSESSMENT_BATTERIES,
+  EXERCISE_DOMAINS,
+  EXERCISE_TOPICS,
+} from "../../data/structured-exercises-meta";
+import {
+  buildAssessmentBatteryQuestionsAsync,
+  getFullTopicQuestionPoolAsync,
+} from "../../data/structured-exercises-bank";
 
 const APP_ROOT = path.resolve(__dirname, "../../..");
 
@@ -90,5 +99,28 @@ describe("Mobile UI/UX reform, CSS cascade hygiene & unified mistake sync", () =
     expect(due.length).toBe(2);
     expect(items.some((i) => i.sourceType === "module")).toBe(true);
     expect(items.some((i) => i.sourceType === "doctor")).toBe(true);
+  });
+
+  it("maintains 1:1 parity for all 24 structured exercise topics & 6 passing-grade assessments on iOS", async () => {
+    expect(EXERCISE_DOMAINS).toHaveLength(6);
+    expect(EXERCISE_TOPICS).toHaveLength(24);
+    expect(ASSESSMENT_BATTERIES).toHaveLength(6);
+
+    for (const topic of EXERCISE_TOPICS) {
+      expect(topic.cheatSheet.coreFormula.length).toBeGreaterThanOrEqual(2);
+      expect(topic.cheatSheet.forbiddenRules.length).toBeGreaterThanOrEqual(2);
+      const pool = await getFullTopicQuestionPoolAsync(topic.id);
+      expect(pool.length, `iOS topic ${topic.id}`).toBeGreaterThanOrEqual(8);
+      for (const q of pool) {
+        expect(q.options).toContain(q.correctAnswer);
+        expect(q.fourLayer?.optionBreakdown.length).toBe(q.options.length);
+      }
+    }
+
+    for (const battery of ASSESSMENT_BATTERIES) {
+      expect(battery.passingScore).toBeGreaterThanOrEqual(75);
+      const qs = await buildAssessmentBatteryQuestionsAsync(battery.id);
+      expect(qs).toHaveLength(battery.questionCount);
+    }
   });
 });

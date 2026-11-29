@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import {
   Bookmark,
+  BookOpen,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
@@ -18,6 +19,16 @@ import {
 import { triggerSelectionHaptic } from "../lib/haptics";
 import { SheetPortal } from "../components/SheetPortal";
 import { ConfirmSheetModal } from "../components/ConfirmSheetModal";
+import { FourLayerExplanationCard } from "../components/exercises/FourLayerExplanationCard";
+import { TopicCheatSheetSheet } from "../components/exercises/TopicCheatSheetSheet";
+import {
+  estimateCefrFromScore,
+  estimateIeltsGrammarBand,
+  estimateToeflSweScaledScore,
+  getAssessmentBatteryById,
+  getExerciseTopicById,
+  type ExerciseTopicMeta,
+} from "../data/structured-exercises-meta";
 import {
   isQuestionBookmarked,
   toggleQuestionBookmark,
@@ -78,6 +89,7 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
   const [finished, setFinished] = useState(false);
   const [speaking, setSpeaking] = useState(false);
   const [bookmarkTick, setBookmarkTick] = useState(0);
+  const [cheatSheetTopic, setCheatSheetTopic] = useState<ExerciseTopicMeta | null>(null);
 
   const startedAtRef = useRef<number>(initialDraft?.startedAt ?? Date.now());
   const answersRef = useRef(answers);
@@ -137,7 +149,9 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
         correctAnswer: q.correctAnswer,
         isCorrect: isRight,
         explanation: q.explanation,
+        fourLayer: q.fourLayer,
         category: q.category || session.category,
+        topicId: q.topicId || session.topicId,
       });
 
       if (isRight) {
@@ -150,7 +164,9 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
           userAnswer: userAns || "(Tidak dijawab)",
           correctAnswer: q.correctAnswer,
           explanation: q.explanation,
+          fourLayer: q.fourLayer,
           category: q.category || session.category,
+          topicId: q.topicId || session.topicId,
         });
       }
     }
@@ -163,6 +179,20 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
       ? Math.max(1, Math.min(totalSec, totalSec - secondsLeftRef.current))
       : elapsedSec;
 
+    let bandOrCefr: string | undefined;
+    const battery = getAssessmentBatteryById(session.batteryId);
+    if (battery) {
+      if (battery.scaleType === "toefl_swe") {
+        bandOrCefr = estimateToeflSweScaledScore(correctCount, questions.length).label;
+      } else if (battery.scaleType === "ielts_gra") {
+        bandOrCefr = estimateIeltsGrammarBand(score).label;
+      } else {
+        bandOrCefr = estimateCefrFromScore(score, battery.cefrBand);
+      }
+    } else if (session.topicId) {
+      bandOrCefr = getExerciseTopicById(session.topicId)?.cefrLevel;
+    }
+
     onFinish({
       source: session.source,
       category: session.category,
@@ -171,9 +201,13 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
       correctCount,
       totalQuestions: questions.length,
       timeTakenSeconds: taken,
+      bandOrCefr,
       isDailySprint: session.isDailySprint,
       isDiagnostic: session.isDiagnostic,
       isMistakeDrill: session.isMistakeDrill,
+      topicId: session.topicId,
+      batteryId: session.batteryId,
+      passingScore: session.passingScore,
       allItems,
       wrongItems,
     });
@@ -224,6 +258,7 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
     selected !== undefined &&
     selected.trim().toLowerCase() === current.correctAnswer.trim().toLowerCase();
   const isBookmarked = bookmarkTick >= 0 && isQuestionBookmarked(current.question, current.correctAnswer);
+  const currentTopicMeta = getExerciseTopicById(current.topicId || session.topicId);
 
   const handleSelectOption = (opt: string) => {
     if (instantCoach && isLocked) return;
@@ -297,24 +332,37 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
         </button>
       </div>
 
-      {/* Mode Pelatih Instan + Audio Bar */}
+      {/* Mode Pelatih Instan + Intip Rumus + Audio Bar */}
       <div
         className="between"
         style={{ alignItems: "center", gap: 8, marginBottom: 12, flexWrap: "wrap" }}
       >
         {session.source !== "assessment" ? (
-          <button
-            type="button"
-            className={`chip-pill${instantCoach ? " on" : ""}`}
-            style={{ minHeight: 42, padding: "0 13px", fontSize: 12, display: "inline-flex", alignItems: "center", gap: 6 }}
-            onClick={() => setInstantCoach((v) => !v)}
-          >
-            <Sparkles className="i" style={{ width: 13, height: 13 }} />
-            <span>{instantCoach ? "Pelatih Instan: Aktif" : "Mode Ujian"}</span>
-          </button>
+          <div className="row" style={{ gap: 6, flexWrap: "wrap" }}>
+            <button
+              type="button"
+              className={`chip-pill${instantCoach ? " on" : ""}`}
+              style={{ minHeight: 42, padding: "0 13px", fontSize: 12, display: "inline-flex", alignItems: "center", gap: 6 }}
+              onClick={() => setInstantCoach((v) => !v)}
+            >
+              <Sparkles className="i" style={{ width: 13, height: 13 }} />
+              <span>{instantCoach ? "Pelatih Instan" : "Mode Ujian"}</span>
+            </button>
+            {currentTopicMeta && (
+              <button
+                type="button"
+                className="chip-pill"
+                style={{ minHeight: 42, padding: "0 12px", fontSize: 12, display: "inline-flex", alignItems: "center", gap: 5 }}
+                onClick={() => setCheatSheetTopic(currentTopicMeta)}
+              >
+                <BookOpen className="i" style={{ width: 13, height: 13 }} />
+                <span>Intip Rumus</span>
+              </button>
+            )}
+          </div>
         ) : (
           <span className="mut" style={{ fontSize: 12, fontWeight: 600 }}>
-            Simulasi CBT Resmi
+            Simulasi CBT Resmi{session.passingScore ? ` · PG ${session.passingScore}%` : ""}
           </span>
         )}
 
@@ -464,16 +512,19 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
               <span>Dengar</span>
             </button>
           </div>
-          {!isCorrectNow && selected && (
+          {!isCorrectNow && selected && !current.fourLayer && (
             <p style={{ margin: "0 0 6px", fontSize: 12.5, color: "var(--mut)" }}>
               Pilihanmu ({selected}) belum sesuai dengan konteks atau kaidah kalimat. Bandingkan dengan kunci benar di atas.
             </p>
           )}
-          {current.explanation && (
-            <p style={{ margin: 0, color: "var(--ink)", opacity: 0.92 }}>
-              {current.explanation}
-            </p>
-          )}
+          <FourLayerExplanationCard
+            fourLayer={current.fourLayer}
+            plainExplanation={current.explanation}
+            userAnswer={selected}
+            onOpenCheatSheet={
+              currentTopicMeta ? () => setCheatSheetTopic(currentTopicMeta) : undefined
+            }
+          />
         </div>
       )}
 
@@ -592,6 +643,11 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
           </div>
         </SheetPortal>
       )}
+
+      <TopicCheatSheetSheet
+        topic={cheatSheetTopic}
+        onClose={() => setCheatSheetTopic(null)}
+      />
 
       <ConfirmSheetModal
         isOpen={confirmExitOpen}

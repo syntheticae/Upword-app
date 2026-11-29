@@ -1,8 +1,13 @@
 import React, { Suspense, useMemo, useState } from "react";
-import { ArrowRight, Lock } from "lucide-react";
+import { ArrowRight, Award, Lock } from "lucide-react";
 import { ConfirmSheetModal } from "../components/ConfirmSheetModal";
 import { StudioTopBar } from "../components/ui/StudioTopBar";
 import { canStartMeteredSession, type DailyQuotaStatus } from "../lib/tierAccess";
+import {
+  ASSESSMENT_BATTERIES,
+  computeBatteryScoreMap,
+  type AssessmentBatteryMeta,
+} from "../data/structured-exercises-meta";
 import type { AttemptRecord } from "../types";
 
 const DiagnosticView = React.lazy(() =>
@@ -16,13 +21,15 @@ const MockExamView = React.lazy(() =>
 );
 
 export type ExamSubMode = "hub" | "diagnostic" | "mock-ielts" | "mock-toefl" | "blueprint";
-type ExamFilter = "all" | "diagnostic" | "ielts" | "toefl" | "blueprint";
+type ExamFilter = "all" | "structured" | "diagnostic" | "ielts" | "toefl" | "blueprint";
 
 interface ExamHubScreenProps {
   quotaStatus: DailyQuotaStatus;
+  attempts: AttemptRecord[];
   subMode: ExamSubMode;
   onChangeSubMode: (mode: ExamSubMode) => void;
   onBackFromSubMode: () => void;
+  onStartAssessmentBattery: (battery: AssessmentBatteryMeta) => void;
   onOpenRoadmap: () => void;
   onOpenLesson: (trackSlug: string, lessonSlug: string) => void;
   onRecordAttempt: (attempt: Omit<AttemptRecord, "id" | "created_at">) => void;
@@ -33,9 +40,11 @@ interface ExamHubScreenProps {
 
 export const ExamHubScreen: React.FC<ExamHubScreenProps> = ({
   quotaStatus,
+  attempts,
   subMode,
   onChangeSubMode,
   onBackFromSubMode,
+  onStartAssessmentBattery,
   onOpenRoadmap,
   onOpenLesson,
   onRecordAttempt,
@@ -50,6 +59,7 @@ export const ExamHubScreen: React.FC<ExamHubScreenProps> = ({
     () => canStartMeteredSession(quotaStatus, "assessment"),
     [quotaStatus],
   );
+  const batteryScores = useMemo(() => computeBatteryScoreMap(attempts), [attempts]);
 
   const handleStartMock = (examType: "ielts" | "toefl") => {
     if (!assessmentGate.allowed) {
@@ -61,6 +71,18 @@ export const ExamHubScreen: React.FC<ExamHubScreenProps> = ({
       return;
     }
     onChangeSubMode(examType === "toefl" ? "mock-toefl" : "mock-ielts");
+  };
+
+  const handleLaunchBattery = (battery: AssessmentBatteryMeta) => {
+    if (!assessmentGate.allowed) {
+      if (quotaStatus.isGuest) {
+        onOpenAuth();
+      } else {
+        onOpenPaywall(assessmentGate.reason);
+      }
+      return;
+    }
+    onStartAssessmentBattery(battery);
   };
 
   if (subMode !== "hub") {
@@ -192,13 +214,24 @@ export const ExamHubScreen: React.FC<ExamHubScreenProps> = ({
   ];
 
   const visibleItems =
-    filter === "all" ? deckItems : deckItems.filter((item) => item.id === filter);
+    filter === "all"
+      ? deckItems
+      : filter === "structured"
+        ? []
+        : deckItems.filter((item) => item.id === filter);
+
+  const visibleBatteries = useMemo(() => {
+    if (filter === "all" || filter === "structured") return ASSESSMENT_BATTERIES;
+    if (filter === "toefl") return ASSESSMENT_BATTERIES.filter((b) => b.category === "toefl");
+    if (filter === "ielts") return ASSESSMENT_BATTERIES.filter((b) => b.category === "ielts");
+    return [];
+  }, [filter]);
 
   return (
     <section className="screen" aria-label="Pusat Ujian IELTS dan TOEFL">
       <div style={{ marginBottom: 4 }}>
         <p className="mut" style={{ margin: "0 0 2px", fontSize: 12.5 }}>
-          Simulasi Resmi &amp; Penempatan CEFR
+          Assessment Ber-PG, Simulasi Resmi &amp; CEFR
         </p>
         <h1 className="page-title">Ujian</h1>
       </div>
@@ -206,7 +239,8 @@ export const ExamHubScreen: React.FC<ExamHubScreenProps> = ({
       {/* Category Filter Chips */}
       <div className="chips-scroll" role="tablist" aria-label="Kategori simulasi ujian">
         {[
-          { id: "all" as ExamFilter, label: `Semua (${deckItems.length})` },
+          { id: "all" as ExamFilter, label: `Semua (${ASSESSMENT_BATTERIES.length + deckItems.length})` },
+          { id: "structured" as ExamFilter, label: `Assessment PG (${ASSESSMENT_BATTERIES.length})` },
           { id: "diagnostic" as ExamFilter, label: "Diagnostik CEFR" },
           { id: "ielts" as ExamFilter, label: "IELTS Academic" },
           { id: "toefl" as ExamFilter, label: "TOEFL iBT" },
@@ -249,55 +283,136 @@ export const ExamHubScreen: React.FC<ExamHubScreenProps> = ({
         </div>
       )}
 
-      {/* Apple Wallet Stacked Card Deck */}
-      <div style={{ marginTop: 6 }}>
-        {visibleItems.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            className={`sol stk ${item.tone}`}
-            onClick={item.onClick}
-          >
-            <div className="between" style={{ alignItems: "flex-start" }}>
-              <span className="tc" style={{ fontSize: 22 }}>
-                {item.title}
-              </span>
-              <span
-                style={{
-                  fontSize: 12.5,
-                  fontWeight: 650,
-                  fontVariantNumeric: "tabular-nums",
-                  flex: "none",
-                  marginLeft: 10,
-                }}
+      {/* 6 Progressive Passing-Grade Assessment Batteries */}
+      {visibleBatteries.length > 0 && (
+        <div style={{ marginTop: 8 }}>
+          <h2 className="sec" style={{ marginBottom: 10 }}>
+            Assessment Bertahap Ber-Passing Grade
+          </h2>
+          {visibleBatteries.map((battery) => {
+            const stat = batteryScores[battery.id];
+            const passed = stat ? stat.bestScore >= battery.passingScore : false;
+            const locked = !assessmentGate.allowed;
+            return (
+              <button
+                key={battery.id}
+                type="button"
+                className={`sol stk ${battery.tone}`}
+                onClick={() => handleLaunchBattery(battery)}
               >
-                {item.locked ? <Lock className="i" style={{ width: 15, height: 15 }} /> : item.statusText}
-              </span>
-            </div>
+                <div className="between" style={{ alignItems: "flex-start" }}>
+                  <span className="tc" style={{ fontSize: 20 }}>
+                    {battery.title}
+                  </span>
+                  <span
+                    style={{
+                      fontSize: 12,
+                      fontWeight: 700,
+                      fontVariantNumeric: "tabular-nums",
+                      flex: "none",
+                      marginLeft: 10,
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: 4,
+                    }}
+                  >
+                    {locked ? (
+                      <Lock className="i" style={{ width: 15, height: 15 }} />
+                    ) : stat ? (
+                      <>
+                        {passed && <Award className="i" style={{ width: 14, height: 14 }} />}
+                        <span>
+                          {passed ? `Lulus ${stat.bestScore}%` : `${stat.lastScore}%`}
+                        </span>
+                      </>
+                    ) : (
+                      <span>PG {battery.passingScore}%</span>
+                    )}
+                  </span>
+                </div>
 
-            <p
-              className="mut stk-desc"
-              style={{ fontSize: 12.5, margin: "7px 0 0", lineHeight: 1.42 }}
-            >
-              {item.desc}
-            </p>
+                <p
+                  className="mut stk-desc"
+                  style={{ fontSize: 12.5, margin: "7px 0 0", lineHeight: 1.42 }}
+                >
+                  {battery.subtitle}
+                </p>
 
-            <div
-              className="row"
-              style={{ gap: 7, marginTop: 14, flexWrap: "wrap", alignItems: "center" }}
+                <div
+                  className="row"
+                  style={{ gap: 7, marginTop: 14, flexWrap: "wrap", alignItems: "center" }}
+                >
+                  {battery.tags.map((tag) => (
+                    <span key={tag} className="tag">
+                      {tag}
+                    </span>
+                  ))}
+                  <span className="go" aria-hidden="true">
+                    <ArrowRight className="i" />
+                  </span>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Apple Wallet Stacked Card Deck */}
+      {visibleItems.length > 0 && (
+        <div style={{ marginTop: 6 }}>
+          {visibleBatteries.length > 0 && (
+            <h2 className="sec" style={{ marginBottom: 10 }}>
+              Diagnostik CEFR, Reading CBT &amp; Kalkulator
+            </h2>
+          )}
+          {visibleItems.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className={`sol stk ${item.tone}`}
+              onClick={item.onClick}
             >
-              {item.tags.map((tag) => (
-                <span key={tag} className="tag">
-                  {tag}
+              <div className="between" style={{ alignItems: "flex-start" }}>
+                <span className="tc" style={{ fontSize: 22 }}>
+                  {item.title}
                 </span>
-              ))}
-              <span className="go" aria-hidden="true">
-                <ArrowRight className="i" />
-              </span>
-            </div>
-          </button>
-        ))}
-      </div>
+                <span
+                  style={{
+                    fontSize: 12.5,
+                    fontWeight: 650,
+                    fontVariantNumeric: "tabular-nums",
+                    flex: "none",
+                    marginLeft: 10,
+                  }}
+                >
+                  {item.locked ? <Lock className="i" style={{ width: 15, height: 15 }} /> : item.statusText}
+                </span>
+              </div>
+
+              <p
+                className="mut stk-desc"
+                style={{ fontSize: 12.5, margin: "7px 0 0", lineHeight: 1.42 }}
+              >
+                {item.desc}
+              </p>
+
+              <div
+                className="row"
+                style={{ gap: 7, marginTop: 14, flexWrap: "wrap", alignItems: "center" }}
+              >
+                {item.tags.map((tag) => (
+                  <span key={tag} className="tag">
+                    {tag}
+                  </span>
+                ))}
+                <span className="go" aria-hidden="true">
+                  <ArrowRight className="i" />
+                </span>
+              </div>
+            </button>
+          ))}
+        </div>
+      )}
     </section>
   );
 };

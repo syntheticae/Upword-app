@@ -59,13 +59,28 @@ export interface AttemptRecord {
   created_at: string;
 }
 
+export interface FourLayerOptionReason {
+  option: string;
+  isCorrect: boolean;
+  reason: string;
+}
+
+export interface FourLayerExplanation {
+  formula: string;
+  forbiddenRule: string;
+  sentenceAnatomy: string;
+  optionBreakdown: FourLayerOptionReason[];
+}
+
 export interface QuizQuestionItem {
   id: string;
   question: string;
   options: string[];
   correctAnswer: string;
   explanation?: string;
+  fourLayer?: FourLayerExplanation;
   category?: string;
+  topicId?: string;
   passageTitle?: string;
   passageText?: string;
 }
@@ -81,6 +96,9 @@ export interface QuizSessionConfig {
   isMistakeDrill?: boolean;
   examType?: "ielts" | "toefl";
   examId?: string;
+  topicId?: string;
+  batteryId?: string;
+  passingScore?: number;
 }
 
 export interface QuizResultReviewItem {
@@ -91,7 +109,9 @@ export interface QuizResultReviewItem {
   correctAnswer: string;
   isCorrect: boolean;
   explanation?: string;
+  fourLayer?: FourLayerExplanation;
   category?: string;
+  topicId?: string;
 }
 
 export interface QuizResultPayload {
@@ -106,6 +126,9 @@ export interface QuizResultPayload {
   isDailySprint?: boolean;
   isDiagnostic?: boolean;
   isMistakeDrill?: boolean;
+  topicId?: string;
+  batteryId?: string;
+  passingScore?: number;
   allItems?: QuizResultReviewItem[];
   wrongItems: Array<{
     id: string;
@@ -114,7 +137,9 @@ export interface QuizResultPayload {
     userAnswer: string;
     correctAnswer: string;
     explanation?: string;
+    fourLayer?: FourLayerExplanation;
     category?: string;
+    topicId?: string;
   }>;
 }
 

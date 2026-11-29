@@ -23,8 +23,18 @@ import {
   getMistakeCount,
   MISTAKES_UPDATED_EVENT,
 } from "../lib/mistakeBankService";
+import {
+  computeTopicAccuracyMap,
+  EXERCISE_TOPICS,
+  type ExerciseTopicMeta,
+} from "../data/structured-exercises-meta";
 import type { AttemptRecord, QuizSessionConfig } from "../types";
 
+const ExercisesCatalogView = React.lazy(() =>
+  import("../components/studios/ExercisesCatalogView").then((m) => ({
+    default: m.ExercisesCatalogView,
+  })),
+);
 const FlashcardsView = React.lazy(() =>
   import("../components/studios/FlashcardsView").then((m) => ({
     default: m.FlashcardsView,
@@ -73,6 +83,7 @@ const PracticeView = React.lazy(() =>
 
 export type LabToolId =
   | "hub"
+  | "exercises"
   | "vault"
   | "doctor"
   | "ielts"
@@ -88,11 +99,16 @@ type SkillCategory = "all" | "quick" | "vocab" | "speaking" | "grammar" | "writi
 
 interface LanguageLabScreenProps {
   quotaStatus: DailyQuotaStatus;
+  attempts: AttemptRecord[];
   activeTool: LabToolId;
   onSelectTool: (tool: LabToolId) => void;
   onBackFromTool: () => void;
   onStartDailySprint: () => void;
   onStartQuickDrill: () => void;
+  onStartTopicExercise: (
+    topic: ExerciseTopicMeta,
+    options: { count: number; timed: boolean },
+  ) => void;
   onStartMistakeDrill: (config: QuizSessionConfig) => void;
   onOpenQuizSetup: () => void;
   onOpenPaywall: (reason?: string) => void;
@@ -101,7 +117,7 @@ interface LanguageLabScreenProps {
 }
 
 const STUDIO_ITEMS: Array<{
-  id: Exclude<LabToolId, "hub" | "vault">;
+  id: Exclude<LabToolId, "hub" | "vault" | "exercises">;
   category: Exclude<SkillCategory, "all" | "quick">;
   title: string;
   subtitle: string;
@@ -203,6 +219,7 @@ const STUDIO_ITEMS: Array<{
 ];
 
 const TOOL_TITLES: Record<Exclude<LabToolId, "hub">, string> = {
+  exercises: "Exercises (24 Topik)",
   vault: "Bank Khilaf SRS",
   doctor: "Grammar Doctor",
   ielts: "IELTS Reading",
@@ -217,11 +234,13 @@ const TOOL_TITLES: Record<Exclude<LabToolId, "hub">, string> = {
 
 export const LanguageLabScreen: React.FC<LanguageLabScreenProps> = ({
   quotaStatus,
+  attempts,
   activeTool,
   onSelectTool,
   onBackFromTool,
   onStartDailySprint,
   onStartQuickDrill,
+  onStartTopicExercise,
   onStartMistakeDrill,
   onOpenQuizSetup,
   onOpenPaywall,
@@ -231,6 +250,11 @@ export const LanguageLabScreen: React.FC<LanguageLabScreenProps> = ({
   const [skillFilter, setSkillFilter] = useState<SkillCategory>("all");
   const [mistakeTotal, setMistakeTotal] = useState<number>(() => getMistakeCount());
   const [mistakeDue, setMistakeDue] = useState<number>(() => getDueMistakes().length);
+
+  const testedTopicCount = useMemo(
+    () => Object.keys(computeTopicAccuracyMap(attempts)).length,
+    [attempts],
+  );
 
   useEffect(() => {
     const sync = () => {
@@ -275,6 +299,12 @@ export const LanguageLabScreen: React.FC<LanguageLabScreenProps> = ({
             </div>
           }
         >
+          {activeTool === "exercises" && (
+            <ExercisesCatalogView
+              attempts={attempts}
+              onStartTopicExercise={onStartTopicExercise}
+            />
+          )}
           {activeTool === "vault" && <VaultView onStartMistakeDrill={onStartMistakeDrill} />}
           {activeTool === "doctor" && (
             <PracticeView
@@ -393,6 +423,33 @@ export const LanguageLabScreen: React.FC<LanguageLabScreenProps> = ({
       {/* Priority Quick Practice & Mistake SRS Section */}
       {showQuickSection && (
         <div className="space-y-3" style={{ marginTop: 8 }}>
+          {/* Structured 24-Topic Exercises Hero Card (.c-dune) */}
+          <button
+            type="button"
+            className="sol c-dune home-action"
+            onClick={() => onSelectTool("exercises")}
+            style={{ padding: 16, textAlign: "left" }}
+          >
+            <div className="between" style={{ alignItems: "center", gap: 8, marginBottom: 8 }}>
+              <span className="chip" style={{ fontSize: 10, padding: "3px 9px" }}>
+                LEVEL 0 KE C1 · {EXERCISE_TOPICS.length} TOPIK
+              </span>
+              <span className="chip" style={{ fontSize: 10, padding: "3px 9px" }}>
+                {testedTopicCount}/{EXERCISE_TOPICS.length} diuji
+              </span>
+            </div>
+            <strong style={{ display: "block", fontSize: 17.5, lineHeight: 1.2 }}>
+              Exercises Terstruktur &amp; Rumus Pantangan
+            </strong>
+            <p style={{ margin: "5px 0 10px", fontSize: 12, lineHeight: 1.4, opacity: 0.9 }}>
+              Latih tiap pondasi dari nol (To Be, Noun, Verb, Tenses, Passive, Clauses, Subjunctive, hingga TOEFL/IELTS) dengan bedah 4 lapisan.
+            </p>
+            <div className="row" style={{ gap: 5, fontSize: 12.5, fontWeight: 700 }}>
+              <span>Buka Katalog 24 Topik</span>
+              <ArrowRight className="i" style={{ width: 14, height: 14 }} />
+            </div>
+          </button>
+
           <div className="bento" style={{ gap: 10, marginTop: 0 }}>
             <button
               type="button"

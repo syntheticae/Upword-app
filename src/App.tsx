@@ -4,6 +4,12 @@ import {
   CURRICULUM_MODULE_COUNT,
   sampleCurriculumQuestionsAsync,
 } from "./data/curriculumMeta";
+import {
+  getAssessmentBatteryById,
+  getExerciseTopicById,
+  type AssessmentBatteryMeta,
+  type ExerciseTopicMeta,
+} from "./data/structured-exercises-meta";
 import { progressRepository } from "./services/storage";
 import { setPreferredDialect, stopTextToSpeech } from "./services/speech";
 import { useAppStore } from "./stores/useAppStore";
@@ -750,6 +756,81 @@ export function App() {
     });
   }, [activeView, guardMeteredSession, profile.cefrLevel, quizPref.questionLimit, quizPref.timeLimitMinutes]);
 
+  const startTopicExerciseSession = useCallback(
+    (topic: ExerciseTopicMeta, options?: { count?: number; timed?: boolean }) => {
+      guardMeteredSession("exercise", () => {
+        void (async () => {
+          void triggerSelectionHaptic();
+          const { buildTopicExerciseQuestionsAsync } = await import(
+            "./data/structured-exercises-bank"
+          );
+          const requestedCount = options?.count ?? topic.defaultQuestionCount;
+          const isTimed = options?.timed ?? true;
+          const questions = await buildTopicExerciseQuestionsAsync(topic.id, requestedCount);
+          const scaledMinutes = isTimed
+            ? Math.max(
+                5,
+                Math.round(
+                  (topic.recommendedMinutes * Math.max(1, questions.length)) /
+                    topic.defaultQuestionCount,
+                ),
+              )
+            : 0;
+          setQuizOriginView(
+            activeView === "home" ||
+              activeView === "learn" ||
+              activeView === "lab" ||
+              activeView === "assessment" ||
+              activeView === "stats"
+              ? activeView
+              : "lab",
+          );
+          setActiveDraft(null);
+          setQuizSession({
+            source: "exercise",
+            category: `${topic.id} | ${topic.title}`,
+            title: `${topic.code}. ${topic.shortTitle}`,
+            questions,
+            timeLimitMinutes: scaledMinutes,
+            topicId: topic.id,
+          });
+          setActiveView("quiz");
+        })();
+      });
+    },
+    [activeView, guardMeteredSession],
+  );
+
+  const startAssessmentBatterySession = useCallback(
+    (battery: AssessmentBatteryMeta) => {
+      guardMeteredSession("assessment", () => {
+        void (async () => {
+          void triggerSelectionHaptic();
+          const { buildAssessmentBatteryQuestionsAsync } = await import(
+            "./data/structured-exercises-bank"
+          );
+          const questions = await buildAssessmentBatteryQuestionsAsync(
+            battery.id,
+            battery.questionCount,
+          );
+          setQuizOriginView("assessment");
+          setActiveDraft(null);
+          setQuizSession({
+            source: "assessment",
+            category: `${battery.code} | ${battery.title}`,
+            title: battery.title,
+            questions,
+            timeLimitMinutes: battery.timeLimitMinutes,
+            batteryId: battery.id,
+            passingScore: battery.passingScore,
+          });
+          setActiveView("quiz");
+        })();
+      });
+    },
+    [guardMeteredSession],
+  );
+
   const handleFinishQuiz = async (result: QuizResultPayload) => {
     void triggerSuccessHaptic();
     setQuizResult(result);
@@ -1197,6 +1278,7 @@ export function App() {
             {activeView === "assessment" && (
               <ExamHubScreen
                 quotaStatus={quotaStatus}
+                attempts={attempts}
                 subMode={examMode}
                 onChangeSubMode={(mode) => {
                   if (mode !== "hub" && examMode === "hub") {
@@ -1209,6 +1291,7 @@ export function App() {
                     setExamMode("hub");
                   })
                 }
+                onStartAssessmentBattery={startAssessmentBatterySession}
                 onOpenRoadmap={() => {
                   setReturnOrigin(null);
                   setExamMode("hub");
@@ -1260,6 +1343,7 @@ export function App() {
             {activeView === "lab" && (
               <LanguageLabScreen
                 quotaStatus={quotaStatus}
+                attempts={attempts}
                 activeTool={labTool}
                 onSelectTool={(tool) => {
                   if (tool !== "hub" && labTool === "hub") {
@@ -1274,6 +1358,7 @@ export function App() {
                 }
                 onStartDailySprint={() => void startSprintSession()}
                 onStartQuickDrill={startQuickDrillSession}
+                onStartTopicExercise={startTopicExerciseSession}
                 onStartMistakeDrill={(config) => {
                   setQuizOriginView("lab");
                   setActiveDraft(null);
@@ -1428,9 +1513,19 @@ export function App() {
               <QuizResultsScreen
                 result={quizResult}
                 onRetry={() => {
-                  if (quizResult.isDailySprint) void startSprintSession();
-                  else startQuickDrillSession();
+                  const retryTopic = getExerciseTopicById(quizResult.topicId);
+                  const retryBattery = getAssessmentBatteryById(quizResult.batteryId);
+                  if (retryBattery) {
+                    startAssessmentBatterySession(retryBattery);
+                  } else if (retryTopic) {
+                    startTopicExerciseSession(retryTopic);
+                  } else if (quizResult.isDailySprint) {
+                    void startSprintSession();
+                  } else {
+                    startQuickDrillSession();
+                  }
                 }}
+                onStartTopicExercise={(topic) => startTopicExerciseSession(topic)}
                 onRetryWrongItems={
                   quizResult.wrongItems.length > 0
                     ? () => {
@@ -1441,6 +1536,7 @@ export function App() {
                           title: `Ulang ${quizResult.wrongItems.length} Soal Keliru`,
                           timeLimitMinutes: Math.max(4, quizResult.wrongItems.length * 2),
                           isMistakeDrill: true,
+                          topicId: quizResult.topicId,
                           questions: quizResult.wrongItems.map((w) => ({
                             id: w.id,
                             question: w.question,
@@ -1450,7 +1546,9 @@ export function App() {
                                 : [w.correctAnswer, w.userAnswer].filter(Boolean),
                             correctAnswer: w.correctAnswer,
                             explanation: w.explanation,
+                            fourLayer: w.fourLayer,
                             category: w.category || quizResult.category,
+                            topicId: w.topicId || quizResult.topicId,
                           })),
                         });
                         setActiveView("quiz");

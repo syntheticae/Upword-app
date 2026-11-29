@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useState } from "react";
 import {
+  AlertTriangle,
   ArrowLeft,
+  ArrowRight,
   Award,
   BookOpen,
   CheckCircle2,
@@ -10,12 +12,19 @@ import {
 } from "lucide-react";
 import { playTextToSpeech, stopTextToSpeech } from "../services/speech";
 import { CURRICULUM_META } from "../data/curriculumMeta";
+import {
+  getExerciseTopicById,
+  type ExerciseTopicMeta,
+} from "../data/structured-exercises-meta";
+import { FourLayerExplanationCard } from "../components/exercises/FourLayerExplanationCard";
+import { TopicCheatSheetSheet } from "../components/exercises/TopicCheatSheetSheet";
 import type { QuizResultPayload, QuizResultReviewItem } from "../types";
 
 interface QuizResultsScreenProps {
   result: QuizResultPayload;
   onRetry: () => void;
   onRetryWrongItems?: () => void;
+  onStartTopicExercise?: (topic: ExerciseTopicMeta) => void;
   onOpenModule?: (topicId: string) => void;
   onClose: () => void;
 }
@@ -24,6 +33,7 @@ export const QuizResultsScreen: React.FC<QuizResultsScreenProps> = ({
   result,
   onRetry,
   onRetryWrongItems,
+  onStartTopicExercise,
   onOpenModule,
   onClose,
 }) => {
@@ -31,6 +41,7 @@ export const QuizResultsScreen: React.FC<QuizResultsScreenProps> = ({
     result.wrongItems.length > 0 ? "wrong" : "all",
   );
   const [speakingId, setSpeakingId] = useState<string | null>(null);
+  const [cheatSheetTopic, setCheatSheetTopic] = useState<ExerciseTopicMeta | null>(null);
 
   useEffect(() => {
     return () => {
@@ -50,8 +61,39 @@ export const QuizResultsScreen: React.FC<QuizResultsScreenProps> = ({
     return allReviewItems;
   }, [allReviewItems, filter]);
 
-  const tone =
-    result.score >= 80
+  const subTopicBreakdown = useMemo(() => {
+    if (!result.batteryId || allReviewItems.length === 0) return [];
+    const grouped = allReviewItems.reduce<
+      Record<string, { topicId: string; title: string; correct: number; total: number }>
+    >((acc, item) => {
+      const tid = item.topicId || "general";
+      const meta = getExerciseTopicById(tid);
+      if (!acc[tid]) {
+        acc[tid] = {
+          topicId: tid,
+          title: meta ? `${meta.code}. ${meta.shortTitle}` : item.category || "Umum",
+          correct: 0,
+          total: 0,
+        };
+      }
+      acc[tid].total += 1;
+      if (item.isCorrect) acc[tid].correct += 1;
+      return acc;
+    }, {});
+    return Object.values(grouped).sort((a, b) => a.correct / a.total - b.correct / b.total);
+  }, [result.batteryId, allReviewItems]);
+
+  const resultTopicMeta = useMemo(() => getExerciseTopicById(result.topicId), [result.topicId]);
+  const hasPassingGrade = typeof result.passingScore === "number";
+  const passedPG = hasPassingGrade
+    ? result.score >= (result.passingScore ?? 75)
+    : result.score >= 75;
+
+  const tone = hasPassingGrade
+    ? passedPG
+      ? "c-dune"
+      : "c-crimson"
+    : result.score >= 80
       ? "c-dune"
       : result.score >= 60
         ? "c-mauve"
@@ -91,22 +133,48 @@ export const QuizResultsScreen: React.FC<QuizResultsScreenProps> = ({
           type="button"
           className="glass round"
           onClick={onClose}
-          aria-label="Kembali ke Beranda"
+          aria-label="Kembali"
         >
           <ArrowLeft className="i" />
         </button>
         <span style={{ fontSize: 15, fontWeight: 600, letterSpacing: "-0.01em" }}>
-          {result.source === "assessment" ? "Hasil Simulasi" : "Hasil Latihan"}
+          {result.source === "assessment" ? "Hasil Assessment" : "Hasil Latihan"}
         </span>
         <span style={{ width: 44 }} />
       </div>
 
       {/* Hero Score Card (.sol.<tone>.hc) */}
       <div className={`sol ${tone} hc`} style={{ minHeight: 224 }}>
-        <div className="between" style={{ alignItems: "center", gap: 8 }}>
+        <div className="between" style={{ alignItems: "center", gap: 8, flexWrap: "wrap" }}>
           <span className="chip">{result.category}</span>
           <span className="chip">{result.bandOrCefr || estimatedCefr}</span>
         </div>
+
+        {hasPassingGrade && (
+          <div style={{ marginTop: 10 }}>
+            <span
+              className="chip"
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 5,
+                fontSize: 11,
+                fontWeight: 700,
+              }}
+            >
+              {passedPG ? (
+                <Award className="i" style={{ width: 13, height: 13 }} />
+              ) : (
+                <AlertTriangle className="i" style={{ width: 13, height: 13 }} />
+              )}
+              <span>
+                {passedPG
+                  ? `LULUS PG (Target >= ${result.passingScore}%)`
+                  : `PERLU PENGUATAN (Target PG ${result.passingScore}%)`}
+              </span>
+            </span>
+          </div>
+        )}
 
         <div style={{ marginTop: 14 }}>
           <div className="between" style={{ alignItems: "flex-end", gap: 10 }}>
@@ -137,17 +205,102 @@ export const QuizResultsScreen: React.FC<QuizResultsScreenProps> = ({
         </div>
       </div>
 
+      {/* Topic Cheat-Sheet Shortcut when coming from a Topic Exercise */}
+      {resultTopicMeta && (
+        <button
+          type="button"
+          className="cta-soft"
+          style={{ marginTop: 12 }}
+          onClick={() => setCheatSheetTopic(resultTopicMeta)}
+        >
+          <BookOpen className="i" style={{ width: 15, height: 15 }} />
+          <span>Lihat Lembar Rumus &amp; Pantangan Topik Ini</span>
+        </button>
+      )}
+
       {/* Immediate Re-Drill Wrong Questions CTA */}
       {result.wrongItems.length > 0 && onRetryWrongItems && (
         <button
           type="button"
           className="cta"
-          style={{ marginTop: 12 }}
+          style={{ marginTop: 10 }}
           onClick={onRetryWrongItems}
         >
           <RotateCcw className="i" style={{ width: 15, height: 15 }} />
           <span>Latih Ulang {result.wrongItems.length} Soal Salah Sekarang</span>
         </button>
+      )}
+
+      {/* Sub-Topic Breakdown for Assessment Batteries */}
+      {subTopicBreakdown.length > 0 && (
+        <div style={{ marginTop: 16 }}>
+          <h2 className="sec" style={{ marginBottom: 10 }}>
+            Diagnostik per Sub-Topik (Terlemah di Atas)
+          </h2>
+          <div style={{ display: "grid", gap: 10 }}>
+            {subTopicBreakdown.map((item) => {
+              const subPct = Math.round((item.correct / Math.max(1, item.total)) * 100);
+              const meta = getExerciseTopicById(item.topicId);
+              return (
+                <div key={item.topicId} className="sf sol" style={{ padding: 14, display: "grid", gap: 8 }}>
+                  <div className="between" style={{ alignItems: "center", gap: 8 }}>
+                    <strong style={{ fontSize: 13.5 }}>{item.title}</strong>
+                    <span
+                      style={{
+                        fontSize: 12.5,
+                        fontWeight: 700,
+                        color: subPct >= 75 ? "var(--ok)" : "var(--bad)",
+                      }}
+                    >
+                      {item.correct}/{item.total} ({subPct}%)
+                    </span>
+                  </div>
+                  <div
+                    style={{
+                      height: 6,
+                      borderRadius: 999,
+                      background: "var(--ctrl)",
+                      overflow: "hidden",
+                    }}
+                  >
+                    <div
+                      style={{
+                        height: "100%",
+                        width: `${subPct}%`,
+                        borderRadius: 999,
+                        background: subPct >= 75 ? "var(--ok)" : "var(--bad)",
+                      }}
+                    />
+                  </div>
+                  {meta && (
+                    <div className="row" style={{ gap: 8 }}>
+                      <button
+                        type="button"
+                        className="chip-pill"
+                        style={{ minHeight: 36, padding: "0 12px", fontSize: 11.5, display: "inline-flex", alignItems: "center", gap: 5 }}
+                        onClick={() => setCheatSheetTopic(meta)}
+                      >
+                        <BookOpen className="i" style={{ width: 12, height: 12 }} />
+                        <span>Rumus</span>
+                      </button>
+                      {onStartTopicExercise && (
+                        <button
+                          type="button"
+                          className="chip-pill on"
+                          style={{ minHeight: 36, padding: "0 12px", fontSize: 11.5, display: "inline-flex", alignItems: "center", gap: 5 }}
+                          onClick={() => onStartTopicExercise(meta)}
+                        >
+                          <span>Latih Topik</span>
+                          <ArrowRight className="i" style={{ width: 12, height: 12 }} />
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
       )}
 
       {/* Functional Filter Pills */}
@@ -177,11 +330,12 @@ export const QuizResultsScreen: React.FC<QuizResultsScreenProps> = ({
       {displayedItems.length > 0 ? (
         <>
           <h2 className="sec">
-            {filter === "wrong" ? "Pembahasan Butir Keliru" : "Ringkasan Seluruh Pembahasan"}
+            {filter === "wrong" ? "Bedah 4 Lapisan Butir Keliru" : "Ringkasan Seluruh Pembahasan"}
           </h2>
           <div style={{ display: "grid", gap: 12 }}>
             {displayedItems.map((item) => {
               const relatedModId = findRelatedModuleId(item.category);
+              const itemTopic = getExerciseTopicById(item.topicId);
               return (
                 <div key={item.id} className="sf sol" style={{ padding: 18 }}>
                   <div className="between" style={{ alignItems: "flex-start", gap: 10, marginBottom: 10 }}>
@@ -216,9 +370,16 @@ export const QuizResultsScreen: React.FC<QuizResultsScreenProps> = ({
                     </div>
                   </div>
 
-                  {item.explanation && (
+                  {(item.fourLayer || item.explanation) && (
                     <div className="expl" style={{ marginTop: 12 }}>
-                      {item.explanation}
+                      <FourLayerExplanationCard
+                        fourLayer={item.fourLayer}
+                        plainExplanation={item.explanation}
+                        userAnswer={item.userAnswer}
+                        onOpenCheatSheet={
+                          itemTopic ? () => setCheatSheetTopic(itemTopic) : undefined
+                        }
+                      />
                     </div>
                   )}
 
@@ -265,9 +426,17 @@ export const QuizResultsScreen: React.FC<QuizResultsScreenProps> = ({
           <span>Ulangi Sesi Baru</span>
         </button>
         <button type="button" className="cta-soft" onClick={onClose}>
-          Kembali ke Beranda
+          Kembali
         </button>
       </div>
+
+      <TopicCheatSheetSheet
+        topic={cheatSheetTopic}
+        onClose={() => setCheatSheetTopic(null)}
+        onStartPractice={
+          onStartTopicExercise ? (t) => onStartTopicExercise(t) : undefined
+        }
+      />
     </section>
   );
 };
