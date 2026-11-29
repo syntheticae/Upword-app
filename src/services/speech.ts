@@ -141,3 +141,90 @@ export function stopTextToSpeech(): void {
     }
   }
 }
+
+export interface DialogueSegment {
+  speaker: string;
+  role: "A" | "B";
+  lang: "en-US" | "en-GB";
+  pitch?: number;
+  rate?: number;
+  text: string;
+}
+
+export function playDialogueSequence(
+  segments: DialogueSegment[],
+  options?: {
+    rateMultiplier?: number;
+    startIndex?: number;
+    onSegmentChange?: (index: number) => void;
+    onComplete?: () => void;
+    onError?: () => void;
+  },
+): () => void {
+  if (
+    typeof window === "undefined" ||
+    !("speechSynthesis" in window) ||
+    segments.length === 0
+  ) {
+    options?.onError?.();
+    return () => {};
+  }
+
+  let cancelled = false;
+  let seqTimer: number | undefined;
+  const speed = options?.rateMultiplier ?? 1.0;
+  stopTextToSpeech();
+
+  const speakAt = (index: number) => {
+    if (cancelled) return;
+    if (index >= segments.length) {
+      activeUtterance = null;
+      options?.onComplete?.();
+      return;
+    }
+
+    const seg = segments[index];
+    options?.onSegmentChange?.(index);
+
+    try {
+      const utterance = new SpeechSynthesisUtterance(seg.text);
+      utterance.lang = seg.lang;
+      utterance.rate = Math.max(0.7, Math.min(1.25, (seg.rate ?? 0.95) * speed));
+      utterance.pitch = seg.pitch ?? (seg.role === "A" ? 0.94 : 1.08);
+
+      const voices = primeVoices();
+      const matched = voices.filter((v) =>
+        v.lang.toLowerCase().startsWith(seg.lang.toLowerCase()),
+      );
+      const fallback = voices.filter((v) => v.lang.toLowerCase().startsWith("en"));
+      const pool = matched.length > 0 ? matched : fallback;
+      if (pool.length > 0) {
+        utterance.voice = seg.role === "B" && pool.length > 1 ? pool[1] : pool[0];
+      }
+
+      utterance.onend = () => {
+        if (cancelled) return;
+        seqTimer = window.setTimeout(() => speakAt(index + 1), 220);
+      };
+      utterance.onerror = () => {
+        if (!cancelled) options?.onError?.();
+      };
+
+      activeUtterance = utterance;
+      window.speechSynthesis.speak(utterance);
+    } catch {
+      if (!cancelled) options?.onError?.();
+    }
+  };
+
+  seqTimer = window.setTimeout(
+    () => speakAt(Math.max(0, options?.startIndex ?? 0)),
+    40,
+  );
+
+  return () => {
+    cancelled = true;
+    if (seqTimer !== undefined) window.clearTimeout(seqTimer);
+    stopTextToSpeech();
+  };
+}

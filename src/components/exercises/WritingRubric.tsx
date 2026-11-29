@@ -5,6 +5,8 @@ import {
   BookOpen,
   ChevronDown,
   ChevronUp,
+  Layers,
+  PenTool,
   Sparkles,
   Send,
   Check,
@@ -15,9 +17,59 @@ import {
 } from 'lucide-react';
 import { WritingRubricExercise } from '@/types/exercise';
 import { progressRepository } from '@/services/storage';
-import { analyzeAcademicText, WritingMetrics } from '@/services/linter';
+import {
+  analyzeAcademicText,
+  evaluateEssayBand,
+  type EssayBandEvaluation,
+  type WritingMetrics,
+} from '@/services/linter';
 import { calculateWeightedRubricScore } from '@/lib/adaptiveDiagnosticEngine';
 import { clsx } from 'clsx';
+
+const ACADEMIC_CONNECTOR_CHIPS = [
+  'On the one hand, ',
+  'On the other hand, ',
+  'Furthermore, ',
+  'For instance, ',
+  'Consequently, ',
+  'Nevertheless, ',
+  'In conclusion, ',
+];
+
+type PeelSectionKey = 'intro' | 'body1' | 'body2' | 'conclusion';
+
+const PEEL_SECTIONS: Array<{ key: PeelSectionKey; label: string; hint: string }> = [
+  {
+    key: 'intro',
+    label: '1. Pendahuluan & Thesis Statement',
+    hint: 'Parafrase topik soal + nyatakan posisi argumenmu secara jelas.',
+  },
+  {
+    key: 'body1',
+    label: '2. Paragraf Isi 1 (PEEL)',
+    hint: 'Point utama + alasan logis + contoh konkret + link balik ke topik.',
+  },
+  {
+    key: 'body2',
+    label: '3. Paragraf Isi 2 (PEEL)',
+    hint: 'Argumen kedua atau perspektif pembanding dengan bukti spesifik.',
+  },
+  {
+    key: 'conclusion',
+    label: '4. Kesimpulan',
+    hint: 'Sintesis inti argumen dan penegasan posisi tanpa ide baru.',
+  },
+];
+
+function snapToNearestDescriptorScore(
+  targetBand: number,
+  descriptors: Array<{ score: number }>,
+): number {
+  if (!descriptors.length) return targetBand;
+  return descriptors.reduce((best, curr) =>
+    Math.abs(curr.score - targetBand) < Math.abs(best.score - targetBand) ? curr : best,
+  ).score;
+}
 
 interface Props {
   exercise: WritingRubricExercise;
@@ -48,6 +100,15 @@ export function WritingRubric({ exercise, visualSlot, onSubmitted }: Props) {
   const [timerRunning, setTimerRunning] = useState(false);
   const [criteriaScores, setCriteriaScores] = useState<Record<string, number>>({});
   const [showModelAnswer, setShowModelAnswer] = useState(false);
+  const [editorMode, setEditorMode] = useState<'full' | 'peel'>('full');
+  const [peelDraft, setPeelDraft] = useState<Record<PeelSectionKey, string>>({
+    intro: '',
+    body1: '',
+    body2: '',
+    conclusion: '',
+  });
+  const [activePeelKey, setActivePeelKey] = useState<PeelSectionKey>('intro');
+  const [autoEval, setAutoEval] = useState<EssayBandEvaluation | null>(null);
   const [isSaved, setIsSaved] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
   const [autoSavedAt, setAutoSavedAt] = useState<string | null>(null);
@@ -86,6 +147,9 @@ export function WritingRubric({ exercise, visualSlot, onSubmitted }: Props) {
     setTimerRunning(false);
     setCriteriaScores({});
     setShowModelAnswer(false);
+    setEditorMode('full');
+    setPeelDraft({ intro: '', body1: '', body2: '', conclusion: '' });
+    setAutoEval(null);
     setIsSaved(false);
     setValidationError(null);
 
@@ -153,8 +217,89 @@ export function WritingRubric({ exercise, visualSlot, onSubmitted }: Props) {
     if (!replacement) return;
     const regex = new RegExp(escapeRegExp(phrase), 'i');
     if (!regex.test(essayText)) return;
-    setEssayText((prev) => prev.replace(regex, replacement));
+    const nextText = essayText.replace(regex, replacement);
+    setEssayText(nextText);
     setIsSaved(false);
+    if (autoEval) {
+      handleRunAutoEvaluation(nextText);
+    }
+  };
+
+  const handleRunAutoEvaluation = (sourceText?: string) => {
+    const targetText = (sourceText ?? essayText).trim();
+    if (targetText.split(/\s+/).filter(Boolean).length < 15) {
+      setValidationError('Tulis minimal 15 kata terlebih dahulu agar Evaluator Band dapat menilai esaimu.');
+      return;
+    }
+    setValidationError(null);
+    const evaluation = evaluateEssayBand(targetText, {
+      minWordCount: exercise.minWordCount,
+      recommendedTerms: exercise.recommendedVocabulary?.map((v) => v.term) || [],
+    });
+    setAutoEval(evaluation);
+
+    const scoreOrder = [
+      evaluation.scores.tr,
+      evaluation.scores.cc,
+      evaluation.scores.lr,
+      evaluation.scores.gra,
+    ];
+    const mapped: Record<string, number> = {};
+    exercise.criteria.forEach((crit, idx) => {
+      const key = crit.id.toLowerCase();
+      const rawBand =
+        key === 'tr' || key === 'ta'
+          ? evaluation.scores.tr
+          : key === 'cc'
+            ? evaluation.scores.cc
+            : key === 'lr'
+              ? evaluation.scores.lr
+              : key === 'gra'
+                ? evaluation.scores.gra
+                : scoreOrder[idx % scoreOrder.length];
+      mapped[crit.id] = snapToNearestDescriptorScore(rawBand, crit.descriptors);
+    });
+    setCriteriaScores(mapped);
+  };
+
+  const handleInsertConnector = (connector: string) => {
+    if (editorMode === 'peel') {
+      setPeelDraft((prev) => {
+        const current = prev[activePeelKey];
+        const sep = current.trim().length > 0 && !current.endsWith(' ') ? ' ' : '';
+        return { ...prev, [activePeelKey]: `${current}${sep}${connector}` };
+      });
+      return;
+    }
+    setEssayText((prev) => {
+      const sep = prev.trim().length > 0 && !prev.endsWith(' ') && !prev.endsWith('\n') ? ' ' : '';
+      return `${prev}${sep}${connector}`;
+    });
+    setIsSaved(false);
+  };
+
+  const handleCompilePeelToEditor = () => {
+    const combined = PEEL_SECTIONS.map((s) => peelDraft[s.key].trim())
+      .filter(Boolean)
+      .join('\n\n');
+    if (!combined) return;
+    setEssayText(combined);
+    setEditorMode('full');
+    setIsSaved(false);
+    setValidationError(null);
+  };
+
+  const handleLoadEditorIntoPeel = () => {
+    const parts = essayText
+      .split(/\n\s*\n+/)
+      .map((p) => p.trim())
+      .filter(Boolean);
+    setPeelDraft({
+      intro: parts[0] || '',
+      body1: parts[1] || '',
+      body2: parts[2] || '',
+      conclusion: parts.slice(3).join('\n\n') || '',
+    });
   };
 
   const handleSaveSubmission = async () => {
@@ -223,7 +368,7 @@ export function WritingRubric({ exercise, visualSlot, onSubmitted }: Props) {
 
         {/* Prompt Card */}
         <div className="p-5 sm:p-6 rounded-3xl apple-sub-box border border-[var(--line)] space-y-3">
-          <h3 className="text-base sm:text-lg font-serif font-bold text-[var(--text-primary)] leading-snug whitespace-pre-line">
+          <h3 className="text-base sm:text-lg font-sans font-bold text-[var(--text-primary)] leading-snug whitespace-pre-line">
             {exercise.prompt}
           </h3>
           <p className="text-xs text-[var(--text-secondary)]">
@@ -277,22 +422,211 @@ export function WritingRubric({ exercise, visualSlot, onSubmitted }: Props) {
           </button>
         </div>
 
-        <label htmlFor="essay-input" className="sr-only">
-          Tulis esaimu di sini
-        </label>
-        <textarea
-          id="essay-input"
-          aria-label="Editor teks esai"
-          value={essayText}
-          onChange={(e) => {
-            setEssayText(e.target.value);
-            setIsSaved(false);
-            setValidationError(null);
-          }}
-          rows={11}
-          placeholder="Mulai ketik esaimu di sini..."
-          className="w-full p-4 sm:p-5 rounded-3xl apple-sub-box border border-[var(--line)] focus:border-[var(--accent)] outline-none text-[var(--text-primary)] leading-relaxed font-sans text-base transition-all resize-y placeholder:text-[var(--text-tertiary)]"
-        />
+        {/* Editor Mode Switch + Connector Chips */}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="inline-flex p-1 rounded-xl apple-sub-box border border-[var(--line)] gap-1">
+            <button
+              type="button"
+              onClick={() => setEditorMode('full')}
+              className={clsx(
+                'px-3 py-1.5 min-h-[36px] rounded-lg text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer',
+                editorMode === 'full'
+                  ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
+                  : 'text-[var(--text-secondary)]',
+              )}
+            >
+              <PenTool className="w-3.5 h-3.5" /> Editor Penuh
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (
+                  !peelDraft.intro &&
+                  !peelDraft.body1 &&
+                  !peelDraft.body2 &&
+                  !peelDraft.conclusion &&
+                  essayText.trim().length > 0
+                ) {
+                  handleLoadEditorIntoPeel();
+                }
+                setEditorMode('peel');
+              }}
+              className={clsx(
+                'px-3 py-1.5 min-h-[36px] rounded-lg text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer',
+                editorMode === 'peel'
+                  ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
+                  : 'text-[var(--text-secondary)]',
+              )}
+            >
+              <Layers className="w-3.5 h-3.5" /> Kerangka PEEL
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => handleRunAutoEvaluation()}
+            className="px-3.5 py-2 min-h-[38px] rounded-xl bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+          >
+            <Award className="w-3.5 h-3.5" /> Evaluasi Band Otomatis
+          </button>
+        </div>
+
+        <div className="chips-scroll" aria-label="Sisip konektor akademis">
+          {ACADEMIC_CONNECTOR_CHIPS.map((chip) => (
+            <button
+              key={chip}
+              type="button"
+              className="chip-pill"
+              style={{ minHeight: 34, padding: '0 11px', fontSize: 11.5 }}
+              onClick={() => handleInsertConnector(chip)}
+            >
+              + {chip.trim()}
+            </button>
+          ))}
+        </div>
+
+        {editorMode === 'peel' ? (
+          <div className="space-y-3">
+            {PEEL_SECTIONS.map((sec) => {
+              const secWords = peelDraft[sec.key].trim()
+                ? peelDraft[sec.key].trim().split(/\s+/).length
+                : 0;
+              return (
+                <div
+                  key={sec.key}
+                  className={clsx(
+                    'p-3.5 rounded-2xl apple-sub-box border space-y-1.5',
+                    activePeelKey === sec.key ? 'border-[var(--accent)]' : 'border-[var(--line)]',
+                  )}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-[var(--text-primary)]">{sec.label}</span>
+                    <span className="text-[11px] font-mono text-[var(--text-tertiary)]">
+                      {secWords} kata
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-[var(--text-secondary)]">{sec.hint}</p>
+                  <textarea
+                    rows={3}
+                    value={peelDraft[sec.key]}
+                    onFocus={() => setActivePeelKey(sec.key)}
+                    onChange={(e) =>
+                      setPeelDraft((prev) => ({ ...prev, [sec.key]: e.target.value }))
+                    }
+                    placeholder="Tulis paragraf bagian ini..."
+                    className="w-full p-3 rounded-xl apple-card border border-[var(--line)] text-sm text-[var(--text-primary)] leading-relaxed outline-none"
+                  />
+                </div>
+              );
+            })}
+            <button
+              type="button"
+              onClick={handleCompilePeelToEditor}
+              className="w-full min-h-[44px] rounded-2xl bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+            >
+              <Sparkles className="w-4 h-4" /> Susun ke Editor Penuh
+            </button>
+          </div>
+        ) : (
+          <>
+            <label htmlFor="essay-input" className="sr-only">
+              Tulis esaimu di sini
+            </label>
+            <textarea
+              id="essay-input"
+              aria-label="Editor teks esai"
+              value={essayText}
+              onChange={(e) => {
+                setEssayText(e.target.value);
+                setIsSaved(false);
+                setValidationError(null);
+              }}
+              rows={11}
+              placeholder="Mulai ketik esaimu di sini..."
+              className="w-full p-4 sm:p-5 rounded-3xl apple-sub-box border border-[var(--line)] focus:border-[var(--accent)] outline-none text-[var(--text-primary)] leading-relaxed font-sans text-base transition-all resize-y placeholder:text-[var(--text-tertiary)]"
+            />
+          </>
+        )}
+
+        {/* Automated 4-Criterion Band Grader Output */}
+        {autoEval && (
+          <div className="sol c-dune p-4 rounded-3xl space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div className="text-[10px] font-bold uppercase tracking-wider opacity-80">
+                  Evaluasi Band Otomatis (4 Kriteria)
+                </div>
+                <div className="text-xl font-bold mt-0.5">
+                  Estimasi Band {autoEval.overallBand.toFixed(1)}
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-1.5 text-[11px] font-bold">
+                {(
+                  [
+                    ['TR', autoEval.scores.tr],
+                    ['CC', autoEval.scores.cc],
+                    ['LR', autoEval.scores.lr],
+                    ['GRA', autoEval.scores.gra],
+                  ] as const
+                ).map(([label, score]) => (
+                  <span key={label} className="chip" style={{ fontSize: 11, padding: '3px 9px' }}>
+                    {label} {score.toFixed(1)}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs leading-relaxed">
+              {(
+                [
+                  ['Task Response', autoEval.criterionNotes.tr],
+                  ['Coherence & Cohesion', autoEval.criterionNotes.cc],
+                  ['Lexical Resource', autoEval.criterionNotes.lr],
+                  ['Grammar Range & Accuracy', autoEval.criterionNotes.gra],
+                ] as const
+              ).map(([title, note]) => (
+                <div
+                  key={title}
+                  style={{ padding: 10, borderRadius: 14, background: 'rgba(0,0,0,0.08)' }}
+                >
+                  <div className="font-bold mb-0.5">{title}</div>
+                  <div style={{ opacity: 0.92 }}>{note}</div>
+                </div>
+              ))}
+            </div>
+
+            {autoEval.upgradeSuggestions.length > 0 && (
+              <div className="space-y-1.5">
+                <div className="text-[10px] font-bold uppercase tracking-wider opacity-80">
+                  Upgrade C1 Sekali Ketuk
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {autoEval.upgradeSuggestions.map((sug) => (
+                    <button
+                      key={`${sug.original}-${sug.replacement}`}
+                      type="button"
+                      onClick={() => handleApplySuggestion(sug.original, sug.replacement)}
+                      className="chip"
+                      style={{
+                        cursor: 'pointer',
+                        fontSize: 11,
+                        padding: '5px 10px',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 5,
+                      }}
+                    >
+                      <Wand2 className="w-3 h-3" />
+                      <span>
+                        &ldquo;{sug.original}&rdquo; -&gt; {sug.replacement}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
 
         {validationError && (
           <div
@@ -450,7 +784,7 @@ export function WritingRubric({ exercise, visualSlot, onSubmitted }: Props) {
                   )}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-serif font-bold text-sm text-[var(--text-primary)]">
+                    <span className="font-sans font-bold text-sm text-[var(--text-primary)]">
                       {item.term}
                     </span>
                     {isUsed && (
@@ -471,7 +805,7 @@ export function WritingRubric({ exercise, visualSlot, onSubmitted }: Props) {
       <div className="space-y-4 pt-4 border-t border-[var(--line)]">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h4 className="text-base font-serif font-bold text-[var(--text-primary)]">
+            <h4 className="text-base font-sans font-bold text-[var(--text-primary)]">
               Evaluasi Mandiri Berbasis Rubrik Resmi
             </h4>
             <p className="text-xs text-[var(--text-secondary)]">
@@ -495,7 +829,7 @@ export function WritingRubric({ exercise, visualSlot, onSubmitted }: Props) {
             return (
               <div key={crit.id} className="p-4 sm:p-5 rounded-3xl apple-sub-box border border-[var(--line)] space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="font-serif font-bold text-sm text-[var(--text-primary)]">{crit.name}</span>
+                  <span className="font-sans font-bold text-sm text-[var(--text-primary)]">{crit.name}</span>
                   <span className="font-mono text-xs font-semibold text-[var(--text-tertiary)]">
                     {crit.weightPercent}%
                   </span>
@@ -541,7 +875,7 @@ export function WritingRubric({ exercise, visualSlot, onSubmitted }: Props) {
           >
             <div className="flex items-center gap-2">
               <BookOpen className="w-4 h-4 text-[var(--text-primary)]" aria-hidden="true" />
-              <h4 className="font-serif text-base sm:text-lg font-bold text-[var(--text-primary)]">
+              <h4 className="font-sans text-base sm:text-lg font-bold text-[var(--text-primary)]">
                 Contoh Jawaban Acuan ({exercise.modelAnswer.bandOrScore})
               </h4>
             </div>
@@ -552,7 +886,7 @@ export function WritingRubric({ exercise, visualSlot, onSubmitted }: Props) {
 
           {showModelAnswer && (
             <div className="space-y-4 pt-3 border-t border-[var(--line)]">
-              <div className="p-4 sm:p-5 rounded-2xl apple-card border border-[var(--line)] leading-relaxed text-sm text-[var(--text-primary)] whitespace-pre-line font-serif">
+              <div className="p-4 sm:p-5 rounded-2xl apple-card border border-[var(--line)] leading-relaxed text-sm text-[var(--text-primary)] whitespace-pre-line font-sans">
                 {exercise.modelAnswer.text}
               </div>
 

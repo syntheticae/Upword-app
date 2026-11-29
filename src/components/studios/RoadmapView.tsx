@@ -12,23 +12,43 @@ import {
   ChevronDown,
   ChevronUp,
   Lock,
+  Target,
 } from 'lucide-react';
 import { progressRepository } from '@/services/storage';
 import { UserRoadmapProgress, RoadmapTargetId, RoadmapTask, RoadmapDayPlan } from '@/types/roadmap';
 import { TargetSelectionModal } from '@/components/roadmap/TargetSelectionModal';
+import {
+  computeRemedialTopicRecommendations,
+  type ExerciseTopicMeta,
+} from '@/data/structured-exercises-meta';
+import { getMistakeItems } from '@/lib/mistakeBankService';
+import type { AttemptRecord } from '@/types';
 import { clsx } from 'clsx';
 
 interface RoadmapViewProps {
   onTabChange: (tabId: string, options?: RoadmapTask['targetOptions']) => void;
+  attempts?: AttemptRecord[];
+  onStartTopicExercise?: (topic: ExerciseTopicMeta) => void;
 }
 
-export function RoadmapView({ onTabChange }: RoadmapViewProps) {
+export function RoadmapView({
+  onTabChange,
+  attempts = [],
+  onStartTopicExercise,
+}: RoadmapViewProps) {
   const [roadmap, setRoadmap] = useState<UserRoadmapProgress | null>(null);
   const [selectedPhase, setSelectedPhase] = useState<number | 'all'>('all');
   const [expandedPhases, setExpandedPhases] = useState<Record<number, boolean>>({});
   const [expandedDays, setExpandedDays] = useState<Record<number, boolean>>({});
   const [isModalOpen, setIsModalOpen] = useState(false);
   const activeDayRef = useRef<HTMLDivElement | null>(null);
+
+  const remedialRecs = useMemo(() => {
+    const mistakeCats = getMistakeItems()
+      .filter((m) => m.isMistake)
+      .map((m) => m.ruleCategory || '');
+    return computeRemedialTopicRecommendations(attempts, mistakeCats, 3);
+  }, [attempts]);
 
   useEffect(() => {
     progressRepository.getRoadmap().then((rm) => {
@@ -192,7 +212,7 @@ export function RoadmapView({ onTabChange }: RoadmapViewProps) {
 
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5">
-                <h3 className="text-sm font-serif font-bold text-[var(--text-primary)] truncate m-0">
+                <h3 className="text-sm font-sans font-bold text-[var(--text-primary)] truncate m-0">
                   {dayPlan.themeTitle}
                 </h3>
                 {isCurrent && (
@@ -300,7 +320,7 @@ export function RoadmapView({ onTabChange }: RoadmapViewProps) {
               Peta Kurikulum Adaptif
             </span>
           </div>
-          <h2 className="text-xl sm:text-2xl font-serif font-bold text-white m-0 leading-tight">
+          <h2 className="text-xl sm:text-2xl font-sans font-bold text-white m-0 leading-tight">
             {roadmap.targetTitle}
           </h2>
           <p className="text-xs text-white/85 m-0 leading-relaxed">
@@ -354,6 +374,64 @@ export function RoadmapView({ onTabChange }: RoadmapViewProps) {
         </div>
       </div>
 
+      {/* Adaptive Remedial Priority Card */}
+      {remedialRecs.length > 0 && (
+        <div className="sol c-dune p-4 rounded-3xl space-y-3">
+          <div className="between" style={{ alignItems: 'center', gap: 8 }}>
+            <span className="chip" style={{ fontSize: 10, padding: '3px 9px', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+              <Target className="w-3 h-3" /> PRIORITAS REMEDIAL ADAPTIF
+            </span>
+          </div>
+          <div className="space-y-2">
+            {remedialRecs.map((rec) => (
+              <div
+                key={rec.topic.id}
+                style={{
+                  padding: '10px 12px',
+                  borderRadius: 16,
+                  background: 'rgba(0,0,0,0.08)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 10,
+                }}
+              >
+                <div style={{ minWidth: 0, flex: 1 }}>
+                  <div style={{ fontSize: 10, fontWeight: 700, opacity: 0.78 }}>
+                    Topik {rec.topic.code} · {rec.topic.cefrLevel}
+                  </div>
+                  <div style={{ fontSize: 12.5, fontWeight: 700, lineHeight: 1.3 }}>
+                    {rec.topic.title}
+                  </div>
+                  <div style={{ fontSize: 11, opacity: 0.86 }}>{rec.reason}</div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (onStartTopicExercise) onStartTopicExercise(rec.topic);
+                    else onTabChange('exercises');
+                  }}
+                  style={{
+                    minHeight: 36,
+                    padding: '0 12px',
+                    borderRadius: 999,
+                    border: 0,
+                    background: '#111113',
+                    color: '#ffffff',
+                    fontSize: 11.5,
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                    flex: 'none',
+                  }}
+                >
+                  Latih
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* Phase Filter Chips (Outside card overflow for smooth horizontal scrolling) */}
       <div className="chips-scroll" role="tablist" aria-label="Filter fase peta harian">
         {[
@@ -401,7 +479,7 @@ export function RoadmapView({ onTabChange }: RoadmapViewProps) {
                 className="w-full p-4 flex items-center justify-between gap-3 text-left min-h-[54px]"
               >
                 <div className="min-w-0">
-                  <h3 className="font-serif text-base font-bold text-[var(--text-primary)] m-0">
+                  <h3 className="font-sans text-base font-bold text-[var(--text-primary)] m-0">
                     {phaseGroup.title}
                   </h3>
                   <p className="text-[11.5px] text-[var(--text-tertiary)] m-0 mt-0.5">

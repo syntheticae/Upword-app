@@ -22,8 +22,15 @@ export const UPWORD_STORAGE_KEYS = {
 } as const;
 
 export const VAULT_DIRTY_EVENT = "upword:vault-dirty";
+export const SRS_UPDATED_EVENT = "upword:srs-updated";
 
 export function emitStudyVaultDirty(): void {
   if (typeof window === "undefined" || typeof window.dispatchEvent !== "function") return;
   window.dispatchEvent(new CustomEvent(VAULT_DIRTY_EVENT));
+}
+
+export function emitSrsUpdated(): void {
+  if (typeof window === "undefined" || typeof window.dispatchEvent !== "function") return;
+  window.dispatchEvent(new CustomEvent(SRS_UPDATED_EVENT));
+  emitStudyVaultDirty();
 }

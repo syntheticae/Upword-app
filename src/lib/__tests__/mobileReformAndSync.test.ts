@@ -9,6 +9,7 @@ import {
 } from "../mistakeBankService";
 import {
   ASSESSMENT_BATTERIES,
+  computeRemedialTopicRecommendations,
   EXERCISE_DOMAINS,
   EXERCISE_TOPICS,
 } from "../../data/structured-exercises-meta";
@@ -16,6 +17,12 @@ import {
   buildAssessmentBatteryQuestionsAsync,
   getFullTopicQuestionPoolAsync,
 } from "../../data/structured-exercises-bank";
+import { getMockExamsByType, SAMPLE_MOCK_EXAMS } from "../../data/mock-exams";
+import { DAILY_VOCAB_CURATED, lookupWordDefinitionAsync } from "../../data/daily-vocab-curated";
+import { estimateListeningBand, LISTENING_TRACKS } from "../../data/listening-studio-data";
+import { SPEAKING_PROMPTS } from "../../data/speaking-studio-data";
+import { evaluateSpeakingTranscript } from "../../services/speakingEvaluator";
+import { evaluateEssayBand } from "../../services/linter";
 
 const APP_ROOT = path.resolve(__dirname, "../../..");
 
@@ -122,5 +129,65 @@ describe("Mobile UI/UX reform, CSS cascade hygiene & unified mistake sync", () =
       const qs = await buildAssessmentBatteryQuestionsAsync(battery.id);
       expect(qs).toHaveLength(battery.questionCount);
     }
+  });
+
+  it("maintains 1:1 iOS parity for 6 reading packs, 6 listening tracks, 8 speaking prompts, essay band grader, daily vocab & remedial engine", async () => {
+    expect(SAMPLE_MOCK_EXAMS).toHaveLength(6);
+    expect(getMockExamsByType("ielts")).toHaveLength(3);
+    expect(getMockExamsByType("toefl")).toHaveLength(3);
+    expect(
+      SAMPLE_MOCK_EXAMS.reduce(
+        (s, ex) => s + ex.sections.reduce((ss, sec) => ss + sec.questions.length, 0),
+        0,
+      ),
+    ).toBe(48);
+
+    expect(DAILY_VOCAB_CURATED.length).toBeGreaterThanOrEqual(30);
+    const entry = await lookupWordDefinitionAsync("essential");
+    expect(entry?.meaningId.length).toBeGreaterThan(2);
+
+    expect(LISTENING_TRACKS).toHaveLength(6);
+    expect(LISTENING_TRACKS.reduce((s, t) => s + t.questions.length, 0)).toBe(30);
+    expect(estimateListeningBand(4, 5, "ielts")).toContain("Band");
+
+    expect(SPEAKING_PROMPTS).toHaveLength(8);
+    const spk = evaluateSpeakingTranscript(
+      SPEAKING_PROMPTS[2].modelBand85Answer,
+      55,
+      SPEAKING_PROMPTS[2].c1Boosters.map((b) => b.phrase),
+    );
+    expect(spk.overallBand).toBeGreaterThanOrEqual(6.5);
+
+    const essay = evaluateEssayBand(
+      [
+        "Although rapid urbanization accelerates economic growth, municipal planners must prioritize accessible green spaces across dense neighborhoods.",
+        "On the one hand, urban parks improve air quality and foster mental well-being. For instance, dense tree canopies significantly mitigate summer heat while encouraging outdoor community exercise.",
+        "On the other hand, housing demand is very important, so integrating rooftop gardens and vertical green corridors provides a viable compromise without stalling development.",
+        "In conclusion, I believe balanced urban design that combines transit density with ecological infrastructure is essential for livable cities.",
+      ].join("\n\n"),
+      { minWordCount: 80, recommendedTerms: ["urban parks", "mitigate summer heat"] },
+    );
+    expect(essay.overallBand).toBeGreaterThanOrEqual(6.0);
+    expect(essay.paragraphCount).toBe(4);
+    expect(essay.upgradeSuggestions.length).toBeGreaterThanOrEqual(1);
+
+    const recs = computeRemedialTopicRecommendations(
+      [
+        {
+          id: "m1",
+          attempt_type: "exercise",
+          subject_category: "ex-adv-passive-causative | Passive & Causative",
+          score: 60,
+          total_questions: 10,
+          correct_answers: 6,
+          time_taken_seconds: 150,
+          created_at: "2026-11-29T10:30:00.000Z",
+        },
+      ],
+      ["Preposition vs Conjunction"],
+      3,
+    );
+    expect(recs.some((r) => r.topic.id === "ex-adv-passive-causative")).toBe(true);
+    expect(recs.some((r) => r.topic.id === "ex-pos-preposition-conjunction")).toBe(true);
   });
 });

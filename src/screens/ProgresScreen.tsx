@@ -1,9 +1,18 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Archive, ArrowRight, Award, CalendarDays, FileText, X } from "lucide-react";
+import { Archive, ArrowRight, Award, CalendarDays, FileText, Target, X } from "lucide-react";
 import { SheetPortal } from "../components/SheetPortal";
 import { CURRICULUM_META, CURRICULUM_MODULE_COUNT } from "../data/curriculumMeta";
+import {
+  ASSESSMENT_BATTERIES,
+  computeBatteryScoreMap,
+  computeRemedialTopicRecommendations,
+  computeTopicAccuracyMap,
+  EXERCISE_TOPICS,
+  type AssessmentBatteryMeta,
+  type ExerciseTopicMeta,
+} from "../data/structured-exercises-meta";
 import { progressRepository } from "../services/storage";
-import { getDueMistakes, MISTAKES_UPDATED_EVENT } from "../lib/mistakeBankService";
+import { getDueMistakes, getMistakeItems, MISTAKES_UPDATED_EVENT } from "../lib/mistakeBankService";
 import { toLocalISO, studyMinutes } from "../lib/widgetSnapshot";
 import type { AttemptRecord, ProfileRecord } from "../types";
 import type { UserProgress, WritingSubmission } from "../types/user";
@@ -13,6 +22,8 @@ interface ProgresScreenProps {
   profile: ProfileRecord;
   onOpenRoadmap: () => void;
   onOpenMistakeBank: () => void;
+  onStartTopicExercise?: (topic: ExerciseTopicMeta) => void;
+  onStartAssessmentBattery?: (battery: AssessmentBatteryMeta) => void;
 }
 
 const CEFR_BANDS: Array<{ band: "A1" | "A2" | "B1" | "B2" | "C1"; label: string }> = [
@@ -28,11 +39,30 @@ export const ProgresScreen: React.FC<ProgresScreenProps> = ({
   profile,
   onOpenRoadmap,
   onOpenMistakeBank,
+  onStartTopicExercise,
+  onStartAssessmentBattery,
 }) => {
   const [localProgress, setLocalProgress] = useState<UserProgress | null>(null);
   const [dueMistakesCount, setDueMistakesCount] = useState<number>(() => getDueMistakes().length);
   const [portfolioOpen, setPortfolioOpen] = useState<"essays" | "mocks" | null>(null);
   const [selectedEssay, setSelectedEssay] = useState<WritingSubmission | null>(null);
+
+  const topicAccuracyMap = useMemo(() => computeTopicAccuracyMap(attempts), [attempts]);
+  const batteryScoreMap = useMemo(() => computeBatteryScoreMap(attempts), [attempts]);
+  const testedTopicCount = Object.keys(topicAccuracyMap).length;
+  const passedBatteryCount = useMemo(
+    () =>
+      ASSESSMENT_BATTERIES.filter(
+        (b) => (batteryScoreMap[b.id]?.bestScore ?? 0) >= b.passingScore,
+      ).length,
+    [batteryScoreMap],
+  );
+  const remedialRecs = useMemo(() => {
+    const mistakeCats = getMistakeItems()
+      .filter((m) => m.isMistake)
+      .map((m) => m.ruleCategory || "");
+    return computeRemedialTopicRecommendations(attempts, mistakeCats, 4);
+  }, [attempts, dueMistakesCount]);
 
   useEffect(() => {
     progressRepository.getProgress().then(setLocalProgress);
@@ -278,6 +308,115 @@ export const ProgresScreen: React.FC<ProgresScreenProps> = ({
             ))}
           </div>
         </div>
+
+        {/* 24-Topic Fundamental Exercises & 6 Assessment Passing-Grade Matrix */}
+        <div className="sf sol" style={{ padding: 16, display: "grid", gap: 12 }}>
+          <div className="between" style={{ alignItems: "center" }}>
+            <div>
+              <strong style={{ display: "block", fontSize: 15 }}>
+                24 Topik &amp; 6 Assessment PG
+              </strong>
+              <span className="mut" style={{ fontSize: 12 }}>
+                {testedTopicCount}/{EXERCISE_TOPICS.length} topik diuji · {passedBatteryCount}/{ASSESSMENT_BATTERIES.length} lulus Passing Grade
+              </span>
+            </div>
+          </div>
+
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 8 }}>
+            {ASSESSMENT_BATTERIES.map((bat) => {
+              const stat = batteryScoreMap[bat.id];
+              const passed = Boolean(stat && stat.bestScore >= bat.passingScore);
+              return (
+                <button
+                  key={bat.id}
+                  type="button"
+                  onClick={() => onStartAssessmentBattery?.(bat)}
+                  style={{
+                    padding: "10px 11px",
+                    borderRadius: 14,
+                    border: "1px solid var(--line)",
+                    background: "var(--ctrl)",
+                    textAlign: "left",
+                    cursor: onStartAssessmentBattery ? "pointer" : "default",
+                    display: "grid",
+                    gap: 4,
+                  }}
+                >
+                  <div className="between" style={{ alignItems: "center", gap: 6 }}>
+                    <span className="mut" style={{ fontSize: 10, fontWeight: 700 }}>
+                      {bat.code} · PG {bat.passingScore}%
+                    </span>
+                    <span
+                      style={{
+                        fontSize: 10,
+                        fontWeight: 700,
+                        padding: "2px 6px",
+                        borderRadius: 99,
+                        background: passed
+                          ? "rgba(16,185,129,0.16)"
+                          : stat
+                            ? "rgba(245,158,11,0.18)"
+                            : "var(--track)",
+                        color: passed
+                          ? "var(--ok)"
+                          : "var(--ink)",
+                      }}
+                    >
+                      {stat ? `${stat.bestScore}%` : "Belum"}
+                    </span>
+                  </div>
+                  <strong style={{ fontSize: 12, lineHeight: 1.25, color: "var(--ink)" }}>
+                    {bat.title}
+                  </strong>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Weak-Topic Radar */}
+        {remedialRecs.length > 0 && (
+          <div className="sf sol" style={{ padding: 16, display: "grid", gap: 10 }}>
+            <div className="row" style={{ gap: 7, alignItems: "center" }}>
+              <Target style={{ width: 15, height: 15, color: "var(--acc)" }} />
+              <strong style={{ fontSize: 15 }}>Radar Titik Lemah</strong>
+            </div>
+            <div style={{ display: "grid", gap: 8 }}>
+              {remedialRecs.map((rec) => (
+                <div
+                  key={rec.topic.id}
+                  style={{
+                    padding: "10px 12px",
+                    borderRadius: 14,
+                    border: "1px solid var(--line)",
+                    background: "var(--ctrl)",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: 10,
+                  }}
+                >
+                  <div style={{ minWidth: 0, flex: 1 }}>
+                    <strong style={{ display: "block", fontSize: 12.5, color: "var(--ink)" }}>
+                      {rec.topic.code}. {rec.topic.shortTitle}
+                    </strong>
+                    <span className="mut" style={{ fontSize: 11 }}>{rec.reason}</span>
+                  </div>
+                  {onStartTopicExercise && (
+                    <button
+                      type="button"
+                      className="chip-pill on"
+                      style={{ minHeight: 34, padding: "0 12px", fontSize: 11.5 }}
+                      onClick={() => onStartTopicExercise(rec.topic)}
+                    >
+                      Latih
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Essay & Mock Exam Portfolio */}
         <div className="bento" style={{ marginTop: 0 }}>

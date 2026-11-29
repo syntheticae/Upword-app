@@ -15,8 +15,17 @@ import {
   GitBranch,
   Archive,
   Sparkles,
+  Headphones,
+  Mic,
+  Zap,
 } from 'lucide-react';
 import { CURRICULUM_META, TRACK_PREVIEWS } from '@/data/curriculumMeta';
+import {
+  ASSESSMENT_BATTERIES,
+  EXERCISE_TOPICS,
+  type AssessmentBatteryMeta,
+  type ExerciseTopicMeta,
+} from '@/data/structured-exercises-meta';
 import { SheetPortal } from '@/components/SheetPortal';
 import { clsx } from 'clsx';
 
@@ -25,6 +34,8 @@ export interface SearchResultItem {
   title: string;
   subtitle: string;
   category:
+    | 'Exercises (24 Topik)'
+    | 'Assessment (6 PG)'
     | 'Modul Kurikulum'
     | 'Matriks Fondasi'
     | 'Jalur Belajar'
@@ -42,11 +53,15 @@ export function SpotlightSearch({
   isOpen,
   onClose,
   onSelectTopic,
+  onSelectExerciseTopic,
+  onSelectAssessmentBattery,
   onNavigateTab,
 }: {
   isOpen: boolean;
   onClose: () => void;
   onSelectTopic?: (topicId: string) => void;
+  onSelectExerciseTopic?: (topic: ExerciseTopicMeta) => void;
+  onSelectAssessmentBattery?: (battery: AssessmentBatteryMeta) => void;
   onNavigateTab?: (tabId: string, opts?: Record<string, string>) => void;
 }) {
   const [query, setQuery] = useState('');
@@ -217,6 +232,68 @@ export function SpotlightSearch({
         },
       },
       {
+        id: 'listening-cbt-studio',
+        title: 'Listening Comprehension & CBT Studio (6 Track)',
+        subtitle: 'IELTS Section 1-4 & TOEFL Lecture dengan mode ujian 1x putar & transkrip',
+        category: 'Studio Bahasa',
+        icon: Headphones,
+        badge: '6 Track',
+        keywords: ['listening', 'audio', 'dialogue', 'lecture', 'cbt', 'ielts listening', 'toefl listening'],
+        action: () => {
+          onNavigateTab?.('listening');
+          onClose();
+        },
+      },
+      {
+        id: 'speaking-cue-card-simulator',
+        title: 'Speaking Cue-Card Simulator (8 Prompt)',
+        subtitle: 'IELTS Part 1-3 & TOEFL Independent dengan timer Prep, rekam mic & skor Band',
+        category: 'Studio Bahasa',
+        icon: Mic,
+        badge: '8 Prompt',
+        keywords: ['speaking', 'cue card', 'part 2', 'ielts speaking', 'toefl speaking', 'wpm', 'filler'],
+        action: () => {
+          onNavigateTab?.('speaking');
+          onClose();
+        },
+      },
+      // 24 Structured Exercise Topics
+      ...EXERCISE_TOPICS.map((ex) => ({
+        id: `exercise-${ex.id}`,
+        title: `Exercise ${ex.code}. ${ex.title}`,
+        subtitle: `${ex.cefrLevel} · Kunci: ${ex.focusRule}`,
+        category: 'Exercises (24 Topik)' as const,
+        icon: Zap,
+        badge: ex.cefrLevel,
+        keywords: [ex.code, ex.title, ex.shortTitle, ex.focusRule, ex.cefrLevel, 'exercise', 'latihan', 'rumus'],
+        action: () => {
+          if (onSelectExerciseTopic) {
+            onSelectExerciseTopic(ex);
+          } else {
+            onNavigateTab?.('exercises');
+          }
+          onClose();
+        },
+      })),
+      // 6 Passing-Grade Assessment Batteries
+      ...ASSESSMENT_BATTERIES.map((bat) => ({
+        id: `battery-${bat.id}`,
+        title: `${bat.code} · ${bat.title}`,
+        subtitle: `${bat.cefrBand} · Passing Grade ${bat.passingScore}% · ${bat.questionCount} Soal`,
+        category: 'Assessment (6 PG)' as const,
+        icon: Award,
+        badge: `PG ${bat.passingScore}%`,
+        keywords: [bat.code, bat.title, bat.subtitle, bat.cefrBand, 'assessment', 'passing grade', 'pg'],
+        action: () => {
+          if (onSelectAssessmentBattery) {
+            onSelectAssessmentBattery(bat);
+          } else {
+            onNavigateTab?.('exam');
+          }
+          onClose();
+        },
+      })),
+      {
         id: 'phonetics-ipa-studio',
         title: 'Phonetics & 44 IPA Soundboard + Shadowing',
         subtitle: 'Audio aksen US/UK, Minimal Pairs, Listening Drill, & rekam suara',
@@ -269,7 +346,7 @@ export function SpotlightSearch({
         },
       },
     ],
-    [onSelectTopic, onNavigateTab, onClose],
+    [onSelectTopic, onSelectExerciseTopic, onSelectAssessmentBattery, onNavigateTab, onClose],
   );
 
   const filteredItems =

@@ -7,6 +7,7 @@ import {
   Search,
 } from "lucide-react";
 import { CURRICULUM_META, CURRICULUM_MODULE_COUNT } from "../data/curriculumMeta";
+import type { ExerciseTopicMeta } from "../data/structured-exercises-meta";
 import { progressRepository } from "../services/storage";
 import type { AttemptRecord, LearnSegment } from "../types";
 import type { RoadmapTask } from "../types/roadmap";
@@ -40,6 +41,8 @@ interface LearnScreenProps {
   onBackFromSubMode: () => void;
   onNavigateRoadmapTask: (tabId: string, options?: RoadmapTask["targetOptions"]) => void;
   onOpenSearch: () => void;
+  attempts?: AttemptRecord[];
+  onStartTopicExercise?: (topic: ExerciseTopicMeta) => void;
   onRecordAttempt?: (attempt: Omit<AttemptRecord, "id" | "created_at">) => void;
 }
 
@@ -62,6 +65,8 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
   onBackFromSubMode,
   onNavigateRoadmapTask,
   onOpenSearch,
+  attempts = [],
+  onStartTopicExercise,
   onRecordAttempt,
 }) => {
   const [completedTopicIds, setCompletedTopicIds] = useState<string[]>([]);
@@ -187,7 +192,13 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
           </div>
         }
       >
-        {segment === "roadmap" && <RoadmapView onTabChange={onNavigateRoadmapTask} />}
+        {segment === "roadmap" && (
+          <RoadmapView
+            onTabChange={onNavigateRoadmapTask}
+            attempts={attempts}
+            onStartTopicExercise={onStartTopicExercise}
+          />
+        )}
 
         {segment === "modules" && (
           <div className="space-y-4">
@@ -211,7 +222,6 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
                 <strong
                   style={{
                     display: "block",
-                    fontFamily: "var(--font-serif-editorial)",
                     fontSize: 20,
                     lineHeight: 1.2,
                     marginTop: 10,

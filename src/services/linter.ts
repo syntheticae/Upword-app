@@ -168,7 +168,7 @@ export function analyzeAcademicText(text: string): WritingMetrics {
   }
 
   // 1. Word tokens and sentences
-  const words = trimmed.match(/[a-zA-Z0-9'-]+/g) || [];
+  const words: string[] = trimmed.match(/[a-zA-Z0-9'-]+/g) ?? [];
   const sentences = trimmed.split(/[.!?]+/).filter((s) => s.trim().length > 0);
   const wordCount = words.length;
   const sentenceCount = Math.max(1, sentences.length);
@@ -248,5 +248,242 @@ export function analyzeAcademicText(text: string): WritingMetrics {
     lexicalDiversityPercent,
     repetitiveWords: repetitiveWords.slice(0, 5),
     issues,
+  };
+}
+
+export interface EssayUpgradeSuggestion {
+  original: string;
+  replacement: string;
+  reason: string;
+}
+
+export interface EssayBandEvaluation {
+  overallBand: number;
+  scores: {
+    tr: number;
+    cc: number;
+    lr: number;
+    gra: number;
+  };
+  criterionNotes: {
+    tr: string;
+    cc: string;
+    lr: string;
+    gra: string;
+  };
+  paragraphCount: number;
+  cohesiveDevicesFound: string[];
+  recommendedTermsUsed: string[];
+  longSentencesCount: number;
+  upgradeSuggestions: EssayUpgradeSuggestion[];
+}
+
+const COHESIVE_DEVICES = [
+  'on the one hand',
+  'on the other hand',
+  'in conclusion',
+  'in addition',
+  'for instance',
+  'for example',
+  'as a result',
+  'furthermore',
+  'moreover',
+  'however',
+  'consequently',
+  'therefore',
+  'nevertheless',
+  'nonetheless',
+  'although',
+  'whereas',
+  'despite',
+  'firstly',
+  'secondly',
+  'finally',
+];
+
+const COMPLEX_GRAMMAR_PATTERNS = [
+  /\b(although|whereas|while|despite|provided that|unless)\b/i,
+  /\b(which|whose|whereby|whom)\b/i,
+  /\b(not only[\s\S]{1,60}but also)\b/i,
+  /\b(by\s+[a-z]+ing)\b/i,
+  /\b(it is\s+(essential|crucial|imperative|evident)\s+that)\b/i,
+  /\b(would|could|should|might)\s+(have\s+)?[a-z]+/i,
+];
+
+const INFORMAL_CONTRACTIONS: Array<{ pattern: RegExp; original: string; replacement: string; reason: string }> = [
+  { pattern: /\bdon't\b/i, original: "don't", replacement: 'do not', reason: 'Hindari kontraksi informal dalam esai akademik.' },
+  { pattern: /\bcan't\b/i, original: "can't", replacement: 'cannot', reason: 'Gunakan bentuk penuh "cannot" untuk register formal.' },
+  { pattern: /\bwon't\b/i, original: "won't", replacement: 'will not', reason: 'Hindari kontraksi informal dalam esai akademik.' },
+  { pattern: /\bisn't\b/i, original: "isn't", replacement: 'is not', reason: 'Gunakan bentuk penuh untuk nada objektif.' },
+  { pattern: /\bit's\b/i, original: "it's", replacement: 'it is', reason: 'Hindari kontraksi informal dalam IELTS/TOEFL Writing.' },
+];
+
+function clampHalfBand(value: number): number {
+  return Math.max(4.5, Math.min(8.5, Math.round(value * 2) / 2));
+}
+
+export function evaluateEssayBand(
+  text: string,
+  options?: {
+    minWordCount?: number;
+    recommendedTerms?: string[];
+  },
+): EssayBandEvaluation {
+  const trimmed = text.trim();
+  const minWordCount = options?.minWordCount ?? 250;
+  const recommendedTerms = options?.recommendedTerms ?? [];
+  const metrics = analyzeAcademicText(trimmed);
+  const lower = trimmed.toLowerCase();
+
+  const paragraphs = trimmed
+    .split(/\n\s*\n+/)
+    .map((p) => p.trim())
+    .filter((p) => p.length > 0);
+  const paragraphCount = paragraphs.length;
+
+  const sentences = trimmed
+    .split(/[.!?]+/)
+    .map((s) => s.trim())
+    .filter((s) => s.length > 0);
+  const longSentencesCount = sentences.filter(
+    (s) => (s.match(/[a-zA-Z0-9'-]+/g) || []).length > 36,
+  ).length;
+
+  const cohesiveDevicesFound = COHESIVE_DEVICES.filter((d) => lower.includes(d));
+  const recommendedTermsUsed = recommendedTerms.filter((term) => {
+    const tLow = term.toLowerCase();
+    const firstWord = tLow.split(/\s+/)[0] || '';
+    return lower.includes(tLow) || (firstWord.length >= 5 && lower.includes(firstWord));
+  });
+
+  const grammarAndL1Errors = metrics.issues.filter(
+    (i) => i.type === 'grammar' || i.type === 'l1-error',
+  );
+  const weakWordIssues = metrics.issues.filter((i) => i.type === 'weak-word');
+  const complexPatternHits = COMPLEX_GRAMMAR_PATTERNS.filter((re) => re.test(trimmed)).length;
+
+  // 1. Task Response (TR)
+  const wordRatio = metrics.wordCount / Math.max(100, minWordCount);
+  let tr = 5.0;
+  if (wordRatio >= 0.55) tr += 0.5;
+  if (wordRatio >= 0.85) tr += 1.0;
+  if (wordRatio >= 1.0) tr += 0.5;
+  if (paragraphCount >= 3) tr += 0.5;
+  if (paragraphCount >= 4) tr += 0.5;
+  if (/\b(in my view|i believe|in conclusion|to summarize|to conclude|argue that)\b/i.test(trimmed)) {
+    tr += 0.5;
+  }
+  if (metrics.wordCount < 60) tr = Math.min(tr, 5.0);
+
+  // 2. Coherence & Cohesion (CC)
+  let cc = 5.0;
+  if (paragraphCount >= 3) cc += 1.0;
+  if (paragraphCount >= 4) cc += 0.5;
+  if (cohesiveDevicesFound.length >= 2) cc += 0.5;
+  if (cohesiveDevicesFound.length >= 4) cc += 0.5;
+  if (cohesiveDevicesFound.length >= 6) cc += 0.5;
+  if (metrics.avgSentenceLength >= 13 && metrics.avgSentenceLength <= 26) cc += 0.5;
+  if (paragraphCount <= 1 && metrics.wordCount >= 120) cc -= 0.5;
+  if (metrics.wordCount < 60) cc = Math.min(cc, 5.0);
+
+  // 3. Lexical Resource (LR)
+  const words: string[] = trimmed.match(/[a-zA-Z0-9'-]+/g) ?? [];
+  const academicLenWords = words.filter((w) => w.length >= 7).length;
+  const academicRatio = words.length > 0 ? academicLenWords / words.length : 0;
+  let lr = 5.0;
+  if (metrics.lexicalDiversityPercent >= 50) lr += 0.5;
+  if (metrics.lexicalDiversityPercent >= 62) lr += 0.5;
+  if (academicRatio >= 0.18) lr += 0.5;
+  if (academicRatio >= 0.26) lr += 1.0;
+  if (recommendedTermsUsed.length >= 1) lr += 0.5;
+  if (recommendedTermsUsed.length >= 2) lr += 0.5;
+  if (weakWordIssues.length >= 2) lr -= 0.5;
+  if (metrics.repetitiveWords.length >= 2) lr -= 0.5;
+  if (metrics.wordCount < 60) lr = Math.min(lr, 5.0);
+
+  // 4. Grammatical Range & Accuracy (GRA)
+  let gra = 5.5;
+  if (complexPatternHits >= 2) gra += 0.5;
+  if (complexPatternHits >= 4) gra += 1.0;
+  if (complexPatternHits >= 5) gra += 0.5;
+  if (metrics.avgSentenceLength >= 15 && metrics.avgSentenceLength <= 26) gra += 0.5;
+  if (grammarAndL1Errors.length >= 1) gra -= 0.5;
+  if (grammarAndL1Errors.length >= 3) gra -= 1.0;
+  if (longSentencesCount >= 2) gra -= 0.5;
+  if (metrics.wordCount < 60) gra = Math.min(gra, 5.0);
+
+  const scores = {
+    tr: clampHalfBand(tr),
+    cc: clampHalfBand(cc),
+    lr: clampHalfBand(lr),
+    gra: clampHalfBand(gra),
+  };
+  const overallBand = clampHalfBand((scores.tr + scores.cc + scores.lr + scores.gra) / 4);
+
+  // Build 1-click upgrade suggestions
+  const upgradeSuggestions: EssayUpgradeSuggestion[] = [];
+  const seenOrig = new Set<string>();
+
+  for (const issue of metrics.issues) {
+    if (!issue.replacementSuggestion) continue;
+    const key = issue.phrase.toLowerCase();
+    if (seenOrig.has(key)) continue;
+    const firstRep = issue.replacementSuggestion
+      .split(/[/(,;]/)[0]
+      .replace(/^"|"$/g, '')
+      .trim();
+    if (firstRep && firstRep.length <= 45 && !firstRep.includes('...')) {
+      seenOrig.add(key);
+      upgradeSuggestions.push({
+        original: issue.phrase,
+        replacement: firstRep,
+        reason: issue.message,
+      });
+    }
+  }
+
+  for (const item of INFORMAL_CONTRACTIONS) {
+    if (item.pattern.test(trimmed) && !seenOrig.has(item.original)) {
+      seenOrig.add(item.original);
+      upgradeSuggestions.push({
+        original: item.original,
+        replacement: item.replacement,
+        reason: item.reason,
+      });
+    }
+  }
+
+  const criterionNotes = {
+    tr:
+      metrics.wordCount < minWordCount
+        ? `Jumlah kata (${metrics.wordCount}/${minWordCount}) masih di bawah target. Tambahkan contoh konkret & kalimat dampak di paragraf isi.`
+        : paragraphCount < 3
+          ? `Target kata tercapai (${metrics.wordCount} kata), tetapi pisahkan menjadi 4 paragraf (Intro, Body 1, Body 2, Kesimpulan).`
+          : `Panjang esai (${metrics.wordCount} kata) dan struktur ${paragraphCount} paragraf sudah memenuhi ekspektasi Task Response.`,
+    cc:
+      cohesiveDevicesFound.length < 3
+        ? `Baru terdeteksi ${cohesiveDevicesFound.length} penanda kohesi. Tambahkan variasi seperti "On the other hand,", "For instance,", dan "Consequently,". `
+        : `Alur antarparagraf ditopang ${cohesiveDevicesFound.length} penanda kohesi akademis (${cohesiveDevicesFound.slice(0, 3).join(', ')}).`,
+    lr:
+      weakWordIssues.length > 0
+        ? `Terdapat ${weakWordIssues.length} frasa informal. Terapkan upgrade C1 di bawah untuk mengangkat presisi leksikal (keragaman saat ini ${metrics.lexicalDiversityPercent}%).`
+        : `Keragaman kosakata ${metrics.lexicalDiversityPercent}% dengan ${recommendedTermsUsed.length} istilah high-yield terpakai.`,
+    gra:
+      grammarAndL1Errors.length > 0
+        ? `Terdeteksi ${grammarAndL1Errors.length} jebakan grammar/L1${longSentencesCount > 0 ? ` dan ${longSentencesCount} kalimat >36 kata` : ''}. Perbaiki dulu agar akurasi naik ke Band 7.5+.`
+        : longSentencesCount > 0
+          ? `Bebas jebakan L1, namun pecah ${longSentencesCount} kalimat yang terlalu panjang (>36 kata) agar lebih jernih.`
+          : `Kombinasi ${complexPatternHits} pola kalimat kompleks (rata-rata ${metrics.avgSentenceLength} kata/kalimat) tanpa jebakan L1.`,
+  };
+
+  return {
+    overallBand,
+    scores,
+    criterionNotes,
+    paragraphCount,
+    cohesiveDevicesFound,
+    recommendedTermsUsed,
+    longSentencesCount,
+    upgradeSuggestions: upgradeSuggestions.slice(0, 6),
   };
 }

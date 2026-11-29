@@ -1269,6 +1269,13 @@ export function App() {
                 }
                 onNavigateRoadmapTask={handleNavigateRoadmapTask}
                 onOpenSearch={() => setSearchOpen(true)}
+                attempts={attempts}
+                onStartTopicExercise={(topic) =>
+                  startTopicExerciseSession(topic, {
+                    count: topic.defaultQuestionCount,
+                    timed: true,
+                  })
+                }
                 onRecordAttempt={(att) => {
                   void recordAttempt(att);
                 }}
@@ -1337,6 +1344,13 @@ export function App() {
                     setActiveView("lab");
                   });
                 }}
+                onStartTopicExercise={(topic) =>
+                  startTopicExerciseSession(topic, {
+                    count: topic.defaultQuestionCount,
+                    timed: true,
+                  })
+                }
+                onStartAssessmentBattery={startAssessmentBatterySession}
               />
             )}
 
@@ -1617,6 +1631,13 @@ export function App() {
                   setActiveView("learn");
                 });
               }}
+              onSelectExerciseTopic={(topic) =>
+                startTopicExerciseSession(topic, {
+                  count: topic.defaultQuestionCount,
+                  timed: true,
+                })
+              }
+              onSelectAssessmentBattery={startAssessmentBatterySession}
               onNavigateTab={(tabId, opts) => {
                 if (tabId === "roadmap") {
                   setReturnOrigin(null);
@@ -1633,6 +1654,9 @@ export function App() {
                   tabId === "writing-pad" ||
                   tabId === "flashcards" ||
                   tabId === "phonetics" ||
+                  tabId === "listening" ||
+                  tabId === "speaking" ||
+                  tabId === "exercises" ||
                   tabId === "collocations" ||
                   tabId === "syntax" ||
                   tabId === "vocabulary"

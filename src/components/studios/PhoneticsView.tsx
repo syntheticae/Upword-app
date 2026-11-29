@@ -338,7 +338,7 @@ export function PhoneticsView() {
                   <span className="text-[10.5px] uppercase tracking-wider font-bold opacity-80 block">
                     Simbol Terpilih
                   </span>
-                  <h3 className="font-serif text-lg font-bold m-0 truncate">{activePhoneme.name}</h3>
+                  <h3 className="font-sans text-lg font-bold m-0 truncate">{activePhoneme.name}</h3>
                 </div>
               </div>
               <button
@@ -421,7 +421,7 @@ export function PhoneticsView() {
                 <span className="font-mono text-[10px] text-[var(--text-tertiary)] uppercase block font-semibold">
                   Kata A
                 </span>
-                <h3 className="text-4xl font-serif font-bold text-[var(--text-primary)]">
+                <h3 className="text-4xl font-sans font-bold text-[var(--text-primary)]">
                   {activeMinimalPair.wordA}
                 </h3>
                 <span className="font-mono text-sm text-[var(--text-primary)] block font-semibold">
@@ -442,7 +442,7 @@ export function PhoneticsView() {
                 <span className="font-mono text-[10px] text-[var(--text-tertiary)] uppercase block font-semibold">
                   Kata B
                 </span>
-                <h3 className="text-4xl font-serif font-bold text-[var(--text-primary)]">
+                <h3 className="text-4xl font-sans font-bold text-[var(--text-primary)]">
                   {activeMinimalPair.wordB}
                 </h3>
                 <span className="font-mono text-sm text-[var(--text-primary)] block font-semibold">
@@ -474,7 +474,7 @@ export function PhoneticsView() {
                   <Volume2 className="w-4 h-4" />
                 </button>
               </div>
-              <p className="font-serif text-base sm:text-lg text-[var(--text-primary)] italic leading-relaxed">
+              <p className="font-sans text-base sm:text-lg text-[var(--text-primary)] italic leading-relaxed">
                 "{activeMinimalPair.contrastContext}"
               </p>
             </div>
@@ -502,7 +502,7 @@ export function PhoneticsView() {
             </div>
 
             <div className="space-y-4 max-w-md mx-auto">
-              <h3 className="font-serif text-2xl font-bold text-[var(--text-primary)]">
+              <h3 className="font-sans text-2xl font-bold text-[var(--text-primary)]">
                 Dengarkan &amp; Tebak Kata yang Diucapkan
               </h3>
               <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
@@ -557,7 +557,7 @@ export function PhoneticsView() {
                         <span className="font-mono text-[10px] text-[var(--text-tertiary)] uppercase block">
                           Opsi ({letter})
                         </span>
-                        <h4 className="font-serif text-3xl font-bold">{word}</h4>
+                        <h4 className="font-sans text-3xl font-bold">{word}</h4>
                         <span className="font-mono text-xs text-[var(--text-primary)] block font-semibold">{ipa}</span>
                         <p className="text-[11px] text-[var(--text-secondary)]">{meaning}</p>
                       </button>
@@ -620,7 +620,7 @@ export function PhoneticsView() {
               <span className="font-mono text-xs bg-[var(--ctrl)] text-[var(--text-primary)] border border-[var(--line)] px-3.5 py-1 rounded-full uppercase font-semibold">
                 Shadowing &amp; Voice Comparison: {activeMinimalPair.phonemeContrast}
               </span>
-              <h3 className="font-serif text-2xl font-bold text-[var(--text-primary)]">
+              <h3 className="font-sans text-2xl font-bold text-[var(--text-primary)]">
                 Tiru &amp; Rekam Artikulasi Kalimat Kontras
               </h3>
               <p className="text-xs text-[var(--text-secondary)] max-w-md mx-auto leading-relaxed">
@@ -632,7 +632,7 @@ export function PhoneticsView() {
               <span className="font-mono text-[10px] text-[var(--text-tertiary)] uppercase block font-semibold">
                 Target Kalimat Shadowing ({dialect === 'en-US' ? 'US' : 'UK'}):
               </span>
-              <p className="font-serif text-lg text-[var(--text-primary)] italic leading-relaxed">
+              <p className="font-sans text-lg text-[var(--text-primary)] italic leading-relaxed">
                 "{activeMinimalPair.contrastContext}"
               </p>
 

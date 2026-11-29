@@ -7,7 +7,10 @@ import {
   Circle,
   Flame,
   FlaskConical,
+  Headphones,
   Layers,
+  Mic,
+  Plus,
   RefreshCw,
   Search,
   Settings2,
@@ -19,9 +22,10 @@ import {
   CURRICULUM_META,
   CURRICULUM_MODULE_COUNT,
 } from "../data/curriculumMeta";
+import { DAILY_VOCAB_CURATED } from "../data/daily-vocab-curated";
 import { progressRepository } from "../services/storage";
 import { playTextToSpeech, stopTextToSpeech } from "../services/speech";
-import { UPWORD_STORAGE_KEYS } from "../lib/storageKeys";
+import { emitSrsUpdated, UPWORD_STORAGE_KEYS } from "../lib/storageKeys";
 import { getDueMistakes, getMistakeCount, MISTAKES_UPDATED_EVENT } from "../lib/mistakeBankService";
 import { toLocalISO, studyMinutes } from "../lib/widgetSnapshot";
 import { triggerSelectionHaptic, triggerSuccessHaptic } from "../lib/haptics";
@@ -58,7 +62,9 @@ interface HomeScreenProps {
   onOpenLesson: (trackSlug: string, lessonSlug: string) => void;
   onOpenRoadmap: () => void;
   onNavigateRoadmapTask: (tabId: string, options?: RoadmapTask["targetOptions"]) => void;
-  onOpenLabTool: (toolId: "flashcards" | "writing-pad") => void;
+  onOpenLabTool: (
+    toolId: "flashcards" | "writing-pad" | "exercises" | "listening" | "speaking",
+  ) => void;
   onOpenMistakeBank: () => void;
 }
 
@@ -257,6 +263,13 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   const [challengeIdx, setChallengeIdx] = useState(0);
   const [pickedOption, setPickedOption] = useState<string | null>(null);
   const [speakingAccent, setSpeakingAccent] = useState<"US" | "UK" | null>(null);
+  const [vocabIndex, setVocabIndex] = useState<number>(() => {
+    const daySeed = Math.floor(Date.now() / 86400000);
+    return daySeed % DAILY_VOCAB_CURATED.length;
+  });
+  const [vocabMode, setVocabMode] = useState<"card" | "cloze">("card");
+  const [vocabSavedId, setVocabSavedId] = useState<string | null>(null);
+  const [vocabRevealed, setVocabRevealed] = useState<boolean>(false);
 
   useEffect(() => {
     return () => {
@@ -575,7 +588,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         <div style={{ marginTop: 12 }}>
           <h1
             style={{
-              fontFamily: "var(--font-serif-editorial)",
               fontSize: 22,
               fontWeight: 700,
               lineHeight: 1.18,
@@ -848,6 +860,181 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             </div>
           </div>
         )}
+      </div>
+
+      {/* Daily Curated Oxford/AWL Vocabulary Card + 4-Skill Quick Pills */}
+      {(() => {
+        const vocab = DAILY_VOCAB_CURATED[vocabIndex % DAILY_VOCAB_CURATED.length];
+        const isSavedToSrs = vocabSavedId === vocab.id;
+        const clozeSentence = vocab.exampleSentence.replace(
+          new RegExp(`\\b${vocab.word}\\w*`, "i"),
+          vocabRevealed ? vocab.word : "________",
+        );
+
+        const handleSaveVocabToSrs = () => {
+          try {
+            const raw = localStorage.getItem(UPWORD_STORAGE_KEYS.srsDeck);
+            const deck = raw ? (JSON.parse(raw) as Record<string, unknown>) : {};
+            if (!deck[vocab.id]) {
+              deck[vocab.id] = {
+                wordId: vocab.id,
+                box: 1,
+                nextReviewDate: Date.now(),
+                reviewCount: 0,
+                customEntry: {
+                  word: vocab.word,
+                  partOfSpeech: vocab.partOfSpeech,
+                  ipa: vocab.ipa,
+                  meaningId: vocab.meaningId,
+                  cefr: vocab.cefr,
+                  exampleSentence: vocab.exampleSentence,
+                },
+              };
+              localStorage.setItem(UPWORD_STORAGE_KEYS.srsDeck, JSON.stringify(deck));
+              emitSrsUpdated();
+            }
+            setVocabSavedId(vocab.id);
+            void triggerSuccessHaptic();
+          } catch {
+            // ignore storage errors
+          }
+        };
+
+        return (
+          <div className="sf sol" style={{ marginTop: 12, padding: 16, borderRadius: 26, display: "grid", gap: 10 }}>
+            <div className="between" style={{ alignItems: "center", gap: 8 }}>
+              <div>
+                <strong style={{ display: "block", fontSize: 13.5, lineHeight: 1.2 }}>
+                  Kosakata Harian Oxford/AWL
+                </strong>
+                <span className="mut" style={{ fontSize: 11, fontWeight: 600 }}>
+                  {vocab.cefr} · {vocab.partOfSpeech} · {vocab.ipa}
+                </span>
+              </div>
+              <div className="row" style={{ gap: 5 }}>
+                <button
+                  type="button"
+                  className={`chip-pill${vocabMode === "card" ? " on" : ""}`}
+                  style={{ minHeight: 32, padding: "0 10px", fontSize: 11 }}
+                  onClick={() => setVocabMode("card")}
+                >
+                  Kartu
+                </button>
+                <button
+                  type="button"
+                  className={`chip-pill${vocabMode === "cloze" ? " on" : ""}`}
+                  style={{ minHeight: 32, padding: "0 10px", fontSize: 11 }}
+                  onClick={() => {
+                    setVocabMode("cloze");
+                    setVocabRevealed(false);
+                  }}
+                >
+                  Uji Konteks
+                </button>
+              </div>
+            </div>
+
+            {vocabMode === "card" ? (
+              <div style={{ display: "grid", gap: 4 }}>
+                <div className="between" style={{ alignItems: "baseline", gap: 8 }}>
+                  <strong style={{ fontSize: 20, letterSpacing: "-0.02em" }}>{vocab.word}</strong>
+                  <div className="row" style={{ gap: 5 }}>
+                    <button
+                      type="button"
+                      className="chip-pill"
+                      style={{ minHeight: 32, padding: "0 9px", fontSize: 11 }}
+                      onClick={() => playTextToSpeech(vocab.word, { lang: "en-US", rate: 0.9 })}
+                    >
+                      <Volume2 style={{ width: 12, height: 12, marginRight: 3 }} /> US
+                    </button>
+                    <button
+                      type="button"
+                      className="chip-pill"
+                      style={{ minHeight: 32, padding: "0 9px", fontSize: 11 }}
+                      onClick={() => playTextToSpeech(vocab.word, { lang: "en-GB", rate: 0.9 })}
+                    >
+                      <Volume2 style={{ width: 12, height: 12, marginRight: 3 }} /> UK
+                    </button>
+                  </div>
+                </div>
+                <div style={{ fontSize: 13.5, fontWeight: 600 }}>{vocab.meaningId}</div>
+                <p className="mut" style={{ margin: 0, fontSize: 12, lineHeight: 1.45 }}>
+                  &ldquo;{vocab.exampleSentence}&rdquo;
+                </p>
+              </div>
+            ) : (
+              <div style={{ display: "grid", gap: 8 }}>
+                <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.5, fontWeight: 500 }}>
+                  {clozeSentence}
+                </p>
+                <span className="mut" style={{ fontSize: 11.5 }}>
+                  Petunjuk arti: <strong>{vocab.meaningId}</strong>
+                </span>
+                {!vocabRevealed && (
+                  <button
+                    type="button"
+                    className="chip-pill on"
+                    style={{ minHeight: 34, padding: "0 12px", fontSize: 11.5, justifySelf: "start" }}
+                    onClick={() => setVocabRevealed(true)}
+                  >
+                    Tampilkan Kata ({vocab.word})
+                  </button>
+                )}
+              </div>
+            )}
+
+            <div className="between" style={{ paddingTop: 6, borderTop: "1px solid var(--line)", gap: 8 }}>
+              <button
+                type="button"
+                className={`chip-pill${isSavedToSrs ? " on" : ""}`}
+                style={{ minHeight: 34, padding: "0 11px", fontSize: 11.5, display: "inline-flex", alignItems: "center", gap: 4 }}
+                onClick={handleSaveVocabToSrs}
+              >
+                <Plus style={{ width: 13, height: 13 }} />
+                {isSavedToSrs ? "Tersimpan di SRS" : "Simpan ke SRS"}
+              </button>
+              <button
+                type="button"
+                className="chip-pill"
+                style={{ minHeight: 34, padding: "0 11px", fontSize: 11.5, display: "inline-flex", alignItems: "center", gap: 4 }}
+                onClick={() => {
+                  setVocabIndex((prev) => (prev + 1) % DAILY_VOCAB_CURATED.length);
+                  setVocabRevealed(false);
+                }}
+              >
+                <RefreshCw style={{ width: 12, height: 12 }} /> Kata Berikutnya
+              </button>
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* 4-Skill Quick Shortcuts Strip */}
+      <div className="chips-scroll" style={{ marginTop: 10 }} aria-label="Akses cepat 4-skill">
+        <button
+          type="button"
+          className="chip-pill"
+          style={{ minHeight: 38, padding: "0 13px", fontSize: 12, display: "inline-flex", alignItems: "center", gap: 6 }}
+          onClick={() => onOpenLabTool("exercises")}
+        >
+          <Zap style={{ width: 13, height: 13 }} /> 24 Topik Exercises
+        </button>
+        <button
+          type="button"
+          className="chip-pill"
+          style={{ minHeight: 38, padding: "0 13px", fontSize: 12, display: "inline-flex", alignItems: "center", gap: 6 }}
+          onClick={() => onOpenLabTool("listening")}
+        >
+          <Headphones style={{ width: 13, height: 13 }} /> Listening CBT
+        </button>
+        <button
+          type="button"
+          className="chip-pill"
+          style={{ minHeight: 38, padding: "0 13px", fontSize: 12, display: "inline-flex", alignItems: "center", gap: 6 }}
+          onClick={() => onOpenLabTool("speaking")}
+        >
+          <Mic style={{ width: 13, height: 13 }} /> Speaking Cue-Card
+        </button>
       </div>
 
       {/* 2x2 Quick Action Bento (Zero Duplicate CTAs) */}

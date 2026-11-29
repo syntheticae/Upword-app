@@ -1725,3 +1725,102 @@ export function estimateCefrFromScore(scorePct: number, batteryCefrBand: string)
   if (scorePct >= 75) return `${batteryCefrBand} · Lulus PG`;
   return "Perlu Penguatan";
 }
+
+export interface RemedialRecommendation {
+  topic: ExerciseTopicMeta;
+  reason: string;
+  severity: number;
+  lastScore?: number;
+  mistakeHits: number;
+}
+
+const TOPIC_KEYWORD_HINTS: Array<{ topicId: string; keywords: string[] }> = [
+  { topicId: "ex-zero-pronouns-tobe", keywords: ["to be", "pronoun", "nominal", "alphabet"] },
+  { topicId: "ex-zero-aux-do-have", keywords: ["do/does", "did", "auxiliary", "have/has"] },
+  { topicId: "ex-zero-5w1h-word-order", keywords: ["5w1h", "word order", "question", "kalimat tanya"] },
+  { topicId: "ex-pos-noun-countability", keywords: ["noun", "countable", "uncountable", "nomina", "plural", "article"] },
+  { topicId: "ex-pos-pronoun-cases", keywords: ["possessive", "reflexive", "object pronoun"] },
+  { topicId: "ex-pos-verb-gerund-infinitive", keywords: ["gerund", "infinitive", "to v1", "v-ing", "stative"] },
+  { topicId: "ex-pos-modals-perfective", keywords: ["modal", "must have", "should have", "used to"] },
+  { topicId: "ex-pos-adj-adv-derivative", keywords: ["adjective", "adverb", "derivative", "word form", "osascomp"] },
+  { topicId: "ex-pos-preposition-conjunction", keywords: ["preposition", "conjunction", "despite", "although", "because of"] },
+  { topicId: "ex-sent-svo-patterns", keywords: ["svo", "linking", "transitive", "intransitive"] },
+  { topicId: "ex-sent-concordance-sva", keywords: ["subject-verb", "agreement", "concord", "sva", "neither"] },
+  { topicId: "ex-sent-comparison-preference", keywords: ["comparative", "superlative", "comparison", "prefer"] },
+  { topicId: "ex-sent-parallel-elliptical", keywords: ["parallel", "elliptical", "correlative", "both"] },
+  { topicId: "ex-tense-present-matrix", keywords: ["present simple", "present continuous", "present perfect", "since", "for"] },
+  { topicId: "ex-tense-past-matrix", keywords: ["past simple", "past continuous", "past perfect"] },
+  { topicId: "ex-tense-future-matrix", keywords: ["future", "will", "going to", "sequence of tense"] },
+  { topicId: "ex-adv-passive-causative", keywords: ["passive", "pasif", "causative", "have something done"] },
+  { topicId: "ex-adv-clauses-appositive", keywords: ["noun clause", "adjective clause", "relative", "appositive", "which", "whom"] },
+  { topicId: "ex-adv-participle-reduction", keywords: ["participle", "reduction", "reduced clause"] },
+  { topicId: "ex-adv-conditionals-wish", keywords: ["conditional", "if clause", "wish", "if only", "type 3"] },
+  { topicId: "ex-adv-subjunctive-inversion", keywords: ["subjunctive", "inversion", "inversi", "not only", "suggest that"] },
+  { topicId: "ex-exam-toefl-incomplete", keywords: ["toefl", "incomplete sentence", "swe"] },
+  { topicId: "ex-exam-toefl-error-recognition", keywords: ["error recognition", "written expression", "grammar doctor"] },
+  { topicId: "ex-exam-ielts-grammar-lexis", keywords: ["ielts", "collocation", "register", "cohesion", "academic", "reading", "listening"] },
+];
+
+export function matchCategoryToExerciseTopic(category: string): ExerciseTopicMeta | undefined {
+  const low = (category || "").toLowerCase();
+  if (!low) return undefined;
+  for (const t of EXERCISE_TOPICS) {
+    if (
+      low.includes(t.id.toLowerCase()) ||
+      low.includes(t.shortTitle.toLowerCase()) ||
+      low.includes(t.title.toLowerCase())
+    ) {
+      return t;
+    }
+  }
+  for (const hint of TOPIC_KEYWORD_HINTS) {
+    if (hint.keywords.some((kw) => low.includes(kw))) {
+      const found = getExerciseTopicById(hint.topicId);
+      if (found) return found;
+    }
+  }
+  return undefined;
+}
+
+export function computeRemedialTopicRecommendations(
+  attempts: AttemptRecord[],
+  mistakeCategories: string[] = [],
+  limit = 3,
+): RemedialRecommendation[] {
+  const topicAcc = computeTopicAccuracyMap(attempts);
+  const mistakeCountByTopic = new Map<string, number>();
+
+  for (const cat of mistakeCategories) {
+    const matched = matchCategoryToExerciseTopic(cat);
+    if (matched) {
+      mistakeCountByTopic.set(matched.id, (mistakeCountByTopic.get(matched.id) || 0) + 1);
+    }
+  }
+
+  const recs: RemedialRecommendation[] = [];
+  for (const topic of EXERCISE_TOPICS) {
+    const stat = topicAcc[topic.id];
+    const mHits = mistakeCountByTopic.get(topic.id) || 0;
+    const isLowScore = Boolean(stat && stat.lastScore < 75);
+    if (!isLowScore && mHits === 0) continue;
+
+    const scorePenalty = stat ? Math.max(0, 80 - stat.lastScore) : 12;
+    const severity = mHits * 18 + scorePenalty;
+    const reason =
+      isLowScore && mHits > 0
+        ? `Skor terakhir ${stat!.lastScore}% & ${mHits} kekeliruan di Bank Khilaf`
+        : isLowScore
+          ? `Skor terakhir ${stat!.lastScore}% (target tuntas minimal 75%)`
+          : `${mHits} catatan kekeliruan terdeteksi di Bank Khilaf`;
+
+    recs.push({
+      topic,
+      reason,
+      severity,
+      lastScore: stat?.lastScore,
+      mistakeHits: mHits,
+    });
+  }
+
+  return recs.sort((a, b) => b.severity - a.severity).slice(0, limit);
+}

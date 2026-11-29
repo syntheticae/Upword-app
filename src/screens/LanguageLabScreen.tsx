@@ -6,9 +6,11 @@ import {
   BookA,
   FileSearch,
   GitBranch,
+  Headphones,
   Layers,
   Link2,
   Lock,
+  Mic,
   PenTool,
   Settings2,
   Sparkles,
@@ -50,6 +52,16 @@ const PhoneticsView = React.lazy(() =>
     default: m.PhoneticsView,
   })),
 );
+const ListeningStudioView = React.lazy(() =>
+  import("../components/studios/ListeningStudioView").then((m) => ({
+    default: m.ListeningStudioView,
+  })),
+);
+const SpeakingSimulatorView = React.lazy(() =>
+  import("../components/studios/SpeakingSimulatorView").then((m) => ({
+    default: m.SpeakingSimulatorView,
+  })),
+);
 const SyntaxView = React.lazy(() =>
   import("../components/studios/SyntaxView").then((m) => ({
     default: m.SyntaxView,
@@ -87,6 +99,8 @@ export type LabToolId =
   | "vault"
   | "doctor"
   | "ielts"
+  | "listening"
+  | "speaking"
   | "flashcards"
   | "writing-pad"
   | "phonetics"
@@ -138,9 +152,27 @@ const STUDIO_ITEMS: Array<{
     wide: true,
   },
   {
+    id: "listening",
+    category: "speaking",
+    title: "Listening CBT Studio",
+    subtitle: "6 track audio IELTS & TOEFL (30 soal), mode ujian 1x putar & transkrip.",
+    badge: "6 TRACK",
+    surfaceClass: "sol c-graphite",
+    icon: Headphones,
+  },
+  {
+    id: "speaking",
+    category: "speaking",
+    title: "Speaking Simulator",
+    subtitle: "8 prompt Cue Card IELTS/TOEFL, timer Prep, rekam mic & skor Band.",
+    badge: "8 PROMPT",
+    surfaceClass: "sol c-mauve",
+    icon: Mic,
+  },
+  {
     id: "phonetics",
     category: "speaking",
-    title: "Speaking & 44 IPA",
+    title: "Phonetics & 44 IPA",
     subtitle: "Soundboard 44 bunyi, minimal pairs, tes telinga & shadowing mic.",
     badge: "44 IPA",
     surfaceClass: "glass sol",
@@ -223,9 +255,11 @@ const TOOL_TITLES: Record<Exclude<LabToolId, "hub">, string> = {
   vault: "Bank Khilaf SRS",
   doctor: "Grammar Doctor",
   ielts: "IELTS Reading",
+  listening: "Listening CBT Studio",
+  speaking: "Speaking Simulator",
   flashcards: "Oxford 3000 SRS",
   "writing-pad": "Academic Writing Pad",
-  phonetics: "Speaking & 44 IPA",
+  phonetics: "Phonetics & 44 IPA",
   syntax: "Syntax & Paraphrase",
   matrices: "6 Master Matrices",
   collocations: "Academic Collocations",
@@ -334,6 +368,12 @@ export const LanguageLabScreen: React.FC<LanguageLabScreenProps> = ({
               }}
             />
           )}
+          {activeTool === "listening" && (
+            <ListeningStudioView onRecordAttempt={onRecordAttempt} />
+          )}
+          {activeTool === "speaking" && (
+            <SpeakingSimulatorView onRecordAttempt={onRecordAttempt} />
+          )}
           {activeTool === "flashcards" && <FlashcardsView onRecordAttempt={onRecordAttempt} />}
           {activeTool === "writing-pad" && <WritingPadView onRecordAttempt={onRecordAttempt} />}
           {activeTool === "phonetics" && <PhoneticsView />}
@@ -379,7 +419,7 @@ export const LanguageLabScreen: React.FC<LanguageLabScreenProps> = ({
           { id: "all" as SkillCategory, label: "Semua" },
           { id: "quick" as SkillCategory, label: "Kilat & Khilaf" },
           { id: "vocab" as SkillCategory, label: "Kosakata" },
-          { id: "speaking" as SkillCategory, label: "Speaking & IPA" },
+          { id: "speaking" as SkillCategory, label: "Listening & Speaking" },
           { id: "grammar" as SkillCategory, label: "Grammar" },
           { id: "writing" as SkillCategory, label: "Writing & Reading" },
         ].map((chip) => (

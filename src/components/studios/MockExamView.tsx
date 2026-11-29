@@ -9,11 +9,17 @@ import {
   XCircle,
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
-import { SAMPLE_MOCK_EXAMS, calculateIELTSBand, calculateTOEFLScore } from '@/data/mock-exams';
+import {
+  SAMPLE_MOCK_EXAMS,
+  calculateIELTSBand,
+  calculateTOEFLScore,
+  getMockExamsByType,
+} from '@/data/mock-exams';
 import { progressRepository } from '@/services/storage';
 import { recordMistakes } from '@/lib/mistakeBankService';
 import { ConfirmSheetModal } from '@/components/ConfirmSheetModal';
 import { StudioTopBar } from '@/components/ui/StudioTopBar';
+import { InteractivePassageReader } from './InteractivePassageReader';
 import { clsx } from 'clsx';
 
 export function MockExamView({
@@ -37,8 +43,13 @@ export function MockExamView({
     timeTakenSeconds: number;
   }) => void;
 }) {
+  const normalizedType: 'ielts' | 'toefl' = examType === 'toefl' ? 'toefl' : 'ielts';
+  const availablePacks = getMockExamsByType(normalizedType);
+  const [selectedPackIdx, setSelectedPackIdx] = useState(0);
   const currentExam =
-    SAMPLE_MOCK_EXAMS.find((e) => e.type === examType) || SAMPLE_MOCK_EXAMS[0];
+    availablePacks[selectedPackIdx] ||
+    SAMPLE_MOCK_EXAMS.find((e) => e.type === normalizedType) ||
+    SAMPLE_MOCK_EXAMS[0];
 
   const [sectionIdx, setSectionIdx] = useState(0);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
@@ -62,6 +73,19 @@ export function MockExamView({
   const timeLeftRef = useRef(timeLeftSeconds);
   timeLeftRef.current = timeLeftSeconds;
   const submittedRef = useRef(false);
+
+  useEffect(() => {
+    setSectionIdx(0);
+    setCurrentQuestionIndex(0);
+    setUserAnswers({});
+    setFlaggedIds(new Set());
+    setTimeLeftSeconds(currentExam.totalTimeMinutes * 60);
+    setIsSubmitted(false);
+    submittedRef.current = false;
+    setConfirmSubmitOpen(false);
+    setExamResult(null);
+    setMobileTab('questions');
+  }, [currentExam.id, currentExam.totalTimeMinutes]);
 
   const activeSection = currentExam.sections[sectionIdx] || currentExam.sections[0];
   const questions = activeSection?.questions || [];
@@ -229,6 +253,25 @@ export function MockExamView({
         }
       />
 
+      {/* Multi-Pack Switcher (3 Distinct Reading Packs per Exam Type) */}
+      {availablePacks.length > 1 && (
+        <div className="chips-scroll" role="tablist" aria-label="Pilih paket simulasi">
+          {availablePacks.map((pack, pIdx) => (
+            <button
+              key={pack.id}
+              type="button"
+              role="tab"
+              aria-selected={selectedPackIdx === pIdx}
+              onClick={() => setSelectedPackIdx(pIdx)}
+              className={`chip-pill${selectedPackIdx === pIdx ? ' on' : ''}`}
+              style={{ minHeight: 38, padding: '0 13px', fontSize: 12 }}
+            >
+              Paket {pIdx + 1}
+            </button>
+          ))}
+        </div>
+      )}
+
       {/* Multi-Section Switcher (when exam has >1 section) */}
       {currentExam.sections.length > 1 && (
         <div className="chips-scroll" role="tablist" aria-label="Bagian simulasi ujian">
@@ -287,7 +330,7 @@ export function MockExamView({
               <span className="text-xs uppercase font-bold opacity-85 block">
                 Hasil Evaluasi Simulasi
               </span>
-              <h2 className="text-2xl font-serif font-bold m-0">
+              <h2 className="text-2xl font-bold m-0">
                 {examResult.bandOrScore}
               </h2>
             </div>
@@ -308,19 +351,15 @@ export function MockExamView({
             mobileTab === 'questions' ? 'hidden lg:block' : 'block',
           )}
         >
-          <div className="p-5 sm:p-6 rounded-3xl apple-card lg:max-h-[calc(100dvh-180px)] lg:overflow-y-auto space-y-4 pb-8">
+          <div className="rounded-3xl apple-card lg:max-h-[calc(100dvh-180px)] lg:overflow-y-auto overflow-hidden">
             {passage && (
-              <div className="space-y-3">
-                <div className="pb-3 border-b border-[var(--line)]">
-                  <span className="eyebrow">Reading Passage ({passage.wordCount} Kata)</span>
-                  <h3 className="text-lg sm:text-xl font-bold text-[var(--text-primary)] mt-1 mb-0">
-                    {passage.title}
-                  </h3>
-                </div>
-                <div className="text-sm sm:text-base text-[var(--text-primary)] leading-relaxed whitespace-pre-line">
-                  {passage.text}
-                </div>
-              </div>
+              <InteractivePassageReader
+                passageKey={currentExam.id}
+                title={passage.title}
+                wordCount={passage.wordCount}
+                text={passage.text}
+                compactMobile
+              />
             )}
           </div>
         </div>
