@@ -51,10 +51,9 @@ export function TracksView({ initialTrackSlug, onOpenLesson }: TracksViewProps =
   return (
     <div className="space-y-4">
       {/* Compact Level Filter Chips */}
-      <div className="chips-scroll" role="tablist" aria-label="Filter level jalur">
+      <div className="chips-scroll" role="tablist" aria-label="Filter jalur spesialisasi">
         {[
           { id: "all", label: `Semua (${TRACKS.length})` },
-          { id: "basic", label: "Basic" },
           { id: "intermediate", label: "Intermediate" },
           { id: "advanced", label: "Advanced" },
           { id: "exam-prep", label: "IELTS & TOEFL" },

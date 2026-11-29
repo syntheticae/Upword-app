@@ -59,7 +59,7 @@ export const upwordToast = {
     useToastStore.getState().addToast({
       type: 'vault',
       message,
-      title: title || 'Tersimpan ke Bank Khilaf',
+      title: title || 'Tersimpan ke Mistake Review',
       durationMs: 4000,
     }),
 };

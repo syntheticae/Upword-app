@@ -180,7 +180,7 @@ export const QuizResultsScreen: React.FC<QuizResultsScreenProps> = ({
             </span>
             {result.wrongItems.length > 0 && (
               <span className="chip">
-                {result.wrongItems.length} tersimpan ke Bank Khilaf
+                {result.wrongItems.length} tersimpan ke Mistake Review
               </span>
             )}
           </div>

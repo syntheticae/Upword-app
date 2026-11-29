@@ -298,14 +298,16 @@ export function App() {
   const [activeView, setActiveView] = useState<ActiveView>("home");
   const [returnOrigin, setReturnOrigin] = useState<NavigationOrigin | null>(null);
   const [quizOriginView, setQuizOriginView] = useState<TabId>("home");
-  const [learnSegment, setLearnSegment] = useState<LearnSegment>("mastery");
+  const [learnSegment, setLearnSegment] = useState<LearnSegment>("roadmap");
   const [learnMode, setLearnMode] = useState<LearnSubMode>("hub");
-  const [learnUnitId, setLearnUnitId] = useState<string | undefined>(undefined);
   const [learnTopicId, setLearnTopicId] = useState<string | undefined>(undefined);
   const [learnTrackSlug, setLearnTrackSlug] = useState<string | undefined>(undefined);
   const [learnLessonSlug, setLearnLessonSlug] = useState<string | undefined>(undefined);
   const [examMode, setExamMode] = useState<ExamSubMode>("hub");
   const [labTool, setLabTool] = useState<LabToolId>("hub");
+  const [flashcardsInitialTab, setFlashcardsInitialTab] = useState<
+    "sprint" | "catalog" | "level-test"
+  >("sprint");
   const [gradedPassageId, setGradedPassageId] = useState<string | undefined>(undefined);
   const [dueMistakeCount, setDueMistakeCount] = useState<number>(() => getDueMistakes().length);
 
@@ -711,7 +713,7 @@ export function App() {
         setLabTool("vault");
         setActiveView("lab");
       } else if (route === "learn") {
-        setLearnSegment("modules");
+        setLearnSegment("roadmap");
         setLearnMode("hub");
         setActiveView("learn");
       } else if (route === "assessment") {
@@ -1241,11 +1243,11 @@ export function App() {
     icon: React.ComponentType<{ className?: string }>;
     badgeCount?: number;
   }> = [
-    { id: "home", label: "Hari Ini", icon: HomeIcon },
-    { id: "learn", label: "Jalur", icon: Compass },
-    { id: "lab", label: "Praktik", icon: Zap, badgeCount: dueMistakeCount },
-    { id: "assessment", label: "Ujian", icon: Award },
-    { id: "stats", label: "Progres", icon: TrendingUp },
+    { id: "home", label: "Dashboard", icon: HomeIcon },
+    { id: "learn", label: "Roadmap", icon: Compass },
+    { id: "lab", label: "Practice", icon: Zap, badgeCount: dueMistakeCount },
+    { id: "assessment", label: "Assessment", icon: Award },
+    { id: "stats", label: "Progress", icon: TrendingUp },
   ];
 
   const activeTabIndex = tabs.findIndex((t) => t.id === activeView);
@@ -1343,15 +1345,10 @@ export function App() {
                   setLearnMode("hub");
                   setActiveView("learn");
                 }}
-                onOpenMasteryPath={() => {
-                  setReturnOrigin(null);
-                  setLearnSegment("mastery");
-                  setLearnMode("hub");
-                  setActiveView("learn");
-                }}
                 onNavigateRoadmapTask={handleNavigateRoadmapTask}
                 onOpenLabTool={(tool) => {
                   navigateWithOrigin(() => {
+                    if (tool === "flashcards") setFlashcardsInitialTab("sprint");
                     setLabTool(tool);
                     setActiveView("lab");
                   });
@@ -1370,7 +1367,6 @@ export function App() {
                 segment={learnSegment}
                 onChangeSegment={setLearnSegment}
                 subMode={learnMode}
-                activeUnitId={learnUnitId}
                 activeTopicId={learnTopicId}
                 activeTrackSlug={learnTrackSlug}
                 activeLessonSlug={learnLessonSlug}
@@ -1379,7 +1375,6 @@ export function App() {
                     setReturnOrigin(null);
                   }
                   setLearnMode(mode);
-                  if (opts?.unitId) setLearnUnitId(opts.unitId);
                   if (opts?.topicId) {
                     setLearnTopicId(opts.topicId);
                     setLastViewedTopicId(opts.topicId);
@@ -1405,19 +1400,6 @@ export function App() {
                   })
                 }
                 onStartAssessmentBattery={startAssessmentBatterySession}
-                onOpenDiagnostic={() => {
-                  navigateWithOrigin(() => {
-                    setExamMode("diagnostic");
-                    setActiveView("assessment");
-                  });
-                }}
-                onOpenLabTool={(toolId, passageId) => {
-                  navigateWithOrigin(() => {
-                    if (passageId) setGradedPassageId(passageId);
-                    setLabTool(toolId as LabToolId);
-                    setActiveView("lab");
-                  });
-                }}
                 onRecordAttempt={(att) => {
                   void recordAttempt(att);
                 }}
@@ -1456,6 +1438,19 @@ export function App() {
                     setActiveView("learn");
                   });
                 }}
+                onOpenVocabLevelTest={() => {
+                  navigateWithOrigin(() => {
+                    setFlashcardsInitialTab("level-test");
+                    setLabTool("flashcards");
+                    setActiveView("lab");
+                  });
+                }}
+                onOpenLabTool={(toolId) => {
+                  navigateWithOrigin(() => {
+                    setLabTool(toolId);
+                    setActiveView("lab");
+                  });
+                }}
                 onRecordAttempt={(att) => {
                   void recordAttempt(att);
                 }}
@@ -1480,11 +1475,12 @@ export function App() {
                   setLearnMode("hub");
                   setActiveView("learn");
                 }}
-                onOpenMasteryPath={() => {
-                  setReturnOrigin(null);
-                  setLearnSegment("mastery");
-                  setLearnMode("hub");
-                  setActiveView("learn");
+                onOpenVocabLevelTest={() => {
+                  navigateWithOrigin(() => {
+                    setFlashcardsInitialTab("level-test");
+                    setLabTool("flashcards");
+                    setActiveView("lab");
+                  });
                 }}
                 onOpenMistakeBank={() => {
                   navigateWithOrigin(() => {
@@ -1508,9 +1504,15 @@ export function App() {
                 attempts={attempts}
                 activeTool={labTool}
                 initialGradedPassageId={gradedPassageId}
-                onSelectTool={(tool) => {
+                initialFlashcardsTab={flashcardsInitialTab}
+                onSelectTool={(tool, opts) => {
                   if (tool !== "hub" && labTool === "hub") {
                     setReturnOrigin(null);
+                  }
+                  if (opts?.flashcardsTab) {
+                    setFlashcardsInitialTab(opts.flashcardsTab);
+                  } else if (tool === "flashcards") {
+                    setFlashcardsInitialTab("sprint");
                   }
                   setLabTool(tool);
                 }}
@@ -1628,7 +1630,7 @@ export function App() {
                   setProfile(DEFAULT_PROFILE);
                   setExamPlan(defaultExamPlan());
                   setMissions(loadDailyMissions());
-                  setLearnSegment("mastery");
+                  setLearnSegment("roadmap");
                   setLearnMode("hub");
                   setExamMode("hub");
                   setLabTool("hub");
@@ -1649,7 +1651,7 @@ export function App() {
                   setProfile(DEFAULT_PROFILE);
                   setExamPlan(defaultExamPlan());
                   setMissions(loadDailyMissions());
-                  setLearnSegment("mastery");
+                  setLearnSegment("roadmap");
                   setLearnMode("hub");
                   setExamMode("hub");
                   setLabTool("hub");
@@ -1799,6 +1801,12 @@ export function App() {
                     setLabTool("vault");
                     setActiveView("lab");
                   });
+                } else if (tabId === "vocab-level-test") {
+                  navigateWithOrigin(() => {
+                    setFlashcardsInitialTab("level-test");
+                    setLabTool("flashcards");
+                    setActiveView("lab");
+                  });
                 } else if (
                   tabId === "matrices" ||
                   tabId === "writing-pad" ||
@@ -1807,11 +1815,13 @@ export function App() {
                   tabId === "listening" ||
                   tabId === "speaking" ||
                   tabId === "exercises" ||
+                  tabId === "graded-reading" ||
                   tabId === "collocations" ||
                   tabId === "syntax" ||
                   tabId === "vocabulary"
                 ) {
                   navigateWithOrigin(() => {
+                    if (tabId === "flashcards") setFlashcardsInitialTab("sprint");
                     setLabTool(tabId);
                     setActiveView("lab");
                   });

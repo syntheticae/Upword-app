@@ -69,6 +69,7 @@ export function isQuotaExemptAttempt(
     cat.startsWith("sprint") ||
     cat.startsWith("diagnostik") ||
     cat.startsWith("bank khilaf") ||
+    cat.startsWith("mistake review") ||
     cat.startsWith("srs")
   );
 }

@@ -109,13 +109,13 @@ export const ROADMAP_PRESETS: RoadmapPresetMeta[] = [
 const FOUNDATION_30_MODULE_IDS: string[] = [
   // Phase 1 (Days 1-10): Sounds, Core Sentences, Pronouns, Present & Past Simple early!
   'modul-00a-alphabet-phonetics',
-  'modul-00b-numbers-colors-time',
+  'modul-01b-core-pronunciation-id',
   'modul-00c-greetings-social-expressions',
-  'modul-00e-to-be-present-foundations',
+  'modul-00b-numbers-colors-time',
   'modul-01-subject-pronouns',
   'modul-02-to-be-foundations',
-  'modul-04-do-does-did-operator',
   'modul-05-subject-verb-agreement-fundamental',
+  'modul-04-do-does-did-operator',
   'modul-00d-5w1h-basic-questions',
   'modul-26-present-dimensions',
   // Phase 2 (Days 11-20): Past & Future Timelines, Nouns, Articles, Modals & Prepositions
@@ -346,7 +346,7 @@ export function generateRoadmap(targetId: RoadmapTargetId, cefrLevel?: string): 
         {
           id: `task_d${day}_srs`,
           type: 'flashcard',
-          title: day % 3 === 0 ? 'Bacaan Bertingkat & Review Bank Khilaf' : 'Oxford/NGSL Flashcards (10 Kata)',
+          title: day % 3 === 0 ? 'Bacaan Bertingkat & Mistake Review' : 'Vocabulary Flashcards (10 Kata)',
           subtitle:
             day % 3 === 0
               ? 'Input kontekstual + tuntaskan soal keliru yang jatuh tempo'
@@ -375,8 +375,8 @@ export function generateRoadmap(targetId: RoadmapTargetId, cefrLevel?: string): 
     const remainingCoreModules = CURRICULUM_META.slice(examStartIdx);
     const examTrackPool = collectTrackLessons(
       isIelts
-        ? ['ielts-prep', 'reading-writing-workshop', 'vocabulary-mastery', 'intermediate-grammar', 'conversation-english']
-        : ['toefl-prep', 'reading-writing-workshop', 'vocabulary-mastery', 'intermediate-grammar', 'conversation-english'],
+        ? ['ielts-prep', 'reading-writing-workshop', 'vocabulary-mastery', 'conversation-english']
+        : ['toefl-prep', 'reading-writing-workshop', 'vocabulary-mastery', 'conversation-english'],
     );
 
     for (let day = 1; day <= totalDays; day++) {
@@ -445,7 +445,7 @@ export function generateRoadmap(targetId: RoadmapTargetId, cefrLevel?: string): 
         {
           id: `task_d${day}_srs`,
           type: 'vault',
-          title: day % 2 === 0 ? 'Bank Khilaf SRS & Bacaan Bertingkat' : 'Register Akademis AWL & Flashcards',
+          title: day % 2 === 0 ? 'Mistake Review & Bacaan Bertingkat' : 'Register Akademis AWL & Vocabulary',
           subtitle:
             day % 2 === 0
               ? 'Tuntaskan soal yang pernah salah agar tidak terulang saat tes'
@@ -521,7 +521,7 @@ export function generateRoadmap(targetId: RoadmapTargetId, cefrLevel?: string): 
         {
           id: `task_d${day}_srs`,
           type: 'vault',
-          title: 'Evaluasi Bank Khilaf & Register C1',
+          title: 'Evaluasi Mistake Review & Register C1',
           subtitle: 'Ulangi kesalahan tata bahasa dan tingkatkan variasi kosakata',
           estimatedMinutes: 5,
           targetTab: day % 2 === 0 ? 'vault' : 'vocabulary',

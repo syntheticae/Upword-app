@@ -4,12 +4,12 @@ export type ThemeMode = "light" | "dark";
 export type QuizFontSize = "sm" | "md" | "lg";
 export type TabId = "home" | "learn" | "lab" | "assessment" | "stats";
 export type ActiveView = TabId | "profile" | "quiz" | "results";
-export type LearnSegment = "mastery" | "roadmap" | "modules" | "tracks";
+export type LearnSegment = "roadmap" | "tracks" | "plan";
 
 export interface NavigationOrigin {
   view: ActiveView;
   learnSegment?: LearnSegment;
-  learnMode?: "hub" | "unit" | "modules" | "lesson";
+  learnMode?: "hub" | "modules" | "lesson";
   labTool?: string;
   examMode?: "hub" | "diagnostic" | "mock-ielts" | "mock-toefl" | "blueprint";
 }

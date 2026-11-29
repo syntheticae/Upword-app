@@ -46,6 +46,12 @@ import {
   scanIndonesianL1Warnings,
 } from "../../data/scaffolded-writing-prompts";
 import { evaluateVocabSizeTest, VOCAB_SIZE_ITEMS } from "../../data/vocab-size-test";
+import {
+  CURRICULUM_META,
+  ROADMAP_PHASES,
+  resolveModuleId,
+} from "../../data/curriculumMeta";
+import { TRACKS } from "../../data/tracks";
 
 const APP_ROOT = path.resolve(__dirname, "../../..");
 
@@ -309,11 +315,12 @@ describe("Mobile UI/UX reform, CSS cascade hygiene & unified mistake sync", () =
       "utf8",
     );
 
-    // Full-screen Mastery Unit (no SheetPortal bottom sheet) + fixed white-on-white var(--bg) bug
+    // Full-screen Mastery Unit (no SheetPortal bottom sheet) + Unified 5-Phase Roadmap in LearnScreen
     expect(masterySrc).not.toContain("SheetPortal");
     expect(masterySrc).not.toContain("var(--bg)");
     expect(masterySrc).toContain("MasteryUnitDetailView");
-    expect(learnSrc).toContain('subMode === "unit"');
+    expect(learnSrc).toContain("ROADMAP_PHASES");
+    expect(learnSrc).not.toContain("MasteryPathView");
 
     // Zero broken TTS calls across entire Stage 2 Jalur flow
     for (const src of [masterySrc, modulesSrc, lessonSrc, shadowSrc, mcSrc, fibSrc]) {
@@ -455,5 +462,72 @@ describe("Mobile UI/UX reform, CSS cascade hygiene & unified mistake sync", () =
 
     expect(profileSrc).not.toContain("Aksen Pengucapan Audio");
     expect(profileSrc).toContain('requireKeyword="hapus"');
+  });
+
+  it("enforces Upword-web UI/UX parity: 44-module 5-phase CEFR Roadmap, 5 Specializations, 4 Studio tabs, 5 Assessment categories, inline VocabLevelTestPanel, frosted dark input & humanized labels", () => {
+    // 1. Unified 5-Phase CEFR Roadmap Data
+    expect(ROADMAP_PHASES).toHaveLength(5);
+    expect(CURRICULUM_META).toHaveLength(44);
+    expect(resolveModuleId("modul-00e-to-be-present-foundations")).toBe(
+      "modul-02-to-be-foundations",
+    );
+    expect(CURRICULUM_META.some((m) => m.id === "modul-01b-core-pronunciation-id")).toBe(true);
+    expect(TRACKS).toHaveLength(5);
+
+    // 2. 4-Studio Practice Split
+    const labSrc = fs.readFileSync(
+      path.join(APP_ROOT, "src/screens/LanguageLabScreen.tsx"),
+      "utf8",
+    );
+    for (const label of [
+      "Listening & Speaking",
+      "Reading & Writing",
+      "Grammar & Syntax",
+      "Lexicon & Style",
+    ]) {
+      expect(labSrc).toContain(label);
+    }
+
+    // 3. 5-Category Assessment Hub aligned with Roadmap
+    const examSrc = fs.readFileSync(path.join(APP_ROOT, "src/screens/ExamHubScreen.tsx"), "utf8");
+    for (const label of ["Semua", "Kurikulum", "TOEFL", "IELTS", "Lainnya"]) {
+      expect(examSrc).toContain(label);
+    }
+    expect(examSrc).toContain("Selaras Roadmap");
+
+    // 4. Inline Tes Level Kosakata & Dark Translucent Typing Input
+    const flashSrc = fs.readFileSync(
+      path.join(APP_ROOT, "src/components/studios/FlashcardsView.tsx"),
+      "utf8",
+    );
+    const vocabPanelSrc = fs.readFileSync(
+      path.join(APP_ROOT, "src/components/studios/VocabLevelTestPanel.tsx"),
+      "utf8",
+    );
+    expect(flashSrc).toContain("VocabLevelTestPanel");
+    expect(flashSrc).not.toContain("VocabSizeTestModal");
+    expect(flashSrc).toContain("dark:bg-white/[0.08]");
+    expect(flashSrc).not.toContain("Estimasi Ukuran Kosakata");
+    expect(vocabPanelSrc).not.toContain("Estimasi Ukuran Kosakata");
+    expect(vocabPanelSrc).not.toContain("keluarga kata");
+
+    // 5. Humanized Labels across App, Home, Progress & Vault
+    const appSrc = fs.readFileSync(path.join(APP_ROOT, "src/App.tsx"), "utf8");
+    const homeSrc = fs.readFileSync(path.join(APP_ROOT, "src/screens/HomeScreen.tsx"), "utf8");
+    const progSrc = fs.readFileSync(path.join(APP_ROOT, "src/screens/ProgresScreen.tsx"), "utf8");
+    const vaultSrc = fs.readFileSync(
+      path.join(APP_ROOT, "src/components/studios/VaultView.tsx"),
+      "utf8",
+    );
+
+    for (const tabLabel of ["Dashboard", "Roadmap", "Practice", "Assessment", "Progress"]) {
+      expect(appSrc).toContain(`label: "${tabLabel}"`);
+    }
+    expect(homeSrc).toContain("Mistake Review");
+    expect(homeSrc).toContain("Vocabulary");
+    expect(progSrc).toContain("Tes Level Kosakata");
+    expect(progSrc).not.toContain("Bank Khilaf");
+    expect(progSrc).not.toContain("VocabSizeTestModal");
+    expect(vaultSrc).not.toContain("Bank Khilaf");
   });
 });

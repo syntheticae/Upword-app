@@ -56,7 +56,7 @@ export function syncSrsReviewNotification(
     await LocalNotifications.schedule({
       notifications: [{
         id: SRS_REMINDER_ID,
-        title: "Saatnya mengulang kosakata & Bank Khilaf",
+        title: "Saatnya mengulang Vocabulary & Mistake Review",
         body: `Ada ${dueCount} item di Upword yang siap direview hari ini agar tidak lupa.`,
         schedule: { at, allowWhileIdle: true },
       }],

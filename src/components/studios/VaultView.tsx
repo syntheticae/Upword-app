@@ -112,8 +112,8 @@ export function VaultView({ onStartMistakeDrill }: VaultViewProps) {
     const selected = drillableItems.slice(0, 10);
     onStartMistakeDrill({
       source: 'exercise',
-      title: `Drill Bank Khilaf (${selected.length} Soal)`,
-      category: 'Bank Khilaf SRS',
+      title: `Drill Mistake Review (${selected.length} Soal)`,
+      category: 'Mistake Review SRS',
       timeLimitMinutes: Math.max(5, selected.length * 2),
       isMistakeDrill: true,
       questions: selected.map((m) => ({
@@ -153,7 +153,7 @@ export function VaultView({ onStartMistakeDrill }: VaultViewProps) {
           <div className="space-y-1 min-w-0">
             <span className="eyebrow block">SRS 5-Tahap · {dueItems.length} Jatuh Tempo</span>
             <p className="text-xs text-[var(--text-secondary)] m-0 leading-relaxed">
-              Kesalahan dari Kuis, 40 Modul, Bedah Kalimat, &amp; Simulasi otomatis terkumpul di sini.
+              Kesalahan dari Exercises, 44 Modul Roadmap, Grammar Doctor, &amp; Assessment otomatis terkumpul di sini.
             </p>
           </div>
           {mistakeItems.length > 0 && (
@@ -183,7 +183,7 @@ export function VaultView({ onStartMistakeDrill }: VaultViewProps) {
       {items.length === 0 ? (
         <div className="p-10 text-center apple-card rounded-3xl border border-[var(--line)] space-y-3 shadow-xs">
           <CheckCircle2 className="w-12 h-12 text-emerald-600 dark:text-emerald-400 mx-auto" />
-          <h3 className="font-serif text-2xl font-bold text-[var(--text-primary)]">Bank Khilaf Bersih!</h3>
+          <h3 className="font-serif text-2xl font-bold text-[var(--text-primary)]">Mistake Review Bersih!</h3>
           <p className="text-xs sm:text-sm text-[var(--text-secondary)] max-w-md mx-auto leading-relaxed">
             Belum ada soal keliru atau bookmark tersimpan. Setiap jawaban salah di Kuis, Modul, atau Simulasi akan masuk otomatis ke sini untuk diulang berjarak.
           </p>
@@ -548,7 +548,7 @@ export function VaultView({ onStartMistakeDrill }: VaultViewProps) {
                                   <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-300 shrink-0" />
                                   <span>
                                     {vaultReQuizFeedback.graduated
-                                      ? 'Lulus Permanen dari Bank Khilaf!'
+                                      ? 'Lulus Permanen dari Mistake Review!'
                                       : `Benar! Naik ke SRS Tahap ${vaultReQuizFeedback.nextStage}/5`}
                                   </span>
                                 </>
@@ -589,7 +589,7 @@ export function VaultView({ onStartMistakeDrill }: VaultViewProps) {
 
       <ConfirmSheetModal
         isOpen={confirmClearOpen}
-        title="Kosongkan Bank Khilaf?"
+        title="Kosongkan Mistake Review?"
         message="Semua catatan kesalahan SRS akan dihapus, sementara soal yang kamu tandai sebagai Bookmark tetap dipertahankan."
         confirmLabel="Ya, Kosongkan"
         cancelLabel="Batal"

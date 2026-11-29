@@ -107,12 +107,12 @@ export function SpotlightSearch({
       },
       {
         id: 'graded-input-library',
-        title: 'Graded Reading & Audio (15 Bacaan Pra-A1 ke C1)',
-        subtitle: 'Bacaan bertingkat dengan audio US/UK, glosarium sentuh & latihan produksi',
+        title: 'Graded Reading (15 Bacaan A1 ke C1)',
+        subtitle: 'Bacaan bertingkat dengan glosarium kontekstual & latihan produksi',
         category: 'Studio Bahasa',
         icon: BookOpen,
-        badge: 'Pra-A1 - C1',
-        keywords: ['graded', 'reading', 'bacaan', 'audio', 'cerita', 'pemula', 'a1', 'a2', 'b1', 'input'],
+        badge: 'A1 - C1',
+        keywords: ['graded', 'reading', 'bacaan', 'cerita', 'pemula', 'a1', 'a2', 'b1', 'input'],
         action: () => {
           onNavigateTab?.('graded-reading');
           onClose();
@@ -120,18 +120,31 @@ export function SpotlightSearch({
       },
       {
         id: 'mistake-vault',
-        title: 'Bank Khilaf & Bookmark Soal (SRS)',
+        title: 'Mistake Review & Bookmark (SRS)',
         subtitle: 'Latih ulang soal keliru dan catatan pribadimu dengan jadwal SRS',
         category: 'Kurikulum Inti',
         icon: Archive,
-        badge: 'SRS Bank',
-        keywords: ['bank khilaf', 'mistake', 'salah', 'review', 'bookmark', 'vault'],
+        badge: 'Mistake Review',
+        keywords: ['mistake review', 'bank khilaf', 'mistake', 'salah', 'review', 'bookmark', 'vault'],
         action: () => {
           onNavigateTab?.('vault');
           onClose();
         },
       },
-      // 40 Curriculum Modules (lightweight metadata)
+      {
+        id: 'vocab-level-test',
+        title: 'Tes Level Kosakata (25 Butir · NGSL & AWL)',
+        subtitle: 'Cek jangkauan kosakata aktifmu dalam 3 menit langsung di Vocabulary',
+        category: 'Kosakata',
+        icon: Award,
+        badge: '3 Menit',
+        keywords: ['tes level kosakata', 'kosakata', 'ngsl', 'awl', 'vocab test', 'estimasi'],
+        action: () => {
+          onNavigateTab?.('vocab-level-test');
+          onClose();
+        },
+      },
+      // 44 Unified Roadmap Modules (lightweight metadata)
       ...CURRICULUM_META.map((mod) => ({
         id: `mod-${mod.id}`,
         title: `${mod.moduleNumber}. ${mod.title}`,
@@ -347,11 +360,11 @@ export function SpotlightSearch({
       },
       {
         id: 'vocab-oxford-hub',
-        title: 'Oxford 3000 SRS Sprint & Flashcards',
-        subtitle: 'Sprint harian 10 kata & 3.000+ kosakata A1–C1 dengan Leitner SRS',
+        title: 'Vocabulary Flashcards & Tes Level Kosakata',
+        subtitle: 'Sprint harian 10 kata, 3.000+ kosakata A1-C1 (Leitner SRS) & Tes Level',
         category: 'Kosakata',
         icon: Library,
-        badge: 'Oxford 3000',
+        badge: 'Vocabulary',
         keywords: ['vocabulary', 'kosakata', 'oxford 3000', 'academic word list', 'flashcard', 'srs'],
         action: () => {
           onNavigateTab?.('flashcards');

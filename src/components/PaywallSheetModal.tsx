@@ -36,11 +36,11 @@ interface PlanComparisonRow {
 }
 
 const COMPARISON_ROWS: PlanComparisonRow[] = [
-  { feature: "40 Modul & 8 Tracks", starter: "Terbuka", pro: "Terbuka", freeForever: true },
-  { feature: "Latihan Harian & Grammar", starter: "3x / hari", pro: "Tanpa Batas" },
-  { feature: "Simulasi IELTS & TOEFL", starter: "1x / hari", pro: "Tanpa Batas" },
-  { feature: "Oxford 3000 SRS & Fonetik", starter: "100% Gratis", pro: "100% Gratis", freeForever: true },
-  { feature: "Writing Linter & Bank Khilaf", starter: "100% Gratis", pro: "100% Gratis", freeForever: true },
+  { feature: "44 Modul Roadmap & 5 Spesialisasi", starter: "Terbuka", pro: "Terbuka", freeForever: true },
+  { feature: "Latihan Harian & Exercises", starter: "3x / hari", pro: "Tanpa Batas" },
+  { feature: "Assessment IELTS & TOEFL", starter: "1x / hari", pro: "Tanpa Batas" },
+  { feature: "Vocabulary & Phonetics", starter: "100% Gratis", pro: "100% Gratis", freeForever: true },
+  { feature: "Writing Pad & Mistake Review", starter: "100% Gratis", pro: "100% Gratis", freeForever: true },
   { feature: "Diagnostik CEFR & Sprint", starter: "100% Gratis", pro: "100% Gratis", freeForever: true },
   { feature: "Sinkronisasi iPad & Web", starter: "Aktif", pro: "Prioritas Penuh" },
 ];
@@ -219,7 +219,7 @@ export const PaywallSheetModal: React.FC<PaywallSheetModalProps> = ({
                     : `Sisa Kuota Gratis Hari Ini: ${quotaStatus?.exerciseRemaining ?? 3}/3 Latihan · ${quotaStatus?.assessmentRemaining ?? 1}/1 Simulasi`}
               </strong>
               <span className="mut" style={{ fontSize: 12, lineHeight: 1.4 }}>
-                40 Modul Materi, Oxford 3000 SRS, Writing Linter, Fonetik IPA, &amp; Bank Khilaf tetap 100% gratis.
+                44 Modul Roadmap, Vocabulary, Writing Pad, Phonetics IPA, &amp; Mistake Review tetap 100% gratis.
               </span>
             </>
           )}

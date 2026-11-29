@@ -74,11 +74,11 @@ export const EXERCISE_DOMAINS: ExerciseDomainMeta[] = [
   {
     id: "zero_foundation",
     order: 1,
-    shortLabel: "Level 0: Pondasi",
-    title: "Tahap 0: Pondasi Nol Mutlak",
+    shortLabel: "Level 0: Fondasi",
+    title: "Tahap 0: Fondasi Dasar Bahasa Inggris",
     cefrRange: "Level 0 - A1",
     description:
-      "Mulai dari akar paling dasar: batas kalimat nominal (to be) vs verbal (V1), operator Do/Does/Did, dan susunan tanya 5W1H.",
+      "Fondasi awal bahasa Inggris: batas kalimat nominal (to be) vs verbal (V1), operator Do/Does/Did, dan susunan tanya 5W1H.",
     tone: "c-rose",
   },
   {
@@ -88,7 +88,7 @@ export const EXERCISE_DOMAINS: ExerciseDomainMeta[] = [
     title: "Tahap 1: Kelas Kata & Aturan Pasangan",
     cefrRange: "A1 - B1",
     description:
-      "Kuasai hukum keras tiap kelas kata: Noun, Pronoun, Verb, Gerund vs To-Infinitive, Modal, Adj/Adv, dan Preposisi vs Konjungsi.",
+      "Pahami kaidah utama tiap kelas kata: Noun, Pronoun, Verb, Gerund vs To-Infinitive, Modal, Adj/Adv, dan Preposisi vs Konjungsi.",
     tone: "c-dune",
   },
   {
@@ -98,7 +98,7 @@ export const EXERCISE_DOMAINS: ExerciseDomainMeta[] = [
     title: "Tahap 2: Arsitektur Kalimat & Kesesuaian",
     cefrRange: "A2 - B2",
     description:
-      "Bedah pola S-V-O-C, kesesuaian subjek-kata kerja (SVA) dengan jebakan preposisi, perbandingan, paralelisme, dan elipsis.",
+      "Bedah pola S-V-O-C, kesesuaian subjek-kata kerja (SVA) beserta frasa preposisi pengapit, perbandingan, paralelisme, dan elipsis.",
     tone: "c-mauve",
   },
   {
@@ -152,14 +152,13 @@ export const EXERCISE_TOPICS: ExerciseTopicMeta[] = [
     recommendedMinutes: 8,
     curriculumModuleIds: [
       "modul-01-subject-pronouns",
-      "modul-00e-to-be-present-foundations",
       "modul-02-to-be-foundations",
     ],
     cheatSheet: {
       coreFormula: [
         "Kalimat Nominal (tanpa aksi): Subject + To Be (am/is/are/was/were) + Adjective / Noun / Adverb (ANA)",
         "Kalimat Verbal (ada aksi rutin): Subject + V1 (I/You/We/They) atau V1+s/es (He/She/It)",
-        "Pasangan Mutlak: I -> am/was | He/She/It/Tunggal -> is/was | You/We/They/Jamak -> are/were",
+        "Pasangan baku: I -> am/was | He/She/It/Tunggal -> is/was | You/We/They/Jamak -> are/were",
       ],
       triggerWords: [
         "I am",
@@ -169,15 +168,15 @@ export const EXERCISE_TOPICS: ExerciseTopicMeta[] = [
         "yesterday -> was/were",
       ],
       forbiddenRules: [
-        "PANTANG menaruh To Be (am/is/are/was/were) tepat di depan Verb 1 murni! Contoh terlarang: 'She is work', 'I am agree'.",
-        "PANTANG membuat kalimat nominal tanpa To Be! Contoh terlarang: 'She very smart', 'They at the office'.",
-        "PANTANG memakai Object Pronoun (Me/Him/Her/Us/Them) di posisi Subjek depan.",
+        "Hindari menaruh To Be (am/is/are/was/were) tepat di depan Verb 1 murni. Contoh tidak baku: 'She is work', 'I am agree'.",
+        "Hindari membuat kalimat nominal tanpa To Be. Contoh tidak baku: 'She very smart', 'They at the office'.",
+        "Hindari memakai Object Pronoun (Me/Him/Her/Us/Them) di posisi Subjek depan.",
       ],
       contrastPairs: [
         {
           wrong: "She is agree with my plan.",
           right: "She agrees with my plan.",
-          why: "Agree adalah kata kerja aktif (verbal), bukan kata sifat, sehingga haram didahului 'is'.",
+          why: "Agree adalah kata kerja aktif (verbal), bukan kata sifat, sehingga tidak dapat didahului 'is'.",
         },
         {
           wrong: "My brother very diligent at school.",
@@ -223,9 +222,9 @@ export const EXERCISE_TOPICS: ExerciseTopicMeta[] = [
         "have to / has to + V1",
       ],
       forbiddenRules: [
-        "PANTANG menambahkan -s/-es atau V2 setelah Does/Doesn't/Did/Didn't! Contoh terlarang: 'She doesn't likes', 'Did you went?'.",
-        "PANTANG memakai V1/V2 setelah Have/Has/Had untuk makna 'sudah'. Wajib V3 (eaten, written, gone).",
-        "PANTANG memakai 'don't' untuk subjek tunggal He/She/It! Wajib 'doesn't'.",
+        "Hindari menambahkan -s/-es atau V2 setelah Does/Doesn't/Did/Didn't. Contoh tidak baku: 'She doesn't likes', 'Did you went?'.",
+        "Hindari memakai V1/V2 setelah Have/Has/Had untuk makna 'sudah'. Wajib V3 (eaten, written, gone).",
+        "Hindari memakai 'don't' untuk subjek tunggal He/She/It. Wajib 'doesn't'.",
       ],
       contrastPairs: [
         {
@@ -277,9 +276,9 @@ export const EXERCISE_TOPICS: ExerciseTopicMeta[] = [
         "red car / big house (Adj + Noun)",
       ],
       forbiddenRules: [
-        "PANTANG lupa Auxiliary pada direct question verbal! Contoh terlarang: 'Where you live?' (wajib 'Where do you live?').",
-        "PANTANG membalik Aux + S di dalam kalimat tanya tidak langsung! Terlarang: 'I don't know where does he live' (benar: 'where he lives').",
-        "PANTANG menaruh kata sifat di belakang kata benda! Terlarang: 'car expensive' (wajib 'expensive car').",
+        "Hindari lupa Auxiliary pada direct question verbal. Contoh tidak baku: 'Where you live?' (wajib 'Where do you live?').",
+        "Hindari membalik Aux + S di dalam kalimat tanya tidak langsung. Tidak baku: 'I don't know where does he live' (benar: 'where he lives').",
+        "Hindari menaruh kata sifat di belakang kata benda. Tidak baku: 'car expensive' (wajib 'expensive car').",
       ],
       contrastPairs: [
         {
@@ -336,9 +335,9 @@ export const EXERCISE_TOPICS: ExerciseTopicMeta[] = [
         "a / an (bunyi vokal vs konsonan)",
       ],
       forbiddenRules: [
-        "PANTANG menambahkan -s atau a/an pada Uncountable Noun! Terlarang: 'an advice', 'many informations', 'furnitures'.",
-        "PANTANG memasangkan 'much' atau 'amount of' dengan benda jamak! Terlarang: 'much books', 'a large amount of students'.",
-        "PANTANG memasangkan 'many' atau 'number of' dengan Uncountable Noun! Terlarang: 'many money', 'many research'.",
+        "Hindari menambahkan -s atau a/an pada Uncountable Noun. Tidak baku: 'an advice', 'many informations', 'furnitures'.",
+        "Hindari memasangkan 'much' atau 'amount of' dengan benda jamak. Tidak baku: 'much books', 'a large amount of students'.",
+        "Hindari memasangkan 'many' atau 'number of' dengan Uncountable Noun. Tidak baku: 'many money', 'many research'.",
       ],
       contrastPairs: [
         {
@@ -391,10 +390,10 @@ export const EXERCISE_TOPICS: ExerciseTopicMeta[] = [
         "myself / themselves / ourselves",
       ],
       forbiddenRules: [
-        "PANTANG menaruh Subject Pronoun setelah preposisi! Terlarang: 'between you and I', 'for she and he'.",
-        "PANTANG menaruh Noun setelah Possessive Pronoun! Terlarang: 'mine book', 'theirs car'.",
-        "PANTANG menulis 'it's' untuk arti kepemilikan! Milik benda adalah 'its' (tanpa apostrof).",
-        "PANTANG memakai 'hisself' atau 'theirselves' (kata tidak baku; yang benar 'himself' dan 'themselves').",
+        "Hindari menaruh Subject Pronoun setelah preposisi. Tidak baku: 'between you and I', 'for she and he'.",
+        "Hindari menaruh Noun setelah Possessive Pronoun. Tidak baku: 'mine book', 'theirs car'.",
+        "Hindari menulis 'it's' untuk arti kepemilikan. Milik benda adalah 'its' (tanpa apostrof).",
+        "Hindari memakai 'hisself' atau 'theirselves' (kata tidak baku; yang benar 'himself' dan 'themselves').",
       ],
       contrastPairs: [
         {
@@ -425,10 +424,11 @@ export const EXERCISE_TOPICS: ExerciseTopicMeta[] = [
     tone: "c-dune",
     summary:
       "Membedakan kata kerja yang wajib diikuti V-ing (avoid, enjoy, look forward to) vs To-V1 (decide, afford) serta larangan Stative Verb di Continuous.",
-    focusRule: "Preposisi + V-ing | Stative pantang -ing",
+    focusRule: "Preposisi + V-ing | Stative tidak memakai -ing",
     defaultQuestionCount: 10,
     recommendedMinutes: 9,
     curriculumModuleIds: [
+      "modul-b1-gerunds-infinitives",
       "modul-11-core-verb-types",
       "modul-12-stative-vs-dynamic-verbs",
       "modul-13-linking-verbs",
@@ -448,10 +448,10 @@ export const EXERCISE_TOPICS: ExerciseTopicMeta[] = [
         "know / believe / own / belong (Stative)",
       ],
       forbiddenRules: [
-        "PANTANG menaruh V1 setelah preposisi (in, on, at, for, by, without, before, after)! Wajib V-ing.",
-        "PANTANG menulis 'look forward to meet'! Karena 'to' di sini preposisi, wajib 'look forward to meeting'.",
-        "PANTANG mengubah Stative Verb kepemilikan/kognisi (know, belong, own, believe) menjadi Continuous ('I am knowing').",
-        "PANTANG menulis 'suggest someone to do'! Gunakan 'suggest + V-ing' atau 'suggest that S + V1'.",
+        "Hindari menaruh V1 setelah preposisi (in, on, at, for, by, without, before, after). Wajib V-ing.",
+        "Hindari menulis 'look forward to meet'. Karena 'to' di sini preposisi, wajib 'look forward to meeting'.",
+        "Hindari mengubah Stative Verb kepemilikan/kognisi (know, belong, own, believe) menjadi Continuous ('I am knowing').",
+        "Hindari menulis 'suggest someone to do'. Gunakan 'suggest + V-ing' atau 'suggest that S + V1'.",
       ],
       contrastPairs: [
         {
@@ -462,7 +462,7 @@ export const EXERCISE_TOPICS: ExerciseTopicMeta[] = [
         {
           wrong: "She avoids to drive during heavy rain.",
           right: "She avoids driving during heavy rain.",
-          why: "Verb 'avoid' termasuk daftar kata kerja yang secara mutlak menuntut Gerund (V-ing).",
+          why: "Verb 'avoid' termasuk daftar kata kerja yang secara baku menuntut Gerund (V-ing).",
         },
         {
           wrong: "I am knowing the answer since yesterday.",
@@ -481,7 +481,7 @@ export const EXERCISE_TOPICS: ExerciseTopicMeta[] = [
     cefrLevel: "A2 - B1",
     tone: "c-dune",
     summary:
-      "Aturan mutlak Modal + V1 tanpa 'to', larangan Double Modal, perbedaan Used to vs Be used to, dan deduksi lampau Modal + have + V3.",
+      "Kaidah utama Modal + V1 tanpa 'to', larangan Double Modal, perbedaan Used to vs Be used to, dan deduksi lampau Modal + have + V3.",
     focusRule: "Modal + V1 Murni (No 'to', No -s)",
     defaultQuestionCount: 10,
     recommendedMinutes: 9,
@@ -504,10 +504,10 @@ export const EXERCISE_TOPICS: ExerciseTopicMeta[] = [
         "should have + V3 (penyesalan lampau)",
       ],
       forbiddenRules: [
-        "PANTANG menaruh 'to' atau akhiran -s/-ed setelah Modal murni! Terlarang: 'He must to go', 'She can swims'.",
-        "PANTANG menumpuk dua Modal sekaligus (Double Modal)! Terlarang: 'will can', 'might must' (ganti jadi 'will be able to').",
-        "PANTANG menaruh 'to' setelah 'had better'! Terlarang: 'You had better to leave' (wajib 'You had better leave').",
-        "PANTANG menulis 'must has V3' atau 'should had V3'! Setelah modal, auxiliary selalu 'have' (bukan has/had).",
+        "Hindari menaruh 'to' atau akhiran -s/-ed setelah Modal murni. Tidak baku: 'He must to go', 'She can swims'.",
+        "Hindari menumpuk dua Modal sekaligus (Double Modal). Tidak baku: 'will can', 'might must' (ganti jadi 'will be able to').",
+        "Hindari menaruh 'to' setelah 'had better'. Tidak baku: 'You had better to leave' (wajib 'You had better leave').",
+        "Hindari menulis 'must has V3' atau 'should had V3'. Setelah modal, auxiliary selalu 'have' (bukan has/had).",
       ],
       contrastPairs: [
         {
@@ -537,7 +537,7 @@ export const EXERCISE_TOPICS: ExerciseTopicMeta[] = [
     cefrLevel: "B1",
     tone: "c-dune",
     summary:
-      "Membedakan sifat vs keterangan, akhiran -ed (perasaan) vs -ing (sifat penyebab), urutan sifat OSASCOMP, dan jebakan sufiks kelas kata.",
+      "Membedakan sifat vs keterangan, akhiran -ed (perasaan) vs -ing (sifat penyebab), urutan sifat OSASCOMP, dan perubahan bentuk kata melalui akhiran.",
     focusRule: "Adj jelaskan Noun/Linking | Adv jelaskan Verb/Adj",
     defaultQuestionCount: 10,
     recommendedMinutes: 9,
@@ -561,10 +561,10 @@ export const EXERCISE_TOPICS: ExerciseTopicMeta[] = [
         "hard (giat) vs hardly (hampir tidak)",
       ],
       forbiddenRules: [
-        "PANTANG memakai Adverb (-ly) setelah Linking Verb! Terlarang: 'The soup tastes deliciously' (wajib 'delicious').",
-        "PANTANG memakai Adjective untuk menjelaskan Action Verb! Terlarang: 'He speaks fluent' (wajib 'fluently').",
-        "PANTANG tertukar 'hard' (keras/giat) dengan 'hardly' (hampir tidak)! 'He works hardly' artinya dia hampir tidak bekerja.",
-        "PANTANG menulis 'more better' atau menggunakan Noun di posisi Adjective ('an economy problem' -> 'an economic problem').",
+        "Hindari memakai Adverb (-ly) setelah Linking Verb. Tidak baku: 'The soup tastes deliciously' (wajib 'delicious').",
+        "Hindari memakai Adjective untuk menjelaskan Action Verb. Tidak baku: 'He speaks fluent' (wajib 'fluently').",
+        "Hindari tertukar 'hard' (keras/giat) dengan 'hardly' (hampir tidak)! 'He works hardly' artinya dia hampir tidak bekerja.",
+        "Hindari menulis 'more better' atau menggunakan Noun di posisi Adjective ('an economy problem' -> 'an economic problem').",
       ],
       contrastPairs: [
         {
@@ -594,7 +594,7 @@ export const EXERCISE_TOPICS: ExerciseTopicMeta[] = [
     cefrLevel: "B1",
     tone: "c-dune",
     summary:
-      "Aturan emas TOEFL/IELTS yang paling sering keluar: membedakan penghubung yang diikuti Frasa (Noun/V-ing) vs yang wajib diikuti Klausa (S + V).",
+      "Kaidah utama yang kerap diujikan pada TOEFL dan IELTS: membedakan penghubung yang diikuti Frasa (Noun/V-ing) vs yang wajib diikuti Klausa (S + V).",
     focusRule: "Preposisi + Noun/V-ing | Konjungsi + S + V",
     defaultQuestionCount: 10,
     recommendedMinutes: 9,
@@ -617,10 +617,10 @@ export const EXERCISE_TOPICS: ExerciseTopicMeta[] = [
         "During + Noun vs While + S + V",
       ],
       forbiddenRules: [
-        "PANTANG menulis 'Despite of'! Yang sah hanya 'Despite' (tanpa of) atau 'In spite of'.",
-        "PANTANG menaruh S + V langsung setelah Despite / Because of / Due to / During!",
-        "PANTANG menaruh 'Although ... but ...' atau 'Because ... so ...' dalam satu kalimat! Cukup SATU konjungsi per dua klausa.",
-        "PANTANG menaruh preposisi setelah 'discuss', 'enter', 'reach', 'marry'! Terlarang: 'discuss about', 'enter into the room'.",
+        "Hindari menulis 'Despite of'. Yang sah hanya 'Despite' (tanpa of) atau 'In spite of'.",
+        "Hindari menaruh S + V langsung setelah Despite / Because of / Due to / During!",
+        "Hindari menaruh 'Although ... but ...' atau 'Because ... so ...' dalam satu kalimat! Cukup SATU konjungsi per dua klausa.",
+        "Hindari menaruh preposisi setelah 'discuss', 'enter', 'reach', 'marry'. Tidak baku: 'discuss about', 'enter into the room'.",
       ],
       contrastPairs: [
         {
@@ -675,10 +675,10 @@ export const EXERCISE_TOPICS: ExerciseTopicMeta[] = [
         "Object of Preposition (in/of/with/by + Noun) BUKAN Subject",
       ],
       forbiddenRules: [
-        "PANTANG menggabungkan dua kalimat lengkap hanya dengan koma (Comma Splice)! Terlarang: 'He studied hard, he passed.'",
-        "PANTANG menganggap 'however / therefore / moreover' sebagai konjungsi pemersatu koma! Wajib titik (.) atau titik koma (;) sebelumnya.",
-        "PANTANG membuat Double Subject! Terlarang: 'The manager who spoke earlier he approved the budget.'",
-        "PANTANG menjadikan V-ing tanpa To Be sebagai Finite Verb utama! Terlarang: 'The researcher analyzing the samples.'",
+        "Hindari menggabungkan dua kalimat lengkap hanya dengan koma (Comma Splice). Tidak baku: 'He studied hard, he passed.'",
+        "Hindari menganggap 'however / therefore / moreover' sebagai konjungsi pemersatu koma. Wajib titik (.) atau titik koma (;) sebelumnya.",
+        "Hindari membuat Double Subject. Tidak baku: 'The manager who spoke earlier he approved the budget.'",
+        "Hindari menjadikan V-ing tanpa To Be sebagai Finite Verb utama. Tidak baku: 'The researcher analyzing the samples.'",
       ],
       contrastPairs: [
         {
@@ -708,7 +708,7 @@ export const EXERCISE_TOPICS: ExerciseTopicMeta[] = [
     cefrLevel: "B1 - B2",
     tone: "c-mauve",
     summary:
-      "Menemukan inti subjek di balik jebakan frasa preposisi, A number of vs The number of, Neither/Nor, dan Indefinite Pronouns.",
+      "Menemukan inti subjek di balik kesalahan umum frasa preposisi, A number of vs The number of, Neither/Nor, dan Indefinite Pronouns.",
     focusRule: "Coretan Frasa Preposisi -> Cek Subjek Inti",
     defaultQuestionCount: 10,
     recommendedMinutes: 9,
@@ -731,9 +731,9 @@ export const EXERCISE_TOPICS: ExerciseTopicMeta[] = [
         "Gerund Subject (Reading books) -> Singular",
       ],
       forbiddenRules: [
-        "PANTANG mengikuti kata benda tepat di sebelah kiri Verb jika kata itu berada di dalam frasa 'of / in / with / as well as'!",
-        "PANTANG memakai Verb jamak untuk 'Each / Every / One of the students'! Terlarang: 'One of my friends are here.'",
-        "PANTANG tertukar 'The number of' (jumlahnya = tunggal) dengan 'A number of' (sejumlah/banyak = jamak).",
+        "Hindari mengikuti kata benda tepat di sebelah kiri Verb jika kata itu berada di dalam frasa 'of / in / with / as well as'!",
+        "Hindari memakai Verb jamak untuk 'Each / Every / One of the students'. Tidak baku: 'One of my friends are here.'",
+        "Hindari tertukar 'The number of' (jumlahnya = tunggal) dengan 'A number of' (sejumlah/banyak = jamak).",
       ],
       contrastPairs: [
         {
@@ -783,10 +783,10 @@ export const EXERCISE_TOPICS: ExerciseTopicMeta[] = [
         "prefer ... to ... vs would rather ... than ...",
       ],
       forbiddenRules: [
-        "PANTANG menggabungkan 'more' dengan akhiran '-er' atau 'most' dengan '-est'! Terlarang: 'more faster', 'most easiest'.",
-        "PANTANG menulis 'prefer ... than ...'! Pasangan resmi 'prefer' selalu 'to' (prefer tea to coffee).",
-        "PANTANG memakai Superlative untuk membandingkan DUA benda! Contoh: 'the taller of the two' (bukan tallest).",
-        "PANTANG membandingkan benda tak setara! Salah: 'The climate of Bandung is cooler than Jakarta' (benar: 'than that of Jakarta').",
+        "Hindari menggabungkan 'more' dengan akhiran '-er' atau 'most' dengan '-est'. Tidak baku: 'more faster', 'most easiest'.",
+        "Hindari menulis 'prefer ... than ...'! Pasangan resmi 'prefer' selalu 'to' (prefer tea to coffee).",
+        "Hindari memakai Superlative untuk membandingkan DUA benda! Contoh: 'the taller of the two' (bukan tallest).",
+        "Hindari membandingkan benda tak setara! Salah: 'The climate of Bandung is cooler than Jakarta' (benar: 'than that of Jakarta').",
       ],
       contrastPairs: [
         {
@@ -839,10 +839,10 @@ export const EXERCISE_TOPICS: ExerciseTopicMeta[] = [
         "and so does / and neither did",
       ],
       forbiddenRules: [
-        "PANTANG menukar pasangan Correlative Conjunction! Terlarang: 'both ... or', 'neither ... or', 'not only ... and also'.",
-        "PANTANG mencampur kelas kata dalam satu daftar! Terlarang: 'clear, concise, and efficiency' (wajib 'efficient').",
-        "PANTANG memakai auxiliary negatif setelah 'neither'! Terlarang: 'neither doesn't he' (wajib 'neither does he').",
-        "PANTANG memakai 'so' untuk kalimat negatif atau 'either' untuk kalimat positif!",
+        "Hindari menukar pasangan Correlative Conjunction. Tidak baku: 'both ... or', 'neither ... or', 'not only ... and also'.",
+        "Hindari mencampur kelas kata dalam satu daftar. Tidak baku: 'clear, concise, and efficiency' (wajib 'efficient').",
+        "Hindari memakai auxiliary negatif setelah 'neither'. Tidak baku: 'neither doesn't he' (wajib 'neither does he').",
+        "Hindari memakai 'so' untuk kalimat negatif atau 'either' untuk kalimat positif!",
       ],
       contrastPairs: [
         {
@@ -895,9 +895,9 @@ export const EXERCISE_TOPICS: ExerciseTopicMeta[] = [
         "currently / at the moment -> Present Continuous",
       ],
       forbiddenRules: [
-        "PANTANG memakai Present Simple / Present Continuous untuk durasi 'since / for'! Terlarang: 'I live here since 2020' atau 'I am living here for 5 years'.",
-        "PANTANG memakai Present Perfect dengan keterangan waktu lampau yang sudah selesai tuntas (yesterday, last year, in 2019, ago)!",
-        "PANTANG tertukar 'since' (titik awal: since 2020) dengan 'for' (lama waktu: for 6 years).",
+        "Hindari memakai Present Simple / Present Continuous untuk durasi 'since / for'. Tidak baku: 'I live here since 2020' atau 'I am living here for 5 years'.",
+        "Hindari memakai Present Perfect dengan keterangan waktu lampau yang sudah selesai tuntas (yesterday, last year, in 2019, ago)!",
+        "Hindari tertukar 'since' (titik awal: since 2020) dengan 'for' (lama waktu: for 6 years).",
       ],
       contrastPairs: [
         {
@@ -908,7 +908,7 @@ export const EXERCISE_TOPICS: ExerciseTopicMeta[] = [
         {
           wrong: "We have visited Tokyo two years ago.",
           right: "We visited Tokyo two years ago.",
-          why: "Keterangan 'two years ago' menunjuk waktu lampau spesifik yang selesai, jadi haram memakai Present Perfect.",
+          why: "Keterangan 'two years ago' menunjuk waktu lampau spesifik yang selesai, jadi tidak boleh memakai Present Perfect.",
         },
         {
           wrong: "He has been learning German since three months.",
@@ -946,9 +946,9 @@ export const EXERCISE_TOPICS: ExerciseTopicMeta[] = [
         "after + had + V3 -> induk V2",
       ],
       forbiddenRules: [
-        "PANTANG memakai Past Perfect (had + V3) untuk satu kejadian lampau tunggal tanpa pembanding waktu lampau kedua!",
-        "PANTANG menukar posisi had + V3 ke kejadian yang terjadi BELAKANGAN!",
-        "PANTANG menaruh Present Perfect (have/has + V3) berdampingan dengan waktu lampau 'by the time + V2' (wajib had + V3).",
+        "Hindari memakai Past Perfect (had + V3) untuk satu kejadian lampau tunggal tanpa pembanding waktu lampau kedua!",
+        "Hindari menukar posisi had + V3 ke kejadian yang terjadi BELAKANGAN!",
+        "Hindari menaruh Present Perfect (have/has + V3) berdampingan dengan waktu lampau 'by the time + V2' (wajib had + V3).",
       ],
       contrastPairs: [
         {
@@ -979,7 +979,7 @@ export const EXERCISE_TOPICS: ExerciseTopicMeta[] = [
     tone: "c-graphite",
     summary:
       "Aturan larangan 'will' di dalam klausa waktu (when/before/after/as soon as) serta rumus wajib 'By + masa depan -> will have + V3'.",
-    focusRule: "Klausa Waktu Pantang 'Will' | By + Future = Will Have V3",
+    focusRule: "Klausa Waktu hindari 'Will' | By + Future = Will Have V3",
     defaultQuestionCount: 10,
     recommendedMinutes: 9,
     curriculumModuleIds: ["modul-28-future-dimensions"],
@@ -997,9 +997,9 @@ export const EXERCISE_TOPICS: ExerciseTopicMeta[] = [
         "by ... for [durasi] -> will have been + V-ing",
       ],
       forbiddenRules: [
-        "PANTANG menaruh 'will' tepat setelah konjungsi waktu (when, before, after, as soon as, until, once)! Gunakan Present Simple.",
-        "PANTANG memakai 'will + V1' biasa bila ada penanda target selesai 'By + waktu depan' (wajib 'will have + V3').",
-        "PANTANG menaruh 'will' setelah 'if' pada Conditional Tipe 1 (wajib 'If + Present Simple, will + V1').",
+        "Hindari menaruh 'will' tepat setelah konjungsi waktu (when, before, after, as soon as, until, once). Gunakan Present Simple.",
+        "Hindari memakai 'will + V1' biasa bila ada penanda target selesai 'By + waktu depan' (wajib 'will have + V3').",
+        "Hindari menaruh 'will' setelah 'if' pada Conditional Tipe 1 (wajib 'If + Present Simple, will + V1').",
       ],
       contrastPairs: [
         {
@@ -1037,7 +1037,10 @@ export const EXERCISE_TOPICS: ExerciseTopicMeta[] = [
     focusRule: "Passive = Be + V3 | Have/Get + Benda + V3",
     defaultQuestionCount: 10,
     recommendedMinutes: 9,
-    curriculumModuleIds: ["modul-29-passive-voice"],
+    curriculumModuleIds: [
+      "modul-29-passive-voice",
+      "modul-c1-causatives-clefts",
+    ],
     cheatSheet: {
       coreFormula: [
         "Passive Inti: Be (am/is/are/was/were/be/been/being) + V3 (Past Participle)",
@@ -1050,12 +1053,12 @@ export const EXERCISE_TOPICS: ExerciseTopicMeta[] = [
         "have / make / let + orang + V1 (tanpa to)",
         "get + orang + to V1",
         "have / get + benda + V3",
-        "happen / occur / arrive / exist (Intransitif: pantang pasif)",
+        "happen / occur / arrive / exist (Intransitif: hindari pasif)",
       ],
       forbiddenRules: [
-        "PANTANG mempasifkan Intransitive Verb (happen, occur, arrive, appear, die, consist, belong)! Terlarang: 'The accident was happened'.",
-        "PANTANG menaruh 'to' setelah make/let/have (aktif)! Terlarang: 'She made him to apologize' (wajib 'apologize').",
-        "PANTANG memakai V1 pada Causative Pasif (Objek Benda)! Terlarang: 'I had my car repair' (wajib 'repaired').",
+        "Hindari mempasifkan Intransitive Verb (happen, occur, arrive, appear, die, consist, belong). Tidak baku: 'The accident was happened'.",
+        "Hindari menaruh 'to' setelah make/let/have (aktif). Tidak baku: 'She made him to apologize' (wajib 'apologize').",
+        "Hindari memakai V1 pada Causative Pasif (Objek Benda). Tidak baku: 'I had my car repair' (wajib 'repaired').",
       ],
       contrastPairs: [
         {
@@ -1092,11 +1095,12 @@ export const EXERCISE_TOPICS: ExerciseTopicMeta[] = [
     curriculumModuleIds: [
       "modul-32-relative-clauses",
       "modul-33-noun-clauses-embedded-questions",
+      "modul-b1-reported-speech",
     ],
     cheatSheet: {
       coreFormula: [
         "Relative Pronoun: who + Verb (orang subjek) | whom + S + V (orang objek) | whose + Noun (kepemilikan) | which (benda)",
-        "Non-Defining Clause (diapit koma): HANYA boleh pakai 'who' atau 'which' (HARAM pakai 'that')",
+        "Non-Defining Clause (diapit koma): HANYA boleh pakai 'who' atau 'which' (tidak boleh pakai 'that')",
         "Appositive (penjelas benda diapit koma): Subject, [Noun Phrase tanpa Verb], Verb utama",
         "Noun Clause sebagai Subjek: [That / What / Whether + S + V] + VERB TUNGGAL",
       ],
@@ -1108,10 +1112,10 @@ export const EXERCISE_TOPICS: ExerciseTopicMeta[] = [
         "What + S + V + IS (singular)",
       ],
       forbiddenRules: [
-        "PANTANG memakai 'that' setelah koma (Non-Defining) atau setelah preposisi! Terlarang: ', that is located...', 'in that'.",
-        "PANTANG memakai 'what' setelah kata benda sebagai relative pronoun! Terlarang: 'The book what I bought' (wajib 'that/which').",
-        "PANTANG menyelipkan 'is/was' di dalam Appositive tanpa relative pronoun! Terlarang: 'Jakarta, is the capital, has...'",
-        "PANTANG memakai urutan tanya (Aux + S) dalam Noun Clause! Terlarang: 'I wonder why did she resign.'",
+        "Hindari memakai 'that' setelah koma (Non-Defining) atau setelah preposisi. Tidak baku: ', that is located...', 'in that'.",
+        "Hindari memakai 'what' setelah kata benda sebagai relative pronoun. Tidak baku: 'The book what I bought' (wajib 'that/which').",
+        "Hindari menyelipkan 'is/was' di dalam Appositive tanpa relative pronoun. Tidak baku: 'Jakarta, is the capital, has...'",
+        "Hindari memakai urutan tanya (Aux + S) dalam Noun Clause. Tidak baku: 'I wonder why did she resign.'",
       ],
       contrastPairs: [
         {
@@ -1163,9 +1167,9 @@ export const EXERCISE_TOPICS: ExerciseTopicMeta[] = [
         "Published in / Located in / Designed for + koma + Benda",
       ],
       forbiddenRules: [
-        "PANTANG membiarkan subjek setelah koma tidak cocok dengan Participle di awal (Dangling Modifier)! Terlarang: 'Walking to school, the rain soaked my bag.'",
-        "PANTANG memakai V-ing untuk makna pasif atau V3 untuk makna aktif! Salah: 'The letter writing by him' (wajib 'written').",
-        "PANTANG lupa Finite Verb utama setelah mereduksi klausa! 'The bridge built in 1920.' adalah fragment.",
+        "Hindari membiarkan subjek setelah koma tidak cocok dengan Participle di awal (Dangling Modifier). Tidak baku: 'Walking to school, the rain soaked my bag.'",
+        "Hindari memakai V-ing untuk makna pasif atau V3 untuk makna aktif! Salah: 'The letter writing by him' (wajib 'written').",
+        "Hindari lupa Finite Verb utama setelah mereduksi klausa! 'The bridge built in 1920.' adalah fragment.",
       ],
       contrastPairs: [
         {
@@ -1215,10 +1219,10 @@ export const EXERCISE_TOPICS: ExerciseTopicMeta[] = [
         "I wish / If only / as if / as though",
       ],
       forbiddenRules: [
-        "PANTANG menaruh 'would' di dalam klausa 'If'! Terlarang: 'If I would have time, I would go.'",
-        "PANTANG memakai 'was' pada Conditional Type 2 / Wish formal! Selalu pakai 'were' (If I were, If she were).",
-        "PANTANG menaruh 'If' sekaligus melakukan inversi! Terlarang: 'If had he known...' (pilih 'If he had known' ATAU 'Had he known').",
-        "PANTANG memakai Present Tense setelah 'I wish'! Terlarang: 'I wish I can fly' (wajib 'could fly').",
+        "Hindari menaruh 'would' di dalam klausa 'If'. Tidak baku: 'If I would have time, I would go.'",
+        "Hindari memakai 'was' pada Conditional Type 2 / Wish formal! Selalu pakai 'were' (If I were, If she were).",
+        "Hindari menaruh 'If' sekaligus melakukan inversi. Tidak baku: 'If had he known...' (pilih 'If he had known' ATAU 'Had he known').",
+        "Hindari memakai Present Tense setelah 'I wish'. Tidak baku: 'I wish I can fly' (wajib 'could fly').",
       ],
       contrastPairs: [
         {
@@ -1267,10 +1271,10 @@ export const EXERCISE_TOPICS: ExerciseTopicMeta[] = [
         "Hardly had ... when | No sooner had ... than",
       ],
       forbiddenRules: [
-        "PANTANG menambahkan -s, -ed, atau am/is/are pada kata kerja Subjunctive! Terlarang: 'It is vital that he submits / is present' (wajib 'submit / be present').",
-        "PANTANG memakai 'don't/doesn't' untuk negasi Subjunctive! Cukup 'not + V1' ('recommended that she not sign').",
-        "PANTANG lupa membalik Aux + S saat kata negatif (Never, Rarely, Not only, Only then) ditaruh di awal kalimat!",
-        "PANTANG memasangkan 'No sooner' dengan 'when'! Wajib 'No sooner ... than' dan 'Hardly/Scarcely ... when'.",
+        "Hindari menambahkan -s, -ed, atau am/is/are pada kata kerja Subjunctive. Tidak baku: 'It is vital that he submits / is present' (wajib 'submit / be present').",
+        "Hindari memakai 'don't/doesn't' untuk negasi Subjunctive! Cukup 'not + V1' ('recommended that she not sign').",
+        "Hindari lupa membalik Aux + S saat kata negatif (Never, Rarely, Not only, Only then) ditaruh di awal kalimat!",
+        "Hindari memasangkan 'No sooner' dengan 'when'. Wajib 'No sooner ... than' dan 'Hardly/Scarcely ... when'.",
       ],
       contrastPairs: [
         {
@@ -1327,9 +1331,9 @@ export const EXERCISE_TOPICS: ExerciseTopicMeta[] = [
         "Connector + S + V, S + V",
       ],
       forbiddenRules: [
-        "PANTANG memilih opsi yang menambah Subject kedua (Double Subject) ketika Subject sudah ada di soal!",
-        "PANTANG memilih opsi ber-Connector jika kalimat hanya punya 1 klausa!",
-        "PANTANG mengira V-ing tanpa 'be' atau V3 reduksi sebagai Finite Verb utama kalimat.",
+        "Hindari memilih opsi yang menambah Subject kedua (Double Subject) ketika Subject sudah ada di soal!",
+        "Hindari memilih opsi ber-Connector jika kalimat hanya punya 1 klausa!",
+        "Hindari mengira V-ing tanpa 'be' atau V3 reduksi sebagai Finite Verb utama kalimat.",
       ],
       contrastPairs: [
         {
@@ -1365,7 +1369,7 @@ export const EXERCISE_TOPICS: ExerciseTopicMeta[] = [
     ],
     cheatSheet: {
       coreFormula: [
-        "Checklist 6 Jebakan Part B: (1) Word Form (Noun/Adj/Adv), (2) Subject-Verb Agreement, (3) Parallelism, (4) Pronoun Reference (its vs their), (5) Passive vs Active (-ing vs -ed), (6) Uncountable/Quantifier (much/many/another/other)",
+        "Checklist 6 Kesalahan umum Part B: (1) Word Form (Noun/Adj/Adv), (2) Subject-Verb Agreement, (3) Parallelism, (4) Pronoun Reference (its vs their), (5) Passive vs Active (-ing vs -ed), (6) Uncountable/Quantifier (much/many/another/other)",
         "Cek kata yang TIDAK digarisbawahi sebagai kompas (clue waktu, subjek jamak/tunggal, pasangan konjungsi).",
         "Waspadai 'another + singular' vs 'other + plural/uncountable' serta 'alike' (predikatif) vs 'like' (sebelum noun).",
       ],
@@ -1377,10 +1381,10 @@ export const EXERCISE_TOPICS: ExerciseTopicMeta[] = [
         "make (ciptakan) vs do (tugas/kerja)",
       ],
       forbiddenRules: [
-        "PANTANG menulis 'almost students' (tanpa all/every)! Wajib 'most students' atau 'almost all students'.",
-        "PANTANG menulis 'another + Noun Jamak'! Terlarang: 'another books' (wajib 'other books' atau 'another book').",
-        "PANTANG menulis 'alike + Noun'! Terlarang: 'alike her sister' (wajib 'like her sister'; 'alike' hanya setelah verb: 'They look alike').",
-        "PANTANG menulis 'hundreds of thousands dollar' (lupa -s pada dollar) atau 'five-stars hotel' (kata sifat majemuk tanpa -s: 'five-star hotel').",
+        "Hindari menulis 'almost students' (tanpa all/every). Wajib 'most students' atau 'almost all students'.",
+        "Hindari menulis 'another + Noun Jamak'. Tidak baku: 'another books' (wajib 'other books' atau 'another book').",
+        "Hindari menulis 'alike + Noun'. Tidak baku: 'alike her sister' (wajib 'like her sister'; 'alike' hanya setelah verb: 'They look alike').",
+        "Hindari menulis 'hundreds of thousands dollar' (lupa -s pada dollar) atau 'five-stars hotel' (kata sifat majemuk tanpa -s: 'five-star hotel').",
       ],
       contrastPairs: [
         {
@@ -1428,10 +1432,10 @@ export const EXERCISE_TOPICS: ExerciseTopicMeta[] = [
         "whereas / while (kontras data Task 1)",
       ],
       forbiddenRules: [
-        "PANTANG menulis 'comprise of' pada bentuk aktif! Gunakan 'comprise [parts]' atau 'consist of [parts]'.",
-        "PANTANG memakai 'a research' atau 'make a research'! Research adalah uncountable; gunakan 'conduct research'.",
-        "PANTANG menaruh 'Despite' diikuti klausa atau menulis 'On the other hand' tanpa argumen sisi pertama sebelumnya.",
-        "PANTANG salah preposisi data Task 1: kenaikan sebesar 10% = 'increased by 10%' (bukan 'increased to 10%').",
+        "Hindari menulis 'comprise of' pada bentuk aktif. Gunakan 'comprise [parts]' atau 'consist of [parts]'.",
+        "Hindari memakai 'a research' atau 'make a research'! Research adalah uncountable; gunakan 'conduct research'.",
+        "Hindari menaruh 'Despite' diikuti klausa atau menulis 'On the other hand' tanpa argumen sisi pertama sebelumnya.",
+        "Hindari salah preposisi data Task 1: kenaikan sebesar 10% = 'increased by 10%' (bukan 'increased to 10%').",
       ],
       contrastPairs: [
         {
@@ -1454,9 +1458,9 @@ export const ASSESSMENT_BATTERIES: AssessmentBatteryMeta[] = [
     id: "assess-foundation-a1-a2",
     code: "ASSESS-01",
     category: "foundation",
-    title: "Evaluasi Pondasi Level 0 ke A2",
+    title: "Evaluasi Fondasi Level 0 ke A2",
     subtitle:
-      "Uji ketuntasan pondasi dasar: To Be nominal vs verbal, Do/Does/Did, 5W1H, Countable/Uncountable Noun, dan Pronoun Cases.",
+      "Uji ketuntasan fondasi dasar: To Be nominal vs verbal, Do/Does/Did, 5W1H, Countable/Uncountable Noun, dan Pronoun Cases.",
     cefrBand: "Level 0 - A2",
     tone: "c-rose",
     questionCount: 20,
@@ -1470,7 +1474,7 @@ export const ASSESSMENT_BATTERIES: AssessmentBatteryMeta[] = [
       "ex-pos-noun-countability",
       "ex-pos-pronoun-cases",
     ],
-    tags: ["PG 75%", "20 Soal", "18 Menit", "5 Topik Pondasi"],
+    tags: ["PG 75%", "20 Soal", "18 Menit", "5 Topik Fondasi"],
   },
   {
     id: "assess-concordance-b1",
@@ -1808,10 +1812,10 @@ export function computeRemedialTopicRecommendations(
     const severity = mHits * 18 + scorePenalty;
     const reason =
       isLowScore && mHits > 0
-        ? `Skor terakhir ${stat!.lastScore}% & ${mHits} kekeliruan di Bank Khilaf`
+        ? `Skor terakhir ${stat!.lastScore}% & ${mHits} kekeliruan di Mistake Review`
         : isLowScore
           ? `Skor terakhir ${stat!.lastScore}% (target tuntas minimal 75%)`
-          : `${mHits} catatan kekeliruan terdeteksi di Bank Khilaf`;
+          : `${mHits} catatan kekeliruan terdeteksi di Mistake Review`;
 
     recs.push({
       topic,

@@ -1,7 +1,12 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Archive, ArrowRight, Award, CalendarDays, FileText, Target, X } from "lucide-react";
 import { SheetPortal } from "../components/SheetPortal";
-import { CURRICULUM_META, CURRICULUM_MODULE_COUNT } from "../data/curriculumMeta";
+import {
+  CURRICULUM_META,
+  CURRICULUM_MODULE_COUNT,
+  ROADMAP_PHASES,
+  resolveModuleId,
+} from "../data/curriculumMeta";
 import {
   ASSESSMENT_BATTERIES,
   computeBatteryScoreMap,
@@ -14,8 +19,6 @@ import {
 import { progressRepository } from "../services/storage";
 import { getDueMistakes, getMistakeItems, MISTAKES_UPDATED_EVENT } from "../lib/mistakeBankService";
 import { readSavedVocabSize, type VocabSizeResult } from "../data/vocab-size-test";
-import { getMasterySummary } from "../lib/masteryPathService";
-import { VocabSizeTestModal } from "../components/studios/VocabSizeTestModal";
 import { toLocalISO, studyMinutes } from "../lib/widgetSnapshot";
 import type { AttemptRecord, ProfileRecord } from "../types";
 import type { UserProgress, WritingSubmission } from "../types/user";
@@ -24,25 +27,17 @@ interface ProgresScreenProps {
   attempts: AttemptRecord[];
   profile: ProfileRecord;
   onOpenRoadmap: () => void;
-  onOpenMasteryPath?: () => void;
+  onOpenVocabLevelTest?: () => void;
   onOpenMistakeBank: () => void;
   onStartTopicExercise?: (topic: ExerciseTopicMeta) => void;
   onStartAssessmentBattery?: (battery: AssessmentBatteryMeta) => void;
 }
 
-const CEFR_BANDS: Array<{ band: "A1" | "A2" | "B1" | "B2" | "C1"; label: string }> = [
-  { band: "A1", label: "CEFR A1 · Fondasi Awal" },
-  { band: "A2", label: "CEFR A2 · Struktur Dasar" },
-  { band: "B1", label: "CEFR B1 · Kalimat & Tenses" },
-  { band: "B2", label: "CEFR B2 · Akademis Menengah" },
-  { band: "C1", label: "CEFR C1 · Retorika & Inversi" },
-];
-
 export const ProgresScreen: React.FC<ProgresScreenProps> = ({
   attempts,
   profile,
   onOpenRoadmap,
-  onOpenMasteryPath,
+  onOpenVocabLevelTest,
   onOpenMistakeBank,
   onStartTopicExercise,
   onStartAssessmentBattery,
@@ -51,11 +46,9 @@ export const ProgresScreen: React.FC<ProgresScreenProps> = ({
   const [dueMistakesCount, setDueMistakesCount] = useState<number>(() => getDueMistakes().length);
   const [portfolioOpen, setPortfolioOpen] = useState<"essays" | "mocks" | null>(null);
   const [selectedEssay, setSelectedEssay] = useState<WritingSubmission | null>(null);
-  const [vocabModalOpen, setVocabModalOpen] = useState(false);
   const [savedVocabSize, setSavedVocabSize] = useState<VocabSizeResult | null>(() =>
     readSavedVocabSize(),
   );
-  const masterySummary = useMemo(() => getMasterySummary(attempts), [attempts]);
 
   const topicAccuracyMap = useMemo(() => computeTopicAccuracyMap(attempts), [attempts]);
   const batteryScoreMap = useMemo(() => computeBatteryScoreMap(attempts), [attempts]);
@@ -76,6 +69,7 @@ export const ProgresScreen: React.FC<ProgresScreenProps> = ({
 
   useEffect(() => {
     progressRepository.getProgress().then(setLocalProgress);
+    setSavedVocabSize(readSavedVocabSize());
   }, [attempts.length]);
 
   useEffect(() => {
@@ -126,20 +120,22 @@ export const ProgresScreen: React.FC<ProgresScreenProps> = ({
           : 0;
 
     const totalMinutes = days.reduce((s, d) => s + d.mins, 0);
-    const completedTopicsCount = localProgress?.completedTopics?.length || 0;
+    const doneSet = new Set(
+      (localProgress?.completedTopics || []).map((id) => resolveModuleId(id)),
+    );
+    const completedTopicsCount = CURRICULUM_META.filter((m) => doneSet.has(m.id)).length;
     const modulePct = Math.round(
       (completedTopicsCount / Math.max(1, CURRICULUM_MODULE_COUNT)) * 100,
     );
 
-    const doneSet = new Set(localProgress?.completedTopics || []);
-    const stages = CEFR_BANDS.map(({ band, label }) => {
-      const inBand = CURRICULUM_META.filter((m) => m.cefrBand === band);
-      const done = inBand.filter((m) => doneSet.has(m.id)).length;
+    const stages = ROADMAP_PHASES.map((phase) => {
+      const done = phase.moduleIds.filter((id) => doneSet.has(id)).length;
+      const total = phase.moduleIds.length;
       return {
-        stageName: label,
+        stageName: `Fase ${phase.phaseNumber} · ${phase.title}`,
         done,
-        total: inBand.length,
-        pct: Math.round((done / Math.max(1, inBand.length)) * 100),
+        total,
+        pct: Math.round((done / Math.max(1, total)) * 100),
       };
     });
 
@@ -157,33 +153,33 @@ export const ProgresScreen: React.FC<ProgresScreenProps> = ({
   }, [attempts, localProgress]);
 
   return (
-    <section className="screen" aria-label="Progres dan Analitik Belajar">
+    <section className="screen" aria-label="Progress dan Analitik Belajar">
       <div style={{ marginBottom: 14 }}>
         <p className="mut" style={{ margin: "0 0 2px", fontSize: 12.5 }}>
           Analitik Skor &amp; Portofolio
         </p>
-        <h1 className="page-title">Progres</h1>
+        <h1 className="page-title">Progress</h1>
       </div>
 
       <div style={{ display: "grid", gap: 12 }}>
-        {/* Mastery Path & Vocabulary Size Strip */}
+        {/* Unified 5-Phase Roadmap & Inline Vocabulary Level Test Strip */}
         <div className="sf" style={{ padding: 14, borderRadius: 22, display: "grid", gap: 10 }}>
           <div className="between" style={{ alignItems: "center", gap: 8 }}>
             <div style={{ minWidth: 0 }}>
               <span className="eyebrow" style={{ display: "block" }}>
-                Jalur Inti (46 Unit)
+                Roadmap Inti (5 Fase CEFR)
               </span>
               <strong style={{ fontSize: 14 }}>
-                {masterySummary.completedCount}/{masterySummary.totalUnits} Unit ({masterySummary.pct}%)
+                {analytics.completedTopicsCount}/{CURRICULUM_MODULE_COUNT} Modul ({analytics.modulePct}%)
               </strong>
             </div>
             <button
               type="button"
               className="chip-pill"
               style={{ minHeight: 36, padding: "0 12px", fontSize: 11.5, flex: "none" }}
-              onClick={() => (onOpenMasteryPath ? onOpenMasteryPath() : onOpenRoadmap())}
+              onClick={onOpenRoadmap}
             >
-              Buka Jalur
+              Buka Roadmap
             </button>
           </div>
           <div
@@ -197,30 +193,24 @@ export const ProgresScreen: React.FC<ProgresScreenProps> = ({
           >
             <div style={{ minWidth: 0 }}>
               <span className="eyebrow" style={{ display: "block" }}>
-                Estimasi Kosakata NGSL + AWL
+                Tes Level Kosakata (NGSL &amp; AWL)
               </span>
               <strong style={{ fontSize: 13.5 }}>
                 {savedVocabSize
-                  ? `~${savedVocabSize.estimatedWordFamilies.toLocaleString("id-ID")} kata (CEFR ${savedVocabSize.estimatedCefrLexis})`
-                  : "Belum diukur (25 butir · 3 mnt)"}
+                  ? `~${savedVocabSize.estimatedWordFamilies.toLocaleString("id-ID")} kosakata aktif (CEFR ${savedVocabSize.estimatedCefrLexis})`
+                  : "Belum dites (25 butir · 3 mnt)"}
               </strong>
             </div>
             <button
               type="button"
               className="chip-pill on"
               style={{ minHeight: 36, padding: "0 12px", fontSize: 11.5, flex: "none" }}
-              onClick={() => setVocabModalOpen(true)}
+              onClick={() => onOpenVocabLevelTest?.()}
             >
-              {savedVocabSize ? "Ukur Ulang" : "Ukur Sekarang"}
+              {savedVocabSize ? "Ulangi Tes" : "Mulai Tes"}
             </button>
           </div>
         </div>
-
-        <VocabSizeTestModal
-          open={vocabModalOpen}
-          onClose={() => setVocabModalOpen(false)}
-          onCompleted={(res) => setSavedVocabSize(res)}
-        />
 
         {/* Top KPI Row */}
         <div className="bento" style={{ marginTop: 0 }}>
@@ -234,7 +224,7 @@ export const ProgresScreen: React.FC<ProgresScreenProps> = ({
           </div>
 
           <div className="sol c-dune bc">
-            <span className="lb">40 Modul Inti</span>
+            <span className="lb">Roadmap Inti</span>
             <div className="num">
               {analytics.completedTopicsCount}
               <small>/{CURRICULUM_MODULE_COUNT}</small>
@@ -243,7 +233,7 @@ export const ProgresScreen: React.FC<ProgresScreenProps> = ({
           </div>
         </div>
 
-        {/* Quick Cross-Links to Roadmap & Mistake Bank */}
+        {/* Quick Cross-Links to Roadmap & Mistake Review */}
         <div className="bento" style={{ marginTop: 0, gap: 10 }}>
           <button
             type="button"
@@ -255,18 +245,21 @@ export const ProgresScreen: React.FC<ProgresScreenProps> = ({
               <span
                 className="home-card-icon"
                 style={{
-                  width: 30,
-                  height: 30,
+                  width: 32,
+                  height: 32,
+                  borderRadius: 10,
+                  display: "grid",
+                  placeItems: "center",
                   background: "var(--ctrl)",
                   color: "var(--ink)",
                   border: "1px solid var(--line)",
                 }}
               >
-                <CalendarDays className="i" style={{ width: 14, height: 14 }} />
+                <CalendarDays className="i" style={{ width: 15, height: 15 }} />
               </span>
               <ArrowRight className="i mut" style={{ width: 14, height: 14 }} />
             </div>
-            <strong style={{ fontSize: 13.5, lineHeight: 1.2 }}>Peta Harian</strong>
+            <strong style={{ fontSize: 13.5, lineHeight: 1.2 }}>Roadmap</strong>
           </button>
 
           <button
@@ -279,19 +272,22 @@ export const ProgresScreen: React.FC<ProgresScreenProps> = ({
               <span
                 className="home-card-icon"
                 style={{
-                  width: 30,
-                  height: 30,
+                  width: 32,
+                  height: 32,
+                  borderRadius: 10,
+                  display: "grid",
+                  placeItems: "center",
                   background: "var(--ctrl)",
                   color: "var(--ink)",
                   border: "1px solid var(--line)",
                 }}
               >
-                <Archive className="i" style={{ width: 14, height: 14 }} />
+                <Archive className="i" style={{ width: 15, height: 15 }} />
               </span>
               <ArrowRight className="i mut" style={{ width: 14, height: 14 }} />
             </div>
             <strong style={{ fontSize: 13.5, lineHeight: 1.2 }}>
-              Bank Khilaf {dueMistakesCount > 0 ? `(${dueMistakesCount})` : ""}
+              Mistake Review {dueMistakesCount > 0 ? `(${dueMistakesCount})` : ""}
             </strong>
           </button>
         </div>

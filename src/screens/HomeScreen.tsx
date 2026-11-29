@@ -18,7 +18,12 @@ import {
   getMistakeCount,
   MISTAKES_UPDATED_EVENT,
 } from "../lib/mistakeBankService";
-import { getMasterySummary } from "../lib/masteryPathService";
+import {
+  CURRICULUM_META,
+  CURRICULUM_MODULE_COUNT,
+  ROADMAP_PHASES,
+  resolveModuleId,
+} from "../data/curriculumMeta";
 import { toLocalISO } from "../lib/widgetSnapshot";
 import { triggerSelectionHaptic, triggerSuccessHaptic } from "../lib/haptics";
 import type { UpwordQuizDraft } from "../lib/quizDraft";
@@ -188,14 +193,15 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   onOpenSearch,
   onOpenTargetSettings,
   onStartDailySprint,
+  onOpenModules,
   onOpenRoadmap,
-  onOpenMasteryPath,
   onNavigateRoadmapTask,
   onOpenLabTool,
   onOpenMistakeBank,
 }) => {
   const [activeDayPlan, setActiveDayPlan] = useState<RoadmapDayPlan | null>(null);
   const [roadmapTotalDays, setRoadmapTotalDays] = useState<number>(30);
+  const [completedTopicIds, setCompletedTopicIds] = useState<string[]>([]);
   const [mistakeCount, setMistakeCount] = useState(0);
   const [dueMistakesCount, setDueMistakesCount] = useState(0);
   const [dueWordsCount, setDueWordsCount] = useState(10);
@@ -216,18 +222,25 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   useEffect(() => {
     let active = true;
     const syncLocalCounts = () => {
-      void progressRepository.getRoadmap().then((roadmap) => {
-        if (!active) return;
-        const activeDay =
-          roadmap.days.find((d) => d.isCurrentDay) ||
-          roadmap.days[roadmap.currentDayIndex] ||
-          roadmap.days[0] ||
-          null;
-        setActiveDayPlan(activeDay);
-        setRoadmapTotalDays(roadmap.totalDays || roadmap.days.length || 30);
-        setMistakeCount(getMistakeCount());
-        setDueMistakesCount(getDueMistakes().length);
-      });
+      void Promise.all([progressRepository.getRoadmap(), progressRepository.getProgress()]).then(
+        ([roadmap, progress]) => {
+          if (!active) return;
+          const activeDay =
+            roadmap.days.find((d) => d.isCurrentDay) ||
+            roadmap.days[roadmap.currentDayIndex] ||
+            roadmap.days[0] ||
+            null;
+          setActiveDayPlan(activeDay);
+          setRoadmapTotalDays(roadmap.totalDays || roadmap.days.length || 30);
+          setCompletedTopicIds(
+            Array.from(
+              new Set((progress.completedTopics || []).map((id) => resolveModuleId(id))),
+            ),
+          );
+          setMistakeCount(getMistakeCount());
+          setDueMistakesCount(getDueMistakes().length);
+        },
+      );
 
       try {
         const raw = localStorage.getItem(UPWORD_STORAGE_KEYS.srsDeck);
@@ -264,8 +277,24 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   }, [isGuest, profile.name, profile.email]);
 
   const streakDays = useMemo(() => computeStreakDays(attempts), [attempts]);
-  const masterySummary = useMemo(() => getMasterySummary(attempts), [attempts]);
-  const activeUnit = masterySummary.activeUnit;
+  const completedSet = useMemo(() => new Set(completedTopicIds), [completedTopicIds]);
+  const activeModule = useMemo(
+    () => CURRICULUM_META.find((m) => !completedSet.has(m.id)) || CURRICULUM_META[0],
+    [completedSet],
+  );
+  const activePhase = useMemo(
+    () =>
+      ROADMAP_PHASES.find((p) => p.phaseNumber === activeModule.phaseNumber) ||
+      ROADMAP_PHASES[0],
+    [activeModule],
+  );
+  const completedModulesCount = useMemo(
+    () => CURRICULUM_META.filter((m) => completedSet.has(m.id)).length,
+    [completedSet],
+  );
+  const roadmapPct = Math.round(
+    (completedModulesCount / Math.max(1, CURRICULUM_MODULE_COUNT)) * 100,
+  );
 
   const currentChallenge =
     levelOrderedChallenges[challengeIdx % levelOrderedChallenges.length];
@@ -379,29 +408,30 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       <article className="sol c-crimson home-hero">
         <div className="home-hero__top">
           <span className="chip">
-            Unit {String(activeUnit.unitNumber).padStart(2, "0")}/{masterySummary.totalUnits} ·{" "}
-            {activeUnit.cefr}
+            Fase {activePhase.phaseNumber} ({activeModule.cefrBand}) · Modul{" "}
+            {activeModule.moduleNumber}/{CURRICULUM_MODULE_COUNT}
           </span>
           <button type="button" className="home-hero__link" onClick={onOpenRoadmap}>
-            Peta {roadmapTotalDays}h
+            Roadmap · {roadmapTotalDays}h
           </button>
         </div>
 
-        <h2 className="home-hero__title">{activeUnit.title}</h2>
+        <h2 className="home-hero__title">{activeModule.title}</h2>
         <p className="home-hero__meta">
-          {masterySummary.completedCount} unit tuntas · Estimasi {activeUnit.estimatedMinutes} menit
+          {completedModulesCount}/{CURRICULUM_MODULE_COUNT} modul tuntas · Estimasi{" "}
+          {activeModule.estimatedMinutes || 15} menit
         </p>
 
         <div className="hair home-hero__bar" aria-hidden="true">
-          <i style={{ width: `${Math.max(4, masterySummary.pct)}%` }} />
+          <i style={{ width: `${Math.max(4, roadmapPct)}%` }} />
         </div>
 
         <button
           type="button"
           className="home-hero__cta"
-          onClick={() => (onOpenMasteryPath ? onOpenMasteryPath() : onOpenRoadmap())}
+          onClick={() => onOpenModules(activeModule.id)}
         >
-          <span>Lanjutkan Belajar</span>
+          <span>Lanjutkan Modul</span>
           <ArrowRight className="i" aria-hidden="true" />
         </button>
       </article>
@@ -422,7 +452,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             <span className="chip">24 Topik</span>
           </span>
           <span className="home-tile__copy">
-            <strong>Latihan Topik</strong>
+            <strong>Exercises</strong>
             <small>Rumus &amp; soal bertahap</small>
           </span>
         </button>
@@ -452,7 +482,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             <ArrowRight className="home-tile__arrow" aria-hidden="true" />
           </span>
           <span className="home-tile__copy">
-            <strong>Oxford 3000</strong>
+            <strong>Vocabulary</strong>
             <small className="mut">{dueWordsCount} kata siap diulang</small>
           </span>
         </button>
@@ -471,9 +501,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             )}
           </span>
           <span className="home-tile__copy">
-            <strong>Ulang Salah</strong>
+            <strong>Mistake Review</strong>
             <small className="mut">
-              {mistakeCount > 0 ? `${mistakeCount} soal tersimpan` : "Belum ada salah"}
+              {mistakeCount > 0 ? `${mistakeCount} soal tersimpan` : "Belum ada catatan"}
             </small>
           </span>
         </button>

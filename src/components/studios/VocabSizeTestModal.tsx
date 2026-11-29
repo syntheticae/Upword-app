@@ -52,7 +52,7 @@ export const VocabSizeTestModal: React.FC<VocabSizeTestModalProps> = ({
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-label="Tes Estimasi Ukuran Kosakata NGSL & AWL"
+      aria-label="Tes Level Kosakata NGSL & AWL"
     >
       <div
         className="apple-card w-full max-w-xl max-h-[90vh] overflow-y-auto p-5 sm:p-6 space-y-4 shadow-2xl"
@@ -62,17 +62,17 @@ export const VocabSizeTestModal: React.FC<VocabSizeTestModalProps> = ({
           <div>
             <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-tertiary)] inline-flex items-center gap-1">
               <Sparkles className="w-3 h-3" />
-              Diagnostic Leksikon NGSL 1K-3K + AWL + 6K
+              Tes Kosakata NGSL 1K-3K + AWL + 6K
             </span>
             <h3 className="text-lg font-bold text-[var(--text-primary)] mt-0.5">
-              Tes Estimasi Ukuran Kosakata (25 Butir)
+              Tes Level Kosakata (25 Butir)
             </h3>
           </div>
           <button
             type="button"
             onClick={onClose}
             className="inner-pseudo-glass w-8 h-8 rounded-full flex items-center justify-center shrink-0 cursor-pointer"
-            aria-label="Tutup tes ukuran kosakata"
+            aria-label="Tutup tes level kosakata"
           >
             <X className="w-4 h-4" />
           </button>
@@ -83,10 +83,10 @@ export const VocabSizeTestModal: React.FC<VocabSizeTestModalProps> = ({
             <div className="c-dune p-5 text-center space-y-2">
               <Award className="w-8 h-8 mx-auto" />
               <div className="text-[11px] font-bold uppercase tracking-wider opacity-80">
-                Estimasi Kosakata Reseptif (Heuristik)
+                Hasil Tes Level Kosakata
               </div>
               <div className="text-3xl sm:text-4xl font-bold amount">
-                ~{result.estimatedWordFamilies.toLocaleString("id-ID")} keluarga kata
+                ~{result.estimatedWordFamilies.toLocaleString("id-ID")} kosakata aktif
               </div>
               <div className="text-xs font-bold">
                 Setara Leksikon CEFR {result.estimatedCefrLexis} · {result.rawCorrect}/{result.total} tepat

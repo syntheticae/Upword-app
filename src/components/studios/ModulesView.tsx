@@ -15,6 +15,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { UPWORD_CURRICULUM, LearningTopic } from "@/data/upword-curriculum";
+import { resolveModuleId } from "@/data/curriculumMeta";
 import { progressRepository } from "@/services/storage";
 import { completeDailyMissionByAction } from "@/lib/dailyMissions";
 import { recordMistakes } from "@/lib/mistakeBankService";
@@ -35,7 +36,7 @@ interface ModulesViewProps {
 
 type ModuleViewTab = "quick" | "logic" | "practice";
 
-const STAGE_PALETTE = ["c-crimson", "c-dune", "c-mauve", "c-rose", "c-graphite"] as const;
+const STAGE_PALETTE = ["c-rose", "c-dune", "c-mauve", "c-graphite", "c-crimson"] as const;
 
 export function ModulesView({
   initialTopicId,
@@ -44,7 +45,7 @@ export function ModulesView({
   onRecordAttempt,
 }: ModulesViewProps) {
   const [selectedTopicId, setSelectedTopicId] = useState<string>(
-    initialTopicId || "modul-00a-alphabet-phonetics",
+    resolveModuleId(initialTopicId),
   );
   const [completedTopicIds, setCompletedTopicIds] = useState<string[]>([]);
   const [isModuleSelectorOpen, setIsModuleSelectorOpen] = useState(false);
@@ -63,13 +64,16 @@ export function ModulesView({
 
   useEffect(() => {
     progressRepository.getProgress().then((p) => {
-      setCompletedTopicIds(p.completedTopics ?? []);
+      setCompletedTopicIds(
+        Array.from(new Set((p.completedTopics ?? []).map((id) => resolveModuleId(id)))),
+      );
     });
   }, []);
 
   useEffect(() => {
-    if (initialTopicId && UPWORD_CURRICULUM.some((t) => t.id === initialTopicId)) {
-      setSelectedTopicId(initialTopicId);
+    const resolved = resolveModuleId(initialTopicId);
+    if (initialTopicId && UPWORD_CURRICULUM.some((t) => t.id === resolved)) {
+      setSelectedTopicId(resolved);
     }
   }, [initialTopicId]);
 
@@ -106,7 +110,8 @@ export function ModulesView({
       : null;
 
   const isCurrentCompleted = completedTopicIds.includes(currentTopic.id);
-  const heroTone = STAGE_PALETTE[currentTopic.stageNumber % STAGE_PALETTE.length];
+  const heroTone =
+    STAGE_PALETTE[Math.max(0, (currentTopic.stageNumber || 1) - 1) % STAGE_PALETTE.length];
 
   const toggleTopicCompleted = async () => {
     void triggerSelectionHaptic();
@@ -238,7 +243,7 @@ export function ModulesView({
             type="button"
             onClick={() => setIsModuleSelectorOpen(true)}
             className="flex items-center gap-1.5 px-3 min-h-[36px] rounded-full bg-[var(--ctrl)] border border-[var(--line)] text-xs font-bold text-[var(--ink)] max-w-[210px] sm:max-w-xs"
-            aria-label="Pilih dari 40 modul"
+            aria-label={`Pilih dari ${UPWORD_CURRICULUM.length} modul`}
           >
             <span className="truncate">
               Modul {String(currentTopic.moduleNumber).padStart(2, "0")} · {currentTopicIndex + 1}/
@@ -880,7 +885,7 @@ export function ModulesView({
             onClick={() => setIsModuleSelectorOpen(false)}
             role="dialog"
             aria-modal="true"
-            aria-label="Katalog 40 Modul Pembelajaran"
+            aria-label={`Katalog ${UPWORD_CURRICULUM.length} Modul Pembelajaran`}
           >
             <div
               className="sheet flex flex-col overflow-hidden"
@@ -891,7 +896,9 @@ export function ModulesView({
               <div className="pb-3 border-b border-[var(--line)] flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <BookOpen className="w-4 h-4 text-[var(--ink)]" aria-hidden="true" />
-                  <h3 className="text-lg font-bold text-[var(--ink)] m-0">Pilih dari 40 Modul</h3>
+                  <h3 className="text-lg font-bold text-[var(--ink)] m-0">
+                    Pilih dari {UPWORD_CURRICULUM.length} Modul
+                  </h3>
                 </div>
                 <button
                   type="button"
@@ -907,7 +914,7 @@ export function ModulesView({
                 {stageGroups.map(({ stageName, topics }, sIdx) => (
                   <div key={stageName} className="space-y-1.5">
                     <span className="eyebrow block">
-                      Tahap {sIdx}: {stageName}
+                      Fase {sIdx + 1}: {stageName}
                     </span>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       {topics.map((t) => {

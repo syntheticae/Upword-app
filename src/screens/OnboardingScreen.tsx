@@ -54,7 +54,7 @@ const GOAL_CARDS = [
   {
     id: "General Fluency C1",
     title: "Fluency & Grammar",
-    desc: "40 Modul & 16 Tenses Fondasi",
+    desc: "44 Modul Roadmap & 16 Tenses",
     icon: BookOpen,
   },
   {
@@ -156,7 +156,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
             Pilih fokus <span className="trouv-headline-em">bahasamu.</span>
           </h1>
           <p className="mut" style={{ fontSize: 14, lineHeight: 1.5, margin: "10px 0 0" }}>
-            Upword menyusun roadmap harian, 40 modul inti, dan latihan agar selaras dengan target belajarmu.
+            Upword menyusun roadmap harian, 44 modul inti, dan latihan agar selaras dengan target belajarmu.
           </p>
 
           <div className="onboard-grid" role="radiogroup" aria-label="Pilihan fokus bahasa Inggris">

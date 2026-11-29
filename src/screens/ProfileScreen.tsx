@@ -800,7 +800,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
       <ConfirmSheetModal
         isOpen={deleteOpen}
         title="Hapus Akun Permanen"
-        message="Seluruh profil, riwayat skor, Bank Khilaf, dan esai Anda akan dihapus permanen. Ketik 'hapus' untuk konfirmasi."
+        message="Seluruh profil, riwayat skor, Mistake Review, dan esai Anda akan dihapus permanen. Ketik 'hapus' untuk konfirmasi."
         confirmLabel="Hapus Permanen"
         isDestructive
         requireKeyword="hapus"

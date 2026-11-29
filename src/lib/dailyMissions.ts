@@ -7,14 +7,14 @@ export function defaultDailyMissions(): SmartDailyMission[] {
   return [
     {
       id: "m-module",
-      title: "Tuntaskan 1 Modul Tata Bahasa",
-      subtitle: "Kurikulum inti 40 modul A1-C1",
+      title: "Tuntaskan 1 Modul Roadmap",
+      subtitle: "Kurikulum inti 44 modul A1-C1",
       done: false,
       action: "modules",
     },
     {
       id: "m-srs",
-      title: "Review 10 Kartu Oxford 3000",
+      title: "Review 10 Kartu Vocabulary",
       subtitle: "Pertahankan retensi kosakata harian",
       done: false,
       action: "flashcards",

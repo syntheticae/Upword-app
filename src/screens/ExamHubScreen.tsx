@@ -1,13 +1,23 @@
-import React, { Suspense, useMemo, useState } from "react";
-import { ArrowRight, Award, Calculator, Lock } from "lucide-react";
+import React, { Suspense, useEffect, useMemo, useState } from "react";
+import {
+  ArrowRight,
+  Award,
+  Calculator,
+  Layers,
+  Lock,
+  PenTool,
+  Stethoscope,
+} from "lucide-react";
 import { ConfirmSheetModal } from "../components/ConfirmSheetModal";
 import { StudioTopBar } from "../components/ui/StudioTopBar";
 import { canStartMeteredSession, type DailyQuotaStatus } from "../lib/tierAccess";
+import { ROADMAP_PHASES, resolveModuleId } from "../data/curriculumMeta";
 import {
   ASSESSMENT_BATTERIES,
   computeBatteryScoreMap,
   type AssessmentBatteryMeta,
 } from "../data/structured-exercises-meta";
+import { progressRepository } from "../services/storage";
 import type { AttemptRecord } from "../types";
 
 const DiagnosticView = React.lazy(() =>
@@ -21,7 +31,7 @@ const MockExamView = React.lazy(() =>
 );
 
 export type ExamSubMode = "hub" | "diagnostic" | "mock-ielts" | "mock-toefl" | "blueprint";
-type ExamFilter = "all" | "structured" | "diagnostic" | "ielts" | "toefl" | "blueprint";
+type ExamFilter = "all" | "curriculum" | "toefl" | "ielts" | "other";
 
 interface ExamHubScreenProps {
   quotaStatus: DailyQuotaStatus;
@@ -32,6 +42,8 @@ interface ExamHubScreenProps {
   onStartAssessmentBattery: (battery: AssessmentBatteryMeta) => void;
   onOpenRoadmap: () => void;
   onOpenLesson: (trackSlug: string, lessonSlug: string) => void;
+  onOpenVocabLevelTest?: () => void;
+  onOpenLabTool?: (toolId: "doctor" | "writing-pad") => void;
   onRecordAttempt: (attempt: Omit<AttemptRecord, "id" | "created_at">) => void;
   onCalibrateCefr?: (cefrLevel: string) => void;
   onOpenPaywall: (reason?: string) => void;
@@ -47,6 +59,8 @@ export const ExamHubScreen: React.FC<ExamHubScreenProps> = ({
   onStartAssessmentBattery,
   onOpenRoadmap,
   onOpenLesson,
+  onOpenVocabLevelTest,
+  onOpenLabTool,
   onRecordAttempt,
   onCalibrateCefr,
   onOpenPaywall,
@@ -54,12 +68,35 @@ export const ExamHubScreen: React.FC<ExamHubScreenProps> = ({
 }) => {
   const [filter, setFilter] = useState<ExamFilter>("all");
   const [confirmExitOpen, setConfirmExitOpen] = useState(false);
+  const [completedTopicIds, setCompletedTopicIds] = useState<string[]>([]);
+
+  useEffect(() => {
+    progressRepository.getProgress().then((p) => {
+      setCompletedTopicIds(
+        Array.from(new Set((p.completedTopics || []).map((id) => resolveModuleId(id)))),
+      );
+    });
+  }, [subMode]);
+
+  const completedSet = useMemo(() => new Set(completedTopicIds), [completedTopicIds]);
 
   const assessmentGate = useMemo(
     () => canStartMeteredSession(quotaStatus, "assessment"),
     [quotaStatus],
   );
   const batteryScores = useMemo(() => computeBatteryScoreMap(attempts), [attempts]);
+
+  const getRoadmapAlignmentLabel = (batteryId: string): string | null => {
+    const phases = ROADMAP_PHASES.filter((p) => p.alignedBatteryIds.includes(batteryId));
+    if (phases.length === 0) return null;
+    const allModuleIds = Array.from(new Set(phases.flatMap((p) => p.moduleIds)));
+    const done = allModuleIds.filter((id) => completedSet.has(id)).length;
+    const phaseLabel =
+      phases.length === 1
+        ? `Fase ${phases[0].phaseNumber}`
+        : `Fase ${phases[0].phaseNumber}-${phases[phases.length - 1].phaseNumber}`;
+    return `Selaras Roadmap ${phaseLabel} · ${done}/${allModuleIds.length} Modul Tuntas`;
+  };
 
   const handleStartMock = (examType: "ielts" | "toefl") => {
     if (!assessmentGate.allowed) {
@@ -96,7 +133,7 @@ export const ExamHubScreen: React.FC<ExamHubScreenProps> = ({
         {!isMockExam && (
           <StudioTopBar
             onBack={onBackFromSubMode}
-            backLabel="Kembali ke Pusat Ujian"
+            backLabel="Kembali ke Assessment"
             title={subTitle}
           />
         )}
@@ -164,6 +201,7 @@ export const ExamHubScreen: React.FC<ExamHubScreenProps> = ({
   const featuredExams = [
     {
       id: "diagnostic" as const,
+      tab: "other" as const,
       tone: "sol c-mauve",
       badge: "Gratis · 4 Menit",
       title: "Tes Diagnostik CEFR",
@@ -173,17 +211,8 @@ export const ExamHubScreen: React.FC<ExamHubScreenProps> = ({
       onClick: () => onChangeSubMode("diagnostic"),
     },
     {
-      id: "ielts" as const,
-      tone: "sol c-crimson",
-      badge: "Band 0-9.0",
-      title: "IELTS Academic Mock",
-      desc: "Simulasi Reading akademis berwaktu nyata lengkap konversi Band resmi.",
-      meta: "3 Paket CBT · Cambridge/IDP",
-      locked: !assessmentGate.allowed,
-      onClick: () => handleStartMock("ielts"),
-    },
-    {
       id: "toefl" as const,
+      tab: "toefl" as const,
       tone: "sol c-dune",
       badge: "Format 2026",
       title: "TOEFL iBT CBT",
@@ -192,42 +221,58 @@ export const ExamHubScreen: React.FC<ExamHubScreenProps> = ({
       locked: !assessmentGate.allowed,
       onClick: () => handleStartMock("toefl"),
     },
+    {
+      id: "ielts" as const,
+      tab: "ielts" as const,
+      tone: "sol c-crimson",
+      badge: "Band 0-9.0",
+      title: "IELTS Academic Mock",
+      desc: "Simulasi Reading akademis berwaktu nyata lengkap konversi Band resmi.",
+      meta: "3 Paket CBT · Cambridge/IDP",
+      locked: !assessmentGate.allowed,
+      onClick: () => handleStartMock("ielts"),
+    },
   ];
 
   const visibleFeatured =
     filter === "all"
       ? featuredExams
-      : filter === "structured" || filter === "blueprint"
+      : filter === "curriculum"
         ? []
-        : featuredExams.filter((item) => item.id === filter);
-
-  const showCalculator = filter === "all" || filter === "blueprint";
+        : featuredExams.filter((item) => item.tab === filter);
 
   const visibleBatteries = useMemo(() => {
-    if (filter === "all" || filter === "structured") return ASSESSMENT_BATTERIES;
+    if (filter === "all") return ASSESSMENT_BATTERIES;
+    if (filter === "curriculum") {
+      return ASSESSMENT_BATTERIES.filter(
+        (b) => b.category === "foundation" || b.category === "grammar",
+      );
+    }
     if (filter === "toefl") return ASSESSMENT_BATTERIES.filter((b) => b.category === "toefl");
     if (filter === "ielts") return ASSESSMENT_BATTERIES.filter((b) => b.category === "ielts");
     return [];
   }, [filter]);
 
+  const showOtherTools = filter === "all" || filter === "other";
+  const showBlueprintLink = filter === "toefl" || filter === "ielts";
+
   return (
-    <section className="screen" aria-label="Pusat Ujian IELTS dan TOEFL">
+    <section className="screen" aria-label="Assessment Kurikulum, TOEFL, dan IELTS">
       <div style={{ marginBottom: 4 }}>
         <p className="mut" style={{ margin: "0 0 2px", fontSize: 12.5 }}>
-          Diagnostik CEFR, Evaluasi &amp; Simulasi CBT
+          Evaluasi Kurikulum, TOEFL, IELTS &amp; Diagnostik
         </p>
-        <h1 className="page-title">Ujian</h1>
+        <h1 className="page-title">Assessment</h1>
       </div>
 
-      {/* Category Filter Chips */}
-      <div className="chips-scroll" role="tablist" aria-label="Kategori simulasi ujian">
+      {/* 5 Category Filter Tabs */}
+      <div className="chips-scroll" role="tablist" aria-label="Kategori Assessment">
         {[
           { id: "all" as ExamFilter, label: "Semua" },
-          { id: "diagnostic" as ExamFilter, label: "Diagnostik" },
-          { id: "structured" as ExamFilter, label: `Evaluasi (${ASSESSMENT_BATTERIES.length})` },
-          { id: "ielts" as ExamFilter, label: "IELTS" },
+          { id: "curriculum" as ExamFilter, label: "Kurikulum" },
           { id: "toefl" as ExamFilter, label: "TOEFL" },
-          { id: "blueprint" as ExamFilter, label: "Kalkulator" },
+          { id: "ielts" as ExamFilter, label: "IELTS" },
+          { id: "other" as ExamFilter, label: "Lainnya" },
         ].map((chip) => (
           <button
             key={chip.id}
@@ -266,7 +311,7 @@ export const ExamHubScreen: React.FC<ExamHubScreenProps> = ({
                 : `Sisa ${quotaStatus.assessmentRemaining ?? 0}/${quotaStatus.assessmentLimit ?? 1} simulasi hari ini`}
             </strong>
             <span className="mut" style={{ display: "block", fontSize: 11.5, marginTop: 1 }}>
-              Diagnostik CEFR &amp; Kalkulator Band selalu gratis.
+              Diagnostik CEFR, Tes Level Kosakata &amp; Kalkulator Band selalu gratis.
             </span>
           </div>
           <button
@@ -275,12 +320,12 @@ export const ExamHubScreen: React.FC<ExamHubScreenProps> = ({
             style={{ minHeight: 36, padding: "0 14px", fontSize: 12, flex: "none" }}
             onClick={() => (quotaStatus.isGuest ? onOpenAuth() : onOpenPaywall())}
           >
-            {quotaStatus.isGuest ? "Masuk" : "Paket"}
+            {quotaStatus.isGuest ? "Masuk" : "Upword Pro"}
           </button>
         </div>
       )}
 
-      {/* Clean Spaced Featured Exams (Zero Overlapping .stk Cards) */}
+      {/* Featured Exams (Spaced Cards) */}
       {visibleFeatured.length > 0 && (
         <div style={{ display: "grid", gap: 10, marginTop: 4 }}>
           {visibleFeatured.map((item) => (
@@ -337,62 +382,21 @@ export const ExamHubScreen: React.FC<ExamHubScreenProps> = ({
         </div>
       )}
 
-      {/* Monochrome Band Calculator Entry */}
-      {showCalculator && (
-        <button
-          type="button"
-          className="sf home-action"
-          onClick={() => onChangeSubMode("blueprint")}
-          style={{
-            width: "100%",
-            marginTop: 10,
-            padding: "14px 16px",
-            borderRadius: 22,
-            textAlign: "left",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: 12,
-          }}
-        >
-          <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0, flex: 1 }}>
-            <span
-              style={{
-                width: 40,
-                height: 40,
-                borderRadius: 12,
-                background: "var(--ctrl)",
-                border: "1px solid var(--line)",
-                display: "grid",
-                placeItems: "center",
-                flex: "none",
-                color: "var(--ink)",
-              }}
-            >
-              <Calculator style={{ width: 18, height: 18 }} />
-            </span>
-            <div style={{ minWidth: 0 }}>
-              <strong style={{ display: "block", fontSize: 14.5, color: "var(--ink)" }}>
-                Kalkulator Band &amp; Blueprint
-              </strong>
-              <small className="mut" style={{ display: "block", fontSize: 12, marginTop: 1 }}>
-                Simulasi skor 4-skill IELTS &amp; TOEFL 2026 · Gratis
-              </small>
-            </div>
-          </div>
-          <ArrowRight className="i mut" style={{ width: 16, height: 16, flex: "none" }} />
-        </button>
-      )}
-
-      {/* Sequential 6 Passing-Grade Assessments (Monochrome Numbered List) */}
+      {/* Curriculum & Exam Passing-Grade Batteries */}
       {visibleBatteries.length > 0 && (
-        <div style={{ marginTop: 20 }}>
+        <div style={{ marginTop: 18 }}>
           <div className="between" style={{ alignItems: "baseline", marginBottom: 10, paddingInline: 2 }}>
             <h2 style={{ margin: 0, fontSize: 14.5, fontWeight: 700, color: "var(--ink)" }}>
-              Evaluasi Bertahap Ber-PG
+              {filter === "curriculum"
+                ? "Assessment Kurikulum (5 Fase CEFR)"
+                : filter === "toefl"
+                  ? "Paket Evaluasi TOEFL"
+                  : filter === "ielts"
+                    ? "Paket Evaluasi IELTS"
+                    : "Evaluasi Kurikulum & Standar Ujian"}
             </h2>
             <span className="mut" style={{ fontSize: 11.5, fontWeight: 600 }}>
-              {visibleBatteries.length} tahap
+              {visibleBatteries.length} paket
             </span>
           </div>
 
@@ -401,6 +405,7 @@ export const ExamHubScreen: React.FC<ExamHubScreenProps> = ({
               const stat = batteryScores[battery.id];
               const passed = stat ? stat.bestScore >= battery.passingScore : false;
               const locked = !assessmentGate.allowed;
+              const alignmentLabel = getRoadmapAlignmentLabel(battery.id);
 
               return (
                 <button
@@ -451,8 +456,23 @@ export const ExamHubScreen: React.FC<ExamHubScreenProps> = ({
                     <small className="mut" style={{ display: "block", marginTop: 2 }}>
                       PG {battery.passingScore}% · {battery.questionCount} soal ·{" "}
                       {battery.timeLimitMinutes} mnt
-                      {stat ? ` · ${passed ? `Lulus ${stat.bestScore}%` : `Skor ${stat.lastScore}%`}` : ""}
+                      {stat
+                        ? ` · ${passed ? `Lulus ${stat.bestScore}%` : `Skor ${stat.lastScore}%`}`
+                        : ""}
                     </small>
+                    {alignmentLabel && (
+                      <small
+                        style={{
+                          display: "block",
+                          marginTop: 3,
+                          fontSize: 11,
+                          fontWeight: 600,
+                          color: "var(--text-secondary)",
+                        }}
+                      >
+                        {alignmentLabel}
+                      </small>
+                    )}
                   </span>
 
                   {locked ? (
@@ -463,6 +483,203 @@ export const ExamHubScreen: React.FC<ExamHubScreenProps> = ({
                 </button>
               );
             })}
+          </div>
+        </div>
+      )}
+
+      {/* Shortcut to Blueprint under TOEFL / IELTS */}
+      {showBlueprintLink && (
+        <button
+          type="button"
+          className="sf home-action"
+          onClick={() => onChangeSubMode("blueprint")}
+          style={{
+            width: "100%",
+            marginTop: 12,
+            padding: "14px 16px",
+            borderRadius: 22,
+            textAlign: "left",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 12,
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0, flex: 1 }}>
+            <span
+              style={{
+                width: 38,
+                height: 38,
+                borderRadius: 12,
+                background: "var(--ctrl)",
+                border: "1px solid var(--line)",
+                display: "grid",
+                placeItems: "center",
+                flex: "none",
+                color: "var(--ink)",
+              }}
+            >
+              <Calculator style={{ width: 17, height: 17 }} />
+            </span>
+            <div style={{ minWidth: 0 }}>
+              <strong style={{ display: "block", fontSize: 14, color: "var(--ink)" }}>
+                Kalkulator Band &amp; Blueprint
+              </strong>
+              <small className="mut" style={{ display: "block", fontSize: 12, marginTop: 1 }}>
+                Konversi skor resmi IELTS &amp; TOEFL 2026
+              </small>
+            </div>
+          </div>
+          <ArrowRight className="i mut" style={{ width: 15, height: 15, flex: "none" }} />
+        </button>
+      )}
+
+      {/* Other Assessments & Diagnostic Tools (Lainnya) */}
+      {showOtherTools && (
+        <div style={{ marginTop: 18 }}>
+          <div className="between" style={{ alignItems: "baseline", marginBottom: 10, paddingInline: 2 }}>
+            <h2 style={{ margin: 0, fontSize: 14.5, fontWeight: 700, color: "var(--ink)" }}>
+              Diagnostik &amp; Evaluasi Lainnya
+            </h2>
+            <span className="mut" style={{ fontSize: 11.5, fontWeight: 600 }}>
+              Gratis
+            </span>
+          </div>
+
+          <div className="sf list" style={{ borderRadius: 24 }}>
+            {onOpenVocabLevelTest && (
+              <button
+                type="button"
+                className="it"
+                style={{ padding: "12px 2px" }}
+                onClick={onOpenVocabLevelTest}
+              >
+                <span
+                  style={{
+                    width: 38,
+                    height: 38,
+                    borderRadius: 12,
+                    background: "var(--ctrl)",
+                    border: "1px solid var(--line)",
+                    display: "grid",
+                    placeItems: "center",
+                    flex: "none",
+                    color: "var(--ink)",
+                  }}
+                >
+                  <Layers style={{ width: 17, height: 17 }} />
+                </span>
+                <span style={{ flex: 1, minWidth: 0 }}>
+                  <b style={{ display: "block", fontSize: 14, color: "var(--ink)" }}>
+                    Tes Level Kosakata
+                  </b>
+                  <small className="mut" style={{ display: "block", marginTop: 2 }}>
+                    25 butir NGSL &amp; AWL untuk memetakan level leksikonmu (3 menit)
+                  </small>
+                </span>
+                <ArrowRight className="i mut" style={{ width: 15, height: 15, flex: "none" }} />
+              </button>
+            )}
+
+            {onOpenLabTool && (
+              <>
+                <button
+                  type="button"
+                  className="it"
+                  style={{ padding: "12px 2px" }}
+                  onClick={() => onOpenLabTool("doctor")}
+                >
+                  <span
+                    style={{
+                      width: 38,
+                      height: 38,
+                      borderRadius: 12,
+                      background: "var(--ctrl)",
+                      border: "1px solid var(--line)",
+                      display: "grid",
+                      placeItems: "center",
+                      flex: "none",
+                      color: "var(--ink)",
+                    }}
+                  >
+                    <Stethoscope style={{ width: 17, height: 17 }} />
+                  </span>
+                  <span style={{ flex: 1, minWidth: 0 }}>
+                    <b style={{ display: "block", fontSize: 14, color: "var(--ink)" }}>
+                      Grammar Doctor
+                    </b>
+                    <small className="mut" style={{ display: "block", marginTop: 2 }}>
+                      Uji ketajaman deteksi error sintaks pada kalimat akademis
+                    </small>
+                  </span>
+                  <ArrowRight className="i mut" style={{ width: 15, height: 15, flex: "none" }} />
+                </button>
+
+                <button
+                  type="button"
+                  className="it"
+                  style={{ padding: "12px 2px" }}
+                  onClick={() => onOpenLabTool("writing-pad")}
+                >
+                  <span
+                    style={{
+                      width: 38,
+                      height: 38,
+                      borderRadius: 12,
+                      background: "var(--ctrl)",
+                      border: "1px solid var(--line)",
+                      display: "grid",
+                      placeItems: "center",
+                      flex: "none",
+                      color: "var(--ink)",
+                    }}
+                  >
+                    <PenTool style={{ width: 17, height: 17 }} />
+                  </span>
+                  <span style={{ flex: 1, minWidth: 0 }}>
+                    <b style={{ display: "block", fontSize: 14, color: "var(--ink)" }}>
+                      Evaluasi Esai &amp; Rubrik PEEL
+                    </b>
+                    <small className="mut" style={{ display: "block", marginTop: 2 }}>
+                      Tulis esai Task 1/2 lengkap pemindai kesalahan L1 Indonesia
+                    </small>
+                  </span>
+                  <ArrowRight className="i mut" style={{ width: 15, height: 15, flex: "none" }} />
+                </button>
+              </>
+            )}
+
+            <button
+              type="button"
+              className="it"
+              style={{ padding: "12px 2px" }}
+              onClick={() => onChangeSubMode("blueprint")}
+            >
+              <span
+                style={{
+                  width: 38,
+                  height: 38,
+                  borderRadius: 12,
+                  background: "var(--ctrl)",
+                  border: "1px solid var(--line)",
+                  display: "grid",
+                  placeItems: "center",
+                  flex: "none",
+                  color: "var(--ink)",
+                }}
+              >
+                <Calculator style={{ width: 17, height: 17 }} />
+              </span>
+              <span style={{ flex: 1, minWidth: 0 }}>
+                <b style={{ display: "block", fontSize: 14, color: "var(--ink)" }}>
+                  Kalkulator Band &amp; Blueprint
+                </b>
+                <small className="mut" style={{ display: "block", marginTop: 2 }}>
+                  Simulasi skor 4-skill IELTS &amp; TOEFL 2026
+                </small>
+              </span>
+              <ArrowRight className="i mut" style={{ width: 15, height: 15, flex: "none" }} />
+            </button>
           </div>
         </div>
       )}
