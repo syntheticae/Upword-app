@@ -37,6 +37,7 @@ import {
   verifyPasswordRecoveryOtp,
 } from "../lib/supabase";
 import { authErrorMessage } from "../lib/authFeedback";
+import { SheetPortal } from "./SheetPortal";
 import type { ThemeMode } from "../types";
 
 interface AuthSheetModalProps {
@@ -1211,57 +1212,59 @@ export const AuthSheetModal: React.FC<AuthSheetModalProps> = ({
   }
 
   return (
-    <div
-      className="shade"
-      onClick={() => !loading && onClose()}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="auth-sheet-title"
-    >
-      <div className="sheet" onClick={(e) => e.stopPropagation()}>
-        <div className="sheet-handle" aria-hidden="true" />
-        <div className="between" style={{ alignItems: "center", marginBottom: 14 }}>
-          <div className="row" style={{ gap: 10 }}>
-            <img
-              src="/upword-logo.png"
-              alt="Upword"
-              className="upword-badge-img"
-              style={{ width: 34, height: 34 }}
-            />
-            <div>
-              <span className="mut" style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.04em" }}>
-                Upword · Akun Terpadu
-              </span>
-              <h2
-                id="auth-sheet-title"
-                className="font-editorial"
-                style={{ fontSize: 26, fontWeight: 400, lineHeight: 1.05, margin: 0 }}
-              >
-                {isOtp
-                  ? otpPurpose === "recovery"
-                    ? "Kode OTP Pemulihan"
-                    : "Verifikasi Email"
-                  : isReset
-                    ? "Pemulihan Sandi"
-                    : isRegister
-                      ? "Buat Akun Upword"
-                      : "Masuk ke Upword"}
-              </h2>
+    <SheetPortal>
+      <div
+        className="shade"
+        onClick={() => !loading && onClose()}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="auth-sheet-title"
+      >
+        <div className="sheet" onClick={(e) => e.stopPropagation()}>
+          <div className="sheet-handle" aria-hidden="true" />
+          <div className="between" style={{ alignItems: "center", marginBottom: 14 }}>
+            <div className="row" style={{ gap: 10 }}>
+              <img
+                src="/upword-logo.png"
+                alt="Upword"
+                className="upword-badge-img"
+                style={{ width: 34, height: 34 }}
+              />
+              <div>
+                <span className="mut" style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.04em" }}>
+                  Upword · Akun Terpadu
+                </span>
+                <h2
+                  id="auth-sheet-title"
+                  className="font-editorial"
+                  style={{ fontSize: 26, fontWeight: 400, lineHeight: 1.05, margin: 0 }}
+                >
+                  {isOtp
+                    ? otpPurpose === "recovery"
+                      ? "Kode OTP Pemulihan"
+                      : "Verifikasi Email"
+                    : isReset
+                      ? "Pemulihan Sandi"
+                      : isRegister
+                        ? "Buat Akun Upword"
+                        : "Masuk ke Upword"}
+                </h2>
+              </div>
             </div>
+            <button
+              type="button"
+              className="sf round"
+              onClick={onClose}
+              disabled={loading}
+              aria-label="Tutup jendela masuk"
+            >
+              <X className="i" />
+            </button>
           </div>
-          <button
-            type="button"
-            className="sf round"
-            onClick={onClose}
-            disabled={loading}
-            aria-label="Tutup jendela masuk"
-          >
-            <X className="i" />
-          </button>
-        </div>
 
-        {renderAuthFieldsCard(true)}
+          {renderAuthFieldsCard(true)}
+        </div>
       </div>
-    </div>
+    </SheetPortal>
   );
 };

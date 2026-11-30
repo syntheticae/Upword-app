@@ -9,6 +9,7 @@ import {
   GitBranch,
   Layers,
   Link2,
+  ListChecks,
   Lock,
   MessageSquareText,
   Mic,
@@ -97,10 +98,16 @@ const PracticeView = React.lazy(() =>
     default: m.PracticeView,
   })),
 );
+const QuickUsageDrillView = React.lazy(() =>
+  import("../components/studios/QuickUsageDrillView").then((m) => ({
+    default: m.QuickUsageDrillView,
+  })),
+);
 
 export type LabToolId =
   | "hub"
   | "exercises"
+  | "quick-usage"
   | "vault"
   | "doctor"
   | "ielts"
@@ -126,8 +133,11 @@ interface LanguageLabScreenProps {
   attempts: AttemptRecord[];
   activeTool: LabToolId;
   initialGradedPassageId?: string;
-  initialFlashcardsTab?: "sprint" | "catalog" | "level-test";
-  onSelectTool: (tool: LabToolId, opts?: { flashcardsTab?: "sprint" | "catalog" | "level-test" }) => void;
+  initialFlashcardsTab?: "sprint" | "quiz" | "catalog" | "level-test";
+  onSelectTool: (
+    tool: LabToolId,
+    opts?: { flashcardsTab?: "sprint" | "quiz" | "catalog" | "level-test" },
+  ) => void;
   onBackFromTool: () => void;
   onStartDailySprint: () => void;
   onStartQuickDrill: () => void;
@@ -227,7 +237,15 @@ const STUDIO_ITEMS: Array<{
     meta: "Esai & Rubrik",
     icon: PenTool,
   },
-  // 3. Grammar & Syntax (3)
+  // 3. Grammar & Syntax (4)
+  {
+    id: "quick-usage",
+    group: "grammar-syntax",
+    title: "Pilihan Ganda: Kasus & Pola",
+    subtitle: "100 soal cepat Since/For, Noun, Tenses, Gerund, Modal, SVA & Vocab konteks.",
+    meta: "100 Soal",
+    icon: ListChecks,
+  },
   {
     id: "doctor",
     group: "grammar-syntax",
@@ -281,6 +299,7 @@ const STUDIO_ITEMS: Array<{
 
 const TOOL_TITLES: Record<Exclude<LabToolId, "hub">, string> = {
   exercises: "Exercises (24 Topik)",
+  "quick-usage": "Pilihan Ganda: Kasus & Pola",
   vault: "Mistake Review",
   doctor: "Grammar Doctor",
   ielts: "IELTS Reading Lab",
@@ -348,7 +367,7 @@ export const LanguageLabScreen: React.FC<LanguageLabScreenProps> = ({
 
   if (activeTool !== "hub") {
     const title = TOOL_TITLES[activeTool] || "Practice Studio";
-    const isVocabMode = activeTool === "flashcards";
+    const isVocabMode = activeTool === "flashcards" || activeTool === "quick-usage";
     return (
       <section
         className={`screen screen-full${isVocabMode ? " vocab-fit-screen" : ""}`}
@@ -373,7 +392,11 @@ export const LanguageLabScreen: React.FC<LanguageLabScreenProps> = ({
             <ExercisesCatalogView
               attempts={attempts}
               onStartTopicExercise={onStartTopicExercise}
+              onOpenQuickUsage={() => onSelectTool("quick-usage")}
             />
+          )}
+          {activeTool === "quick-usage" && (
+            <QuickUsageDrillView onRecordAttempt={onRecordAttempt} />
           )}
           {activeTool === "vault" && <VaultView onStartMistakeDrill={onStartMistakeDrill} />}
           {activeTool === "doctor" && (
@@ -574,7 +597,7 @@ export const LanguageLabScreen: React.FC<LanguageLabScreenProps> = ({
                 Vocabulary
               </strong>
               <small style={{ display: "block", fontSize: 11.5, color: "rgba(255,255,255,0.84)" }}>
-                Flashcards &amp; Tes Level
+                Flashcards, Kuis 3K &amp; Tes
               </small>
             </div>
           </button>
@@ -607,6 +630,60 @@ export const LanguageLabScreen: React.FC<LanguageLabScreenProps> = ({
             </div>
           </button>
         </div>
+
+        {/* Dedicated Quick MCQ Pattern & Case Drill Banner */}
+        <button
+          type="button"
+          className="sol c-rose home-action"
+          onClick={() => onSelectTool("quick-usage")}
+          style={{
+            width: "100%",
+            padding: "15px 17px",
+            textAlign: "left",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 12,
+          }}
+        >
+          <div style={{ minWidth: 0, flex: 1 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 6 }}>
+              <span className="chip" style={{ padding: "3px 9px", fontSize: 10.5 }}>
+                100 Soal Pilihan Ganda
+              </span>
+              <span style={{ fontSize: 11, fontWeight: 700, color: "rgba(255,255,255,0.82)" }}>
+                A1 - C1
+              </span>
+            </div>
+            <strong style={{ display: "block", fontSize: 15.5, color: "#ffffff", lineHeight: 1.25 }}>
+              Latihan Kasus: Since/For, Noun, Tenses &amp; Vocab
+            </strong>
+            <small
+              style={{
+                display: "block",
+                fontSize: 11.5,
+                color: "rgba(255,255,255,0.84)",
+                marginTop: 3,
+              }}
+            >
+              Pilihan ganda cepat dengan rumus instan &amp; kontras benar vs salah.
+            </small>
+          </div>
+          <span
+            style={{
+              width: 36,
+              height: 36,
+              borderRadius: 999,
+              background: "#ffffff",
+              color: "#260d1b",
+              display: "grid",
+              placeItems: "center",
+              flex: "none",
+            }}
+          >
+            <ArrowRight style={{ width: 16, height: 16 }} />
+          </span>
+        </button>
 
         {/* Sprint & Adaptive Drill Compact Row */}
         <div

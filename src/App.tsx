@@ -307,7 +307,7 @@ export function App() {
   const [examMode, setExamMode] = useState<ExamSubMode>("hub");
   const [labTool, setLabTool] = useState<LabToolId>("hub");
   const [flashcardsInitialTab, setFlashcardsInitialTab] = useState<
-    "sprint" | "catalog" | "level-test"
+    "sprint" | "quiz" | "catalog" | "level-test"
   >("sprint");
   const [gradedPassageId, setGradedPassageId] = useState<string | undefined>(undefined);
   const [dueMistakeCount, setDueMistakeCount] = useState<number>(() => getDueMistakes().length);
@@ -386,25 +386,67 @@ export function App() {
     localStorage.setItem(UPWORD_STORAGE_KEYS.quizFontSize, quizFontSize);
   }, [quizFontSize]);
 
-  // Keep focused inputs scrolled into view above iOS keyboard inside sheets
+  // Track iOS WKWebView visualViewport (height + pan offsetTop) so bottom sheets stay
+  // pinned flush above the software keyboard without top clipping or bottom scrim gaps
   useEffect(() => {
     const vv = window.visualViewport;
     if (!vv) return;
-    const onResize = () => {
-      document.documentElement.style.setProperty("--keyboard-viewport-height", `${vv.height}px`);
+    const root = document.documentElement;
+
+    const scrollFocusedFieldInsideSheet = () => {
       const active = document.activeElement;
       if (
-        active instanceof HTMLElement &&
-        (active.tagName === "INPUT" || active.tagName === "TEXTAREA") &&
-        active.closest(".sheet")
+        !(active instanceof HTMLElement) ||
+        (active.tagName !== "INPUT" && active.tagName !== "TEXTAREA")
       ) {
-        window.setTimeout(() => {
-          active.scrollIntoView({ behavior: "smooth", block: "center" });
-        }, 80);
+        return;
+      }
+      const sheet = active.closest(".sheet");
+      if (!(sheet instanceof HTMLElement)) return;
+      const sheetRect = sheet.getBoundingClientRect();
+      const fieldRect = active.getBoundingClientRect();
+      const pad = 20;
+      if (fieldRect.bottom > sheetRect.bottom - pad) {
+        sheet.scrollTop += fieldRect.bottom - sheetRect.bottom + pad;
+      } else if (fieldRect.top < sheetRect.top + pad) {
+        sheet.scrollTop -= sheetRect.top + pad - fieldRect.top;
       }
     };
-    vv.addEventListener("resize", onResize);
-    return () => vv.removeEventListener("resize", onResize);
+
+    const syncViewport = () => {
+      const vvHeight = Math.max(0, Math.round(vv.height));
+      const vvTop = Math.max(0, Math.round(vv.offsetTop));
+      const keyboardInset = Math.max(0, Math.round(window.innerHeight - vvHeight - vvTop));
+      const isKeyboardOpen = window.innerHeight - vvHeight > 100;
+
+      root.style.setProperty("--vv-top", `${vvTop}px`);
+      root.style.setProperty("--vv-height", `${vvHeight}px`);
+      root.style.setProperty("--vv-keyboard-inset", `${keyboardInset}px`);
+      root.style.setProperty("--keyboard-viewport-height", `${vvHeight}px`);
+      root.toggleAttribute("data-keyboard-open", isKeyboardOpen);
+
+      if (isKeyboardOpen) {
+        window.setTimeout(scrollFocusedFieldInsideSheet, 60);
+      }
+    };
+
+    const onFocusOut = () => {
+      window.setTimeout(syncViewport, 120);
+    };
+
+    syncViewport();
+    vv.addEventListener("resize", syncViewport);
+    vv.addEventListener("scroll", syncViewport);
+    window.addEventListener("focusout", onFocusOut);
+    return () => {
+      vv.removeEventListener("resize", syncViewport);
+      vv.removeEventListener("scroll", syncViewport);
+      window.removeEventListener("focusout", onFocusOut);
+      root.removeAttribute("data-keyboard-open");
+      root.style.removeProperty("--vv-top");
+      root.style.removeProperty("--vv-height");
+      root.style.removeProperty("--vv-keyboard-inset");
+    };
   }, []);
 
   // Cmd+K shortcut for SpotlightSearch
@@ -1106,7 +1148,7 @@ export function App() {
   if (recoveryUserId || authCallbackError || (!userId && !isGuest)) {
     return (
       <div className="app-stage">
-        <div className="phone">
+        <div className="phone phone-fullbleed">
           <main>
             <Suspense fallback={ScreenFallback}>
               <AuthSheetModal
@@ -1160,7 +1202,7 @@ export function App() {
   if (authReady && needsOnboarding) {
     return (
       <div className="app-stage">
-        <div className="phone">
+        <div className="phone phone-fullbleed">
           <main>
             <Suspense fallback={ScreenFallback}>
               <OnboardingScreen

@@ -453,6 +453,8 @@ describe("Mobile UI/UX reform, CSS cascade hygiene & unified mistake sync", () =
       "src/components/studios/InteractivePassageReader.tsx",
       "src/components/studios/FlashcardsView.tsx",
       "src/components/studios/PhoneticsView.tsx",
+      "src/components/studios/VocabLevelTestPanel.tsx",
+      "src/components/studios/QuickUsageDrillView.tsx",
     ]);
 
     for (const filePath of tsxFiles) {

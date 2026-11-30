@@ -22,7 +22,7 @@ export interface VocabSizeResult {
 }
 
 export const VOCAB_SIZE_ITEMS: VocabSizeItem[] = [
-  // NGSL-1K (5 items)
+  // NGSL-1K (5 canonical items)
   {
     id: "vs-1k-1",
     band: "NGSL-1K",
@@ -64,7 +64,7 @@ export const VOCAB_SIZE_ITEMS: VocabSizeItem[] = [
     correctMeaningId: "menghindari",
   },
 
-  // NGSL-2K (5 items)
+  // NGSL-2K (5 canonical items)
   {
     id: "vs-2k-1",
     band: "NGSL-2K",
@@ -106,7 +106,7 @@ export const VOCAB_SIZE_ITEMS: VocabSizeItem[] = [
     correctMeaningId: "membeli",
   },
 
-  // NGSL-3K (5 items)
+  // NGSL-3K (5 canonical items)
   {
     id: "vs-3k-1",
     band: "NGSL-3K",
@@ -148,7 +148,7 @@ export const VOCAB_SIZE_ITEMS: VocabSizeItem[] = [
     correctMeaningId: "memadai / cukup",
   },
 
-  // AWL (5 items)
+  // AWL (5 canonical items)
   {
     id: "vs-awl-1",
     band: "AWL",
@@ -190,7 +190,7 @@ export const VOCAB_SIZE_ITEMS: VocabSizeItem[] = [
     correctMeaningId: "yang mendasari / tersembunyi di akar",
   },
 
-  // MID-6K (5 items)
+  // MID-6K (5 canonical items)
   {
     id: "vs-6k-1",
     band: "MID-6K",
@@ -233,25 +233,356 @@ export const VOCAB_SIZE_ITEMS: VocabSizeItem[] = [
   },
 ];
 
-const BAND_WEIGHTS: Record<VocabFreqBand, number> = {
-  "NGSL-1K": 200, // 5 * 200 = 1,000 word families
-  "NGSL-2K": 200, // + 1,000 = 2,000
-  "NGSL-3K": 200, // + 1,000 = 3,000
-  AWL: 300,       // + 1,500 = 4,500
-  "MID-6K": 500,  // + 2,500 = 7,000
+// Extended curated pool (+35 items = 60 total, 12 per band) so repeat tests stay fresh
+export const VOCAB_SIZE_EXTRA_ITEMS: VocabSizeItem[] = [
+  // NGSL-1K (+7)
+  {
+    id: "vs-1k-6",
+    band: "NGSL-1K",
+    word: "encourage",
+    contextSentence: "Mentors encourage learners to speak without fearing small mistakes.",
+    options: ["mendorong / menyemangati", "melarang keras", "menghentikan", "memaksa diam"],
+    correctMeaningId: "mendorong / menyemangati",
+  },
+  {
+    id: "vs-1k-7",
+    band: "NGSL-1K",
+    word: "compare",
+    contextSentence: "Always compare two sources before citing a statistic.",
+    options: ["membandingkan", "menggabungkan", "menyembunyikan", "memindahkan"],
+    correctMeaningId: "membandingkan",
+  },
+  {
+    id: "vs-1k-8",
+    band: "NGSL-1K",
+    word: "reduce",
+    contextSentence: "Turning off idle lights can reduce monthly electricity costs.",
+    options: ["mengurangi / menurunkan", "melipatgandakan", "menyimpan", "mengganti"],
+    correctMeaningId: "mengurangi / menurunkan",
+  },
+  {
+    id: "vs-1k-9",
+    band: "NGSL-1K",
+    word: "achieve",
+    contextSentence: "Consistent daily practice helps you achieve a higher IELTS band.",
+    options: ["mencapai / meraih", "melepaskan", "mengeluh", "meminjam"],
+    correctMeaningId: "mencapai / meraih",
+  },
+  {
+    id: "vs-1k-10",
+    band: "NGSL-1K",
+    word: "provide",
+    contextSentence: "The syllabus will provide sample essays for every writing task.",
+    options: ["menyediakan / memberikan", "menarik kembali", "menghitung", "memotong"],
+    correctMeaningId: "menyediakan / memberikan",
+  },
+  {
+    id: "vs-1k-11",
+    band: "NGSL-1K",
+    word: "prepare",
+    contextSentence: "Candidates should prepare their speaking notes two weeks ahead.",
+    options: ["mempersiapkan", "membatalkan", "melupakan", "mengkritik"],
+    correctMeaningId: "mempersiapkan",
+  },
+  {
+    id: "vs-1k-12",
+    band: "NGSL-1K",
+    word: "contain",
+    contextSentence: "Each chapter contains ten short grammar checkpoints.",
+    options: ["berisi / mengandung", "menghapus", "memecahkan", "menolak"],
+    correctMeaningId: "berisi / mengandung",
+  },
+
+  // NGSL-2K (+7)
+  {
+    id: "vs-2k-6",
+    band: "NGSL-2K",
+    word: "essential",
+    contextSentence: "Clear topic sentences are essential for high essay coherence.",
+    options: ["sangat penting / esensial", "tidak perlu", "bersifat sementara", "sulit diakses"],
+    correctMeaningId: "sangat penting / esensial",
+  },
+  {
+    id: "vs-2k-7",
+    band: "NGSL-2K",
+    word: "persuade",
+    contextSentence: "Strong evidence helps persuade readers to accept your argument.",
+    options: ["meyakinkan / membujuk", "membingungkan", "menghindari", "menunda"],
+    correctMeaningId: "meyakinkan / membujuk",
+  },
+  {
+    id: "vs-2k-8",
+    band: "NGSL-2K",
+    word: "temporary",
+    contextSentence: "The library closed one wing for temporary roof repairs.",
+    options: ["sementara", "permanen selamanya", "sangat kuno", "berbahaya"],
+    correctMeaningId: "sementara",
+  },
+  {
+    id: "vs-2k-9",
+    band: "NGSL-2K",
+    word: "accurate",
+    contextSentence: "Translators strive for accurate wording rather than literal copies.",
+    options: ["akurat / tepat", "asal-asalan", "terlalu panjang", "samar-samar"],
+    correctMeaningId: "akurat / tepat",
+  },
+  {
+    id: "vs-2k-10",
+    band: "NGSL-2K",
+    word: "contribute",
+    contextSentence: "Small daily study blocks contribute significantly to long-term fluency.",
+    options: ["berkontribusi / menyumbang", "menghalangi", "mengurangi nilai", "mengakhiri"],
+    correctMeaningId: "berkontribusi / menyumbang",
+  },
+  {
+    id: "vs-2k-11",
+    band: "NGSL-2K",
+    word: "estimate",
+    contextSentence: "Engineers estimate the bridge project will finish in eighteen months.",
+    options: ["memperkirakan / menaksir", "memastikan mutlak", "menolak keras", "menyembunyikan"],
+    correctMeaningId: "memperkirakan / menaksir",
+  },
+  {
+    id: "vs-2k-12",
+    band: "NGSL-2K",
+    word: "flexible",
+    contextSentence: "Remote classes offer a flexible schedule for working students.",
+    options: ["fleksibel / luwes", "kaku dan ketat", "sangat lambat", "terlalu sempit"],
+    correctMeaningId: "fleksibel / luwes",
+  },
+
+  // NGSL-3K (+7)
+  {
+    id: "vs-3k-6",
+    band: "NGSL-3K",
+    word: "inevitable",
+    contextSentence: "Some accent variation is inevitable when learning a second language.",
+    options: ["tak terelakkan / pasti terjadi", "mustahil terjadi", "mudah dihindari", "sangat jarang"],
+    correctMeaningId: "tak terelakkan / pasti terjadi",
+  },
+  {
+    id: "vs-3k-7",
+    band: "NGSL-3K",
+    word: "comprehensive",
+    contextSentence: "The handbook offers a comprehensive guide to all sixteen tenses.",
+    options: ["menyeluruh / komprehensif", "terlalu singkat", "tidak lengkap", "membingungkan"],
+    correctMeaningId: "menyeluruh / komprehensif",
+  },
+  {
+    id: "vs-3k-8",
+    band: "NGSL-3K",
+    word: "vulnerable",
+    contextSentence: "Coastal farms remain vulnerable to sudden saltwater intrusion.",
+    options: ["rentan / mudah terdampak", "kebal sepenuhnya", "sangat subur", "terisolasi aman"],
+    correctMeaningId: "rentan / mudah terdampak",
+  },
+  {
+    id: "vs-3k-9",
+    band: "NGSL-3K",
+    word: "sustain",
+    contextSentence: "Regular breaks help learners sustain focus across long mock exams.",
+    options: ["mempertahankan / menopang", "memutus cepat", "mengabaikan", "menghabiskan"],
+    correctMeaningId: "mempertahankan / menopang",
+  },
+  {
+    id: "vs-3k-10",
+    band: "NGSL-3K",
+    word: "ambiguous",
+    contextSentence: "Avoid ambiguous pronouns that leave the reader guessing who acted.",
+    options: ["bermakna ganda / samar", "sangat jelas", "terlalu formal", "singkat padat"],
+    correctMeaningId: "bermakna ganda / samar",
+  },
+  {
+    id: "vs-3k-11",
+    band: "NGSL-3K",
+    word: "deteriorate",
+    contextSentence: "Air quality can deteriorate rapidly during dry-season haze.",
+    options: ["memburuk / merosot", "membaik drastis", "tetap stabil", "meningkat pesat"],
+    correctMeaningId: "memburuk / merosot",
+  },
+  {
+    id: "vs-3k-12",
+    band: "NGSL-3K",
+    word: "feasible",
+    contextSentence: "Switching to solar streetlamps proved financially feasible for the town.",
+    options: ["layak / dapat dijalankan", "tidak masuk akal", "terlalu berisiko", "sudah usang"],
+    correctMeaningId: "layak / dapat dijalankan",
+  },
+
+  // AWL (+7)
+  {
+    id: "vs-awl-6",
+    band: "AWL",
+    word: "implement",
+    contextSentence: "Schools will implement the updated reading rubric next semester.",
+    options: ["menerapkan / melaksanakan", "menunda rencana", "membatalkan aturan", "memperdebatkan"],
+    correctMeaningId: "menerapkan / melaksanakan",
+  },
+  {
+    id: "vs-awl-7",
+    band: "AWL",
+    word: "hypothesis",
+    contextSentence: "The lab designed three experiments to test the central hypothesis.",
+    options: ["dugaan ilmiah / hipotesis", "kesimpulan akhir", "kesalahan hitung", "daftar pustaka"],
+    correctMeaningId: "dugaan ilmiah / hipotesis",
+  },
+  {
+    id: "vs-awl-8",
+    band: "AWL",
+    word: "criteria",
+    contextSentence: "Examiners score speaking fluency against four official criteria.",
+    options: ["tolok ukur / kriteria", "hukuman denda", "perkiraan kasar", "peringatan awal"],
+    correctMeaningId: "tolok ukur / kriteria",
+  },
+  {
+    id: "vs-awl-9",
+    band: "AWL",
+    word: "subsequent",
+    contextSentence: "Initial trials failed, yet subsequent versions doubled battery life.",
+    options: ["berikutnya / menyusul kemudian", "sebelumnya", "bersamaan persis", "yang paling awal"],
+    correctMeaningId: "berikutnya / menyusul kemudian",
+  },
+  {
+    id: "vs-awl-10",
+    band: "AWL",
+    word: "discrepancy",
+    contextSentence: "Auditors spotted a minor discrepancy between the two budget tables.",
+    options: ["ketidaksesuaian / selisih", "persamaan persis", "keuntungan bersih", "kesepakatan resmi"],
+    correctMeaningId: "ketidaksesuaian / selisih",
+  },
+  {
+    id: "vs-awl-11",
+    band: "AWL",
+    word: "predominantly",
+    contextSentence: "Academic journals rely predominantly on formal passive constructions.",
+    options: ["sebagian besar / utamanya", "hampir tidak pernah", "secara rahasia", "hanya sedikit"],
+    correctMeaningId: "sebagian besar / utamanya",
+  },
+  {
+    id: "vs-awl-12",
+    band: "AWL",
+    word: "constraint",
+    contextSentence: "Time is the tightest constraint during IELTS Writing Task 2.",
+    options: ["kendala / batasan", "kebebasan penuh", "bonus tambahan", "tujuan akhir"],
+    correctMeaningId: "kendala / batasan",
+  },
+
+  // MID-6K (+7)
+  {
+    id: "vs-6k-6",
+    band: "MID-6K",
+    word: "exacerbate",
+    contextSentence: "Unplanned urban sprawl can exacerbate seasonal traffic congestion.",
+    options: ["memperburuk / memperparah", "menyembuhkan total", "mencegah sejak awal", "menyederhanakan"],
+    correctMeaningId: "memperburuk / memperparah",
+  },
+  {
+    id: "vs-6k-7",
+    band: "MID-6K",
+    word: "pragmatic",
+    contextSentence: "The committee chose a pragmatic plan that fits the current budget.",
+    options: ["praktis dan realistis", "terlalu utopis", "penuh emosi", "tidak terarah"],
+    correctMeaningId: "praktis dan realistis",
+  },
+  {
+    id: "vs-6k-8",
+    band: "MID-6K",
+    word: "ephemeral",
+    contextSentence: "Viral social media trends are often ephemeral compared with classic literature.",
+    options: ["berumur pendek / sementara", "abadi selamanya", "sangat berpengaruh", "berulang tiap abad"],
+    correctMeaningId: "berumur pendek / sementara",
+  },
+  {
+    id: "vs-6k-9",
+    band: "MID-6K",
+    word: "meticulous",
+    contextSentence: "Her meticulous editing caught every subtle subject-verb error.",
+    options: ["sangat teliti dan cermat", "terburu-buru", "ceroboh", "asal selesai"],
+    correctMeaningId: "sangat teliti dan cermat",
+  },
+  {
+    id: "vs-6k-10",
+    band: "MID-6K",
+    word: "resilient",
+    contextSentence: "Diversified supply chains make local businesses more resilient to shocks.",
+    options: ["tangguh / cepat pulih", "rapuh dan lemah", "bergantung penuh", "mudah menyerah"],
+    correctMeaningId: "tangguh / cepat pulih",
+  },
+  {
+    id: "vs-6k-11",
+    band: "MID-6K",
+    word: "substantiate",
+    contextSentence: "You must substantiate bold essay claims with concrete examples.",
+    options: ["membuktikan dengan bukti kuat", "menghapus argumen", "melebih-lebihkan", "mengabaikan data"],
+    correctMeaningId: "membuktikan dengan bukti kuat",
+  },
+  {
+    id: "vs-6k-12",
+    band: "MID-6K",
+    word: "nuanced",
+    contextSentence: "A band 8.5 response offers a nuanced view instead of black-and-white claims.",
+    options: ["kaya nuansa / mendalam & berimbang", "kasar dan sepihak", "terlalu dangkal", "penuh pengulangan"],
+    correctMeaningId: "kaya nuansa / mendalam & berimbang",
+  },
+];
+
+export const VOCAB_SIZE_ALL_ITEMS: VocabSizeItem[] = [
+  ...VOCAB_SIZE_ITEMS,
+  ...VOCAB_SIZE_EXTRA_ITEMS,
+];
+
+const BANDS: VocabFreqBand[] = ["NGSL-1K", "NGSL-2K", "NGSL-3K", "AWL", "MID-6K"];
+
+const BAND_MAX_FAMILIES: Record<VocabFreqBand, number> = {
+  "NGSL-1K": 1000,
+  "NGSL-2K": 1000,
+  "NGSL-3K": 1000,
+  AWL: 1500,
+  "MID-6K": 2500,
 };
 
-export function evaluateVocabSizeTest(answers: Record<string, string>): VocabSizeResult {
-  const bands: VocabFreqBand[] = ["NGSL-1K", "NGSL-2K", "NGSL-3K", "AWL", "MID-6K"];
+function shuffleList<T>(list: readonly T[]): T[] {
+  const out = [...list];
+  for (let i = out.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
+/**
+ * Samples a fresh balanced Vocabulary Level Test session from the 60-item curated pool.
+ * - "standard": 25 items (5 per band, ~3 min)
+ * - "extended": 50 items (10 per band, ~6 min)
+ */
+export function sampleVocabSizeSession(mode: "standard" | "extended" = "standard"): VocabSizeItem[] {
+  const perBand = mode === "extended" ? 10 : 5;
+  const picked: VocabSizeItem[] = [];
+  for (const band of BANDS) {
+    const pool = shuffleList(VOCAB_SIZE_ALL_ITEMS.filter((item) => item.band === band));
+    for (const item of pool.slice(0, perBand)) {
+      const shuffledOpts = shuffleList(item.options) as [string, string, string, string];
+      picked.push({ ...item, options: shuffledOpts });
+    }
+  }
+  return picked;
+}
+
+export function evaluateVocabSizeSession(
+  items: VocabSizeItem[],
+  answers: Record<string, string>,
+): VocabSizeResult {
   let rawCorrect = 0;
   let estimatedWordFamilies = 0;
 
-  const bandBreakdown = bands.map((band) => {
-    const items = VOCAB_SIZE_ITEMS.filter((i) => i.band === band);
-    const correct = items.filter((i) => answers[i.id] === i.correctMeaningId).length;
+  const bandBreakdown = BANDS.map((band) => {
+    const bandItems = items.filter((i) => i.band === band);
+    const correct = bandItems.filter((i) => answers[i.id] === i.correctMeaningId).length;
     rawCorrect += correct;
-    estimatedWordFamilies += correct * BAND_WEIGHTS[band];
-    return { band, correct, total: items.length };
+    if (bandItems.length > 0) {
+      estimatedWordFamilies += Math.round((correct / bandItems.length) * BAND_MAX_FAMILIES[band]);
+    }
+    return { band, correct, total: bandItems.length };
   });
 
   const estimatedCefrLexis: VocabSizeResult["estimatedCefrLexis"] =
@@ -266,27 +597,31 @@ export function evaluateVocabSizeTest(answers: Record<string, string>): VocabSiz
             : "A1";
 
   let recommendationId =
-    "Fokus perkuat 1.000-2.000 kata inti NGSL melalui Bacaan Bertingkat A1-A2 dan kartu SRS harian.";
+    "Fokus perkuat 1.000-2.000 kata inti NGSL melalui Kuis 3000 (A1-A2) dan kartu SRS harian.";
   if (estimatedWordFamilies >= 5500) {
     recommendationId =
-      "Kosa kata reseptifmu sudah kuat (setara C1). Fokus pada kolokasi AWL, akurasi pemakaian aktif di Writing/Speaking, dan bacaan ilmiah.";
+      "Kosakata reseptifmu sudah kuat (setara C1). Fokus pada kolokasi AWL, akurasi pemakaian aktif di Writing/Speaking, dan bacaan ilmiah.";
   } else if (estimatedWordFamilies >= 3800) {
     recommendationId =
-      "Fondasi NGSL 3K sudah mantap (B2). Prioritaskan Academic Word List (AWL) & Register Upgrade untuk menembus IELTS Band 7.5+ / TOEFL 2026 Band 5.0+.";
+      "Fondasi NGSL 3K sudah mantap (B2). Prioritaskan Academic Word List (AWL) & Kuis 3000 level B2 untuk menembus IELTS Band 7.5+ / TOEFL 2026 Band 5.0+.";
   } else if (estimatedWordFamilies >= 2400) {
     recommendationId =
-      "Kamu sudah melewati ambang 2.000 kata inti (B1). Perbanyak Graded Reading B1-B2 dan simpan frasa inti Jalur Inti ke SRS Leitner.";
+      "Kamu sudah melewati ambang 2.000 kata inti (B1). Perbanyak Kuis 3000 level B1-B2 dan simpan frasa penting ke SRS Leitner.";
   }
 
   return {
     rawCorrect,
-    total: VOCAB_SIZE_ITEMS.length,
+    total: items.length,
     estimatedWordFamilies,
     estimatedCefrLexis,
     bandBreakdown,
     recommendationId,
     completedAt: new Date().toISOString(),
   };
+}
+
+export function evaluateVocabSizeTest(answers: Record<string, string>): VocabSizeResult {
+  return evaluateVocabSizeSession(VOCAB_SIZE_ITEMS, answers);
 }
 
 export function readSavedVocabSize(): VocabSizeResult | null {

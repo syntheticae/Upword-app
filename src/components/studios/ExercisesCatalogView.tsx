@@ -23,6 +23,7 @@ interface ExercisesCatalogViewProps {
     topic: ExerciseTopicMeta,
     options: { count: number; timed: boolean },
   ) => void;
+  onOpenQuickUsage?: () => void;
 }
 
 type CountPreset = "default" | 10 | 15;
@@ -43,6 +44,7 @@ function getStackedCardTone(baseTone: ExerciseCardTone, indexInSection: number):
 export const ExercisesCatalogView: React.FC<ExercisesCatalogViewProps> = ({
   attempts,
   onStartTopicExercise,
+  onOpenQuickUsage,
 }) => {
   const [selectedDomain, setSelectedDomain] = useState<ExerciseDomainId | "all">("all");
   const [query, setQuery] = useState("");
@@ -170,6 +172,38 @@ export const ExercisesCatalogView: React.FC<ExercisesCatalogViewProps> = ({
           </span>
         </div>
       </div>
+
+      {/* Quick-Tap Liquid Glass Usage & Pattern Drill Shortcut */}
+      {onOpenQuickUsage && (
+        <button
+          type="button"
+          className="sol c-rose glass-stage-card"
+          onClick={onOpenQuickUsage}
+          style={{
+            padding: "16px 18px",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 12,
+            borderRadius: 24,
+          }}
+        >
+          <div style={{ minWidth: 0, flex: 1 }}>
+            <span className="chip" style={{ padding: "3px 10px", fontSize: 10.5 }}>
+              Mode Pilihan Ganda Kilat · 100 Soal
+            </span>
+            <strong style={{ display: "block", fontSize: 16, marginTop: 7, color: "#ffffff", lineHeight: 1.25 }}>
+              Kasus &amp; Pola: Since/For, Noun, Tenses, Modal &amp; Vocab
+            </strong>
+            <small style={{ display: "block", fontSize: 12, color: "rgba(255,255,255,0.84)", marginTop: 3 }}>
+              Format pilihan ganda langsung seperti Tes Level dengan rumus instan tiap soal.
+            </small>
+          </div>
+          <span className="go" style={{ marginLeft: 0 }} aria-hidden="true">
+            <ArrowRight className="i" />
+          </span>
+        </button>
+      )}
 
       {/* 6 Domain Filter Chips */}
       <div className="chips-scroll" role="tablist" aria-label="Filter tahap topik" style={{ marginBlock: 0 }}>
