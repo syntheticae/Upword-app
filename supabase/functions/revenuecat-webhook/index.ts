@@ -3,7 +3,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.119.2";
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const WEBHOOK_SECRET = Deno.env.get("REVENUECAT_WEBHOOK_SECRET") ?? "";
-const PRO_ENTITLEMENT_ID = Deno.env.get("REVENUECAT_PRO_ENTITLEMENT_ID") ?? "Upword Pro";
+const PRO_ENTITLEMENT_ID = Deno.env.get("REVENUECAT_PRO_ENTITLEMENT_ID") ?? "upword_pro";
 
 const auth = { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false };
 

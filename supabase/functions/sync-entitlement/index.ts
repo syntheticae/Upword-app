@@ -4,7 +4,7 @@ const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const REVENUECAT_SECRET_KEY = Deno.env.get("REVENUECAT_SECRET_API_KEY") ?? "";
-const PRO_ENTITLEMENT_ID = Deno.env.get("REVENUECAT_PRO_ENTITLEMENT_ID") ?? "Upword Pro";
+const PRO_ENTITLEMENT_ID = Deno.env.get("REVENUECAT_PRO_ENTITLEMENT_ID") ?? "upword_pro";
 
 const ALLOWED_ORIGINS = new Set([
   "https://upword-web.upword-web.workers.dev",
