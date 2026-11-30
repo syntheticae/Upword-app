@@ -5,59 +5,116 @@
   <meta http-equiv="x-ua-compatible" content="ie=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="x-apple-disable-message-reformatting">
-  <meta name="color-scheme" content="dark">
-  <meta name="supported-color-schemes" content="dark">
-  <title>Kode Verifikasi 6 Digit Upword</title>
+  <meta name="color-scheme" content="light dark">
+  <meta name="supported-color-schemes" content="light dark">
+  <title>Kode Verifikasi Upword</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { color-scheme: light dark; supported-color-schemes: light dark; }
+    @media (prefers-color-scheme: dark) {
+      .uw-canvas { background-color: #09090b !important; }
+      .uw-card { background-color: #141417 !important; border-color: #27272a !important; }
+      .uw-heading { color: #fafafa !important; }
+      .uw-body { color: #a1a1aa !important; }
+      .uw-strong { color: #fafafa !important; }
+      .uw-otp-box { background-color: #09090b !important; border-color: #27272a !important; }
+      .uw-otp-code { color: #ffffff !important; }
+      .uw-muted { color: #71717a !important; }
+      .uw-divider { border-top-color: #27272a !important; }
+      .uw-cta { background-color: #ffffff !important; color: #09090b !important; }
+    }
+    @media only screen and (max-width: 600px) {
+      .uw-pad { padding: 28px 22px !important; }
+      .uw-hero { padding: 26px 22px 24px !important; }
+      .uw-otp-code { font-size: 32px !important; letter-spacing: 9px !important; padding-left: 9px !important; }
+    }
+  </style>
 </head>
-<body style="margin: 0; padding: 0; width: 100%; background-color: #090A0F; color: #F5F7FB; font-family: 'Urbanist', -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;">
-  <div style="display: none; max-height: 0px; overflow: hidden; font-size: 1px; line-height: 1px; color: #090A0F; mso-hide: all;">
-    Kode OTP 6 digit verifikasi Upword Anda adalah {{ .Token }}. Masukkan langsung di dalam aplikasi.
+<body class="uw-canvas" style="margin: 0; padding: 0; width: 100%; background-color: #f4f4f6; color: #0f172a; font-family: 'Urbanist', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif; -webkit-font-smoothing: antialiased;">
+  <div style="display: none; max-height: 0; overflow: hidden; font-size: 1px; line-height: 1px; color: #f4f4f6; mso-hide: all;">
+    Kode verifikasi 6 digit Upword Anda: {{ .Token }}. Berlaku 60 menit.
   </div>
-  <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: #090A0F; background-image: radial-gradient(ellipse 65% 42% at 50% 0%, rgba(225, 29, 72, 0.18) 0%, rgba(9, 10, 15, 0) 70%); padding: 48px 16px;">
+  <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" class="uw-canvas" style="background-color: #f4f4f6; padding: 36px 14px;">
     <tr>
       <td align="center">
-        <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="540" style="max-width: 540px; width: 100%; margin: 0 auto;">
-          <tr>
-            <td align="center" style="padding-bottom: 24px;">
-              <div style="font-family: 'Urbanist', -apple-system, BlinkMacSystemFont, sans-serif; font-size: 30px; font-weight: 800; letter-spacing: -0.03em; color: #FFFFFF;">Upword</div>
-              <div style="margin-top: 6px; font-family: 'Urbanist', -apple-system, BlinkMacSystemFont, sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 2.6px; color: rgba(245, 247, 251, 0.52); text-transform: uppercase;">by Syntheticae Studio</div>
-            </td>
-          </tr>
+        <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="520" style="max-width: 520px; width: 100%; margin: 0 auto;">
           <tr>
             <td>
-              <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: #12141C; border-radius: 24px; border: 1px solid rgba(255, 255, 255, 0.12); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.64); overflow: hidden;">
-                <tr><td style="background: linear-gradient(90deg, rgba(225,29,72,0.25) 0%, #E11D48 50%, rgba(251,113,133,0.3) 100%); height: 3px; line-height: 3px; font-size: 1px;">&nbsp;</td></tr>
+              <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" class="uw-card" style="background-color: #ffffff; border-radius: 26px; border: 1px solid #e4e4e7; overflow: hidden; box-shadow: 0 14px 36px rgba(15, 23, 42, 0.07);">
+                <!-- Velvet Crimson Liquid-Glass Header -->
                 <tr>
-                  <td style="padding: 40px 36px;">
-                    <div style="font-family: 'Urbanist', -apple-system, BlinkMacSystemFont, sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 2.2px; text-transform: uppercase; color: #FB7185; margin-bottom: 12px;">Aktivasi Akun &bull; OTP 6 Digit</div>
-                    <h1 style="margin: 0 0 14px 0; font-family: 'Urbanist', -apple-system, BlinkMacSystemFont, sans-serif; font-size: 30px; line-height: 36px; font-weight: 800; letter-spacing: -0.02em; color: #FFFFFF;">Verifikasi akun Upword Anda.</h1>
-                    <p style="margin: 0 0 26px 0; font-size: 15px; line-height: 24px; font-weight: 500; color: rgba(245, 247, 251, 0.78);">
-                      Masukkan kode OTP 6 digit berikut langsung di layar verifikasi aplikasi atau workstation <strong style="color: #FFFFFF; font-weight: 700;">Upword</strong> Anda. Tidak perlu membuka tautan di browser.
-                    </p>
-                    <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="margin-bottom: 26px;">
+                  <td class="uw-hero" style="background-color: #5c1012; background-image: linear-gradient(155deg, #8b1a1a 0%, #5c1012 58%, #290609 100%); padding: 30px 34px 28px;">
+                    <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%">
                       <tr>
-                        <td align="center" style="background-color: #090A0F; border: 1px solid rgba(225, 29, 72, 0.45); border-radius: 16px; padding: 26px 18px;">
-                          <div style="font-family: 'Urbanist', -apple-system, BlinkMacSystemFont, sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 2.2px; color: #FB7185; text-transform: uppercase; margin-bottom: 12px;">Kode Verifikasi 6 Digit</div>
-                          <div style="font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 38px; font-weight: 700; letter-spacing: 12px; color: #FFFFFF; padding-left: 12px;">{{ .Token }}</div>
-                          <div style="font-family: 'Urbanist', -apple-system, BlinkMacSystemFont, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 0.8px; color: rgba(245, 247, 251, 0.48); text-transform: uppercase; margin-top: 14px;">Berlaku 60 menit &bull; Jangan bagikan kode ini</div>
+                        <td align="left" valign="middle">
+                          <span style="font-family: 'Urbanist', -apple-system, BlinkMacSystemFont, sans-serif; font-size: 24px; font-weight: 800; letter-spacing: -0.03em; color: #ffffff;">Upword</span>
+                        </td>
+                        <td align="right" valign="middle">
+                          <span style="display: inline-block; padding: 5px 12px; border-radius: 999px; background-color: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.22); font-size: 11px; font-weight: 700; letter-spacing: 0.04em; color: #ffffff;">Aktivasi Akun</span>
                         </td>
                       </tr>
                     </table>
-                    <p style="margin: 0; border-top: 1px solid rgba(255, 255, 255, 0.09); padding-top: 18px; font-size: 12.5px; line-height: 20px; font-weight: 500; color: rgba(245, 247, 251, 0.52);">
-                      Jika Anda tidak merasa mendaftarkan akun ini, abaikan email ini. Progres belajar lokal Anda tetap aman.
+                    <h1 style="margin: 22px 0 6px 0; font-family: 'Urbanist', -apple-system, BlinkMacSystemFont, sans-serif; font-size: 26px; line-height: 32px; font-weight: 800; letter-spacing: -0.025em; color: #ffffff;">
+                      Selamat datang di Upword.
+                    </h1>
+                    <p style="margin: 0; font-size: 14px; line-height: 21px; font-weight: 500; color: rgba(255, 255, 255, 0.82);">
+                      Satu langkah lagi untuk mengaktifkan akun dan menyinkronkan progres belajar lintas iPhone &amp; Web.
+                    </p>
+                  </td>
+                </tr>
+
+                <!-- Main Body -->
+                <tr>
+                  <td class="uw-pad" style="padding: 32px 34px 34px;">
+                    <p class="uw-body" style="margin: 0 0 22px 0; font-size: 15px; line-height: 24px; font-weight: 500; color: #52525b;">
+                      Masukkan kode verifikasi 6 digit di bawah ini pada layar konfirmasi aplikasi <strong class="uw-strong" style="color: #0f172a; font-weight: 700;">Upword</strong> Anda:
+                    </p>
+
+                    <!-- Recessed OTP Card -->
+                    <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="margin-bottom: 24px;">
+                      <tr>
+                        <td align="center" class="uw-otp-box" style="background-color: #f4f4f6; border: 1px solid #e4e4e7; border-radius: 18px; padding: 24px 16px;">
+                          <div class="uw-muted" style="font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #71717a; margin-bottom: 10px;">
+                            Kode Verifikasi 6 Digit
+                          </div>
+                          <div class="uw-otp-code" style="font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 38px; line-height: 44px; font-weight: 700; letter-spacing: 12px; color: #0f172a; padding-left: 12px;">
+                            {{ .Token }}
+                          </div>
+                          <div class="uw-muted" style="font-size: 11.5px; font-weight: 600; color: #71717a; margin-top: 12px;">
+                            Berlaku selama 60 menit &bull; Jangan bagikan ke siapa pun
+                          </div>
+                        </td>
+                      </tr>
+                    </table>
+
+                    <!-- One-Tap Link Fallback -->
+                    <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="margin-bottom: 24px;">
+                      <tr>
+                        <td align="center">
+                          <a href="{{ .ConfirmationURL }}" class="uw-cta" style="display: inline-block; padding: 13px 28px; border-radius: 999px; background-color: #0b0b0d; color: #ffffff; font-size: 14px; font-weight: 700; text-decoration: none; letter-spacing: -0.01em;">
+                            Atau Verifikasi Langsung &rarr;
+                          </a>
+                        </td>
+                      </tr>
+                    </table>
+
+                    <!-- Security Note -->
+                    <p class="uw-divider uw-muted" style="margin: 0; border-top: 1px solid #e4e4e7; padding-top: 18px; font-size: 12.5px; line-height: 19px; font-weight: 500; color: #71717a;">
+                      Jika Anda tidak merasa mendaftar akun Upword, cukup abaikan email ini. Akun tidak akan diaktifkan tanpa kode di atas.
                     </p>
                   </td>
                 </tr>
               </table>
             </td>
           </tr>
+
+          <!-- Minimal Footer -->
           <tr>
-            <td align="center" style="padding-top: 24px;">
-              <p style="margin: 0; font-family: 'Urbanist', -apple-system, BlinkMacSystemFont, sans-serif; font-size: 10.5px; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase; color: rgba(245, 247, 251, 0.38);">
-                DIKIRIM KE {{ .Email }} &bull; &copy; 2026 SYNTHETICAE STUDIO
+            <td align="center" style="padding-top: 20px;">
+              <p class="uw-muted" style="margin: 0; font-size: 11.5px; line-height: 18px; font-weight: 600; color: #71717a;">
+                Dikirim ke {{ .Email }} &bull; Upword by Syntheticae
               </p>
             </td>
           </tr>

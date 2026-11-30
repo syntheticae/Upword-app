@@ -69,7 +69,9 @@ public final class UpwordSpeechPlugin: CAPPlugin, CAPBridgedPlugin, AVSpeechSynt
         let voices = AVSpeechSynthesisVoice.speechVoices().filter {
             $0.language.lowercased().hasPrefix(lower)
         }
-        if let premium = voices.first(where: { $0.quality == .premium }) { return premium }
+        if #available(iOS 16.0, *) {
+            if let premium = voices.first(where: { $0.quality == .premium }) { return premium }
+        }
         if let enhanced = voices.first(where: { $0.quality == .enhanced }) { return enhanced }
         return voices.first ?? AVSpeechSynthesisVoice(language: lang)
     }
