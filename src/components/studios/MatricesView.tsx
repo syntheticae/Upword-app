@@ -141,17 +141,17 @@ export function MatricesView() {
                     {t.tenseName}
                   </h3>
 
-                  <div className="p-3 rounded-xl apple-sub-box font-mono text-xs space-y-1">
+                  <div className="p-3 rounded-xl apple-sub-box font-mono text-xs space-y-1.5">
                     <div>
-                      <span className="text-emerald-700 dark:text-emerald-400 font-bold">(+)</span>{' '}
+                      <span className="font-bold" style={{ color: 'var(--ok)' }}>(+)</span>{' '}
                       <span className="text-[var(--text-primary)]">{t.positiveFormula}</span>
                     </div>
                     <div>
-                      <span className="text-rose-600 dark:text-rose-400 font-bold">(-)</span>{' '}
+                      <span className="font-bold" style={{ color: 'var(--bad)' }}>(-)</span>{' '}
                       <span className="text-[var(--text-primary)]">{t.negativeFormula}</span>
                     </div>
                     <div>
-                      <span className="text-amber-600 dark:text-amber-400 font-bold">(?)</span>{' '}
+                      <span className="font-bold text-[var(--text-secondary)]">(?)</span>{' '}
                       <span className="text-[var(--text-primary)]">{t.questionFormula}</span>
                     </div>
                   </div>

@@ -11,7 +11,7 @@ export const basicGrammarLessons: Lesson[] = [
     slug: 'parts-of-speech-mastery',
     title: 'Parts of Speech Mastery (8 Unsur Utama Kalimat)',
     order: 1,
-    summary: 'Pahami 8 bagian kalimat dalam bahasa Inggris secara mendalam: Noun, Pronoun, Verb, Adjective, Adverb, Preposition, Conjunction, dan Interjection — termasuk jenis-jenis lanjutan masing-masing.',
+    summary: 'Pahami 8 bagian kalimat dalam bahasa Inggris secara mendalam: Noun, Pronoun, Verb, Adjective, Adverb, Preposition, Conjunction, dan Interjection: termasuk jenis-jenis lanjutan masing-masing.',
     readTimeMin: 9,
     difficulty: 'Beginner',
     objectives: [
@@ -29,8 +29,8 @@ export const basicGrammarLessons: Lesson[] = [
 
 **Jenis-jenis Noun:**
 - **Countable Nouns** (dapat dihitung): *a book / two books, a student / many students*
-- **Uncountable Nouns** (tidak dapat dihitung): *water, music, advice, information, equipment* — TIDAK ada bentuk jamak & selalu pakai singular verb
-- **Collective Nouns** (kelompok): *a team, a family, a committee, a staff, a flock* — diperlakukan singular dalam American English, bisa plural dalam British English
+- **Uncountable Nouns** (tidak dapat dihitung): *water, music, advice, information, equipment*: TIDAK ada bentuk jamak & selalu pakai singular verb
+- **Collective Nouns** (kelompok): *a team, a family, a committee, a staff, a flock*: diperlakukan singular dalam American English, bisa plural dalam British English
 
 **Pronoun (Kata Ganti)** menggantikan Noun:
 | Jenis | Contoh | Fungsi |
@@ -63,7 +63,7 @@ export const basicGrammarLessons: Lesson[] = [
         id: 'sec-2',
         title: '2. Verb & Adverb (Aksi dan Cara Melakukannya)',
         badge: 'Core Engine',
-        content: `**Verb (Kata Kerja)** adalah jantung kalimat — menunjukkan aksi, keadaan, atau kepemilikan.
+        content: `**Verb (Kata Kerja)** adalah jantung kalimat: menunjukkan aksi, keadaan, atau kepemilikan.
 - **Action Verbs**: *write, run, study, conduct*
 - **Linking Verbs**: *be, seem, appear, look, sound, become, taste, feel* → diikuti Adjective/Noun (bukan Adverb!)
 - **Auxiliary/Modal Verbs**: *can, must, will, have, do* → membantu verba utama
@@ -75,7 +75,7 @@ export const basicGrammarLessons: Lesson[] = [
 - Time: *yesterday, today, recently, soon*
 
 **⚠️ Linking Verb + Adjective (bukan Adverb):**
-- *She feels **bad**.* ✅ (bukan "badly" — "bad" menerangkan perasaannya, bukan cara merasakan)
+- *She feels **bad**.* ✅ (bukan "badly": "bad" menerangkan perasaannya, bukan cara merasakan)
 - *The soup smells **wonderful**.* ✅`,
         examples: [
           {
@@ -87,7 +87,7 @@ export const basicGrammarLessons: Lesson[] = [
         ],
         callout: {
           type: 'tip',
-          title: 'Adjective vs Adverb — Cara Cepat Membedakan',
+          title: 'Adjective vs Adverb: Cara Cepat Membedakan',
           text: 'Adjective menerangkan Noun: "a quick learner". Adverb menerangkan Verb/Adjective/Adverb: "learns quickly", "extremely smart", "speaks very clearly".',
         },
       },
@@ -105,7 +105,7 @@ export const basicGrammarLessons: Lesson[] = [
 - Subordinating: *because, although, if, when, since, whereas, unless*
 - Correlative: *both...and, either...or, neither...nor, not only...but also*
 
-**Interjection**: ungkapan emosi spontan — *Wow! Alas! Oh no! Indeed!*`,
+**Interjection**: ungkapan emosi spontan: *Wow! Alas! Oh no! Indeed!*`,
         examples: [
           {
             sentence: 'Although it rained heavily, they arrived at the examination hall on time.',
@@ -171,7 +171,7 @@ export const basicGrammarLessons: Lesson[] = [
       },
       {
         id: 'sec-2-2',
-        title: '2. Compound Sentences (Kalimat Majemuk) — FANBOYS',
+        title: '2. Compound Sentences (Kalimat Majemuk): FANBOYS',
         badge: 'Compound',
         content: `**Compound sentences** = dua kalimat mandiri dihubungkan dengan **coordinating conjunction (FANBOYS)**.
 
@@ -198,7 +198,7 @@ export const basicGrammarLessons: Lesson[] = [
       },
       {
         id: 'sec-2-3',
-        title: '3. Complex Sentences (Kalimat Kompleks) — Subordinating Conjunctions',
+        title: '3. Complex Sentences (Kalimat Kompleks): Subordinating Conjunctions',
         badge: 'Complex',
         content: `**Complex sentences** = kalimat utama (independent clause) + klausa bawahan (dependent clause) dihubungkan dengan **subordinating conjunction**.
 
@@ -221,14 +221,14 @@ export const basicGrammarLessons: Lesson[] = [
         ],
         callout: {
           type: 'tip',
-          title: 'Compound vs Complex — Perbedaan Kunci',
+          title: 'Compound vs Complex: Perbedaan Kunci',
           text: 'Compound: kedua klausa bisa berdiri sendiri (+ FANBOYS). Complex: salah satu klausa TIDAK bisa berdiri sendiri tanpa klausa lainnya (+ subordinating conjunction).',
         },
       },
     ],
     keyTakeaways: [
       'Linking verbs diikuti Complement (Noun/Adjective), BUKAN Direct Object.',
-      'FANBOYS menghubungkan dua kalimat mandiri — selalu pakai koma sebelumnya.',
+      'FANBOYS menghubungkan dua kalimat mandiri: selalu pakai koma sebelumnya.',
       'Subordinating conjunctions membuat klausa bawahan yang tidak mandiri.',
       'Klausa bawahan di awal kalimat: pakai koma. Di akhir: tidak perlu koma.',
     ],
@@ -266,7 +266,7 @@ export const basicGrammarLessons: Lesson[] = [
 - **Perfect Continuous**: Durasi aksi yang berlangsung lama dan berakhir di/sebelum titik acuan.`,
         ruleBox: {
           formula: 'Present: V1/is,am,are | Past: V2/was,were | Future: will+V1 | Perfect: have/has/had+V3',
-          explanation: 'Auxiliary verb adalah "tanda pengenal" tenses — identifikasi auxiliary-nya dahulu!',
+          explanation: 'Auxiliary verb adalah "tanda pengenal" tenses: identifikasi auxiliary-nya dahulu!',
         },
       },
       {
@@ -290,7 +290,7 @@ export const basicGrammarLessons: Lesson[] = [
       },
       {
         id: 'sec-3-3',
-        title: '3. Present Perfect vs Simple Past — Topik Paling Diuji',
+        title: '3. Present Perfect vs Simple Past: Topik Paling Diuji',
         badge: 'Critical Distinction',
         content: `| Aspek | Simple Past | Present Perfect |
 |-------|-----------|----------------|
@@ -301,36 +301,36 @@ export const basicGrammarLessons: Lesson[] = [
 **Aturan WAJIB**: Jika ada penanda waktu lampau spesifik → HARUS Simple Past!`,
         examples: [
           {
-            sentence: 'Dr. Johnson published his seminal paper in 2018. (Simple Past — waktu spesifik)',
+            sentence: 'Dr. Johnson published his seminal paper in 2018. (Simple Past: waktu spesifik)',
             translation: 'Dr. Johnson menerbitkan makalah pentingnya pada tahun 2018.',
             isCorrect: true,
           },
           {
-            sentence: 'Dr. Johnson has published numerous papers throughout his career. (Present Perfect — waktu tidak spesifik)',
+            sentence: 'Dr. Johnson has published numerous papers throughout his career. (Present Perfect: waktu tidak spesifik)',
             translation: 'Dr. Johnson telah menerbitkan banyak makalah sepanjang kariernya.',
             isCorrect: true,
           },
         ],
         callout: {
           type: 'warning',
-          title: 'IELTS/TOEFL Trap — Jangan Tertukar!',
+          title: 'IELTS/TOEFL Trap: Jangan Tertukar!',
           text: '"I have visited Paris **last year**." ❌ → "I **visited** Paris last year." ✅ Penanda waktu spesifik lampau = Simple Past WAJIB.',
         },
       },
       {
         id: 'sec-3-4',
-        title: '4. Future Tenses — Kapan Menggunakan yang Mana?',
+        title: '4. Future Tenses: Kapan Menggunakan yang Mana?',
         badge: 'Future Forms',
         content: `| Bentuk | Digunakan Untuk | Contoh |
 |--------|----------------|--------|
 | **will + V1** | Keputusan spontan, prediksi umum, janji | I **will help** you. / It **will rain** tomorrow. |
-| **be going to + V1** | Rencana yang sudah diputuskan, prediksi berdasarkan bukti | She **is going to** study medicine. / Look at those clouds — it **is going to** rain! |
+| **be going to + V1** | Rencana yang sudah diputuskan, prediksi berdasarkan bukti | She **is going to** study medicine. / Look at those clouds: it **is going to** rain! |
 | **Present Continuous** | Rencana yang sudah diatur pasti | I **am meeting** the client at 3 PM. |
 | **Simple Present** | Jadwal resmi/transportasi tetap | The train **leaves** at 9. / The conference **starts** Monday. |`,
         examples: [
           {
-            sentence: '"The phone is ringing!" — "I\'ll get it!" (Keputusan spontan → will)',
-            translation: '"Teleponnya berdering!" — "Biar aku yang ambil!" (Keputusan spontan)',
+            sentence: '"The phone is ringing!": "I\'ll get it!" (Keputusan spontan → will)',
+            translation: '"Teleponnya berdering!": "Biar aku yang ambil!" (Keputusan spontan)',
             isCorrect: true,
           },
         ],
@@ -377,7 +377,7 @@ export const basicGrammarLessons: Lesson[] = [
           {
             sentence: 'The quality of these experimental samples **is** exceptional.',
             translation: 'Kualitas sampel eksperimen ini luar biasa.',
-            explanation: 'Subjek inti: "The quality" (singular) → is. "samples" ada dalam frasa "of these..." — diabaikan!',
+            explanation: 'Subjek inti: "The quality" (singular) → is. "samples" ada dalam frasa "of these...": diabaikan!',
             isCorrect: true,
           },
           {
@@ -406,7 +406,7 @@ both, few, many, others, several
 **Indefinite Pronouns SINGULAR atau PLURAL** (tergantung noun setelahnya):
 all, any, most, none, some
 
-**Correlative Conjunctions — Aturan "Proximity" (kedekatan):**
+**Correlative Conjunctions: Aturan "Proximity" (kedekatan):**
 - Both...and → SELALU plural: *Both the CEO and the board **are** present.*
 - Either...or / Neither...nor → ikuti subjek terdekat: *Either the students or the teacher **is** responsible.*
 - Not only...but also → ikuti subjek terdekat: *Not only the team but also the manager **was** informed.*`,
@@ -444,7 +444,7 @@ all, any, most, none, some
         ],
         callout: {
           type: 'exam-tip',
-          title: 'IELTS/TOEFL Favorite — "News" adalah Singular!',
+          title: 'IELTS/TOEFL Favorite: "News" adalah Singular!',
           text: '"The news are shocking." ❌ → "The news **is** shocking." ✅ "News" selalu digunakan sebagai Uncountable Noun (singular).',
         },
       },
@@ -469,7 +469,7 @@ all, any, most, none, some
     slug: 'articles-a-an-the-zero',
     title: 'Articles: A, An, The & Zero Article',
     order: 5,
-    summary: 'Kuasai penggunaan artikel A/An (indefinite), The (definite), dan Zero Article — termasuk jebakan "a vs an" berdasarkan bunyi vokal bukan ejaan, dan kesalahan umum penutur Indonesia.',
+    summary: 'Kuasai penggunaan artikel A/An (indefinite), The (definite), dan Zero Article: termasuk jebakan "a vs an" berdasarkan bunyi vokal bukan ejaan, dan kesalahan umum penutur Indonesia.',
     readTimeMin: 8,
     difficulty: 'Beginner',
     objectives: [
@@ -481,7 +481,7 @@ all, any, most, none, some
     sections: [
       {
         id: 'sec-5-1',
-        title: '1. A vs An — Berdasarkan BUNYI, Bukan Ejaan!',
+        title: '1. A vs An: Berdasarkan BUNYI, Bukan Ejaan!',
         badge: 'Common Mistake',
         content: `**Aturan:** Gunakan **"a"** sebelum bunyi konsonan, **"an"** sebelum bunyi vokal.
 
@@ -489,13 +489,13 @@ all, any, most, none, some
 
 | Kata | Artikel | Alasan |
 |------|---------|--------|
-| university | **a** university | Bunyi /j/ (konsonan) — "yoo-ni-ver-si-ty" |
-| hour | **an** hour | Bunyi /aʊ/ (vokal) — H-nya diam! |
-| European | **a** European | Bunyi /j/ (konsonan) — "yoo-ro-pi-an" |
-| honest | **an** honest | Bunyi /ɒ/ (vokal) — H-nya diam! |
-| MBA | **an** MBA | Bunyi /em/ (vokal) — M dibaca "em" |
-| useful | **a** useful | Bunyi /j/ (konsonan) — "yoos-ful" |
-| 80-year-old | **an** 80-year-old | Bunyi /eɪ/ (vokal) — "eighty" |`,
+| university | **a** university | Bunyi /j/ (konsonan): "yoo-ni-ver-si-ty" |
+| hour | **an** hour | Bunyi /aʊ/ (vokal): H-nya diam! |
+| European | **a** European | Bunyi /j/ (konsonan): "yoo-ro-pi-an" |
+| honest | **an** honest | Bunyi /ɒ/ (vokal): H-nya diam! |
+| MBA | **an** MBA | Bunyi /em/ (vokal): M dibaca "em" |
+| useful | **a** useful | Bunyi /j/ (konsonan): "yoos-ful" |
+| 80-year-old | **an** 80-year-old | Bunyi /eɪ/ (vokal): "eighty" |`,
         examples: [
           {
             sentence: 'She is an honest and humble person who earned an MBA from a well-known European university.',
@@ -506,13 +506,13 @@ all, any, most, none, some
         ],
         callout: {
           type: 'warning',
-          title: '"A University" — BUKAN "An University"!',
-          text: '"University" dimulai dengan bunyi /j/ seperti "you" — meskipun dimulai huruf vokal "U". Selalu gunakan "a university", "a unique idea", "a useful tool".',
+          title: '"A University": BUKAN "An University"!',
+          text: '"University" dimulai dengan bunyi /j/ seperti "you": meskipun dimulai huruf vokal "U". Selalu gunakan "a university", "a unique idea", "a useful tool".',
         },
       },
       {
         id: 'sec-5-2',
-        title: '2. The (Definite Article) — Kapan Menggunakannya?',
+        title: '2. The (Definite Article): Kapan Menggunakannya?',
         badge: 'Definite',
         content: `Gunakan **"the"** ketika pembicara dan pendengar sama-sama tahu benda yang dimaksud:
 
@@ -552,8 +552,8 @@ all, any, most, none, some
 8. **Transportasi & waktu**: *by Ø car, at Ø noon, on Ø Friday*`,
         examples: [
           {
-            sentence: 'Ø Honesty is the best policy — something that Ø children should learn early.',
-            translation: 'Kejujuran adalah kebijakan terbaik — sesuatu yang anak-anak harus pelajari sejak dini.',
+            sentence: 'Ø Honesty is the best policy: something that Ø children should learn early.',
+            translation: 'Kejujuran adalah kebijakan terbaik: sesuatu yang anak-anak harus pelajari sejak dini.',
             explanation: 'Ø Honesty = abstract noun generalisasi | the best policy = superlative | Ø children = plural noun generalisasi.',
             isCorrect: true,
           },
@@ -596,7 +596,7 @@ all, any, most, none, some
     sections: [
       {
         id: 'sec-6-1',
-        title: '1. Ability — Can / Could / Be Able To',
+        title: '1. Ability: Can / Could / Be Able To',
         badge: 'Ability',
         content: `| Modal | Waktu | Contoh |
 |-------|-------|--------|
@@ -618,7 +618,7 @@ all, any, most, none, some
       },
       {
         id: 'sec-6-2',
-        title: '2. Permission & Request — May / Can / Could',
+        title: '2. Permission & Request: May / Can / Could',
         badge: 'Permission',
         content: `| Modal | Register | Contoh |
 |-------|----------|--------|
@@ -634,8 +634,8 @@ all, any, most, none, some
 - Refuse: *No, you **may not/cannot**. / I'm afraid not.*`,
         examples: [
           {
-            sentence: '"May I submit the assignment a day late?" — "Yes, you may, but it must be submitted before midnight."',
-            translation: '"Bolehkah saya mengumpulkan tugas sehari terlambat?" — "Boleh, tapi harus dikumpulkan sebelum tengah malam."',
+            sentence: '"May I submit the assignment a day late?": "Yes, you may, but it must be submitted before midnight."',
+            translation: '"Bolehkah saya mengumpulkan tugas sehari terlambat?": "Boleh, tapi harus dikumpulkan sebelum tengah malam."',
             isCorrect: true,
           },
         ],
@@ -650,7 +650,7 @@ all, any, most, none, some
 | **have to** | Kuat | Kewajiban eksternal (aturan/kondisi) | I **have to** submit the form today. |
 | **should** | Sedang | Saran/rekomendasi | You **should** see a doctor. |
 | **ought to** | Sedang (formal) | Kewajiban moral | We **ought to** help those in need. |
-| **don't have to** | — | Tidak wajib (bukan larangan!) | You **don't have to** come if you're busy. |
+| **don't have to** |: | Tidak wajib (bukan larangan!) | You **don't have to** come if you're busy. |
 | **must not** | Sangat kuat | LARANGAN | You **must not** smoke in here. |
 
 **Perbedaan krusial:** "Don't have to" ≠ "Must not"
@@ -666,11 +666,11 @@ all, any, most, none, some
       },
       {
         id: 'sec-6-4',
-        title: '4. Possibility & Deduction — May / Might / Must / Can\'t',
+        title: '4. Possibility & Deduction: May / Might / Must / Can\'t',
         badge: 'Deduction',
         content: `| Modal | Certainty | Contoh |
 |-------|----------|--------|
-| **must** | Hampir pasti (logis) | She **must be** tired — she worked 12 hours. |
+| **must** | Hampir pasti (logis) | She **must be** tired: she worked 12 hours. |
 | **can't / cannot** | Pasti tidak mungkin | That **can't be** true! |
 | **may** | Mungkin (~50%) | He **may be** in the library. |
 | **might** | Mungkin (~30%) | It **might** rain this afternoon. |
@@ -681,7 +681,7 @@ all, any, most, none, some
       },
       {
         id: 'sec-6-5',
-        title: '5. Past Modals — Modal + Have + V3',
+        title: '5. Past Modals: Modal + Have + V3',
         badge: 'Past Modals',
         content: `Past modals menyatakan kemungkinan, penyesalan, atau kritik tentang situasi di masa lalu.
 
@@ -702,8 +702,8 @@ all, any, most, none, some
         ],
         callout: {
           type: 'exam-tip',
-          title: 'Past Modals — Sering Diuji di IELTS/TOEFL',
-          text: '"Should have" (penyesalan), "must have" (deduction pasti), "might have" (deduction tidak pasti), "could have" (kemungkinan yang tidak terwujud) — pahami nuansa ini untuk menjawab pertanyaan inferensi.',
+          title: 'Past Modals: Sering Diuji di IELTS/TOEFL',
+          text: '"Should have" (penyesalan), "must have" (deduction pasti), "might have" (deduction tidak pasti), "could have" (kemungkinan yang tidak terwujud): pahami nuansa ini untuk menjawab pertanyaan inferensi.',
         },
       },
     ],
@@ -748,7 +748,7 @@ export const basicGrammarExercises: Record<string, Exercise[]> = {
         { index: 0, correctAnswers: ['advice', 'feedback', 'guidance'], hint: 'Pilih Uncountable Noun yang tepat (tidak bisa dijamakkan)' },
       ],
       wordBank: ['advice', 'advices', 'feedbacks', 'feedback'],
-      explanation: '"Advice" adalah Uncountable Noun — tidak pernah dijamakkan menjadi "advices". "Feedback" juga Uncountable.',
+      explanation: '"Advice" adalah Uncountable Noun: tidak pernah dijamakkan menjadi "advices". "Feedback" juga Uncountable.',
       points: 10,
     },
     {
@@ -797,7 +797,7 @@ export const basicGrammarExercises: Record<string, Exercise[]> = {
         'Jeda setelah "analysis" sebelum "are".',
         'Intonasi turun di akhir kalimat pernyataan.',
       ],
-      tips: 'Perhatikan "analysis" /əˈnæləsɪs/ — tekanan pada suku kata kedua, bukan pertama!',
+      tips: 'Perhatikan "analysis" /əˈnæləsɪs/: tekanan pada suku kata kedua, bukan pertama!',
       points: 15,
     },
   ],
@@ -811,7 +811,7 @@ export const basicGrammarExercises: Record<string, Exercise[]> = {
       question: '"The newly appointed director appointed Dr. Evans head of the department."',
       options: [
         { id: 'a', text: 'S + V + O + OC', explanation: 'Tepat! S(director) + V(appointed) + O(Dr. Evans) + OC(head of the department).' },
-        { id: 'b', text: 'S + V + O', explanation: 'Ada pelengkap objek — kalimat tidak berakhir setelah "Dr. Evans".' },
+        { id: 'b', text: 'S + V + O', explanation: 'Ada pelengkap objek: kalimat tidak berakhir setelah "Dr. Evans".' },
         { id: 'c', text: 'S + V + C', explanation: '"appointed" adalah transitive verb dengan direct object.' },
         { id: 'd', text: 'S + V + IO + DO', explanation: '"Head of department" bukan benda yang diberikan kepada Evans.' },
       ],
@@ -823,7 +823,7 @@ export const basicGrammarExercises: Record<string, Exercise[]> = {
       id: 'ex-b02-2',
       lessonId: 'basic-02',
       type: 'fill-blank',
-      title: 'FANBOYS — Pilih Conjunction yang Tepat',
+      title: 'FANBOYS: Pilih Conjunction yang Tepat',
       instruction: 'Pilih coordinating conjunction yang paling tepat untuk melengkapi kalimat.',
       sentence: 'The initial results were promising, [___] the team decided to expand the scope of the research.',
       targets: [
@@ -837,11 +837,11 @@ export const basicGrammarExercises: Record<string, Exercise[]> = {
       id: 'ex-b02-3',
       lessonId: 'basic-02',
       type: 'multiple-choice',
-      title: 'Complex Sentence — Subordinating Conjunction',
+      title: 'Complex Sentence: Subordinating Conjunction',
       instruction: 'Pilih subordinating conjunction yang paling tepat.',
       question: '________ the funding was limited, the researchers managed to produce groundbreaking results.',
       options: [
-        { id: 'a', text: 'Although', explanation: 'Tepat! "Although" menunjukkan kontras — keterbatasan dana vs hasil luar biasa.' },
+        { id: 'a', text: 'Although', explanation: 'Tepat! "Although" menunjukkan kontras: keterbatasan dana vs hasil luar biasa.' },
         { id: 'b', text: 'Because', explanation: '"Because" menunjukkan sebab-akibat, bukan kontras.' },
         { id: 'c', text: 'Since', explanation: '"Since" bisa kausal atau waktu, tapi tidak ideal untuk kontras di sini.' },
         { id: 'd', text: 'So that', explanation: '"So that" untuk tujuan, bukan kontras.' },
@@ -874,7 +874,7 @@ export const basicGrammarExercises: Record<string, Exercise[]> = {
       instruction: 'Pilih bentuk kata kerja yang paling tepat.',
       question: 'The research team ________ the field surveys last November.',
       options: [
-        { id: 'a', text: 'has completed', explanation: 'Salah — ada penanda waktu lampau spesifik "last November".' },
+        { id: 'a', text: 'has completed', explanation: 'Salah: ada penanda waktu lampau spesifik "last November".' },
         { id: 'b', text: 'completed', explanation: 'Tepat! "last November" = waktu lampau definitif → Simple Past.' },
         { id: 'c', text: 'had completed', explanation: 'Past Perfect hanya untuk peristiwa lampau yang mendahului peristiwa lampau lainnya.' },
         { id: 'd', text: 'is completing', explanation: 'Bukan aktivitas yang sedang berlangsung.' },
@@ -916,11 +916,11 @@ export const basicGrammarExercises: Record<string, Exercise[]> = {
       id: 'ex-b03-4',
       lessonId: 'basic-03',
       type: 'multiple-choice',
-      title: 'Future Tense — Will vs Be Going To',
+      title: 'Future Tense: Will vs Be Going To',
       instruction: 'Pilih bentuk future yang paling tepat.',
       question: 'Look at those dark clouds! It ________ rain very soon.',
       options: [
-        { id: 'a', text: 'will', explanation: '"Will" untuk prediksi umum atau keputusan spontan — bukan berdasarkan bukti nyata.' },
+        { id: 'a', text: 'will', explanation: '"Will" untuk prediksi umum atau keputusan spontan: bukan berdasarkan bukti nyata.' },
         { id: 'b', text: 'is going to', explanation: 'Tepat! "Is going to" untuk prediksi yang didasarkan pada bukti nyata (awan gelap = bukti visual).' },
         { id: 'c', text: 'is raining', explanation: 'Present continuous tidak digunakan untuk prediksi cuaca berdasarkan bukti.' },
         { id: 'd', text: 'shall', explanation: '"Shall" sangat formal dan jarang digunakan dalam konteks modern ini.' },
@@ -949,12 +949,12 @@ export const basicGrammarExercises: Record<string, Exercise[]> = {
       id: 'ex-b04-1',
       lessonId: 'basic-04',
       type: 'multiple-choice',
-      title: 'Subject-Verb Agreement — Frasa Sisipan',
+      title: 'Subject-Verb Agreement: Frasa Sisipan',
       instruction: 'Pilih kata kerja yang tepat.',
       question: 'A comprehensive collection of historical manuscripts and original letters ________ preserved in the national archives.',
       options: [
         { id: 'a', text: 'is', explanation: 'Benar! Subjek inti: "A comprehensive collection" (singular) → is.' },
-        { id: 'b', text: 'are', explanation: 'Salah — "manuscripts" dan "letters" ada dalam frasa "of..." yang mengikuti subjek inti.' },
+        { id: 'b', text: 'are', explanation: 'Salah: "manuscripts" dan "letters" ada dalam frasa "of..." yang mengikuti subjek inti.' },
         { id: 'c', text: 'were', explanation: 'Konteks menyatakan kondisi masa kini.' },
         { id: 'd', text: 'have been', explanation: 'Subjek singular memerlukan "has been".' },
       ],
@@ -970,10 +970,10 @@ export const basicGrammarExercises: Record<string, Exercise[]> = {
       instruction: 'Pilih kata kerja yang tepat.',
       question: 'Neither the team leader nor the individual members ________ satisfied with the outcome.',
       options: [
-        { id: 'a', text: 'was', explanation: 'Salah — dalam "neither...nor", verb mengikuti subjek terdekat: "individual members" (plural).' },
+        { id: 'a', text: 'was', explanation: 'Salah: dalam "neither...nor", verb mengikuti subjek terdekat: "individual members" (plural).' },
         { id: 'b', text: 'were', explanation: 'Benar! "members" = plural, dan merupakan subjek terdekat dengan verb. → were.' },
-        { id: 'c', text: 'is', explanation: 'Singular — tidak sesuai dengan "members" (plural).' },
-        { id: 'd', text: 'are', explanation: 'Present tense — konteks membahas satu peristiwa spesifik di masa lampau.' },
+        { id: 'c', text: 'is', explanation: 'Singular: tidak sesuai dengan "members" (plural).' },
+        { id: 'd', text: 'are', explanation: 'Present tense: konteks membahas satu peristiwa spesifik di masa lampau.' },
       ],
       correctAnswerId: 'b',
       grammarTip: 'Neither A nor B / Either A or B → verb mengikuti B (subjek terdekat dengan verb).',
@@ -983,7 +983,7 @@ export const basicGrammarExercises: Record<string, Exercise[]> = {
       id: 'ex-b04-3',
       lessonId: 'basic-04',
       type: 'matching',
-      title: 'Nouns — Singular atau Plural Verb?',
+      title: 'Nouns: Singular atau Plural Verb?',
       instruction: 'Pasangkan noun dengan kata kerja yang tepat (is/are).',
       pairs: [
         { id: 'sv1', left: 'The news about the elections', right: 'is (uncountable → singular)' },
@@ -1014,7 +1014,7 @@ export const basicGrammarExercises: Record<string, Exercise[]> = {
       id: 'ex-b05-1',
       lessonId: 'basic-05',
       type: 'multiple-choice',
-      title: 'A vs An — Berdasarkan Bunyi',
+      title: 'A vs An: Berdasarkan Bunyi',
       instruction: 'Pilih artikel yang benar.',
       question: 'She received ________ unexpected offer to join ________ European research institute.',
       options: [
@@ -1033,7 +1033,7 @@ export const basicGrammarExercises: Record<string, Exercise[]> = {
       type: 'fill-blank',
       title: 'A, An, The, atau Zero Article?',
       instruction: 'Isi dengan artikel yang tepat (tulis "0" jika tidak perlu artikel).',
-      sentence: '[___] honesty is [___] best policy — it is [___] fundamental principle of [___] ethics.',
+      sentence: '[___] honesty is [___] best policy: it is [___] fundamental principle of [___] ethics.',
       targets: [
         { index: 0, correctAnswers: ['0', 'Ø', '-', ''], hint: 'Abstract noun dalam generalisasi = Zero Article' },
         { index: 1, correctAnswers: ['the'], hint: 'Superlative "best" → the' },
@@ -1063,7 +1063,7 @@ export const basicGrammarExercises: Record<string, Exercise[]> = {
       id: 'ex-b05-4',
       lessonId: 'basic-05',
       type: 'multiple-choice',
-      title: 'Zero Article — Generalisasi',
+      title: 'Zero Article: Generalisasi',
       instruction: 'Pilih kalimat yang menggunakan artikel dengan benar.',
       question: 'Mana kalimat yang benar secara gramatikal?',
       options: [
@@ -1080,7 +1080,7 @@ export const basicGrammarExercises: Record<string, Exercise[]> = {
       id: 'ex-b05-5',
       lessonId: 'basic-05',
       type: 'fill-blank',
-      title: 'Error Correction — Article',
+      title: 'Error Correction: Article',
       instruction: 'Temukan dan perbaiki kesalahan penggunaan artikel.',
       sentence: 'She is studying a economics at an university in the Jakarta.',
       targets: [
@@ -1116,19 +1116,19 @@ export const basicGrammarExercises: Record<string, Exercise[]> = {
       title: 'Pasangkan Modal dengan Fungsinya',
       instruction: 'Hubungkan modal verb di kiri dengan fungsi utamanya di kanan.',
       pairs: [
-        { id: 'mv1', left: 'must (deduction)', right: 'She must be exhausted — she worked 16 hours.' },
+        { id: 'mv1', left: 'must (deduction)', right: 'She must be exhausted: she worked 16 hours.' },
         { id: 'mv2', left: 'should have + V3', right: 'You should have told me earlier. (penyesalan)' },
         { id: 'mv3', left: 'might', right: 'It might rain this afternoon. (kemungkinan ~30%)' },
-        { id: 'mv4', left: 'can\'t have + V3', right: 'She can\'t have seen him — he was abroad. (mustahil)' },
+        { id: 'mv4', left: 'can\'t have + V3', right: 'She can\'t have seen him: he was abroad. (mustahil)' },
       ],
-      explanation: 'Modal verbs mengekspresikan nuansa yang sangat berbeda — konteks dan logika kalimat menentukan pilihannya.',
+      explanation: 'Modal verbs mengekspresikan nuansa yang sangat berbeda: konteks dan logika kalimat menentukan pilihannya.',
       points: 15,
     },
     {
       id: 'ex-b06-3',
       lessonId: 'basic-06',
       type: 'fill-blank',
-      title: 'Past Modal — Should Have',
+      title: 'Past Modal: Should Have',
       instruction: 'Lengkapi kalimat dengan past modal yang tepat.',
       sentence: 'The results were disappointing. We [___] prepared more thoroughly for the presentation.',
       targets: [
@@ -1163,7 +1163,7 @@ export const basicGrammarExercises: Record<string, Exercise[]> = {
       instruction: 'Lengkapi kalimat formal permission.',
       sentence: '[___] I be excused from tomorrow\'s meeting, Dr. Anderson? I have a prior medical appointment.',
       targets: [
-        { index: 0, correctAnswers: ['May', 'Could'], hint: 'Konteks formal — pilih modal yang paling sopan' },
+        { index: 0, correctAnswers: ['May', 'Could'], hint: 'Konteks formal: pilih modal yang paling sopan' },
       ],
       wordBank: ['May', 'Can', 'Could', 'Shall'],
       explanation: '"May I..." = paling formal dan sopan untuk meminta izin. "Could I..." = sopan. "Can I..." = informal. Dalam konteks formal dengan atasan/profesor, "May" adalah pilihan terbaik.',

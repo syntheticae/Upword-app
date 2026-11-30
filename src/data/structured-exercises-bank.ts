@@ -41,7 +41,7 @@ function buildFourLayerForCurriculumQuestion(
     topic.focusRule;
   const forbiddenRule =
     topic.cheatSheet.forbiddenRules[0] ||
-    `Waspadai jebakan utama pada topik ${topic.shortTitle}: periksa kembali pasangan kelas kata dan struktur kalimat.`;
+    `Perhatikan kekeliruan umum pada topik ${topic.shortTitle}: periksa kembali pasangan kelas kata dan struktur kalimat.`;
   const sentenceAnatomy =
     question.explanation?.trim() ||
     `Pindai inti subjek, kata kerja utama, dan kata pemicu pada topik ${topic.shortTitle}.`;

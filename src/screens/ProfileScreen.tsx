@@ -587,7 +587,18 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               Target Ujian &amp; Pengingat Harian
             </strong>
             <small className="mut" style={{ fontSize: 12 }}>
-              Target {examPlan.examDate} · {examPlan.dailyMinutesGoal} mnt/hari
+              Target{" "}
+              {(() => {
+                const d = new Date(`${examPlan.examDate}T00:00:00`);
+                return Number.isNaN(d.getTime())
+                  ? examPlan.examDate
+                  : d.toLocaleDateString("id-ID", {
+                      day: "numeric",
+                      month: "short",
+                      year: "numeric",
+                    });
+              })()}{" "}
+              · {examPlan.dailyMinutesGoal} mnt/hari
             </small>
           </span>
         </button>

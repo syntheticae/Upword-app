@@ -346,32 +346,32 @@ export function WritingRubric({ exercise, visualSlot, onSubmitted }: Props) {
   const lowerEssay = essayText.toLowerCase();
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Header & Prompt */}
-      <div className="space-y-4">
+      <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-mono text-xs text-[var(--text-tertiary)] uppercase tracking-wider font-semibold">
-              {exercise.taskType} · Writing Studio
+              {exercise.taskType}
             </span>
             <span className="font-mono text-xs bg-[var(--ctrl)] text-[var(--text-primary)] border border-[var(--line)] px-2.5 py-0.5 rounded-full font-bold">
               Min. {exercise.minWordCount} Kata
             </span>
           </div>
           {autoSavedAt && (
-            <span className="text-[11px] font-mono text-emerald-700 dark:text-emerald-400 font-semibold flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+            <span className="text-[11px] font-mono font-semibold flex items-center gap-1.5" style={{ color: 'var(--ok)' }}>
+              <span className="w-1.5 h-1.5 rounded-full" style={{ background: 'var(--ok)' }} />
               {autoSavedAt.startsWith('Draft') ? autoSavedAt : `Tersimpan ${autoSavedAt}`}
             </span>
           )}
         </div>
 
         {/* Prompt Card */}
-        <div className="p-5 sm:p-6 rounded-3xl apple-sub-box border border-[var(--line)] space-y-3">
-          <h3 className="text-base sm:text-lg font-sans font-bold text-[var(--text-primary)] leading-snug whitespace-pre-line">
+        <div className="p-4 sm:p-5 rounded-2xl apple-sub-box border border-[var(--line)] space-y-2">
+          <h3 className="text-sm sm:text-base font-sans font-bold text-[var(--text-primary)] leading-snug whitespace-pre-line m-0">
             {exercise.prompt}
           </h3>
-          <p className="text-xs text-[var(--text-secondary)]">
+          <p className="text-xs text-[var(--text-secondary)] m-0">
             {exercise.instruction}
           </p>
         </div>
@@ -380,98 +380,78 @@ export function WritingRubric({ exercise, visualSlot, onSubmitted }: Props) {
         {visualSlot}
       </div>
 
-      {/* Sticky Live Word Count & Timer Toolbar above Editor */}
-      <div className="space-y-3">
-        <div className="sticky top-2 z-10 p-3 rounded-2xl apple-card border border-[var(--line)] flex flex-wrap items-center justify-between gap-2.5 text-xs font-mono shadow-xs">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <span className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl apple-sub-box">
-              <span>Kata:</span>
+      {/* Compact Sticky Word Count, Timer & Editor Mode Strip */}
+      <div className="space-y-2.5">
+        <div className="sticky top-2 z-10 p-2.5 rounded-2xl apple-card border border-[var(--line)] flex flex-wrap items-center justify-between gap-2 text-xs font-mono shadow-xs">
+          <div className="flex items-center gap-1.5">
+            <span className="flex items-center gap-1 px-2 py-1 rounded-xl apple-sub-box">
               <strong
-                className={clsx(
-                  wordCount >= exercise.minWordCount
-                    ? 'text-emerald-700 dark:text-emerald-400 font-bold'
-                    : 'text-[var(--text-primary)] font-bold',
-                )}
+                style={{
+                  color: wordCount >= exercise.minWordCount ? 'var(--ok)' : 'var(--text-primary)',
+                }}
               >
                 {wordCount}
               </strong>
-              <span className="text-[var(--text-tertiary)]">/ {exercise.minWordCount}</span>
+              <span className="text-[var(--text-tertiary)]">/{exercise.minWordCount}</span>
             </span>
 
-            <span className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl apple-sub-box text-[var(--text-primary)]">
+            <span className="flex items-center gap-1 px-2 py-1 rounded-xl apple-sub-box text-[var(--text-primary)]">
               <Clock className="w-3.5 h-3.5" />
-              <strong className={timeLeftSec === 0 ? 'text-rose-600 dark:text-rose-400' : ''}>
+              <strong style={timeLeftSec === 0 ? { color: 'var(--bad)' } : undefined}>
                 {formattedTime}
               </strong>
             </span>
           </div>
 
-          <button
-            type="button"
-            onClick={() => {
-              if (timeLeftSec === 0) {
-                setTimeLeftSec(exercise.suggestedTimeMin * 60);
-                setTimerRunning(true);
-              } else {
-                setTimerRunning((r) => !r);
-              }
-            }}
-            className="px-3.5 py-2 min-h-[40px] rounded-xl text-xs font-mono font-bold bg-[var(--accent)] text-[var(--accent-ink)] hover:opacity-90 transition-colors shadow-xs cursor-pointer"
-          >
-            {timeLeftSec === 0 ? 'Ulang Timer' : timerRunning ? 'Jeda Timer' : 'Mulai Timer'}
-          </button>
-        </div>
-
-        {/* Editor Mode Switch + Connector Chips */}
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="inline-flex p-1 rounded-xl apple-sub-box border border-[var(--line)] gap-1">
+          <div className="flex items-center gap-1.5">
             <button
               type="button"
-              onClick={() => setEditorMode('full')}
-              className={clsx(
-                'px-3 py-1.5 min-h-[36px] rounded-lg text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer',
-                editorMode === 'full'
-                  ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
-                  : 'text-[var(--text-secondary)]',
-              )}
+              onClick={() => {
+                if (editorMode === 'full') {
+                  if (
+                    !peelDraft.intro &&
+                    !peelDraft.body1 &&
+                    !peelDraft.body2 &&
+                    !peelDraft.conclusion &&
+                    essayText.trim().length > 0
+                  ) {
+                    handleLoadEditorIntoPeel();
+                  }
+                  setEditorMode('peel');
+                } else {
+                  setEditorMode('full');
+                }
+              }}
+              className="px-2.5 min-h-[36px] rounded-xl apple-sub-box border border-[var(--line)] text-[11.5px] font-bold text-[var(--text-primary)] inline-flex items-center gap-1 cursor-pointer"
             >
-              <PenTool className="w-3.5 h-3.5" /> Editor Penuh
+              {editorMode === 'full' ? (
+                <>
+                  <Layers className="w-3.5 h-3.5" /> PEEL
+                </>
+              ) : (
+                <>
+                  <PenTool className="w-3.5 h-3.5" /> Editor
+                </>
+              )}
             </button>
             <button
               type="button"
               onClick={() => {
-                if (
-                  !peelDraft.intro &&
-                  !peelDraft.body1 &&
-                  !peelDraft.body2 &&
-                  !peelDraft.conclusion &&
-                  essayText.trim().length > 0
-                ) {
-                  handleLoadEditorIntoPeel();
+                if (timeLeftSec === 0) {
+                  setTimeLeftSec(exercise.suggestedTimeMin * 60);
+                  setTimerRunning(true);
+                } else {
+                  setTimerRunning((r) => !r);
                 }
-                setEditorMode('peel');
               }}
-              className={clsx(
-                'px-3 py-1.5 min-h-[36px] rounded-lg text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer',
-                editorMode === 'peel'
-                  ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
-                  : 'text-[var(--text-secondary)]',
-              )}
+              className="px-3 min-h-[36px] rounded-xl text-[11.5px] font-mono font-bold bg-[var(--accent)] text-[var(--accent-ink)] hover:opacity-90 transition-colors cursor-pointer"
             >
-              <Layers className="w-3.5 h-3.5" /> Kerangka PEEL
+              {timeLeftSec === 0 ? 'Ulang' : timerRunning ? 'Jeda' : 'Timer'}
             </button>
           </div>
-
-          <button
-            type="button"
-            onClick={() => handleRunAutoEvaluation()}
-            className="px-3.5 py-2 min-h-[38px] rounded-xl bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
-          >
-            <Award className="w-3.5 h-3.5" /> Evaluasi Band Otomatis
-          </button>
         </div>
 
-        <div className="chips-scroll" aria-label="Sisip konektor akademis">
+        <div className="chips-scroll" style={{ marginTop: 0, marginBottom: 0 }} aria-label="Sisip konektor akademis">
           {ACADEMIC_CONNECTOR_CHIPS.map((chip) => (
             <button
               key={chip}
@@ -541,10 +521,17 @@ export function WritingRubric({ exercise, visualSlot, onSubmitted }: Props) {
                 setIsSaved(false);
                 setValidationError(null);
               }}
-              rows={11}
+              rows={9}
               placeholder="Mulai ketik esaimu di sini..."
               className="w-full p-4 sm:p-5 rounded-3xl apple-sub-box border border-[var(--line)] focus:border-[var(--accent)] outline-none text-[var(--text-primary)] leading-relaxed font-sans text-base transition-all resize-y placeholder:text-[var(--text-tertiary)]"
             />
+            <button
+              type="button"
+              onClick={() => handleRunAutoEvaluation()}
+              className="w-full min-h-[44px] rounded-2xl bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+            >
+              <Award className="w-4 h-4" /> Evaluasi Band Otomatis
+            </button>
           </>
         )}
 

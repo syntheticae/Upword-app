@@ -380,6 +380,15 @@ describe("Mobile UI/UX reform, CSS cascade hygiene & unified mistake sync", () =
     // ExercisesCatalogView uses monochrome contrast-safe buttons (no dark-on-dark isDarkCard bug)
     expect(catalogSrc).not.toContain('topic.tone === "c-crimson"');
 
+    const nativeAudioStudios = new Set([
+      "src/components/studios/InteractivePassageReader.tsx",
+      "src/components/studios/FlashcardsView.tsx",
+      "src/components/studios/PhoneticsView.tsx",
+    ]);
+    const speechSrc = fs.readFileSync(path.join(APP_ROOT, "src/services/speech.ts"), "utf8");
+    expect(speechSrc).toContain('registerPlugin<UpwordSpeechPlugin>("UpwordSpeech")');
+    expect(speechSrc).toContain("Capacitor.isNativePlatform()");
+
     const praktikFiles = [
       "src/screens/LanguageLabScreen.tsx",
       "src/components/studios/GradedInputView.tsx",
@@ -398,7 +407,10 @@ describe("Mobile UI/UX reform, CSS cascade hygiene & unified mistake sync", () =
     ];
     for (const rel of praktikFiles) {
       const src = fs.readFileSync(path.join(APP_ROOT, rel), "utf8");
-      expect(src, rel).not.toMatch(/playTextToSpeech|playNativeAudio|playDialogueSequence/);
+      expect(src, `${rel} must not use legacy playDialogueSequence`).not.toMatch(/playDialogueSequence/);
+      if (!nativeAudioStudios.has(rel)) {
+        expect(src, rel).not.toMatch(/playTextToSpeech|playNativeAudio/);
+      }
     }
   });
 
@@ -437,12 +449,23 @@ describe("Mobile UI/UX reform, CSS cascade hygiene & unified mistake sync", () =
     const tsxFiles = collectTsxFiles(path.join(APP_ROOT, "src"));
     expect(tsxFiles.length).toBeGreaterThan(25);
 
+    const allowedNativeSpeechFiles = new Set([
+      "src/components/studios/InteractivePassageReader.tsx",
+      "src/components/studios/FlashcardsView.tsx",
+      "src/components/studios/PhoneticsView.tsx",
+    ]);
+
     for (const filePath of tsxFiles) {
       const rel = path.relative(APP_ROOT, filePath).replace(/\\/g, "/");
       const src = fs.readFileSync(filePath, "utf8");
-      expect(src, `${rel} must not invoke broken Web Speech TTS`).not.toMatch(
-        /playTextToSpeech|playNativeAudio|playDialogueSequence|<Volume2\b/,
+      expect(src, `${rel} must not invoke legacy playDialogueSequence`).not.toMatch(
+        /playNativeAudio|playDialogueSequence/,
       );
+      if (!allowedNativeSpeechFiles.has(rel)) {
+        expect(src, `${rel} must not invoke unbridged TTS`).not.toMatch(
+          /playTextToSpeech|<Volume2\b/,
+        );
+      }
       expect(src, `${rel} must not use undefined var(--bg)`).not.toContain("var(--bg)");
       if (!rel.endsWith("ExercisesCatalogView.tsx")) {
         expect(src, `${rel} must not use overlapping sol stk`).not.toContain("sol stk");

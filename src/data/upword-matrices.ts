@@ -748,19 +748,19 @@ export const XRAY_SENTENCES_DATA: XRaySentence[] = [
     {
       text: "It was",
       role: "Subject",
-      colorKey: "bg-rose-500/15 text-rose-900 dark:text-rose-200 border-rose-500/35",
+      colorKey: "bg-[#b81d18]/20 dark:bg-[#b81d18]/30 text-[#b81d18] dark:text-[#d4d4d8] border-[#b81d18]/35 dark:border-white/40/40",
       explanation: "Struktur Pembuka It-Cleft (Dummy Pronoun + Copula Past)."
     },
     {
       text: "the profound disparity in secondary educational funding between metropolitan and rural districts",
       role: "Complement",
-      colorKey: "bg-amber-500/15 text-amber-950 dark:text-amber-200 border-amber-500/35",
+      colorKey: "bg-[#4a0606]/20 dark:bg-[#b81d18]/25 text-[#4a0606] dark:text-[#d4d4d8] border-[#4a0606]/30 dark:border-white/25",
       explanation: "Elemen Fokus Inti (Focused Noun Phrase) yang disorot secara dramatis."
     },
     {
       text: "that provoked widespread parliamentary scrutiny and compelled comprehensive legislative reforms.",
       role: "Relative Clause",
-      colorKey: "bg-blue-500/15 text-blue-900 dark:text-blue-200 border-blue-500/35",
+      colorKey: "bg-[#2563EB]/20 text-[#1D4ED8] border-[#2563EB]/30",
       explanation: "Cleft Clause yang memuat dua predikat verba koordinatif (provoked ... and compelled ...)."
     }
   ]
@@ -775,31 +775,31 @@ export const XRAY_SENTENCES_DATA: XRaySentence[] = [
     {
       text: "The accelerated degradation of coastal marine habitats,",
       role: "Subject",
-      colorKey: "bg-rose-500/15 text-rose-900 dark:text-rose-200 border-rose-500/35",
+      colorKey: "bg-[#4a0606]/20 dark:bg-[#b81d18]/25 text-[#4a0606] dark:text-[#d4d4d8] border-[#4a0606]/30 dark:border-white/25",
       explanation: "Subjek Inti Utama berbentuk Noun Phrase padat (Head Noun: \"degradation\")."
     },
     {
       text: "primarily driven by unconstrained industrial effluent discharge,",
       role: "Participle Phrase",
-      colorKey: "bg-emerald-500/15 text-emerald-950 dark:text-emerald-200 border-emerald-500/35",
+      colorKey: "bg-[#F7FFB8]/22 text-[#3d4222] dark:text-[#F7FFB8] border-[#F7FFB8]/40",
       explanation: "Reduced Passive Participle Phrase non-restrictive yang menerangkan penyebab degradasi."
     },
     {
       text: "necessitates",
       role: "Finite Verb",
-      colorKey: "bg-blue-500/15 text-blue-900 dark:text-blue-200 border-blue-500/35",
+      colorKey: "bg-[#2563EB]/20 text-[#1D4ED8] border-[#2563EB]/30",
       explanation: "Predikat Finit Utama (Transitive Verb Present Simple tunggal)."
     },
     {
       text: "the immediate enforcement of stringent cross-border environmental regulations",
       role: "Direct Object",
-      colorKey: "bg-purple-500/15 text-purple-900 dark:text-purple-200 border-purple-500/35",
+      colorKey: "bg-[#9333EA]/20 text-[#7E22CE] border-[#9333EA]/30",
       explanation: "Objek Langsung berbentuk frasa nomina berbobot tinggi."
     },
     {
       text: "across all signatory jurisdictions.",
       role: "Prepositional Phrase",
-      colorKey: "bg-amber-500/15 text-amber-950 dark:text-amber-200 border-amber-500/35",
+      colorKey: "bg-[#b81d18]/20 dark:bg-[#b81d18]/30 text-[#b81d18] dark:text-[#d4d4d8] border-[#b81d18]/35 dark:border-white/40/40",
       explanation: "Frasa Preposisi (Spatial/Jurisdictional Scope) yang membatasi wilayah penegakan aturan."
     }
   ]
@@ -811,12 +811,12 @@ export const XRAY_SENTENCES_DATA: XRaySentence[] = [
     translation: 'Meskipun komite internasional awalnya mempertanyakan metodologi statistik, para penyelidik senior yang melakukan uji klinis multi-pusat membuktikan hipotesis terobosan mereka dengan menyajikan data telemetri pasien jangka panjang yang komprehensif.',
     architecturalSummary: 'Kalimat ini adalah Kalimat Majemuk Bertingkat Kompleks (*Complex-Compound Sentence*) yang diawali Adverbial Clause of Concession, memuat Relative Clause penjelas subjek, dan dituntaskan oleh Finite Verb transitif dengan Prepositional Participial Adjunct.',
     breakdown: [
-      { text: 'Although the international committee initially questioned the statistical methodology,', role: 'Conjunction', colorKey: 'bg-rose-500/15 text-rose-900 dark:text-rose-200 border-rose-500/35', explanation: 'Anak Kalimat Pertentangan (Adverbial Clause of Concession) yang mengawali kalimat.' },
-      { text: 'the senior investigators', role: 'Subject', colorKey: 'bg-amber-500/15 text-amber-950 dark:text-amber-200 border-amber-500/35', explanation: 'Subjek Inti Utama (Core Noun Phrase) dari klausa independen.' },
-      { text: 'who conducted the multi-center clinical trials', role: 'Relative Clause', colorKey: 'bg-indigo-500/15 text-indigo-900 dark:text-indigo-200 border-indigo-500/35', explanation: 'Defining Relative Clause yang menerangkan identitas spesifik para penyelidik.' },
-      { text: 'substantiated', role: 'Finite Verb', colorKey: 'bg-blue-500/15 text-blue-900 dark:text-blue-200 border-blue-500/35', explanation: 'Predikat Kata Kerja Finit Utama (Transitive Past Simple) penggerak klausa utama.' },
-      { text: 'their groundbreaking hypothesis', role: 'Direct Object', colorKey: 'bg-purple-500/15 text-purple-900 dark:text-purple-200 border-purple-500/35', explanation: 'Objek Langsung (Direct Object Noun Phrase) yang menerima aksi pembuktian.' },
-      { text: 'by presenting comprehensive longitudinal patient telemetry data.', role: 'Participle Phrase', colorKey: 'bg-emerald-500/15 text-emerald-950 dark:text-emerald-200 border-emerald-500/35', explanation: 'Frasa Keterangan Preposisi + Gerund (Prepositional Method Adjunct) yang menjelaskan bagaimana hipotesis dibuktikan.' }
+      { text: 'Although the international committee initially questioned the statistical methodology,', role: 'Conjunction', colorKey: 'bg-[#b81d18]/20 dark:bg-[#b81d18]/30 text-[#b81d18] dark:text-[#d4d4d8] border-[#b81d18]/35 dark:border-white/40/40', explanation: 'Anak Kalimat Pertentangan (Adverbial Clause of Concession) yang mengawali kalimat.' },
+      { text: 'the senior investigators', role: 'Subject', colorKey: 'bg-[#4a0606]/20 dark:bg-[#b81d18]/25 text-[#4a0606] dark:text-[#d4d4d8] border-[#4a0606]/30 dark:border-white/25', explanation: 'Subjek Inti Utama (Core Noun Phrase) dari klausa independen.' },
+      { text: 'who conducted the multi-center clinical trials', role: 'Relative Clause', colorKey: 'bg-[#D97706]/20 text-[#B45309] border-[#D97706]/30', explanation: 'Defining Relative Clause yang menerangkan identitas spesifik para penyelidik.' },
+      { text: 'substantiated', role: 'Finite Verb', colorKey: 'bg-[#2563EB]/20 text-[#1D4ED8] border-[#2563EB]/30', explanation: 'Predikat Kata Kerja Finit Utama (Transitive Past Simple) penggerak klausa utama.' },
+      { text: 'their groundbreaking hypothesis', role: 'Direct Object', colorKey: 'bg-[#9333EA]/20 text-[#7E22CE] border-[#9333EA]/30', explanation: 'Objek Langsung (Direct Object Noun Phrase) yang menerima aksi pembuktian.' },
+      { text: 'by presenting comprehensive longitudinal patient telemetry data.', role: 'Participle Phrase', colorKey: 'bg-[#F7FFB8]/22 text-[#3d4222] dark:text-[#F7FFB8] border-[#F7FFB8]/40', explanation: 'Frasa Keterangan Preposisi + Gerund (Prepositional Method Adjunct) yang menjelaskan bagaimana hipotesis dibuktikan.' }
     ]
   },
   {
@@ -826,11 +826,11 @@ export const XRAY_SENTENCES_DATA: XRaySentence[] = [
     translation: 'Seandainya badan pengawas pusat melakukan intervensi secara lebih tegas selama kekurangan likuiditas awal, keruntuhan perbankan sistemik yang melumpuhkan pasar kredit internasional akan dapat dicegah dengan dampak ekonomi yang minimal.',
     architecturalSummary: 'Kalimat ini menggunakan struktur Inverted Third Conditional (tanpa kata "if") yang dipadukan dengan Relative Clause penjelas subjek dan Modal Past Perfect Passive di klausa utama.',
     breakdown: [
-      { text: 'Had the central regulatory agency intervened more decisively during the initial liquidity shortfall,', role: 'Conjunction', colorKey: 'bg-rose-500/15 text-rose-900 dark:text-rose-200 border-rose-500/35', explanation: 'Inverted Third Conditional Clause (menggantikan "If the agency had intervened").' },
-      { text: 'the systemic banking collapse', role: 'Subject', colorKey: 'bg-amber-500/15 text-amber-950 dark:text-amber-200 border-amber-500/35', explanation: 'Subjek Inti dari klausa utama (Noun Phrase).' },
-      { text: 'that paralyzed international credit markets', role: 'Relative Clause', colorKey: 'bg-indigo-500/15 text-indigo-900 dark:text-indigo-200 border-indigo-500/35', explanation: 'Defining Relative Clause yang menerangkan dampak keruntuhan perbankan.' },
-      { text: 'could have been averted', role: 'Finite Verb', colorKey: 'bg-blue-500/15 text-blue-900 dark:text-blue-200 border-blue-500/35', explanation: 'Predikat Utama berbentuk Modal Past Perfect Passive (Modal + have been + V3).' },
-      { text: 'with minimal economic repercussions.', role: 'Prepositional Phrase', colorKey: 'bg-emerald-500/15 text-emerald-950 dark:text-emerald-200 border-emerald-500/35', explanation: 'Frasa Preposisi (Manner Adjunct) yang menerangkan kondisi pencegahan.' }
+      { text: 'Had the central regulatory agency intervened more decisively during the initial liquidity shortfall,', role: 'Conjunction', colorKey: 'bg-[#b81d18]/20 dark:bg-[#b81d18]/30 text-[#b81d18] dark:text-[#d4d4d8] border-[#b81d18]/35 dark:border-white/40/40', explanation: 'Inverted Third Conditional Clause (menggantikan "If the agency had intervened").' },
+      { text: 'the systemic banking collapse', role: 'Subject', colorKey: 'bg-[#4a0606]/20 dark:bg-[#b81d18]/25 text-[#4a0606] dark:text-[#d4d4d8] border-[#4a0606]/30 dark:border-white/25', explanation: 'Subjek Inti dari klausa utama (Noun Phrase).' },
+      { text: 'that paralyzed international credit markets', role: 'Relative Clause', colorKey: 'bg-[#D97706]/20 text-[#B45309] border-[#D97706]/30', explanation: 'Defining Relative Clause yang menerangkan dampak keruntuhan perbankan.' },
+      { text: 'could have been averted', role: 'Finite Verb', colorKey: 'bg-[#2563EB]/20 text-[#1D4ED8] border-[#2563EB]/30', explanation: 'Predikat Utama berbentuk Modal Past Perfect Passive (Modal + have been + V3).' },
+      { text: 'with minimal economic repercussions.', role: 'Prepositional Phrase', colorKey: 'bg-[#F7FFB8]/22 text-[#3d4222] dark:text-[#F7FFB8] border-[#F7FFB8]/40', explanation: 'Frasa Preposisi (Manner Adjunct) yang menerangkan kondisi pencegahan.' }
     ]
   }
 ];

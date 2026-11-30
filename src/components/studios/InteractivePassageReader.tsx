@@ -1,16 +1,19 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   BookOpen,
   BookmarkPlus,
   Check,
   Eraser,
   Highlighter,
+  Square,
+  Volume2,
   X,
 } from "lucide-react";
 import {
   lookupWordDefinitionAsync,
   type InlineGlossaryEntry,
 } from "../../data/daily-vocab-curated";
+import { playTextToSpeech, stopTextToSpeech } from "../../services/speech";
 import { emitSrsUpdated, UPWORD_STORAGE_KEYS } from "../../lib/storageKeys";
 import { clsx as cn } from "clsx";
 
@@ -41,6 +44,30 @@ export const InteractivePassageReader: React.FC<InteractivePassageReaderProps> =
   const [lookupLoading, setLookupLoading] = useState(false);
   const [glossaryEntry, setGlossaryEntry] = useState<InlineGlossaryEntry | null>(null);
   const [savedWordMap, setSavedWordMap] = useState<Record<string, boolean>>({});
+  const [isSpeakingPassage, setIsSpeakingPassage] = useState(false);
+
+  useEffect(() => {
+    stopTextToSpeech();
+    setIsSpeakingPassage(false);
+    return () => {
+      stopTextToSpeech();
+    };
+  }, [passageKey]);
+
+  const handleToggleReadAloud = () => {
+    if (isSpeakingPassage) {
+      stopTextToSpeech();
+      setIsSpeakingPassage(false);
+      return;
+    }
+    setIsSpeakingPassage(true);
+    const started = playTextToSpeech(text, {
+      rate: 0.92,
+      onEnd: () => setIsSpeakingPassage(false),
+      onError: () => setIsSpeakingPassage(false),
+    });
+    if (!started) setIsSpeakingPassage(false);
+  };
 
   const paragraphs = useMemo(
     () =>
@@ -145,6 +172,26 @@ export const InteractivePassageReader: React.FC<InteractivePassageReaderProps> =
               </button>
             </div>
 
+            <button
+              type="button"
+              onClick={handleToggleReadAloud}
+              className="chip-pill"
+              style={{ minHeight: 36, padding: "0 12px", fontSize: 11.5 }}
+              aria-label={isSpeakingPassage ? "Hentikan audio bacaan" : "Dengar audio bacaan"}
+            >
+              {isSpeakingPassage ? (
+                <>
+                  <Square className="w-3 h-3" />
+                  <span>Stop</span>
+                </>
+              ) : (
+                <>
+                  <Volume2 className="w-3.5 h-3.5" />
+                  <span>Dengar</span>
+                </>
+              )}
+            </button>
+
             {highlightCount > 0 && (
               <button
                 type="button"
@@ -191,12 +238,21 @@ export const InteractivePassageReader: React.FC<InteractivePassageReaderProps> =
               </div>
 
               <div className="flex items-center gap-1 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => playTextToSpeech(glossaryEntry?.word || selectedWord, { rate: 0.88 })}
+                  aria-label={`Dengar pelafalan ${glossaryEntry?.word || selectedWord}`}
+                  className="h-9 px-2.5 rounded-full apple-sub-box text-[11px] font-bold text-[var(--text-primary)] inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <Volume2 className="w-3.5 h-3.5" />
+                  <span>Dengar</span>
+                </button>
                 {glossaryEntry && (
                   <button
                     type="button"
                     onClick={() => handleSaveToSrs(glossaryEntry)}
                     disabled={Boolean(savedWordMap[glossaryEntry.word.toLowerCase()])}
-                    className="h-7 px-2.5 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer disabled:opacity-65"
+                    className="h-9 px-2.5 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer disabled:opacity-65"
                   >
                     {savedWordMap[glossaryEntry.word.toLowerCase()] ? (
                       <>

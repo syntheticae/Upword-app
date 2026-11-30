@@ -19,7 +19,7 @@ export const readingWritingLessons: Lesson[] = [
     sections: [
       {
         id: 'sec-rw01-1',
-        title: '1. Skimming vs Scanning — Kapan Menggunakan yang Mana?',
+        title: '1. Skimming vs Scanning: Kapan Menggunakan yang Mana?',
         badge: 'Reading Strategies',
         content: `**Skimming** = membaca cepat untuk menangkap IDE UTAMA (gist):
 - Baca judul, subjudul, dan kalimat pertama setiap paragraf
@@ -43,7 +43,7 @@ export const readingWritingLessons: Lesson[] = [
       },
       {
         id: 'sec-rw01-2',
-        title: '2. Inference — Membaca Makna Tersirat',
+        title: '2. Inference: Membaca Makna Tersirat',
         badge: 'Inference Skills',
         content: `**Inference** = menyimpulkan informasi yang TIDAK dinyatakan secara eksplisit, berdasarkan bukti dalam teks.
 
@@ -68,7 +68,7 @@ export const readingWritingLessons: Lesson[] = [
         ],
         callout: {
           type: 'exam-tip',
-          title: 'IELTS True/False/Not Given — Strategi Kritis',
+          title: 'IELTS True/False/Not Given: Strategi Kritis',
           text: 'True = teks menyatakan secara eksplisit atau jelas menyiratkan. False = teks secara eksplisit membantah. Not Given = teks tidak menyebutkan atau tidak memberikan cukup informasi. Jangan inference terlalu jauh untuk NOT GIVEN!',
         },
       },
@@ -101,18 +101,18 @@ export const readingWritingLessons: Lesson[] = [
         id: 'sec-rw02-1',
         title: '1. Struktur Esai Akademis 5 Paragraf',
         badge: 'Essay Structure',
-        content: `**Paragraph 1 — Introduction:**
+        content: `**Paragraph 1: Introduction:**
 - Hook (kalimat menarik perhatian)
 - Background (konteks topik)
 - Thesis statement (posisi dan peta esai)
 
-**Paragraphs 2-4 — Body Paragraphs (PEEL):**
+**Paragraphs 2-4: Body Paragraphs (PEEL):**
 - **P**oint: Kalimat topik (topik paragraf)
 - **E**xplanation: Penjelasan dan elaborasi
 - **E**vidence: Bukti, statistik, contoh, atau kutipan
 - **L**ink: Kalimat penutup yang menghubungkan kembali ke thesis
 
-**Paragraph 5 — Conclusion:**
+**Paragraph 5: Conclusion:**
 - Paraphrase thesis
 - Rangkuman poin utama
 - Final thought / recommendation / call to action`,
@@ -124,7 +124,7 @@ export const readingWritingLessons: Lesson[] = [
       },
       {
         id: 'sec-rw02-2',
-        title: '2. Thesis Statement — Kunci Esai yang Kuat',
+        title: '2. Thesis Statement: Kunci Esai yang Kuat',
         badge: 'Thesis',
         content: `**Thesis Statement** yang baik harus:
 1. **Spesifik**: Bukan "Teknologi penting" → "Artificial intelligence has fundamentally transformed healthcare delivery by enabling more accurate diagnoses and personalized treatments."
@@ -149,7 +149,7 @@ export const readingWritingLessons: Lesson[] = [
       'Setiap body paragraph = satu ide utama yang dikembangkan dengan PEEL.',
       'Thesis statement harus spesifik, contestable, dan previewing.',
       'Conclusion = paraphrase thesis + rangkuman + final thought (tanpa ide baru).',
-      'Rencanakan esai 5 menit sebelum menulis — map out PEEL untuk setiap paragraf.',
+      'Rencanakan esai 5 menit sebelum menulis: map out PEEL untuk setiap paragraf.',
     ],
     prevLessonId: 'rw-01',
     nextLessonId: 'rw-03',
@@ -160,7 +160,7 @@ export const readingWritingLessons: Lesson[] = [
     slug: 'cohesion-coherence-linking',
     title: 'Cohesion & Coherence: Linking Words & Discourse Markers',
     order: 3,
-    summary: 'Kuasai cara menghubungkan ide dalam dan antar paragraf menggunakan linking words, discourse markers, pronoun reference, dan lexical chains secara alami — bukan berlebihan.',
+    summary: 'Kuasai cara menghubungkan ide dalam dan antar paragraf menggunakan linking words, discourse markers, pronoun reference, dan lexical chains secara alami: bukan berlebihan.',
     readTimeMin: 8,
     difficulty: 'Intermediate',
     objectives: [
@@ -185,7 +185,7 @@ export const readingWritingLessons: Lesson[] = [
 | **Kesimpulan** | In conclusion, To summarize, Overall, In summary, To conclude |`,
         callout: {
           type: 'warning',
-          title: 'IELTS Trap — Terlalu Banyak Linking Words!',
+          title: 'IELTS Trap: Terlalu Banyak Linking Words!',
           text: 'Penggunaan linking words yang berlebihan (setiap kalimat dimulai "Furthermore..." atau "Moreover...") sebenarnya MENURUNKAN skor Coherence & Cohesion. Gunakan secara alami dan bervariasi.',
         },
       },
@@ -200,7 +200,7 @@ export const readingWritingLessons: Lesson[] = [
 
 **Lexical Chains** (kata-kata terkait yang menjaga tema):
 - Climate change → global warming → carbon emissions → greenhouse gases → environmental impact
-- Bukan semua harus sinonim persis — kata-kata yang berkaitan semantik juga membangun kohesi
+- Bukan semua harus sinonim persis: kata-kata yang berkaitan semantik juga membangun kohesi
 
 **Substitution & Ellipsis:**
 - *Some scientists support this theory; others **do not** [support it].* (ellipsis)
@@ -217,7 +217,7 @@ export const readingWritingLessons: Lesson[] = [
     ],
     keyTakeaways: [
       'Linking words harus digunakan sesuai fungsi logis, bukan sekadar formalitas.',
-      'Terlalu banyak linking words = unnaturally forced — ini menurunkan skor IELTS!',
+      'Terlalu banyak linking words = unnaturally forced: ini menurunkan skor IELTS!',
       'Cohesion = pronoun reference, lexical chains, substitution, ellipsis.',
       'Coherence = logika argumen yang mengalir secara natural antar paragraf.',
     ],
@@ -230,11 +230,11 @@ export const readingWritingLessons: Lesson[] = [
     slug: 'ielts-task1-data-description',
     title: 'IELTS Task 1: Describing Graphs, Charts & Diagrams',
     order: 4,
-    summary: 'Kuasai teknik mendeskripsi grafik (bar/line/pie), tabel, diagram proses, dan peta dalam 20 menit — dengan struktur Overview yang kuat dan language of trends.',
+    summary: 'Kuasai teknik mendeskripsi grafik (bar/line/pie), tabel, diagram proses, dan peta dalam 20 menit: dengan struktur Overview yang kuat dan language of trends.',
     readTimeMin: 10,
     difficulty: 'Advanced',
     objectives: [
-      'Menulis Overview yang kuat — syarat utama skor di atas Band 5.',
+      'Menulis Overview yang kuat: syarat utama skor di atas Band 5.',
       'Menggunakan language of trends dengan akurat (verba dan noun).',
       'Memilih dan mengelompokkan data secara selektif (bukan deskripsi setiap angka).',
     ],
@@ -243,27 +243,27 @@ export const readingWritingLessons: Lesson[] = [
         id: 'sec-rw04-1',
         title: '1. Struktur Task 1 yang Ideal',
         badge: 'Task 1 Structure',
-        content: `**Paragraph 1 — Introduction** (~1 kalimat):
+        content: `**Paragraph 1: Introduction** (~1 kalimat):
 Paraphrase judul grafik (jangan copy-paste!).
 *"The graph illustrates changes in..."*
 
-**Paragraph 2 — Overview** (~2 kalimat) ← PALING PENTING:
+**Paragraph 2: Overview** (~2 kalimat) ← PALING PENTING:
 Sebutkan tren PALING MENONJOL tanpa angka spesifik.
 *"Overall, it is evident that X experienced the most significant growth, while Y declined consistently throughout the period."*
 
-**Paragraphs 3-4 — Details** (body):
+**Paragraphs 3-4: Details** (body):
 Deskripsikan data secara selektif dan terkelompokkan dengan angka spesifik.
 
-**Ingat:** Task 1 BUKAN esai — tidak perlu Conclusion atau opini!`,
+**Ingat:** Task 1 BUKAN esai: tidak perlu Conclusion atau opini!`,
         ruleBox: {
           formula: 'Introduction → Overview → Details (2-3 paragraf)',
           explanation: 'Overview = tren paling menonjol tanpa angka spesifik. Ini yang membedakan Band 5 dan Band 7!',
-          pitfall: 'Jangan jelaskan SETIAP angka — pilih yang paling signifikan dan berkelompok.',
+          pitfall: 'Jangan jelaskan SETIAP angka: pilih yang paling signifikan dan berkelompok.',
         },
       },
       {
         id: 'sec-rw04-2',
-        title: '2. Language of Trends — Verba & Noun',
+        title: '2. Language of Trends: Verba & Noun',
         badge: 'Trend Language',
         content: `**Verba Trend (dengan gradasi):**
 
@@ -298,10 +298,10 @@ Deskripsikan data secara selektif dan terkelompokkan dengan angka spesifik.
       },
     ],
     keyTakeaways: [
-      'Overview (tanpa angka) adalah elemen paling kritis Task 1 — tanpa ini, skor maksimal Band 5.',
+      'Overview (tanpa angka) adalah elemen paling kritis Task 1: tanpa ini, skor maksimal Band 5.',
       'Language of trends: verba (increase/rise/climb) + adverb (dramatically/slightly).',
-      'Jangan deskripsikan SEMUA angka — pilih dan kelompokkan yang signifikan.',
-      'Task 1 bukan esai — tidak ada kesimpulan/opini.',
+      'Jangan deskripsikan SEMUA angka: pilih dan kelompokkan yang signifikan.',
+      'Task 1 bukan esai: tidak ada kesimpulan/opini.',
     ],
     prevLessonId: 'rw-03',
     nextLessonId: 'rw-05',
@@ -327,7 +327,7 @@ Deskripsikan data secara selektif dan terkelompokkan dengan angka spesifik.
         badge: 'Hook Techniques',
         content: `**5 Teknik Hook yang Efektif:**
 
-1. **Surprising Statistic**: *"Over 70% of global freshwater is consumed by agriculture — a sector that often escapes critical scrutiny in environmental debates."*
+1. **Surprising Statistic**: *"Over 70% of global freshwater is consumed by agriculture: a sector that often escapes critical scrutiny in environmental debates."*
 
 2. **Thought-Provoking Question** (gunakan dengan hati-hati di IELTS): *"What would happen if governments prioritized mental health equally with physical health?"*
 
@@ -344,12 +344,12 @@ Deskripsikan data secara selektif dan terkelompokkan dengan angka spesifik.
       },
       {
         id: 'sec-rw05-2',
-        title: '2. Conclusion Strategies — Menutup dengan Berkesan',
+        title: '2. Conclusion Strategies: Menutup dengan Berkesan',
         badge: 'Conclusion Techniques',
         content: `**Struktur Conclusion yang Kuat:**
 1. **Restate thesis** (paraphrase, JANGAN copy): mengulang posisi utama dengan kata-kata berbeda
 2. **Summary of main points**: merangkum 2-3 argumen utama secara singkat
-3. **Final statement** — pilih salah satu:
+3. **Final statement**: pilih salah satu:
    - Recommendation: *"Policymakers should prioritize..."*
    - Prediction: *"If current trends continue, it is likely that..."*
    - Call to action: *"Society must collectively..."*
@@ -372,7 +372,7 @@ Deskripsikan data secara selektif dan terkelompokkan dengan angka spesifik.
     keyTakeaways: [
       'Hook yang kuat: statistik mengejutkan, pernyataan kontras, atau paradoks.',
       'Thesis harus spesifik, contestable, dan previewing argumen utama.',
-      'Conclusion: paraphrase thesis + rangkuman + final thought — TANPA ide baru!',
+      'Conclusion: paraphrase thesis + rangkuman + final thought: TANPA ide baru!',
       'IELTS conclusion: hindari yang terlalu personal; gunakan register akademis.',
     ],
     prevLessonId: 'rw-04',
@@ -388,14 +388,14 @@ Deskripsikan data secara selektif dan terkelompokkan dengan angka spesifik.
     readTimeMin: 9,
     difficulty: 'Advanced',
     objectives: [
-      'Membedakan paraphrase, summary, dan quotation — kapan menggunakan yang mana.',
+      'Membedakan paraphrase, summary, dan quotation: kapan menggunakan yang mana.',
       'Menerapkan teknik paraphrase yang sesungguhnya (bukan hanya ganti sinonim).',
       'Mensintesis informasi dari beberapa sumber secara koheren.',
     ],
     sections: [
       {
         id: 'sec-rw06-1',
-        title: '1. Paraphrase yang Sesungguhnya — Bukan Hanya Sinonim',
+        title: '1. Paraphrase yang Sesungguhnya: Bukan Hanya Sinonim',
         badge: 'Paraphrase Techniques',
         content: `**Paraphrase** yang baik memerlukan MULTIPLE transformasi, bukan hanya mengganti kata:
 
@@ -467,8 +467,8 @@ export const readingWritingExercises: Record<string, Exercise[]> = {
       instruction: 'Baca teks dan tentukan apakah pernyataan berikut True, False, atau Not Given.',
       question: 'Teks: "Studies show that bilingual children demonstrate enhanced executive function compared to monolingual peers, though the magnitude of this advantage varies significantly across different cognitive domains."\n\nPernyataan: "Bilingual children consistently outperform monolingual children in ALL cognitive tasks."',
       options: [
-        { id: 'a', text: 'True', explanation: 'Teks tidak menyatakan "all cognitive tasks" — hanya menyebutkan "varies across different domains".' },
-        { id: 'b', text: 'False', explanation: 'Benar! Teks menyatakan "the advantage varies significantly across different cognitive domains" — ini berlawanan dengan "ALL cognitive tasks".' },
+        { id: 'a', text: 'True', explanation: 'Teks tidak menyatakan "all cognitive tasks": hanya menyebutkan "varies across different domains".' },
+        { id: 'b', text: 'False', explanation: 'Benar! Teks menyatakan "the advantage varies significantly across different cognitive domains": ini berlawanan dengan "ALL cognitive tasks".' },
         { id: 'c', text: 'Not Given', explanation: 'Teks memberikan informasi yang cukup untuk menentukan pernyataan ini salah.' },
       ],
       correctAnswerId: 'b',
@@ -483,9 +483,9 @@ export const readingWritingExercises: Record<string, Exercise[]> = {
       instruction: 'Apa yang dapat disimpulkan dari teks ini?',
       question: 'Teks: "Countries with the highest per capita income do not necessarily have the best health outcomes. Japan, despite having moderate income levels, consistently ranks among the healthiest nations, largely attributed to its diet and healthcare system."\n\nApa yang paling dapat disimpulkan dari teks ini?',
       options: [
-        { id: 'a', text: 'Semua negara dengan pendapatan tinggi memiliki hasil kesehatan yang buruk.', explanation: 'Terlalu ekstrem — teks hanya menyatakan tidak "necessarily" ada hubungan, bukan tidak ada sama sekali.' },
-        { id: 'b', text: 'Faktor-faktor di luar pendapatan per kapita berkontribusi signifikan terhadap kesehatan nasional.', explanation: 'Benar! Ini adalah inference yang tepat — Jepang yang "moderate income" tapi sehat mengimplikasikan faktor lain (diet, healthcare) lebih penting.' },
-        { id: 'c', text: 'Jepang memiliki pendapatan per kapita tertinggi di Asia.', explanation: 'Teks menyebut "moderate income levels" — ini bertentangan dengan inferensi ini.' },
+        { id: 'a', text: 'Semua negara dengan pendapatan tinggi memiliki hasil kesehatan yang buruk.', explanation: 'Terlalu ekstrem: teks hanya menyatakan tidak "necessarily" ada hubungan, bukan tidak ada sama sekali.' },
+        { id: 'b', text: 'Faktor-faktor di luar pendapatan per kapita berkontribusi signifikan terhadap kesehatan nasional.', explanation: 'Benar! Ini adalah inference yang tepat: Jepang yang "moderate income" tapi sehat mengimplikasikan faktor lain (diet, healthcare) lebih penting.' },
+        { id: 'c', text: 'Jepang memiliki pendapatan per kapita tertinggi di Asia.', explanation: 'Teks menyebut "moderate income levels": ini bertentangan dengan inferensi ini.' },
         { id: 'd', text: 'Semua negara harus meniru sistem kesehatan Jepang.', explanation: 'Teks tidak menyarankan ini sama sekali.' },
       ],
       correctAnswerId: 'b',
@@ -536,10 +536,10 @@ export const readingWritingExercises: Record<string, Exercise[]> = {
       instruction: 'Pilih linking word yang paling tepat secara logis.',
       question: 'The government increased funding for public transport. ________, congestion in the city centre has decreased significantly.',
       options: [
-        { id: 'a', text: 'However', explanation: '"However" menunjukkan kontras — tapi kedua kalimat tidak kontradiktif (investasi → hasilnya baik).' },
-        { id: 'b', text: 'Consequently', explanation: 'Benar! "Consequently" menunjukkan akibat/hasil — peningkatan funding menyebabkan penurunan kemacetan.' },
+        { id: 'a', text: 'However', explanation: '"However" menunjukkan kontras: tapi kedua kalimat tidak kontradiktif (investasi → hasilnya baik).' },
+        { id: 'b', text: 'Consequently', explanation: 'Benar! "Consequently" menunjukkan akibat/hasil: peningkatan funding menyebabkan penurunan kemacetan.' },
         { id: 'c', text: 'Similarly', explanation: '"Similarly" digunakan untuk membandingkan dua hal yang mirip, bukan sebab-akibat.' },
-        { id: 'd', text: 'In contrast', explanation: '"In contrast" digunakan untuk kontras — tidak tepat di sini.' },
+        { id: 'd', text: 'In contrast', explanation: '"In contrast" digunakan untuk kontras: tidak tepat di sini.' },
       ],
       correctAnswerId: 'b',
       grammarTip: 'Pilih linking word berdasarkan hubungan LOGIS antara dua ide: sebab-akibat → consequently/therefore. Kontras → however/nevertheless.',
@@ -567,10 +567,10 @@ export const readingWritingExercises: Record<string, Exercise[]> = {
       instruction: 'Pilih deskripsi yang paling tepat untuk grafik berikut.',
       question: 'Data: Penjualan mobil listrik: 2019: 100.000 unit, 2020: 95.000 unit, 2021: 140.000 unit, 2022: 220.000 unit, 2023: 380.000 unit',
       options: [
-        { id: 'a', text: 'Electric vehicle sales declined consistently from 2019 to 2023.', explanation: 'Tidak benar — ada penurunan di 2020, tapi keseluruhan tren adalah naik.' },
+        { id: 'a', text: 'Electric vehicle sales declined consistently from 2019 to 2023.', explanation: 'Tidak benar: ada penurunan di 2020, tapi keseluruhan tren adalah naik.' },
         { id: 'b', text: 'After a slight dip in 2020, electric vehicle sales increased dramatically, reaching 380,000 units by 2023.', explanation: 'Benar! Akurat mendeskripsikan penurunan kecil di 2020, lalu kenaikan dramatis dengan angka spesifik.' },
-        { id: 'c', text: 'Electric vehicle sales were 100,000 in 2019, 95,000 in 2020, 140,000 in 2021, 220,000 in 2022, and 380,000 in 2023.', explanation: 'Ini hanya mendaftar angka tanpa mengidentifikasi tren — untuk Task 1 ini tidak ideal.' },
-        { id: 'd', text: 'Electric vehicle sales surged dramatically throughout the entire period.', explanation: 'Tidak akurat — ada penurunan di 2020, jadi tidak "throughout the entire period".' },
+        { id: 'c', text: 'Electric vehicle sales were 100,000 in 2019, 95,000 in 2020, 140,000 in 2021, 220,000 in 2022, and 380,000 in 2023.', explanation: 'Ini hanya mendaftar angka tanpa mengidentifikasi tren: untuk Task 1 ini tidak ideal.' },
+        { id: 'd', text: 'Electric vehicle sales surged dramatically throughout the entire period.', explanation: 'Tidak akurat: ada penurunan di 2020, jadi tidak "throughout the entire period".' },
       ],
       correctAnswerId: 'b',
       grammarTip: 'Task 1 ideal: identifikasi tren, nyatakan pengecualian, sertakan angka spesifik di detail paragraf.',
@@ -580,7 +580,7 @@ export const readingWritingExercises: Record<string, Exercise[]> = {
       id: 'ex-rw04-2',
       lessonId: 'rw-04',
       type: 'matching',
-      title: 'Language of Trends — Gradasi',
+      title: 'Language of Trends: Gradasi',
       instruction: 'Pasangkan perubahan dengan kata yang paling tepat.',
       pairs: [
         { id: 'tr1', left: 'Naik dari 10% menjadi 90%', right: 'surged dramatically / rocketed' },
@@ -601,8 +601,8 @@ export const readingWritingExercises: Record<string, Exercise[]> = {
       instruction: 'Pilih hook yang paling efektif untuk esai tentang dampak media sosial terhadap kesehatan mental remaja.',
       question: 'Kalimat pembuka (hook) manakah yang paling menarik perhatian pembaca dan memenuhi standar esai akademis?',
       options: [
-        { id: 'a', text: 'Social media is very popular nowadays.', explanation: 'Terlalu umum dan tidak menarik — tidak ada fakta atau pertanyaan yang memancing perhatian.' },
-        { id: 'b', text: 'In this essay, I will discuss social media and mental health.', explanation: 'Ini bukan hook — ini adalah pernyataan tujuan yang tidak menarik dan terlalu informal untuk IELTS.' },
+        { id: 'a', text: 'Social media is very popular nowadays.', explanation: 'Terlalu umum dan tidak menarik: tidak ada fakta atau pertanyaan yang memancing perhatian.' },
+        { id: 'b', text: 'In this essay, I will discuss social media and mental health.', explanation: 'Ini bukan hook: ini adalah pernyataan tujuan yang tidak menarik dan terlalu informal untuk IELTS.' },
         { id: 'c', text: 'Despite being constantly connected to hundreds of "friends" online, research shows that teenagers who spend more than three hours daily on social media are 60% more likely to report feelings of loneliness and depression.', explanation: 'Benar! Paradox + statistik spesifik = hook yang kuat dan relevan.' },
         { id: 'd', text: 'Have you ever used social media?', explanation: 'Rhetorical question yang terlalu simplistic dan tidak cocok untuk akademis.' },
       ],
@@ -620,7 +620,7 @@ export const readingWritingExercises: Record<string, Exercise[]> = {
       instruction: 'Tentukan manakah paraphrase terbaik dari kalimat asli.',
       question: 'Original: "Climate change disproportionately affects developing nations that have contributed least to global carbon emissions."',
       options: [
-        { id: 'a', text: 'Climate change disproportionately impacts poor nations that contributed least to carbon dioxide emissions.', explanation: 'Hampir sama — hanya mengganti "affects" dengan "impacts" dan "global" dihapus. Ini bukan paraphrase yang cukup.' },
+        { id: 'a', text: 'Climate change disproportionately impacts poor nations that contributed least to carbon dioxide emissions.', explanation: 'Hampir sama: hanya mengganti "affects" dengan "impacts" dan "global" dihapus. Ini bukan paraphrase yang cukup.' },
         { id: 'b', text: 'Developing nations, despite their minimal contribution to global greenhouse gas emissions, bear a disproportionate burden of the consequences of climate change.', explanation: 'Benar! Perubahan struktur (subjek berbeda), sinonim (bear a burden, minimal contribution), dan penjelasan tambahan.' },
         { id: 'c', text: 'The effects of climate change are felt most severely by countries that did not cause it.', explanation: 'Agak baik, tapi terlalu simplistic untuk konteks akademis.' },
         { id: 'd', text: 'Climate change is a big problem for developing countries.', explanation: 'Terlalu disederhanakan dan kehilangan nuansa "disproportionately" dan "contributed least".' },

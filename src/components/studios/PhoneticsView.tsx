@@ -7,9 +7,11 @@ import {
   Mic,
   Square,
   RotateCcw,
+  Volume2,
 } from 'lucide-react';
 import { MINIMAL_PAIRS_DATA } from '@/data/upword-collocations';
 import { BrowserAudioRecorder } from '@/services/audio-recorder';
+import { playTextToSpeech, stopTextToSpeech } from '@/services/speech';
 import { Fluency432Panel, IndonesianProsodyPanel } from './ProsodyAndFluencyTabs';
 import { clsx } from 'clsx';
 
@@ -96,6 +98,7 @@ export function PhoneticsView() {
     recorderRef.current = new BrowserAudioRecorder();
     return () => {
       recorderRef.current?.cleanup();
+      stopTextToSpeech();
     };
   }, []);
 
@@ -232,12 +235,16 @@ export function PhoneticsView() {
 
             <div className="flex flex-wrap gap-2">
               {activePhoneme.examples.map((ex) => (
-                <span
+                <button
                   key={ex}
-                  className="px-3.5 py-1.5 rounded-full bg-black/25 border border-white/20 text-xs font-bold text-white"
+                  type="button"
+                  onClick={() => playTextToSpeech(ex, { rate: 0.88 })}
+                  aria-label={`Dengar pelafalan ${ex}`}
+                  className="px-3.5 min-h-[38px] rounded-full bg-black/25 border border-white/25 text-xs font-bold text-white inline-flex items-center gap-1.5 active:scale-95 transition-transform"
                 >
-                  {ex}
-                </span>
+                  <Volume2 className="w-3.5 h-3.5 opacity-90" />
+                  <span>{ex}</span>
+                </button>
               ))}
             </div>
           </div>
@@ -284,8 +291,14 @@ export function PhoneticsView() {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="p-5 rounded-2xl apple-sub-box space-y-1.5">
-                <span className="eyebrow block">Kata A</span>
+              <button
+                type="button"
+                onClick={() => playTextToSpeech(activeMinimalPair.wordA, { rate: 0.88 })}
+                className="p-5 rounded-2xl apple-sub-box space-y-1.5 text-center active:scale-[0.99] transition-transform"
+              >
+                <span className="eyebrow inline-flex items-center justify-center gap-1">
+                  <Volume2 className="w-3.5 h-3.5" /> Kata A
+                </span>
                 <h3 className="text-3xl font-bold text-[var(--ink)] m-0">
                   {activeMinimalPair.wordA}
                 </h3>
@@ -293,10 +306,16 @@ export function PhoneticsView() {
                   {activeMinimalPair.ipaA}
                 </span>
                 <p className="text-xs text-[var(--mut)] m-0">{activeMinimalPair.meaningA}</p>
-              </div>
+              </button>
 
-              <div className="p-5 rounded-2xl apple-sub-box space-y-1.5">
-                <span className="eyebrow block">Kata B</span>
+              <button
+                type="button"
+                onClick={() => playTextToSpeech(activeMinimalPair.wordB, { rate: 0.88 })}
+                className="p-5 rounded-2xl apple-sub-box space-y-1.5 text-center active:scale-[0.99] transition-transform"
+              >
+                <span className="eyebrow inline-flex items-center justify-center gap-1">
+                  <Volume2 className="w-3.5 h-3.5" /> Kata B
+                </span>
                 <h3 className="text-3xl font-bold text-[var(--ink)] m-0">
                   {activeMinimalPair.wordB}
                 </h3>
@@ -304,11 +323,22 @@ export function PhoneticsView() {
                   {activeMinimalPair.ipaB}
                 </span>
                 <p className="text-xs text-[var(--mut)] m-0">{activeMinimalPair.meaningB}</p>
-              </div>
+              </button>
             </div>
 
-            <div className="p-4 rounded-2xl apple-sub-box space-y-1.5 text-left">
-              <span className="eyebrow block">Kalimat Kontras Pembanding</span>
+            <div className="p-4 rounded-2xl apple-sub-box space-y-2 text-left">
+              <div className="between" style={{ alignItems: 'center' }}>
+                <span className="eyebrow block">Kalimat Kontras Pembanding</span>
+                <button
+                  type="button"
+                  onClick={() => playTextToSpeech(activeMinimalPair.contrastContext, { rate: 0.9 })}
+                  className="chip-pill"
+                  style={{ minHeight: 36, padding: '0 12px', fontSize: 11.5 }}
+                >
+                  <Volume2 className="w-3.5 h-3.5" />
+                  <span>Dengar</span>
+                </button>
+              </div>
               <p className="text-base text-[var(--ink)] italic leading-relaxed m-0">
                 &ldquo;{activeMinimalPair.contrastContext}&rdquo;
               </p>

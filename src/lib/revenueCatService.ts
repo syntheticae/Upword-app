@@ -234,23 +234,18 @@ class RevenueCatService {
 
   public async syncSupabaseProfileTier(
     userId: string | null | undefined,
-    tier: string,
-    isPremium: boolean,
-    expiryDate: string | null,
+    _tier: string,
+    _isPremium: boolean,
+    _expiryDate: string | null,
   ): Promise<void> {
     if (!userId || userId === "guest") return;
     try {
-      await supabase
-        .from("profiles")
-        .update({
-          tier,
-          is_premium: isPremium,
-          premium_expiry_date: expiryDate,
-          updated_at: new Date().toISOString(),
-        })
-        .eq("id", userId);
+      // Server-verified sync via Edge Function (profiles entitlement columns are protected by trg_protect_profile_entitlements)
+      await supabase.functions.invoke("sync-entitlement", {
+        body: { source: "ios_storekit" },
+      });
     } catch {
-      // ignore network failure
+      // Non-fatal; RevenueCat webhook remains the authoritative background sync path
     }
   }
 

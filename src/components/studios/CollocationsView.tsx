@@ -155,9 +155,9 @@ export function CollocationsView() {
             let optStyle = 'apple-sub-box border-[var(--line)] text-[var(--text-primary)]';
             if (collocationQuizSelected) {
               if (isCorrect) {
-                optStyle = 'bg-emerald-500/15 border-emerald-600 text-[var(--text-primary)] font-bold';
+                optStyle = 'apple-sub-box border-[var(--ok)] text-[var(--text-primary)] font-bold';
               } else if (isSelected && !isCorrect) {
-                optStyle = 'bg-rose-500/15 border-rose-500 text-rose-700 dark:text-rose-300';
+                optStyle = 'bg-[var(--ao-error-bg)] border-[var(--bad)] text-[var(--ink)]';
               } else {
                 optStyle = 'opacity-45 apple-sub-box border-transparent text-[var(--text-tertiary)]';
               }
@@ -310,23 +310,23 @@ export function CollocationsView() {
       {prepFeedback && (
         <div
           className={clsx(
-            'p-4 rounded-2xl border text-xs space-y-2',
+            'p-4 rounded-2xl border text-xs space-y-2 apple-sub-box',
             prepFeedback.isCorrect
-              ? 'bg-emerald-500/10 border-emerald-500/45 text-[var(--text-primary)]'
-              : 'bg-rose-500/10 border-rose-500/40 text-rose-700 dark:text-rose-300',
+              ? 'border-[var(--ok)] text-[var(--text-primary)]'
+              : 'bg-[var(--ao-error-bg)] border-[var(--bad)] text-[var(--ink)]',
           )}
         >
           <div className="flex items-center gap-2 font-semibold">
             {prepFeedback.isCorrect ? (
               <>
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                <CheckCircle2 className="w-4 h-4 shrink-0" style={{ color: 'var(--ok)' }} />
                 <span>
                   Preposisi Tepat! <strong>"{activePrep.word} {activePrep.requiredPreposition}"</strong>
                 </span>
               </>
             ) : (
               <>
-                <HelpCircle className="w-4 h-4 text-rose-500 shrink-0" />
+                <HelpCircle className="w-4 h-4 shrink-0" style={{ color: 'var(--bad)' }} />
                 <span>
                   Preposisi kurang tepat. Baku: <strong>"{activePrep.requiredPreposition}"</strong>
                 </span>
@@ -584,7 +584,7 @@ export function CollocationsView() {
                     className={clsx(
                       'w-full text-left p-4 sm:p-5 rounded-2xl border transition-all space-y-2.5',
                       isSelected
-                        ? 'bg-[var(--accent)] text-[var(--accent-ink)] border-transparent shadow-sm'
+                        ? 'apple-card border-[var(--line-strong)] lg:bg-[var(--accent)] lg:text-[var(--accent-ink)] lg:border-transparent shadow-xs'
                         : 'apple-card border-[var(--line)] text-[var(--text-primary)] hover:border-[var(--accent)]/50',
                     )}
                   >
@@ -593,7 +593,7 @@ export function CollocationsView() {
                         className={clsx(
                           'font-mono text-[10px] px-2.5 py-0.5 rounded-full font-semibold',
                           isSelected
-                            ? 'bg-black/15 dark:bg-white/20 text-[var(--accent-ink)]'
+                            ? 'apple-sub-box text-[var(--text-primary)] border border-[var(--line)] lg:bg-black/15 lg:dark:bg-white/20 lg:text-[var(--accent-ink)] lg:border-transparent'
                             : 'apple-sub-box text-[var(--text-primary)] border border-[var(--line)]',
                         )}
                       >
@@ -611,14 +611,14 @@ export function CollocationsView() {
                       className="w-full text-left space-y-1.5 cursor-pointer"
                     >
                       <h4 className="font-serif text-lg font-bold">{col.collocation}</h4>
-                      <p className={clsx('text-xs line-clamp-1', isSelected ? 'opacity-85' : 'text-[var(--text-secondary)]')}>
+                      <p className={clsx('text-xs line-clamp-1', isSelected ? 'text-[var(--text-secondary)] lg:text-inherit lg:opacity-85' : 'text-[var(--text-secondary)]')}>
                         {col.meaningId}
                       </p>
                       <div
                         className={clsx(
                           'p-3 rounded-xl text-[11px] font-mono leading-relaxed',
                           isSelected
-                            ? 'bg-black/15 dark:bg-white/15'
+                            ? 'bg-[var(--ctrl)] text-[var(--text-primary)] border border-[var(--line)] lg:bg-black/15 lg:dark:bg-white/15 lg:text-inherit lg:border-transparent'
                             : 'bg-[var(--ctrl)] text-[var(--text-primary)] border border-[var(--line)]',
                         )}
                       >
@@ -653,8 +653,14 @@ export function CollocationsView() {
                 <span className="font-mono text-xs text-[var(--text-tertiary)] block">{opv.ipa}</span>
               </div>
 
-              <div className="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/25 text-xs space-y-1">
-                <span className="font-mono text-[10px] text-rose-700 dark:text-rose-300 uppercase block font-semibold">
+              <div
+                className="p-3.5 rounded-2xl border text-xs space-y-1"
+                style={{
+                  background: 'var(--ao-error-bg)',
+                  borderColor: 'var(--ao-error-border)',
+                }}
+              >
+                <span className="font-mono text-[10px] uppercase block font-semibold" style={{ color: 'var(--bad)' }}>
                   Gantikan Frasa Kaku:
                 </span>
                 <p className="text-[var(--text-primary)] font-medium">❌ "{opv.indonesianClunkyPhrase}"</p>

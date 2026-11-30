@@ -2655,7 +2655,7 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "ruleReference": "Modul 08: Definite Article Specification"
       },
       {
-        "id": "q-m08-3",
+        "id": "q-m08-3b",
         "category": "Word Classes",
         "difficulty": "Lanjutan",
         "question": "Scientists believe that _____ black hole at the centre of our galaxy contains _____ immense gravitational force.",
@@ -2846,7 +2846,7 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "ruleReference": "Modul 10: Distributive Every Agreement"
       },
       {
-        "id": "q-m10-3",
+        "id": "q-m10-3b",
         "category": "Word Classes",
         "difficulty": "Lanjutan",
         "question": "Which sentence correctly distinguishes between \"few\" and \"a few\" in academic context?",
@@ -3040,7 +3040,7 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "ruleReference": "Modul 09: Relative Pronoun Whom after Preposition"
       },
       {
-        "id": "q-m09-3",
+        "id": "q-m09-3b",
         "category": "Word Classes",
         "difficulty": "Lanjutan",
         "question": "The board of directors allocated the entire research budget to Dr. Chen and _____ for the clinical trials.",
@@ -3219,7 +3219,7 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "ruleReference": "Modul 20: Prepositions of Place and Time"
       },
       {
-        "id": "q-m20-2",
+        "id": "q-m20-2b",
         "category": "Sentence Architecture",
         "difficulty": "Menengah",
         "question": "The international conference will be held _____ Vienna _____ the last week _____ November.",
@@ -3234,7 +3234,7 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "ruleReference": "Modul 20: Preposition Time-Place Hierarchy"
       },
       {
-        "id": "q-m20-3",
+        "id": "q-m20-3b",
         "category": "Sentence Architecture",
         "difficulty": "Lanjutan",
         "question": "Which sentence uses the correct preposition of MOVEMENT (direction)?",
@@ -3412,7 +3412,7 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "ruleReference": "Modul 26: Present Perfect Continuous for Duration"
       },
       {
-        "id": "q-m26-2",
+        "id": "q-m26-2b",
         "category": "Tenses Logic",
         "difficulty": "Menengah",
         "question": "The professor _____ her latest research paper for the past six months and hopes to submit it next week.",
@@ -3427,7 +3427,7 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "ruleReference": "Modul 26: Present Perfect Continuous with Duration Signal"
       },
       {
-        "id": "q-m26-3",
+        "id": "q-m26-3b",
         "category": "Tenses Logic",
         "difficulty": "Lanjutan",
         "question": "Choose the correct tense for generalizable scientific fact: \"Water _____ at 100 degrees Celsius at sea level.\"",
@@ -3602,7 +3602,7 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "ruleReference": "Modul 27: Past Perfect Chronology"
       },
       {
-        "id": "q-m27-2",
+        "id": "q-m27-2b",
         "category": "Tenses Logic",
         "difficulty": "Menengah",
         "question": "When the inspector arrived at the pharmaceutical plant, the quality control team _____ the final batch of vaccines.",
@@ -3617,7 +3617,7 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "ruleReference": "Modul 27: Past Continuous as Background Action"
       },
       {
-        "id": "q-m27-3",
+        "id": "q-m27-3b",
         "category": "Tenses Logic",
         "difficulty": "Lanjutan",
         "question": "By the time the grant funding was withdrawn, the research team _____ for over two years on the climate model.",
@@ -3785,7 +3785,7 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "ruleReference": "Modul 28: Future Perfect with By-Time Marker"
       },
       {
-        "id": "q-m28-2",
+        "id": "q-m28-2b",
         "category": "Tenses Logic",
         "difficulty": "Menengah",
         "question": "By 2030, scientists predict that renewable energy _____ the primary source of electricity globally.",
@@ -3800,7 +3800,7 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "ruleReference": "Modul 28: Future Perfect with By + Future Time"
       },
       {
-        "id": "q-m28-3",
+        "id": "q-m28-3b",
         "category": "Tenses Logic",
         "difficulty": "Lanjutan",
         "question": "Which sentence correctly uses \"be going to\" to express a PLANNED INTENTION with visible evidence?",
@@ -4195,7 +4195,7 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "ruleReference": "Modul 11: Raise vs Rise Transitivity"
       },
       {
-        "id": "q-m11-3",
+        "id": "q-m11-3b",
         "category": "Word Classes",
         "difficulty": "Lanjutan",
         "question": "The new laboratory equipment _____ efficiently, making it the preferred choice for delicate biomedical procedures.",
@@ -4385,7 +4385,7 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "ruleReference": "Modul 12: Stative Verbs"
       },
       {
-        "id": "q-m12-2",
+        "id": "q-m12-2b",
         "category": "Word Classes",
         "difficulty": "Menengah",
         "question": "Select the sentence where \"look\" is used as a LINKING VERB (not an action verb):",
@@ -4400,7 +4400,7 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "ruleReference": "Modul 12: Linking vs Action Verb Distinction"
       },
       {
-        "id": "q-m12-3",
+        "id": "q-m12-3b",
         "category": "Word Classes",
         "difficulty": "Lanjutan",
         "question": "Which sentence contains an INCORRECTLY used stative verb in the progressive form?",
@@ -4573,7 +4573,7 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "ruleReference": "Modul 13: Linking Verbs with Adjectives"
       },
       {
-        "id": "q-m13-2",
+        "id": "q-m13-2b",
         "category": "Sentence Architecture",
         "difficulty": "Menengah",
         "question": "After the chemical reaction, the solution _____ a distinctly acrid, pungent odour.",
@@ -4588,7 +4588,7 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "ruleReference": "Modul 13: Sensory Linking Verbs"
       },
       {
-        "id": "q-m13-3",
+        "id": "q-m13-3b",
         "category": "Sentence Architecture",
         "difficulty": "Lanjutan",
         "question": "Identify the sentence where \"grow\" functions as a LINKING VERB indicating change of state:",
@@ -5040,7 +5040,7 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "ruleReference": "Modul 14: Modal Bare Infinitive"
       },
       {
-        "id": "q-m14-2",
+        "id": "q-m14-2b",
         "category": "Word Classes",
         "difficulty": "Menengah",
         "question": "The conference organizers _____ the keynote speaker to use simpler vocabulary for the general audience.",
@@ -5055,7 +5055,7 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "ruleReference": "Modul 14: Verb Complementation Patterns"
       },
       {
-        "id": "q-m14-3",
+        "id": "q-m14-3b",
         "category": "Word Classes",
         "difficulty": "Lanjutan",
         "question": "Researchers _____ have discovered a new exoplanet in the habitable zone, though confirmation is pending.",
@@ -5228,7 +5228,7 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "ruleReference": "Modul 15: Be Used To + Gerund"
       },
       {
-        "id": "q-m15-2",
+        "id": "q-m15-2b",
         "category": "Word Classes",
         "difficulty": "Menengah",
         "question": "The government _____ stricter environmental regulations to combat rising carbon emission levels.",
@@ -5243,7 +5243,7 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "ruleReference": "Modul 15: Semi-Modal: Be Supposed To"
       },
       {
-        "id": "q-m15-3",
+        "id": "q-m15-3b",
         "category": "Word Classes",
         "difficulty": "Lanjutan",
         "question": "All laboratory staff _____ complete mandatory biosafety training before accessing the high-containment facility.",
@@ -5416,7 +5416,7 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "ruleReference": "Modul 16: OSASCOMP Order"
       },
       {
-        "id": "q-m16-2",
+        "id": "q-m16-2b",
         "category": "Word Classes",
         "difficulty": "Menengah",
         "question": "Which sequence of adjectives follows the Royal Order correctly for \"a/an _____ vase\"?",
@@ -5431,7 +5431,7 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "ruleReference": "Modul 16: Royal Order of Adjectives"
       },
       {
-        "id": "q-m16-3",
+        "id": "q-m16-3b",
         "category": "Word Classes",
         "difficulty": "Lanjutan",
         "question": "The forensic team recovered a _____ briefcase from the crime scene.",
@@ -5599,7 +5599,7 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "ruleReference": "Modul 17: Participle Adjectives -ed"
       },
       {
-        "id": "q-m17-2",
+        "id": "q-m17-2b",
         "category": "Word Classes",
         "difficulty": "Menengah",
         "question": "The audience was completely _____ by the complexity of the quantum physics lecture.",
@@ -5614,7 +5614,7 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "ruleReference": "Modul 17: -ed vs -ing Participle Adjectives (Internal State)"
       },
       {
-        "id": "q-m17-3",
+        "id": "q-m17-3b",
         "category": "Word Classes",
         "difficulty": "Lanjutan",
         "question": "Which sentence correctly uses BOTH -ed and -ing participle adjectives?",
@@ -5792,7 +5792,7 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "ruleReference": "Modul 18: Proportional Comparative Structure"
       },
       {
-        "id": "q-m18-2",
+        "id": "q-m18-2b",
         "category": "Word Classes",
         "difficulty": "Menengah",
         "question": "_____ the researchers analyzed the data, _____ patterns they discovered.",
@@ -5807,7 +5807,7 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "ruleReference": "Modul 18: Proportional Comparative Structure"
       },
       {
-        "id": "q-m18-3",
+        "id": "q-m18-3b",
         "category": "Word Classes",
         "difficulty": "Lanjutan",
         "question": "Select the sentence that correctly uses a comparative without the prohibited double comparative error:",
@@ -5990,7 +5990,7 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "ruleReference": "Modul 19: Adverb Placement before Verb"
       },
       {
-        "id": "q-m19-2",
+        "id": "q-m19-2b",
         "category": "Sentence Architecture",
         "difficulty": "Menengah",
         "question": "The laboratory technician _____ positioned the specimen slide on the microscope stage.",
@@ -6005,7 +6005,7 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "ruleReference": "Modul 19: Manner Adverbs Modify Verbs"
       },
       {
-        "id": "q-m19-3",
+        "id": "q-m19-3b",
         "category": "Sentence Architecture",
         "difficulty": "Lanjutan",
         "question": "Which sentence correctly places a frequency adverb WITHOUT splitting a verb from its direct object?",
@@ -6460,7 +6460,7 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "ruleReference": "Modul 22: Finite Verb Identification"
       },
       {
-        "id": "q-m22-2",
+        "id": "q-m22-2b",
         "category": "Sentence Architecture",
         "difficulty": "Menengah",
         "question": "Identify the sentence component labelled correctly: \"The renowned physicist [QUICKLY] solved the equation.\"",
@@ -6475,7 +6475,7 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "ruleReference": "Modul 22: Adjuncts in Clause Structure"
       },
       {
-        "id": "q-m22-3",
+        "id": "q-m22-3b",
         "category": "Sentence Architecture",
         "difficulty": "Lanjutan",
         "question": "Which sentence contains a NON-FINITE verb clause that correctly functions as a Subject?",
@@ -6648,7 +6648,7 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "ruleReference": "Modul 23: S-V-O-OC Sentence Pattern"
       },
       {
-        "id": "q-m23-2",
+        "id": "q-m23-2b",
         "category": "Sentence Architecture",
         "difficulty": "Menengah",
         "question": "The provost appointed Dr. Lee _____ head of the newly established biomedical research centre.",
@@ -6663,7 +6663,7 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "ruleReference": "Modul 23: S-V-O-OC Pattern with Object Complement"
       },
       {
-        "id": "q-m23-3",
+        "id": "q-m23-3b",
         "category": "Sentence Architecture",
         "difficulty": "Lanjutan",
         "question": "Which sentence exemplifies the S-V-IO-DO (Ditransitive) pattern with BOTH indirect and direct objects?",
@@ -6841,7 +6841,7 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "ruleReference": "Modul 24: Intervening Additive Phrases Agreement"
       },
       {
-        "id": "q-m24-2",
+        "id": "q-m24-2b",
         "category": "Sentence Architecture",
         "difficulty": "Menengah",
         "question": "The committee, along with all departmental heads, _____ approved the revised budget proposal.",
@@ -6856,7 +6856,7 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "ruleReference": "Modul 24: Parenthetical Phrase Does Not Affect Agreement"
       },
       {
-        "id": "q-m24-3",
+        "id": "q-m24-3b",
         "category": "Sentence Architecture",
         "difficulty": "Lanjutan",
         "question": "Not only the doctoral students but also the supervising professor _____ required to submit an ethical clearance form.",
@@ -7029,7 +7029,7 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "ruleReference": "Modul 25: Comma Splice Correction with Semicolon"
       },
       {
-        "id": "q-m25-2",
+        "id": "q-m25-2b",
         "category": "Sentence Architecture",
         "difficulty": "Menengah",
         "question": "Identify the SENTENCE FRAGMENT in the following options:",
@@ -7044,7 +7044,7 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "ruleReference": "Modul 25: Dependent Clause Fragment"
       },
       {
-        "id": "q-m25-3",
+        "id": "q-m25-3b",
         "category": "Sentence Architecture",
         "difficulty": "Lanjutan",
         "question": "Which option correctly fixes this COMMA SPLICE: \"The experiment failed, the researchers revised their methodology.\"",
@@ -7219,7 +7219,7 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "ruleReference": "Modul 21: Dependent Prepositions (Adhere to)"
       },
       {
-        "id": "q-m21-2",
+        "id": "q-m21-2b",
         "category": "Sentence Architecture",
         "difficulty": "Menengah",
         "question": "The committee was not satisfied _____ the preliminary findings and demanded further investigation.",
@@ -7234,7 +7234,7 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "ruleReference": "Modul 21: Dependent Preposition - Adjective + With"
       },
       {
-        "id": "q-m21-3",
+        "id": "q-m21-3b",
         "category": "Sentence Architecture",
         "difficulty": "Lanjutan",
         "question": "The symposium focused _____ the ethical implications _____ gene-editing technology _____ healthcare.",
@@ -7409,7 +7409,7 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "ruleReference": "Modul 29: Passive Voice Construction"
       },
       {
-        "id": "q-m29-2",
+        "id": "q-m29-2b",
         "category": "Complex Structures",
         "difficulty": "Menengah",
         "question": "The experimental data _____ by two independent research teams before being published.",
@@ -7424,7 +7424,7 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "ruleReference": "Modul 29: Passive Voice Simple Past - Agent Suppression"
       },
       {
-        "id": "q-m29-3",
+        "id": "q-m29-3b",
         "category": "Complex Structures",
         "difficulty": "Lanjutan",
         "question": "Which sentence demonstrates the correct use of STATIVE PASSIVE in academic writing?",
@@ -7859,7 +7859,7 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "ruleReference": "Modul 31: Despite vs Although"
       },
       {
-        "id": "q-m31-2",
+        "id": "q-m31-2b",
         "category": "Complex Structures",
         "difficulty": "Menengah",
         "question": "The pharmaceutical trial yielded promising results; _____, further longitudinal studies are required before market approval.",
@@ -7874,7 +7874,7 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "ruleReference": "Modul 31: Conjunctive Adverbs - Contrast (However)"
       },
       {
-        "id": "q-m31-3",
+        "id": "q-m31-3b",
         "category": "Complex Structures",
         "difficulty": "Lanjutan",
         "question": "Which sentence correctly uses a SUBORDINATING CONJUNCTION to create a complex sentence?",
@@ -8054,7 +8054,7 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "ruleReference": "Modul 30: Third Conditional"
       },
       {
-        "id": "q-m30-2",
+        "id": "q-m30-2b",
         "category": "Complex Structures",
         "difficulty": "Menengah",
         "question": "If the researchers had secured additional funding, they _____ the scope of the clinical trial.",
@@ -8069,7 +8069,7 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "ruleReference": "Modul 30: Third Conditional - Unreal Past Hypothesis"
       },
       {
-        "id": "q-m30-3",
+        "id": "q-m30-3b",
         "category": "Complex Structures",
         "difficulty": "Lanjutan",
         "question": "Select the MIXED CONDITIONAL that correctly expresses an unreal past cause with a present consequence:",
@@ -8247,7 +8247,7 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "ruleReference": "Modul 32: Non-Defining Relative Clauses"
       },
       {
-        "id": "q-m32-2",
+        "id": "q-m32-2b",
         "category": "Complex Structures",
         "difficulty": "Menengah",
         "question": "The scientist _____ discovered the cure for the rare tropical disease received international recognition.",
@@ -8262,7 +8262,7 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "ruleReference": "Modul 32: Defining Relative Clause with Who"
       },
       {
-        "id": "q-m32-3",
+        "id": "q-m32-3b",
         "category": "Complex Structures",
         "difficulty": "Lanjutan",
         "question": "Choose the sentence where the relative pronoun can be OMITTED (Contact Clause):",
@@ -8432,7 +8432,7 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "ruleReference": "Modul 33: Embedded Question Word Order"
       },
       {
-        "id": "q-m33-2",
+        "id": "q-m33-2b",
         "category": "Complex Structures",
         "difficulty": "Menengah",
         "question": "The lead researcher explained _____ the new laboratory protocols had significantly improved data accuracy.",
@@ -8447,7 +8447,7 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "ruleReference": "Modul 33: Noun Clause with That-Complementizer"
       },
       {
-        "id": "q-m33-3",
+        "id": "q-m33-3b",
         "category": "Complex Structures",
         "difficulty": "Lanjutan",
         "question": "Convert to Embedded Question: \"Where did the expedition team discover the fossil remains?\", The archaeologist reported _____.",
@@ -8880,7 +8880,7 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "ruleReference": "Modul 34: Negative Inversion"
       },
       {
-        "id": "q-m34-3",
+        "id": "q-m34-3b",
         "category": "Exam Readiness",
         "difficulty": "Lanjutan",
         "question": "Select the INVERTED sentence that correctly emphasizes negation for formal academic effect:",
@@ -9048,7 +9048,7 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "ruleReference": "Modul 35: Dangling Modifier Resolution"
       },
       {
-        "id": "q-m35-3",
+        "id": "q-m35-3b",
         "category": "Exam Readiness",
         "difficulty": "Lanjutan",
         "question": "Identify the sentence with a DANGLING MODIFIER error:",

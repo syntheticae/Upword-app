@@ -1,4 +1,5 @@
 import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Capacitor, registerPlugin } from "@capacitor/core";
 import { Award, Compass, Home as HomeIcon, TrendingUp, Zap } from "lucide-react";
 import type { User } from "@supabase/supabase-js";
 import {
@@ -365,7 +366,7 @@ export function App() {
     };
   }, []);
 
-  // Sync theme & quiz font DOM attributes
+  // Sync theme & quiz font DOM attributes (+ native iOS window/WKWebView appearance & edge gradient guard)
   useEffect(() => {
     const root = document.documentElement;
     root.setAttribute("data-theme", theme);
@@ -374,6 +375,10 @@ export function App() {
     localStorage.setItem(UPWORD_STORAGE_KEYS.theme, theme);
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute("content", theme === "dark" ? "#09090b" : "#f4f4f6");
+    if (Capacitor.isNativePlatform()) {
+      const appearance = registerPlugin<{ setTheme(opts: { dark: boolean }): Promise<void> }>("UpwordAppearance");
+      void appearance.setTheme({ dark: theme === "dark" }).catch(() => {});
+    }
   }, [theme]);
 
   useEffect(() => {

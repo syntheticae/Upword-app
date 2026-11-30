@@ -85,6 +85,17 @@ export const ExamHubScreen: React.FC<ExamHubScreenProps> = ({
     [quotaStatus],
   );
   const batteryScores = useMemo(() => computeBatteryScoreMap(attempts), [attempts]);
+  const visibleBatteries = useMemo(() => {
+    if (filter === "all") return ASSESSMENT_BATTERIES;
+    if (filter === "curriculum") {
+      return ASSESSMENT_BATTERIES.filter(
+        (b) => b.category === "foundation" || b.category === "grammar",
+      );
+    }
+    if (filter === "toefl") return ASSESSMENT_BATTERIES.filter((b) => b.category === "toefl");
+    if (filter === "ielts") return ASSESSMENT_BATTERIES.filter((b) => b.category === "ielts");
+    return [];
+  }, [filter]);
 
   const getRoadmapAlignmentLabel = (batteryId: string): string | null => {
     const phases = ROADMAP_PHASES.filter((p) => p.alignedBatteryIds.includes(batteryId));
@@ -240,18 +251,6 @@ export const ExamHubScreen: React.FC<ExamHubScreenProps> = ({
       : filter === "curriculum"
         ? []
         : featuredExams.filter((item) => item.tab === filter);
-
-  const visibleBatteries = useMemo(() => {
-    if (filter === "all") return ASSESSMENT_BATTERIES;
-    if (filter === "curriculum") {
-      return ASSESSMENT_BATTERIES.filter(
-        (b) => b.category === "foundation" || b.category === "grammar",
-      );
-    }
-    if (filter === "toefl") return ASSESSMENT_BATTERIES.filter((b) => b.category === "toefl");
-    if (filter === "ielts") return ASSESSMENT_BATTERIES.filter((b) => b.category === "ielts");
-    return [];
-  }, [filter]);
 
   const showOtherTools = filter === "all" || filter === "other";
   const showBlueprintLink = filter === "toefl" || filter === "ielts";

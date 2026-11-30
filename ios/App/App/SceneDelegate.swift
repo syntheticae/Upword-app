@@ -47,11 +47,173 @@ public final class UpwordAuthPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 }
 
-private final class UpwordBridgeViewController: CAPBridgeViewController {
+@objc(UpwordSpeechPlugin)
+public final class UpwordSpeechPlugin: CAPPlugin, CAPBridgedPlugin, AVSpeechSynthesizerDelegate {
+    public let identifier = "UpwordSpeechPlugin"
+    public let jsName = "UpwordSpeech"
+    public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "speak", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "stop", returnType: CAPPluginReturnPromise)
+    ]
+
+    private let synthesizer = AVSpeechSynthesizer()
+    private var activeCall: CAPPluginCall?
+
+    public override func load() {
+        super.load()
+        synthesizer.delegate = self
+    }
+
+    private func pickVoice(for lang: String) -> AVSpeechSynthesisVoice? {
+        let lower = lang.lowercased()
+        let voices = AVSpeechSynthesisVoice.speechVoices().filter {
+            $0.language.lowercased().hasPrefix(lower)
+        }
+        if let premium = voices.first(where: { $0.quality == .premium }) { return premium }
+        if let enhanced = voices.first(where: { $0.quality == .enhanced }) { return enhanced }
+        return voices.first ?? AVSpeechSynthesisVoice(language: lang)
+    }
+
+    @objc func speak(_ call: CAPPluginCall) {
+        let text = (call.getString("text") ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else {
+            call.resolve(["spoken": false])
+            return
+        }
+        let lang = call.getString("lang") ?? "en-US"
+        let jsRate = call.getFloat("rate") ?? 0.94
+        // Map web rate (0.5..1.5, default 0.94) onto natural AVSpeechUtterance range
+        let clampedRate = max(
+            AVSpeechUtteranceMinimumSpeechRate,
+            min(AVSpeechUtteranceMaximumSpeechRate, AVSpeechUtteranceDefaultSpeechRate * jsRate)
+        )
+
+        DispatchQueue.main.async {
+            if self.synthesizer.isSpeaking {
+                self.synthesizer.stopSpeaking(at: .immediate)
+            }
+            if let prev = self.activeCall {
+                prev.resolve(["spoken": false, "interrupted": true])
+                self.activeCall = nil
+            }
+            do {
+                let session = AVAudioSession.sharedInstance()
+                try session.setCategory(.playAndRecord, mode: .spokenAudio, options: [.defaultToSpeaker, .allowBluetoothA2DP, .mixWithOthers])
+                try session.setActive(true)
+            } catch {
+                // Non-fatal; proceed with current session
+            }
+
+            let utterance = AVSpeechUtterance(string: text)
+            utterance.voice = self.pickVoice(for: lang)
+            utterance.rate = clampedRate
+            utterance.pitchMultiplier = max(0.75, min(1.3, call.getFloat("pitch") ?? 1.0))
+            self.activeCall = call
+            self.synthesizer.speak(utterance)
+        }
+    }
+
+    @objc func stop(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            if self.synthesizer.isSpeaking {
+                self.synthesizer.stopSpeaking(at: .immediate)
+            }
+            if let prev = self.activeCall {
+                prev.resolve(["spoken": false, "interrupted": true])
+                self.activeCall = nil
+            }
+            call.resolve()
+        }
+    }
+
+    public func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
+        DispatchQueue.main.async {
+            self.activeCall?.resolve(["spoken": true])
+            self.activeCall = nil
+        }
+    }
+
+    public func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
+        DispatchQueue.main.async {
+            self.activeCall?.resolve(["spoken": false, "interrupted": true])
+            self.activeCall = nil
+        }
+    }
+}
+
+@objc(UpwordAppearancePlugin)
+public final class UpwordAppearancePlugin: CAPPlugin, CAPBridgedPlugin {
+    public let identifier = "UpwordAppearancePlugin"
+    public let jsName = "UpwordAppearance"
+    public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "setTheme", returnType: CAPPluginReturnPromise)
+    ]
+
+    @objc func setTheme(_ call: CAPPluginCall) {
+        let isDark = call.getBool("dark") ?? false
+        DispatchQueue.main.async {
+            if let vc = self.bridge?.viewController as? UpwordBridgeViewController {
+                vc.applyNativeTheme(isDark: isDark)
+            }
+            call.resolve()
+        }
+    }
+}
+
+final class UpwordBridgeViewController: CAPBridgeViewController {
+    private var isDarkTheme: Bool = false
+
+    override var preferredStatusBarStyle: UIStatusBarStyle {
+        return isDarkTheme ? .lightContent : .darkContent
+    }
+
+    private func disableScrollEdgeGradients() {
+        guard let scrollView = webView?.scrollView else { return }
+        scrollView.contentInsetAdjustmentBehavior = .never
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, *) {
+            scrollView.topEdgeEffect.isHidden = true
+            scrollView.bottomEdgeEffect.isHidden = true
+        }
+        #else
+        if scrollView.responds(to: Selector(("topEdgeEffect"))),
+           let topEffect = scrollView.value(forKey: "topEdgeEffect") as? NSObject {
+            topEffect.setValue(true, forKey: "hidden")
+        }
+        if scrollView.responds(to: Selector(("bottomEdgeEffect"))),
+           let bottomEffect = scrollView.value(forKey: "bottomEdgeEffect") as? NSObject {
+            bottomEffect.setValue(true, forKey: "hidden")
+        }
+        #endif
+    }
+
+    func applyNativeTheme(isDark: Bool) {
+        isDarkTheme = isDark
+        let bg = isDark
+            ? UIColor(red: 9.0 / 255.0, green: 9.0 / 255.0, blue: 11.0 / 255.0, alpha: 1.0)
+            : UIColor(red: 244.0 / 255.0, green: 244.0 / 255.0, blue: 246.0 / 255.0, alpha: 1.0)
+        overrideUserInterfaceStyle = isDark ? .dark : .light
+        view.window?.overrideUserInterfaceStyle = isDark ? .dark : .light
+        view.window?.backgroundColor = bg
+        view.backgroundColor = bg
+        webView?.backgroundColor = bg
+        webView?.underPageBackgroundColor = bg
+        webView?.scrollView.backgroundColor = bg
+        disableScrollEdgeGradients()
+        setNeedsStatusBarAppearanceUpdate()
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        disableScrollEdgeGradients()
+    }
+
     override func capacitorDidLoad() {
         super.capacitorDidLoad()
         bridge?.registerPluginInstance(UpwordWidgetBridgePlugin())
         bridge?.registerPluginInstance(UpwordAuthPlugin())
+        bridge?.registerPluginInstance(UpwordSpeechPlugin())
+        bridge?.registerPluginInstance(UpwordAppearancePlugin())
         if let scrollView = webView?.scrollView {
             scrollView.bounces = false
             scrollView.showsVerticalScrollIndicator = false
@@ -60,10 +222,11 @@ private final class UpwordBridgeViewController: CAPBridgeViewController {
             scrollView.maximumZoomScale = 1.0
             scrollView.pinchGestureRecognizer?.isEnabled = false
         }
-        // Ensure Listening Comprehension MP3 audio plays cleanly even when iPhone silent switch is ON
+        disableScrollEdgeGradients()
+        // Support loudspeaker playback (even on silent switch) alongside microphone capture for Speaking/Shadowing
         do {
             let session = AVAudioSession.sharedInstance()
-            try session.setCategory(.playback, mode: .spokenAudio, options: [.mixWithOthers])
+            try session.setCategory(.playAndRecord, mode: .spokenAudio, options: [.defaultToSpeaker, .allowBluetoothA2DP, .mixWithOthers])
             try session.setActive(true)
         } catch {
             // Non-fatal; fallback to default system audio session

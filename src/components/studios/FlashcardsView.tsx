@@ -13,9 +13,11 @@ import {
   Library,
   Keyboard,
   Award,
+  Volume2,
   X,
 } from 'lucide-react';
 import { loadOxford3000Vocabulary, OxfordWord, checkMeaningAccuracy } from '@/data/oxford-3000';
+import { playTextToSpeech } from '@/services/speech';
 import { calculateNextReviewDate } from '@/lib/srsEngine';
 import { readSavedVocabSize, type VocabSizeResult } from '@/data/vocab-size-test';
 import { VocabLevelTestPanel } from './VocabLevelTestPanel';
@@ -429,10 +431,10 @@ export function FlashcardsView({ initialTab, onRecordAttempt }: FlashcardsViewPr
           </button>
         </div>
 
-        {/* Sub-row: CEFR Filters & Typing Mode Toggle (hidden during inline Tes Level Kosakata) */}
+        {/* Sub-row: Unobstructed CEFR Filters + Dedicated Action Row (zero C1 clipping, >= 36px tap targets) */}
         {sessionMode !== 'level-test' ? (
-          <div className="flex items-center justify-between gap-2">
-            <div className="chips-scroll flex-1" style={{ margin: 0, padding: 0 }}>
+          <div className="space-y-2">
+            <div className="chips-scroll" style={{ margin: 0, padding: '2px 0' }}>
               {(['all', 'A1', 'A2', 'B1', 'B2', 'C1'] as const).map((lvl) => (
                 <button
                   key={lvl}
@@ -443,38 +445,45 @@ export function FlashcardsView({ initialTab, onRecordAttempt }: FlashcardsViewPr
                     else setOxfordIndex(0);
                   }}
                   className={clsx('chip-pill', oxfordCefrFilter === lvl && 'on')}
-                  style={{ minHeight: 32, padding: '0 10px', fontSize: 11.5 }}
+                  style={{ minHeight: 36, minWidth: 42, padding: '0 12px', fontSize: 11.5 }}
                 >
                   {lvl === 'all' ? 'Semua' : lvl}
                 </button>
               ))}
             </div>
 
-            <div className="flex items-center gap-1.5 shrink-0">
-              {sessionMode === 'catalog' && (
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] text-[var(--text-tertiary)] font-semibold">
+                {sessionMode === 'sprint'
+                  ? `Fokus 10 kata · Hafal ${masteredCount}`
+                  : `${filteredOxfordList.length} kata · Hafal ${masteredCount}`}
+              </span>
+              <div className="flex items-center gap-1.5 shrink-0">
+                {sessionMode === 'catalog' && (
+                  <button
+                    type="button"
+                    onClick={() => setMobileCatalogOpen(true)}
+                    className="lg:hidden px-3 min-h-[36px] rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-[11.5px] font-bold inline-flex items-center gap-1"
+                    aria-label="Cari di katalog"
+                  >
+                    <Search className="w-3.5 h-3.5" />
+                    <span>Cari</span>
+                  </button>
+                )}
                 <button
                   type="button"
-                  onClick={() => setMobileCatalogOpen(true)}
-                  className="lg:hidden px-2.5 min-h-[32px] rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-[11px] font-bold inline-flex items-center gap-1"
-                  aria-label="Cari di katalog"
+                  onClick={() => setTypingMode((v) => !v)}
+                  className={clsx(
+                    'px-3 min-h-[36px] rounded-full text-[11.5px] font-bold inline-flex items-center gap-1.5 border',
+                    typingMode
+                      ? 'bg-[var(--accent)] text-[var(--accent-ink)] border-transparent'
+                      : 'apple-sub-box text-[var(--text-primary)] border-[var(--line)]',
+                  )}
                 >
-                  <Search className="w-3 h-3" />
-                  <span>Cari</span>
+                  <Keyboard className="w-3.5 h-3.5" />
+                  <span>{typingMode ? 'Uji Ketik Aktif' : 'Uji Ketik'}</span>
                 </button>
-              )}
-              <button
-                type="button"
-                onClick={() => setTypingMode((v) => !v)}
-                className={clsx(
-                  'px-2.5 min-h-[32px] rounded-full text-[11px] font-bold inline-flex items-center gap-1 border',
-                  typingMode
-                    ? 'bg-[var(--accent)] text-[var(--accent-ink)] border-transparent'
-                    : 'apple-sub-box text-[var(--text-primary)] border-[var(--line)]',
-                )}
-              >
-                <Keyboard className="w-3.5 h-3.5" />
-                <span>{typingMode ? 'Uji Ketik' : 'Ketik'}</span>
-              </button>
+              </div>
             </div>
           </div>
         ) : (
@@ -628,11 +637,14 @@ export function FlashcardsView({ initialTab, onRecordAttempt }: FlashcardsViewPr
           >
             {sessionMode === 'sprint' && sprintCompleted ? (
               <div className="flex-1 p-6 rounded-3xl apple-card flex flex-col items-center justify-center text-center gap-4">
-                <div className="w-14 h-14 rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 flex items-center justify-center">
+                <div
+                  className="w-14 h-14 rounded-2xl flex items-center justify-center"
+                  style={{ background: 'var(--ctrl)', color: 'var(--ok)' }}
+                >
                   <CheckCircle2 className="w-8 h-8" />
                 </div>
                 <div className="space-y-1">
-                  <span className="text-xs uppercase tracking-wider text-emerald-700 dark:text-emerald-300 font-bold">
+                  <span className="text-xs uppercase tracking-wider font-bold" style={{ color: 'var(--ok)' }}>
                     Sprint Harian Selesai
                   </span>
                   <h2 className="text-2xl font-bold text-[var(--text-primary)]">
@@ -703,24 +715,57 @@ export function FlashcardsView({ initialTab, onRecordAttempt }: FlashcardsViewPr
                   )}
                 </div>
 
-                {/* Center Word, IPA & Context */}
+                {/* Center Word, Authentic IPA & Native Audio */}
                 <div className="flex-1 flex flex-col justify-center gap-3.5 py-1">
-                  <div className="space-y-1.5">
+                  <div className="space-y-2">
                     <h2 className="text-3xl sm:text-5xl font-bold text-[var(--text-primary)] break-words m-0">
                       {currentOxfordWord.word}
                     </h2>
                     <div className="text-xs text-[var(--text-tertiary)] flex items-center justify-center gap-2 font-medium">
                       <span>{currentOxfordWord.partOfSpeech}</span>
-                      <span>·</span>
-                      <span className="text-[var(--text-primary)] font-bold">
-                        {currentOxfordWord.ipa}
-                      </span>
+                      {currentOxfordWord.ipa &&
+                        currentOxfordWord.ipa.toLowerCase() !==
+                          `/${currentOxfordWord.word.trim().toLowerCase()}/` && (
+                          <>
+                            <span>·</span>
+                            <span className="text-[var(--text-primary)] font-bold font-mono">
+                              {currentOxfordWord.ipa}
+                            </span>
+                          </>
+                        )}
+                    </div>
+                    <div className="flex items-center justify-center gap-2 pt-0.5">
+                      <button
+                        type="button"
+                        onClick={() => playTextToSpeech(currentOxfordWord.word, { lang: 'en-US', rate: 0.9 })}
+                        className="chip-pill"
+                        style={{ minHeight: 36, padding: '0 12px', fontSize: 11.5 }}
+                        aria-label={`Dengar pelafalan US ${currentOxfordWord.word}`}
+                      >
+                        <Volume2 className="w-3.5 h-3.5" />
+                        <span>US</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => playTextToSpeech(currentOxfordWord.word, { lang: 'en-GB', rate: 0.9 })}
+                        className="chip-pill"
+                        style={{ minHeight: 36, padding: '0 12px', fontSize: 11.5 }}
+                        aria-label={`Dengar pelafalan UK ${currentOxfordWord.word}`}
+                      >
+                        <Volume2 className="w-3.5 h-3.5" />
+                        <span>UK</span>
+                      </button>
                     </div>
                   </div>
 
-                  <div className="p-3.5 rounded-2xl apple-sub-box text-xs sm:text-sm text-[var(--text-primary)] italic text-left">
-                    <span>&ldquo;{currentOxfordWord.exampleSentence}&rdquo;</span>
-                  </div>
+                  {currentOxfordWord.exampleSentence &&
+                    !/Understanding the usage of ['"].+['"] is essential for CEFR/i.test(
+                      currentOxfordWord.exampleSentence,
+                    ) && (
+                      <div className="p-3.5 rounded-2xl apple-sub-box text-xs sm:text-sm text-[var(--text-primary)] italic text-left">
+                        <span>&ldquo;{currentOxfordWord.exampleSentence}&rdquo;</span>
+                      </div>
+                    )}
 
                   {/* Flip Action or Dark-Mode Frosted Translucent Typing Input */}
                   {!typingMode ? (
@@ -776,18 +821,18 @@ export function FlashcardsView({ initialTab, onRecordAttempt }: FlashcardsViewPr
                   {(meaningFeedback || isFlipped) && (
                     <div
                       className={clsx(
-                        'p-3.5 rounded-2xl border text-left space-y-2.5',
+                        'p-3.5 rounded-2xl border text-left space-y-2.5 apple-sub-box',
                         meaningFeedback?.isCorrect
-                          ? 'bg-emerald-500/10 border-emerald-500/40 text-[var(--text-primary)]'
-                          : 'apple-sub-box border-[var(--line)]',
+                          ? 'border-[var(--ok)] text-[var(--text-primary)]'
+                          : 'border-[var(--line)]',
                       )}
                     >
                       {meaningFeedback && (
                         <div className="flex items-center gap-2 text-xs font-semibold">
                           {meaningFeedback.isCorrect ? (
                             <>
-                              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-300 shrink-0" />
-                              <span className="text-emerald-900 dark:text-emerald-300">
+                              <CheckCircle2 className="w-4 h-4 shrink-0" style={{ color: 'var(--ok)' }} />
+                              <span style={{ color: 'var(--ok)' }}>
                                 Tepat! Kata ini naik ke jadwal ulang berikutnya.
                               </span>
                             </>
@@ -809,9 +854,12 @@ export function FlashcardsView({ initialTab, onRecordAttempt }: FlashcardsViewPr
                             {currentOxfordWord.meaningId}
                           </span>
                         </div>
-                        <div className="text-[var(--text-secondary)] italic">
-                          {currentOxfordWord.meaningEn}
-                        </div>
+                        {currentOxfordWord.meaningEn &&
+                          !/The standard lexical meaning of/i.test(currentOxfordWord.meaningEn) && (
+                            <div className="text-[var(--text-secondary)] italic">
+                              {currentOxfordWord.meaningEn}
+                            </div>
+                          )}
                       </div>
 
                       {currentOxfordWord.collocations && currentOxfordWord.collocations.length > 0 && (
@@ -831,7 +879,12 @@ export function FlashcardsView({ initialTab, onRecordAttempt }: FlashcardsViewPr
                         <button
                           type="button"
                           onClick={() => handleRateAndAdvance(currentOxfordWord.id, 1)}
-                          className="py-2.5 px-2 min-h-[40px] rounded-xl bg-rose-500/10 text-rose-700 dark:text-rose-300 text-[11px] border border-rose-500/30 font-bold cursor-pointer"
+                          className="py-2.5 px-2 min-h-[40px] rounded-xl text-[11px] border font-bold cursor-pointer"
+                          style={{
+                            background: 'var(--ao-error-bg)',
+                            borderColor: 'var(--ao-error-border)',
+                            color: 'var(--bad)',
+                          }}
                         >
                           Lupa
                         </button>

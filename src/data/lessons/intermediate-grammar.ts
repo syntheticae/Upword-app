@@ -26,7 +26,7 @@ export const intermediateGrammarLessons: Lesson[] = [
 1. **Pelaku tidak diketahui**: *The manuscript was discovered in 1743.*
 2. **Pelaku tidak penting/sudah jelas**: *The data was collected using a standardized questionnaire.*
 3. **Fokus pada hasil, bukan siapa yang melakukan**: *The findings were published in Nature.*
-4. **Objektivitas akademis**: menghindari "I/We" — *The experiment was conducted...*
+4. **Objektivitas akademis**: menghindari "I/We": *The experiment was conducted...*
 
 **Rumus Dasar:** Subject + **be** (conjugated) + **V3** + (by + agent)`,
         ruleBox: {
@@ -79,7 +79,7 @@ export const intermediateGrammarLessons: Lesson[] = [
         ],
         callout: {
           type: 'exam-tip',
-          title: 'IELTS Task 1 Process — Passive Sangat Penting',
+          title: 'IELTS Task 1 Process: Passive Sangat Penting',
           text: 'Dalam Task 1 (Process Diagrams): "The raw material is crushed, then filtered..." Kuasai ini untuk skor Grammatical Range yang tinggi.',
         },
       },
@@ -198,14 +198,14 @@ Mixed conditionals menggabungkan dua tipe berbeda untuk hubungan waktu yang komp
         id: 'sec-i3-1',
         title: '1. Defining vs Non-Defining',
         badge: 'Core Distinction',
-        content: `**Defining** — menentukan IDENTITAS; tidak menggunakan koma; tidak bisa dihilangkan:
+        content: `**Defining**: menentukan IDENTITAS; tidak menggunakan koma; tidak bisa dihilangkan:
 - *The researcher **who discovered the vaccine** received the Nobel Prize.*
 
-**Non-Defining** — menambah info TAMBAHAN; menggunakan koma; bisa dihilangkan:
+**Non-Defining**: menambah info TAMBAHAN; menggunakan koma; bisa dihilangkan:
 - *Professor Chen, **who has published 200 papers**, is retiring.*
 
 **Aturan penting:**
-- Non-defining: TIDAK menggunakan "that" — harus "who/which"
+- Non-defining: TIDAK menggunakan "that": harus "who/which"
 - Non-defining: Wajib ada koma`,
         ruleBox: {
           formula: 'Defining: N + who/that/which + clause | Non-Defining: N, + who/which + clause,',
@@ -256,7 +256,7 @@ Mixed conditionals menggabungkan dua tipe berbeda untuk hubungan waktu yang komp
       },
     ],
     keyTakeaways: [
-      'Defining (no comma) vs Non-defining (with commas) — "that" hanya untuk defining.',
+      'Defining (no comma) vs Non-defining (with commas): "that" hanya untuk defining.',
       'Whose = kepemilikan. Whom = objek (him→whom, he→who).',
       'Reduced: active → -ing; passive → -ed.',
       'It-cleft (It was X that...) dan What-cleft (What we need is...) untuk penekanan.',
@@ -345,7 +345,7 @@ Mixed conditionals menggabungkan dua tipe berbeda untuk hubungan waktu yang komp
     slug: 'gerunds-vs-infinitives',
     title: 'Gerunds & Infinitives: Complete Mastery',
     order: 5,
-    summary: 'Verbs yang hanya diikuti Gerund, hanya Infinitive, atau keduanya dengan perubahan makna — termasuk Gerund sebagai subjek dan setelah preposisi.',
+    summary: 'Verbs yang hanya diikuti Gerund, hanya Infinitive, atau keduanya dengan perubahan makna: termasuk Gerund sebagai subjek dan setelah preposisi.',
     readTimeMin: 9,
     difficulty: 'Intermediate',
     objectives: [
@@ -367,7 +367,7 @@ agree, decide, fail, hope, manage, offer, plan, promise, refuse, seem, tend, wan
 
 **Gerund sebagai Subjek:** *Understanding complex data **requires** statistical literacy.*
 
-**Setelah Preposisi — SELALU Gerund:**
+**Setelah Preposisi: SELALU Gerund:**
 - *interested **in pursuing** | without **understanding** | despite **facing** | in addition **to conducting***`,
       },
       {
@@ -378,12 +378,12 @@ agree, decide, fail, hope, manage, offer, plan, promise, refuse, seem, tend, wan
 |------|----------|-------------|
 | **remember** | *I remember locking the door.* (ingat melakukan di masa lalu) | *Remember to lock the door.* (ingat untuk melakukan nanti) |
 | **forget** | *I'll never forget meeting her.* (tidak lupa pengalaman masa lalu) | *Don't forget to submit the form.* (ingat tugas masa depan) |
-| **stop** | *He stopped smoking.* (berhenti dari kebiasaan) | *He stopped to smoke.* (berhenti untuk merokok — tujuan) |
+| **stop** | *He stopped smoking.* (berhenti dari kebiasaan) | *He stopped to smoke.* (berhenti untuk merokok: tujuan) |
 | **regret** | *I regret not studying harder.* (penyesalan masa lalu) | *We regret to inform you...* (formal, present/future) |
 | **try** | *Try drinking more water.* (coba sebagai eksperimen) | *Try to drink more water.* (berusaha keras) |`,
         callout: {
           type: 'warning',
-          title: '"Stop to do" vs "Stop doing" — Jebakan Paling Sering!',
+          title: '"Stop to do" vs "Stop doing": Jebakan Paling Sering!',
           text: '"He stopped smoking" = berhenti dari kebiasaan. "He stopped to smoke" = berhenti (melakukan hal lain) untuk merokok.',
         },
       },
@@ -403,7 +403,7 @@ agree, decide, fail, hope, manage, offer, plan, promise, refuse, seem, tend, wan
     slug: 'participle-phrases',
     title: 'Participle Phrases & Dangling Modifiers',
     order: 6,
-    summary: 'Present Participle, Past Participle, dan Perfect Participle Phrases untuk kalimat akademis yang padat — serta cara mengenali dan memperbaiki Dangling Modifiers.',
+    summary: 'Present Participle, Past Participle, dan Perfect Participle Phrases untuk kalimat akademis yang padat: serta cara mengenali dan memperbaiki Dangling Modifiers.',
     readTimeMin: 8,
     difficulty: 'Intermediate',
     objectives: [
@@ -417,13 +417,13 @@ agree, decide, fail, hope, manage, offer, plan, promise, refuse, seem, tend, wan
         id: 'sec-i6-1',
         title: '1. Present, Past & Perfect Participle Phrases',
         badge: 'Three Types',
-        content: `**Present Participle (V-ing)** — aksi BERSAMAAN:
+        content: `**Present Participle (V-ing)**: aksi BERSAMAAN:
 - *Walking into the room, she noticed the empty chair.*
 
-**Past Participle (V3)** — kondisi PASIF:
+**Past Participle (V3)**: kondisi PASIF:
 - *Published in Nature, the study gained wide attention.*
 
-**Perfect Participle (Having + V3)** — aksi SEBELUMNYA selesai:
+**Perfect Participle (Having + V3)**: aksi SEBELUMNYA selesai:
 - *Having reviewed all literature, the researchers felt confident.*
 - *Having been thoroughly tested, the vaccine was approved.*
 
@@ -442,7 +442,7 @@ agree, decide, fail, hope, manage, offer, plan, promise, refuse, seem, tend, wan
       },
       {
         id: 'sec-i6-2',
-        title: '2. Dangling Modifiers — Deteksi & Perbaikan',
+        title: '2. Dangling Modifiers: Deteksi & Perbaikan',
         badge: 'Common Error',
         content: `**Dangling Modifier** = participle phrase yang subjeknya bukan subjek main clause.
 
@@ -466,7 +466,7 @@ agree, decide, fail, hope, manage, offer, plan, promise, refuse, seem, tend, wan
       'Present (-ing): aksi bersamaan.',
       'Past (V3): kondisi pasif atau hasil sebelumnya.',
       'Having + V3: aksi selesai sebelum main clause.',
-      'Dangling Modifier: subjek participle ≠ subjek main clause — selalu perbaiki!',
+      'Dangling Modifier: subjek participle ≠ subjek main clause: selalu perbaiki!',
     ],
     prevLessonId: 'inter-05',
     nextLessonId: 'vocab-01',
@@ -479,13 +479,13 @@ export const intermediateGrammarExercises: Record<string, Exercise[]> = {
       id: 'ex-int01-1',
       lessonId: 'inter-01',
       type: 'multiple-choice',
-      title: 'Active to Passive — Present Perfect',
+      title: 'Active to Passive: Present Perfect',
       instruction: 'Pilih bentuk passive yang tepat.',
       question: 'Active: "Scientists have discovered a new species in the Amazon." → Passive: A new species ________ in the Amazon.',
       options: [
         { id: 'a', text: 'has been discovered by scientists', explanation: 'Benar! Present Perfect Passive: has been + V3.' },
-        { id: 'b', text: 'was discovered by scientists', explanation: 'Simple Past Passive — bukan Present Perfect.' },
-        { id: 'c', text: 'had been discovered', explanation: 'Past Perfect Passive — tidak sesuai konteks.' },
+        { id: 'b', text: 'was discovered by scientists', explanation: 'Simple Past Passive: bukan Present Perfect.' },
+        { id: 'c', text: 'had been discovered', explanation: 'Past Perfect Passive: tidak sesuai konteks.' },
         { id: 'd', text: 'have been discovered', explanation: '"A new species" = singular → has been (bukan have been).' },
       ],
       correctAnswerId: 'a',
@@ -527,10 +527,10 @@ export const intermediateGrammarExercises: Record<string, Exercise[]> = {
       instruction: 'Pilih kalimat yang paling tepat untuk konteks akademis.',
       question: 'Dalam laporan penelitian tentang bagaimana sampel dikumpulkan:',
       options: [
-        { id: 'a', text: 'We collected the samples using a random sampling method.', explanation: 'Subjektif — "We" mengurangi objektivitas akademis.' },
+        { id: 'a', text: 'We collected the samples using a random sampling method.', explanation: 'Subjektif: "We" mengurangi objektivitas akademis.' },
         { id: 'b', text: 'The samples were collected using a random sampling method.', explanation: 'Benar! Passive lebih objektif untuk laporan penelitian. Pelaku tidak penting.' },
-        { id: 'c', text: 'The samples collected using a random sampling method.', explanation: 'Tidak gramatikal — tidak ada verb utama.' },
-        { id: 'd', text: 'Collecting samples by a random sampling method.', explanation: 'Tidak gramatikal — tidak ada subject + main verb.' },
+        { id: 'c', text: 'The samples collected using a random sampling method.', explanation: 'Tidak gramatikal: tidak ada verb utama.' },
+        { id: 'd', text: 'Collecting samples by a random sampling method.', explanation: 'Tidak gramatikal: tidak ada subject + main verb.' },
       ],
       correctAnswerId: 'b',
       grammarTip: 'Dalam laporan akademis, passive lebih umum untuk menggambarkan metode karena lebih objektif.',
@@ -612,8 +612,8 @@ export const intermediateGrammarExercises: Record<string, Exercise[]> = {
       instruction: 'Pilih kalimat yang menggunakan klausa relatif dengan BENAR.',
       question: 'Konteks: Ada banyak peneliti. Kita ingin menentukan peneliti MANA yang mendapat penghargaan.',
       options: [
-        { id: 'a', text: 'The researcher, who discovered the cure, received the Nobel Prize.', explanation: 'Non-defining (koma) — tapi di sini kita perlu defining untuk mengidentifikasi peneliti mana!' },
-        { id: 'b', text: 'The researcher who discovered the cure received the Nobel Prize.', explanation: 'Benar! Defining (tanpa koma) — mengidentifikasi peneliti mana.' },
+        { id: 'a', text: 'The researcher, who discovered the cure, received the Nobel Prize.', explanation: 'Non-defining (koma): tapi di sini kita perlu defining untuk mengidentifikasi peneliti mana!' },
+        { id: 'b', text: 'The researcher who discovered the cure received the Nobel Prize.', explanation: 'Benar! Defining (tanpa koma): mengidentifikasi peneliti mana.' },
         { id: 'c', text: 'The researcher, that discovered the cure, received the Nobel Prize.', explanation: '"That" tidak dapat digunakan dalam non-defining clause.' },
         { id: 'd', text: 'The researcher which discovered the cure received the Nobel Prize.', explanation: '"Which" untuk benda, bukan orang.' },
       ],
@@ -720,7 +720,7 @@ export const intermediateGrammarExercises: Record<string, Exercise[]> = {
       question: '"Are you satisfied with the results?" the supervisor asked. → Reported:',
       options: [
         { id: 'a', text: 'The supervisor asked if I was satisfied with the results.', explanation: 'Benar! Y/N question → if/whether + normal word order + backshift.' },
-        { id: 'b', text: 'The supervisor asked if was I satisfied with the results.', explanation: 'Word order salah — tidak dibalik dalam reported speech.' },
+        { id: 'b', text: 'The supervisor asked if was I satisfied with the results.', explanation: 'Word order salah: tidak dibalik dalam reported speech.' },
         { id: 'c', text: 'The supervisor asked that I was satisfied with the results.', explanation: '"That" untuk statements, bukan Y/N questions.' },
         { id: 'd', text: 'The supervisor asked whether am I satisfied.', explanation: 'Word order salah: "whether I am" bukan "whether am I".' },
       ],
@@ -753,7 +753,7 @@ export const intermediateGrammarExercises: Record<string, Exercise[]> = {
       type: 'multiple-choice',
       title: 'Remember + Gerund vs Infinitive',
       instruction: 'Tentukan makna yang tepat.',
-      question: '"Do you remember ________ the key inside the lab?" — Konteks: ingat PERNAH melakukan ini di masa lalu.',
+      question: '"Do you remember ________ the key inside the lab?": Konteks: ingat PERNAH melakukan ini di masa lalu.',
       options: [
         { id: 'a', text: 'to leave', explanation: '"Remember to leave" = ingat untuk melakukan di masa depan.' },
         { id: 'b', text: 'leaving', explanation: 'Benar! "Remember leaving" = ingat bahwa pernah melakukan sesuatu di masa lalu.' },
@@ -768,7 +768,7 @@ export const intermediateGrammarExercises: Record<string, Exercise[]> = {
       id: 'ex-int05-3',
       lessonId: 'inter-05',
       type: 'matching',
-      title: 'Stop & Try — Gerund vs Infinitive',
+      title: 'Stop & Try: Gerund vs Infinitive',
       instruction: 'Pasangkan kalimat dengan maknanya.',
       pairs: [
         { id: 'gi1', left: 'She stopped smoking.', right: 'Dia berhenti dari kebiasaan merokok.' },
@@ -821,8 +821,8 @@ export const intermediateGrammarExercises: Record<string, Exercise[]> = {
       instruction: 'Pilih kalimat yang mengandung Dangling Modifier.',
       question: 'Mana kalimat yang SALAH karena Dangling Modifier?',
       options: [
-        { id: 'a', text: 'Having reviewed the literature, the study appears to fill an important gap.', explanation: 'Dangling! "The study" tidak bisa "reviewing literature" — seharusnya para peneliti.' },
-        { id: 'b', text: 'Having reviewed the literature, the researchers identified a significant gap.', explanation: 'Benar! "The researchers" melakukan reviewing — subjek sama.' },
+        { id: 'a', text: 'Having reviewed the literature, the study appears to fill an important gap.', explanation: 'Dangling! "The study" tidak bisa "reviewing literature": seharusnya para peneliti.' },
+        { id: 'b', text: 'Having reviewed the literature, the researchers identified a significant gap.', explanation: 'Benar! "The researchers" melakukan reviewing: subjek sama.' },
         { id: 'c', text: 'Collecting data over five years, the team established a reliable dataset.', explanation: 'Benar! "The team" mengumpulkan data.' },
         { id: 'd', text: 'Developed collaboratively, the framework integrates multiple perspectives.', explanation: 'Benar! Past Participle: framework dikembangkan secara kolaboratif.' },
       ],
@@ -865,7 +865,7 @@ export const intermediateGrammarExercises: Record<string, Exercise[]> = {
       instruction: 'Pilih bentuk participle yang menunjukkan aksi selesai SEBELUM aksi lainnya.',
       question: '________ all ethical considerations, the team proceeded with the clinical trial.',
       options: [
-        { id: 'a', text: 'Addressing', explanation: 'Present Participle = aksi bersamaan — tidak menunjukkan diselesaikan lebih dulu.' },
+        { id: 'a', text: 'Addressing', explanation: 'Present Participle = aksi bersamaan: tidak menunjukkan diselesaikan lebih dulu.' },
         { id: 'b', text: 'Having addressed', explanation: 'Benar! "Having + V3" = aksi selesai SEBELUM main clause.' },
         { id: 'c', text: 'Addressed', explanation: 'Past Participle ambigu di sini. Having addressed lebih jelas.' },
         { id: 'd', text: 'To address', explanation: 'Infinitive = tujuan, bukan urutan waktu.' },

@@ -25,26 +25,31 @@ export const CAMBRIDGE_CEFR_HOURS: Record<'A1' | 'A2' | 'B1' | 'B2' | 'C1', numb
   C1: 750,
 };
 
-export function estimateHoursToNextCefr(currentCefr?: string): {
+export function estimateHoursToNextCefr(
+  currentCefr?: string,
+  fallbackCefr: 'A1' | 'A2' | 'B1' | 'B2' | 'C1' = 'A1',
+): {
   currentCefr: string;
   nextCefr: string;
   hoursNeeded: number;
   cumulativeTargetHours: number;
 } {
-  const norm = (currentCefr || 'A1').toUpperCase();
-  if (norm.startsWith('A0') || norm === 'LEVEL 0') {
+  const raw = (currentCefr || '').toUpperCase().trim();
+  if (raw.includes('PRA-A1') || /\bA0\b/.test(raw) || raw.includes('LEVEL 0')) {
     return { currentCefr: 'Pra-A1', nextCefr: 'A1', hoursNeeded: 95, cumulativeTargetHours: 95 };
   }
-  if (norm.startsWith('A1')) {
+  const match = raw.match(/\b(A1|A2|B1|B2|C1|C2)\b/);
+  const band = (match ? match[1] : fallbackCefr) as 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2';
+  if (band === 'A1') {
     return { currentCefr: 'A1', nextCefr: 'A2', hoursNeeded: 95, cumulativeTargetHours: 190 };
   }
-  if (norm.startsWith('A2')) {
+  if (band === 'A2') {
     return { currentCefr: 'A2', nextCefr: 'B1', hoursNeeded: 185, cumulativeTargetHours: 375 };
   }
-  if (norm.startsWith('B1')) {
+  if (band === 'B1') {
     return { currentCefr: 'B1', nextCefr: 'B2', hoursNeeded: 175, cumulativeTargetHours: 550 };
   }
-  if (norm.startsWith('B2')) {
+  if (band === 'B2') {
     return { currentCefr: 'B2', nextCefr: 'C1', hoursNeeded: 200, cumulativeTargetHours: 750 };
   }
   return { currentCefr: 'C1', nextCefr: 'C1+ / Band 8.5', hoursNeeded: 150, cumulativeTargetHours: 900 };

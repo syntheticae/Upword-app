@@ -1,6 +1,14 @@
+import { Capacitor, registerPlugin } from "@capacitor/core";
 import { UPWORD_STORAGE_KEYS } from "../lib/storageKeys";
 
 export type SpeechDialect = "en-US" | "en-GB" | "en-AU";
+
+interface UpwordSpeechPlugin {
+  speak(options: { text: string; lang: string; rate?: number; pitch?: number }): Promise<{ spoken?: boolean; interrupted?: boolean }>;
+  stop(): Promise<void>;
+}
+
+const UpwordSpeech = registerPlugin<UpwordSpeechPlugin>("UpwordSpeech");
 
 let activeUtterance: SpeechSynthesisUtterance | null = null;
 let pendingTimer: number | undefined;
@@ -55,7 +63,30 @@ export function playTextToSpeech(
     onError?: (err: unknown) => void;
   },
 ): boolean {
-  if (typeof window === "undefined" || !("speechSynthesis" in window) || !text.trim()) {
+  if (typeof window === "undefined" || !text.trim()) {
+    return false;
+  }
+
+  const targetLang = options?.lang || getPreferredDialect();
+
+  // Prefer native iOS AVSpeechSynthesizer bridge on Capacitor (offline, reliable, ignores silent switch)
+  if (Capacitor.isNativePlatform()) {
+    void UpwordSpeech.speak({
+      text: text.trim(),
+      lang: targetLang,
+      rate: options?.rate ?? 0.94,
+      pitch: options?.pitch ?? 1.0,
+    })
+      .then((res) => {
+        if (!res?.interrupted) options?.onEnd?.();
+      })
+      .catch((err) => {
+        options?.onError?.(err);
+      });
+    return true;
+  }
+
+  if (!("speechSynthesis" in window)) {
     return false;
   }
 
@@ -69,7 +100,6 @@ export function playTextToSpeech(
     window.speechSynthesis.cancel();
     activeUtterance = null;
 
-    const targetLang = options?.lang || getPreferredDialect();
     const speakNow = () => {
       try {
         const utterance = new SpeechSynthesisUtterance(text);
@@ -133,6 +163,9 @@ export function stopTextToSpeech(): void {
     pendingTimer = undefined;
   }
   activeUtterance = null;
+  if (Capacitor.isNativePlatform()) {
+    void UpwordSpeech.stop().catch(() => {});
+  }
   if ("speechSynthesis" in window) {
     try {
       window.speechSynthesis.cancel();

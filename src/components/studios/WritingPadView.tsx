@@ -723,13 +723,13 @@ export function WritingPadView({ onRecordAttempt }: WritingPadViewProps) {
     ) : undefined;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3.5">
       {/* Tier Switch: Fondasi A1-B2 vs Academic B2-C1 */}
       <div className="row" style={{ gap: 8 }}>
         <button
           type="button"
           className={`chip-pill${writingTier === 'scaffolded' ? ' on' : ''}`}
-          style={{ flex: 1, minHeight: 40, fontSize: 12, justifyContent: 'center' }}
+          style={{ flex: 1, minHeight: 38, fontSize: 12, justifyContent: 'center' }}
           onClick={() => setWritingTier('scaffolded')}
         >
           Fondasi &amp; Email (A1-B2)
@@ -737,7 +737,7 @@ export function WritingPadView({ onRecordAttempt }: WritingPadViewProps) {
         <button
           type="button"
           className={`chip-pill${writingTier === 'academic' ? ' on' : ''}`}
-          style={{ flex: 1, minHeight: 40, fontSize: 12, justifyContent: 'center' }}
+          style={{ flex: 1, minHeight: 38, fontSize: 12, justifyContent: 'center' }}
           onClick={() => setWritingTier('academic')}
         >
           Esai IELTS/TOEFL (B2-C1)
@@ -748,33 +748,31 @@ export function WritingPadView({ onRecordAttempt }: WritingPadViewProps) {
         <ScaffoldedWritingPanel />
       ) : (
         <>
-          {/* Header */}
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div className="space-y-2 max-w-2xl">
-          <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-[var(--accent)]" />
-            <span className="eyebrow">
-              Pilih Topik Esai ({WRITING_PROMPTS.length} Prompt)
-            </span>
-          </div>
-        </div>
+          {/* Compact Single-Row Header: Prompt Count + Arsip */}
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="w-2 h-2 rounded-full bg-[var(--accent)] shrink-0" />
+              <span className="eyebrow truncate">
+                Topik Esai ({WRITING_PROMPTS.length} Prompt)
+              </span>
+            </div>
 
-        <button
-          type="button"
-          onClick={() => {
-            loadHistory();
-            setViewingEssay(null);
-            setHistoryOpen(true);
-          }}
-          className="px-3.5 py-2 min-h-[38px] rounded-full apple-sub-box border border-[var(--line)] text-xs font-bold text-[var(--text-primary)] inline-flex items-center gap-1.5 self-start sm:self-auto shrink-0"
-        >
-          <History className="w-3.5 h-3.5" />
-          <span>Arsip ({savedEssays.length})</span>
-        </button>
-      </div>
+            <button
+              type="button"
+              onClick={() => {
+                loadHistory();
+                setViewingEssay(null);
+                setHistoryOpen(true);
+              }}
+              className="px-3 min-h-[36px] rounded-full apple-sub-box border border-[var(--line)] text-xs font-bold text-[var(--text-primary)] inline-flex items-center gap-1.5 shrink-0"
+            >
+              <History className="w-3.5 h-3.5" />
+              <span>Arsip ({savedEssays.length})</span>
+            </button>
+          </div>
 
       {/* Horizontal Prompt Selector Pills */}
-      <div className="chips-scroll" role="tablist" aria-label="Pilih topik esai">
+      <div className="chips-scroll" style={{ marginTop: 0, marginBottom: 0 }} role="tablist" aria-label="Pilih topik esai">
         {WRITING_PROMPTS.map((prompt, idx) => (
           <button
             key={prompt.id}
@@ -782,7 +780,7 @@ export function WritingPadView({ onRecordAttempt }: WritingPadViewProps) {
             role="tab"
             aria-selected={selectedPromptIndex === idx}
             onClick={() => setSelectedPromptIndex(idx)}
-            className={`px-3.5 py-2.5 min-h-[44px] rounded-2xl text-xs font-mono transition-all flex items-center gap-2 shrink-0 cursor-pointer ${
+            className={`px-3.5 min-h-[38px] rounded-2xl text-xs font-mono transition-all flex items-center gap-2 shrink-0 cursor-pointer ${
               selectedPromptIndex === idx
                 ? 'bg-[var(--accent)] text-[var(--accent-ink)] font-bold shadow-xs'
                 : 'apple-card text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--line)]'

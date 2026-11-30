@@ -436,7 +436,8 @@ export function PracticeView({
         <div className="p-5 sm:p-6 rounded-3xl apple-card space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--line)] text-xs">
             <span className="px-3 py-1 rounded-full bg-[var(--ctrl)] text-[var(--text-primary)] font-bold">
-              Kasus {currentDoctorIndex + 1} / {allDoctorTasks.length} · {currentDoc.flawLocation}
+              Kasus {currentDoctorIndex + 1} / {allDoctorTasks.length}
+              {doctorRevealed[currentDoc.id] ? ` · ${currentDoc.flawLocation}` : ''}
             </span>
             <span className="text-[var(--text-tertiary)] truncate max-w-[220px]">
               {currentDoc.topicTitle}
@@ -486,7 +487,7 @@ export function PracticeView({
                     className={clsx(
                       'px-3.5 min-h-[44px] rounded-2xl text-sm font-semibold border transition-all tactile-btn cursor-pointer',
                       picked
-                        ? 'bg-rose-500/20 border-rose-500 text-rose-700 dark:text-rose-300'
+                        ? 'border-[var(--bad)] bg-[var(--ao-error-bg)] text-[var(--ink)]'
                         : 'apple-sub-box border-[var(--line)] text-[var(--text-primary)]',
                     )}
                   >
@@ -510,7 +511,7 @@ export function PracticeView({
               Lihat Diagnosis &amp; Kalimat Benar
             </button>
           ) : (
-            <div className="p-4 rounded-2xl apple-sub-box space-y-3 border border-emerald-500/35">
+            <div className="p-4 rounded-2xl apple-sub-box space-y-3 border border-[var(--line-strong)]">
               <div>
                 <span className="eyebrow block mb-1" style={{ color: 'var(--ok)' }}>
                   ✓ Kalimat Baku &amp; Alami
@@ -716,10 +717,10 @@ export function PracticeView({
                             if (isSubmitted) {
                               if (isThisCorrect) {
                                 style =
-                                  'bg-emerald-500/15 border-emerald-600 dark:border-emerald-400 text-emerald-950 dark:text-emerald-200 font-bold';
+                                  'apple-sub-box border-[var(--ok)] text-[var(--ink)] font-bold';
                               } else if (isSelected) {
                                 style =
-                                  'bg-rose-500/15 border-rose-600 dark:border-rose-400 text-rose-950 dark:text-rose-200';
+                                  'bg-[var(--ao-error-bg)] border-[var(--bad)] text-[var(--ink)]';
                               } else {
                                 style = 'opacity-45 apple-sub-box border-[var(--line)]';
                               }
@@ -738,8 +739,8 @@ export function PracticeView({
                                 )}
                               >
                                 <span>{opt}</span>
-                                {isSubmitted && isThisCorrect && <Check className="w-4 h-4 text-emerald-500 shrink-0" />}
-                                {isSubmitted && isSelected && !isThisCorrect && <X className="w-4 h-4 text-rose-500 shrink-0" />}
+                                {isSubmitted && isThisCorrect && <Check className="w-4 h-4 shrink-0" style={{ color: 'var(--ok)' }} />}
+                                {isSubmitted && isSelected && !isThisCorrect && <X className="w-4 h-4 shrink-0" style={{ color: 'var(--bad)' }} />}
                               </button>
                             );
                           })}

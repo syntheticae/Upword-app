@@ -25,7 +25,7 @@ export const introEnglishLessons: Lesson[] = [
         content: `Alfabet Inggris terdiri dari **26 huruf**: A B C D E F G H I J K L M N O P Q R S T U V W X Y Z.
 
 **5 Huruf Vokal**: **A  E  I  O  U**
-Vokal adalah inti dari setiap kata — setiap suku kata pasti mengandung minimal satu vokal.
+Vokal adalah inti dari setiap kata: setiap suku kata pasti mengandung minimal satu vokal.
 
 **21 Huruf Konsonan**: B C D F G H J K L M N P Q R S T V W X Y Z
 *(Catatan: Y kadang bertindak sebagai vokal, contoh: gym /dʒɪm/, sky /skaɪ/)*
@@ -59,7 +59,7 @@ A /eɪ/ cake | E /iː/ beet | I /aɪ/ bite | O /oʊ/ note | U /juː/ cute
 - mad → made | pin → pine | hop → hope | cut → cute`,
         examples: [
           {
-            sentence: 'Bit /bɪt/ (short) vs Bite /baɪt/ (long) — satu huruf "e" mengubah bunyi dan makna!',
+            sentence: 'Bit /bɪt/ (short) vs Bite /baɪt/ (long): satu huruf "e" mengubah bunyi dan makna!',
             translation: 'Bit = sedikit; Bite = menggigit.',
             isCorrect: true,
           },
@@ -74,7 +74,7 @@ A /eɪ/ cake | E /iː/ beet | I /aɪ/ bite | O /oʊ/ note | U /juː/ cute
         id: 'sec-i01-3',
         title: '3. Silent Letters (Huruf yang Tidak Diucapkan)',
         badge: 'Common Traps',
-        content: `Silent letters ditulis tapi **tidak diucapkan** — penyebab utama salah pelafalan!
+        content: `Silent letters ditulis tapi **tidak diucapkan**: penyebab utama salah pelafalan!
 
 | Huruf Diam | Pola | Contoh | Pengucapan |
 |-----------|------|--------|-----------|
@@ -95,8 +95,8 @@ A /eɪ/ cake | E /iː/ beet | I /aɪ/ bite | O /oʊ/ note | U /juː/ cute
         ],
         callout: {
           type: 'warning',
-          title: '"Hour" dan "Honest" — Pakai "an", Bukan "a"!',
-          text: '"Hour" /aʊər/ dan "honest" /ˈɒnɪst/ dimulai dengan bunyi vokal karena H-nya diam. Gunakan: an hour, an honest person — BUKAN "a hour"!',
+          title: '"Hour" dan "Honest": Pakai "an", Bukan "a"!',
+          text: '"Hour" /aʊər/ dan "honest" /ˈɒnɪst/ dimulai dengan bunyi vokal karena H-nya diam. Gunakan: an hour, an honest person: BUKAN "a hour"!',
         },
       },
       {
@@ -115,7 +115,7 @@ A /eɪ/ cake | E /iː/ beet | I /aɪ/ bite | O /oʊ/ note | U /juː/ cute
 | NG | /ŋ/ | song, ring, strong |
 | WH | /w/ atau /h/ | what /wɒt/, who /huː/ |
 
-**TH bergetar vs tidak**: Letakkan jari di tenggorokan — /ð/ ada getaran (this/they), /θ/ tidak ada (think/three).`,
+**TH bergetar vs tidak**: Letakkan jari di tenggorokan: /ð/ ada getaran (this/they), /θ/ tidak ada (think/three).`,
         examples: [
           {
             sentence: 'The three cheerful children shared their photograph.',
@@ -169,7 +169,7 @@ eleven, twelve, thirteen, fourteen, fifteen, sixteen, seventeen, eighteen, ninet
         ],
         callout: {
           type: 'warning',
-          title: 'FORTY — Bukan "Fourty"!',
+          title: 'FORTY: Bukan "Fourty"!',
           text: '"Forty" (40) adalah salah satu kata paling sering salah eja. TIDAK ada huruf U: f-o-r-t-y, bukan f-o-u-r-t-y.',
         },
       },
@@ -177,7 +177,7 @@ eleven, twelve, thirteen, fourteen, fifteen, sixteen, seventeen, eighteen, ninet
         id: 'sec-i02-2',
         title: '2. Ordinal Numbers 1st–20th',
         badge: 'Ordering',
-        content: `Ordinal numbers menunjukkan urutan/posisi — digunakan untuk tanggal, peringkat, lantai gedung.
+        content: `Ordinal numbers menunjukkan urutan/posisi: digunakan untuk tanggal, peringkat, lantai gedung.
 
 **Irregular (wajib dihafal):** 1st(first), 2nd(second), 3rd(third), 5th(fifth), 8th(eighth), 9th(ninth), 12th(twelfth)
 
@@ -252,7 +252,7 @@ eleven, twelve, thirteen, fourteen, fifteen, sixteen, seventeen, eighteen, ninet
       },
     ],
     keyTakeaways: [
-      '"Forty" (40) tanpa huruf U — kesalahan ejaan paling sering.',
+      '"Forty" (40) tanpa huruf U: kesalahan ejaan paling sering.',
       'Ordinal irregular: 1st/2nd/3rd/5th/8th/9th/12th.',
       'Adjective warna SELALU sebelum noun (a red apple, not an apple red).',
       'Plural: tambah -s, atau -es setelah -s/-x/-ch/-sh.',
@@ -411,7 +411,7 @@ Waktu sering diletakkan di **akhir kalimat** atau **awal kalimat + koma**:
     sections: [
       {
         id: 'sec-i04-1',
-        title: '1. WH-Question Words — 7 Kata Tanya',
+        title: '1. WH-Question Words: 7 Kata Tanya',
         badge: 'Questions',
         content: `| Kata Tanya | Arti | Menanyakan | Contoh |
 |-----------|------|-----------|--------|
@@ -432,17 +432,17 @@ Waktu sering diletakkan di **akhir kalimat** atau **awal kalimat + koma**:
         ruleBox: {
           formula: 'WH-word + Auxiliary (is/are/do/does) + Subject + Main Verb?',
           explanation: 'Kata tanya selalu di awal, diikuti auxiliary verb.',
-          pitfall: '"Where you from?" ❌ → "Where are you from?" ✅ — Jangan lupa auxiliary!',
+          pitfall: '"Where you from?" ❌ → "Where are you from?" ✅: Jangan lupa auxiliary!',
         },
         examples: [
-          { sentence: 'Why are you studying English? — Because I want to work abroad.', translation: 'Mengapa kamu belajar bahasa Inggris? — Karena saya ingin bekerja di luar negeri.', isCorrect: true },
+          { sentence: 'Why are you studying English?: Because I want to work abroad.', translation: 'Mengapa kamu belajar bahasa Inggris?: Karena saya ingin bekerja di luar negeri.', isCorrect: true },
         ],
       },
       {
         id: 'sec-i04-2',
         title: '2. Yes/No Questions dengan Do / Does / Is / Are',
         badge: 'Yes-No Questions',
-        content: `**Yes/No questions** dimulai dengan auxiliary verb, bukan WH-word — balikkan posisi subjek dan auxiliary!
+        content: `**Yes/No questions** dimulai dengan auxiliary verb, bukan WH-word: balikkan posisi subjek dan auxiliary!
 
 **Do / Does (untuk action verbs):**
 - DO: I / You / We / They
@@ -462,8 +462,8 @@ Waktu sering diletakkan di **akhir kalimat** atau **awal kalimat + koma**:
 | It is cold. | **Is** it cold? |`,
         examples: [
           {
-            sentence: 'Does your sister work at the hospital? — Yes, she does. She\'s a nurse.',
-            translation: 'Apakah saudaramu bekerja di rumah sakit? — Ya. Dia seorang perawat.',
+            sentence: 'Does your sister work at the hospital?: Yes, she does. She\'s a nurse.',
+            translation: 'Apakah saudaramu bekerja di rumah sakit?: Ya. Dia seorang perawat.',
             explanation: '"Does" karena subjek "your sister" = she (orang ketiga tunggal).',
             isCorrect: true,
           },
@@ -471,7 +471,7 @@ Waktu sering diletakkan di **akhir kalimat** atau **awal kalimat + koma**:
         callout: {
           type: 'warning',
           title: 'Does → V1 (BUKAN V-s)!',
-          text: '"Does she speaks?" ❌ → "Does she speak?" ✅ — Tanda -s sudah "dibawa" oleh "Does".',
+          text: '"Does she speaks?" ❌ → "Does she speak?" ✅: Tanda -s sudah "dibawa" oleh "Does".',
         },
       },
       {
@@ -490,10 +490,10 @@ Waktu sering diletakkan di **akhir kalimat** atau **awal kalimat + koma**:
 | Is he a doctor? | Yes, **he is**. | No, **he isn't**. |
 | Can you swim? | Yes, **I can**. | No, **I can't**. |
 
-**Menjawab hanya "Yes." atau "No." terdengar kasar atau robot-ik** — selalu gunakan short answer lengkap!`,
+**Menjawab hanya "Yes." atau "No." terdengar kasar atau robot-ik**: selalu gunakan short answer lengkap!`,
         examples: [
-          { sentence: '"Is Jakarta the capital of Indonesia?" — "Yes, it is."', translation: '"Apakah Jakarta ibukota Indonesia?" — "Ya, betul."', isCorrect: true },
-          { sentence: '"Do penguins live in the Arctic?" — "No, they don\'t. They live in Antarctica."', translation: '"Apakah penguin hidup di Arktik?" — "Tidak. Mereka hidup di Antartika."', isCorrect: true },
+          { sentence: '"Is Jakarta the capital of Indonesia?": "Yes, it is."', translation: '"Apakah Jakarta ibukota Indonesia?": "Ya, betul."', isCorrect: true },
+          { sentence: '"Do penguins live in the Arctic?": "No, they don\'t. They live in Antarctica."', translation: '"Apakah penguin hidup di Arktik?": "Tidak. Mereka hidup di Antartika."', isCorrect: true },
         ],
       },
       {
@@ -520,7 +520,7 @@ Waktu sering diletakkan di **akhir kalimat** atau **awal kalimat + koma**:
 - *How is the weather?* → It's sunny.
 - *How are your parents?* → They're fine.`,
         examples: [
-          { sentence: '"What is your name?" — "My name is Reza." / "I\'m Reza."', translation: '"Siapa namamu?" — "Namaku Reza."', isCorrect: true },
+          { sentence: '"What is your name?": "My name is Reza." / "I\'m Reza."', translation: '"Siapa namamu?": "Namaku Reza."', isCorrect: true },
         ],
       },
     ],
@@ -528,7 +528,7 @@ Waktu sering diletakkan di **akhir kalimat** atau **awal kalimat + koma**:
       '7 WH-words: What/Who/Where/When/Why/How/Which masing-masing untuk informasi berbeda.',
       'Yes/No questions: balikkan auxiliary ke depan (Is she... / Does he... / Are they...).',
       'DOES + V1 (bukan V-s): "Does she work?" bukan "Does she works?"',
-      'Short answers: Yes/No + Pronoun + Auxiliary — selalu lebih alami dari sekedar "Yes/No".',
+      'Short answers: Yes/No + Pronoun + Auxiliary: selalu lebih alami dari sekedar "Yes/No".',
     ],
     prevLessonId: 'intro-03',
     nextLessonId: 'intro-05',
@@ -552,9 +552,9 @@ Waktu sering diletakkan di **akhir kalimat** atau **awal kalimat + koma**:
     sections: [
       {
         id: 'sec-i05-1',
-        title: '1. Subject + To Be — Tabel Lengkap',
+        title: '1. Subject + To Be: Tabel Lengkap',
         badge: 'Core Grammar',
-        content: `**To be** adalah kata kerja paling fundamental — fondasi seluruh grammar bahasa Inggris.
+        content: `**To be** adalah kata kerja paling fundamental: fondasi seluruh grammar bahasa Inggris.
 
 | Subjek | To Be | Contoh |
 |--------|-------|--------|
@@ -567,7 +567,7 @@ Waktu sering diletakkan di **akhir kalimat** atau **awal kalimat + koma**:
 | **They** | **are** | They **are** my friends. |
 
 **Memory Trick (Cara Mudah Hafal):**
-- **I → am** (hanya I, selalu am — tidak ada pengecualian)
+- **I → am** (hanya I, selalu am: tidak ada pengecualian)
 - **He / She / It → is** (semua orang ketiga tunggal)
 - **You / We / They → are** (semua lainnya)`,
         examples: [
@@ -588,7 +588,7 @@ Waktu sering diletakkan di **akhir kalimat** atau **awal kalimat + koma**:
         id: 'sec-i05-2',
         title: '2. Contractions (Bentuk Singkatan)',
         badge: 'Natural Speech',
-        content: `Kontraksi adalah penggabungan subjek + to be — digunakan dalam percakapan dan tulisan informal.
+        content: `Kontraksi adalah penggabungan subjek + to be: digunakan dalam percakapan dan tulisan informal.
 
 | Full Form | Contraction | IPA |
 |-----------|------------|-----|
@@ -613,8 +613,8 @@ Waktu sering diletakkan di **akhir kalimat** atau **awal kalimat + koma**:
         ],
         callout: {
           type: 'warning',
-          title: 'They\'re / Their / There — 3 Kata Berbeda!',
-          text: '"They\'re going to their house over there." — kalimat ini menggunakan ketiganya dengan benar. Selalu periksa konteksnya!',
+          title: 'They\'re / Their / There: 3 Kata Berbeda!',
+          text: '"They\'re going to their house over there.": kalimat ini menggunakan ketiganya dengan benar. Selalu periksa konteksnya!',
         },
       },
       {
@@ -658,7 +658,7 @@ Untuk negatif dengan I, satu-satunya pilihan: **I'm not**.`,
 | Are they from Japan? | Yes, **they are**. | No, **they aren't**. |
 | Is it raining? | Yes, **it is**. | No, **it isn't**. |`,
         examples: [
-          { sentence: '"Are you a new student?" — "Yes, I am. I\'m from Medan."', translation: '"Apakah kamu siswa baru?" — "Ya. Saya dari Medan."', isCorrect: true },
+          { sentence: '"Are you a new student?": "Yes, I am. I\'m from Medan."', translation: '"Apakah kamu siswa baru?": "Ya. Saya dari Medan."', isCorrect: true },
         ],
       },
       {
@@ -684,7 +684,7 @@ Untuk negatif dengan I, satu-satunya pilihan: **I'm not**.`,
       },
     ],
     keyTakeaways: [
-      'I → am | He/She/It → is | You/We/They → are — hafal tabel ini!',
+      'I → am | He/She/It → is | You/We/They → are: hafal tabel ini!',
       'Kontraksi: I\'m, You\'re, He\'s, She\'s, It\'s, We\'re, They\'re.',
       'Negatif: am not / isn\'t / aren\'t. TIDAK ADA "amn\'t".',
       'Pertanyaan: balikkan to be ke depan (She is... → Is she...?).',
@@ -703,10 +703,10 @@ export const introEnglishExercises: Record<string, Exercise[]> = {
       type: 'multiple-choice',
       title: 'Huruf Vokal atau Konsonan?',
       instruction: 'Tentukan kelas huruf dalam kata berikut.',
-      question: 'Kata "RHYTHM" — berapa jumlah huruf vokal standar (A/E/I/O/U) yang terdapat di dalamnya?',
+      question: 'Kata "RHYTHM": berapa jumlah huruf vokal standar (A/E/I/O/U) yang terdapat di dalamnya?',
       options: [
-        { id: 'a', text: 'Nol — tidak ada huruf A/E/I/O/U', explanation: 'Tepat! R-H-Y-T-H-M tidak mengandung huruf vokal standar. Y bertindak sebagai vokal fonetik, tapi bukan vokal alfabet standar.' },
-        { id: 'b', text: 'Satu — huruf Y', explanation: 'Y memang berbunyi seperti vokal /ɪ/ di sini, tapi secara alfabet Y adalah konsonan. Jawaban terbaik: nol vokal A/E/I/O/U.' },
+        { id: 'a', text: 'Nol: tidak ada huruf A/E/I/O/U', explanation: 'Tepat! R-H-Y-T-H-M tidak mengandung huruf vokal standar. Y bertindak sebagai vokal fonetik, tapi bukan vokal alfabet standar.' },
+        { id: 'b', text: 'Satu: huruf Y', explanation: 'Y memang berbunyi seperti vokal /ɪ/ di sini, tapi secara alfabet Y adalah konsonan. Jawaban terbaik: nol vokal A/E/I/O/U.' },
         { id: 'c', text: 'Dua', explanation: 'Tidak ada dua vokal dalam RHYTHM.' },
         { id: 'd', text: 'Tiga', explanation: 'Tidak ada tiga vokal.' },
       ],
@@ -724,7 +724,7 @@ export const introEnglishExercises: Record<string, Exercise[]> = {
       options: [
         { id: 'a', text: 'K, G, dan H semuanya diam', explanation: 'Benar! "Knight" = /naɪt/. Hanya N, AI, T yang diucapkan. K (pola kn-), G dan H (pola -ght) semuanya diam.' },
         { id: 'b', text: 'Hanya K', explanation: 'K memang diam, tapi bukan satu-satunya silent letter di sini.' },
-        { id: 'c', text: 'Hanya G dan H', explanation: 'K juga diam — pola kn- selalu membuat K tidak berbunyi.' },
+        { id: 'c', text: 'Hanya G dan H', explanation: 'K juga diam: pola kn- selalu membuat K tidak berbunyi.' },
         { id: 'd', text: 'Tidak ada huruf yang diam', explanation: 'Jika semua huruf diucapkan, kata ini akan berbunyi sangat aneh!' },
       ],
       correctAnswerId: 'a',
@@ -752,7 +752,7 @@ export const introEnglishExercises: Record<string, Exercise[]> = {
       type: 'fill-blank',
       title: 'Magic-E Rule',
       instruction: 'Pilih kata yang mengikuti Magic-E Rule untuk melengkapi kalimat.',
-      sentence: 'I would like to [___] some pizza — give me just a bit, not a huge piece.',
+      sentence: 'I would like to [___] some pizza: give me just a bit, not a huge piece.',
       targets: [{ index: 0, correctAnswers: ['bite'], hint: 'Versi long vowel dari "bit" dengan tambahan magic-e' }],
       wordBank: ['bit', 'bite', 'bat', 'beet'],
       explanation: '"Bit" /bɪt/ (short vowel I) + magic-e = "Bite" /baɪt/ (long vowel I). Konteks "pizza" mengkonfirmasi kata kerja "bite" = menggigit.',
@@ -764,9 +764,9 @@ export const introEnglishExercises: Record<string, Exercise[]> = {
       type: 'shadowing',
       title: 'Shadowing: Short vs Long Vowels',
       instruction: 'Ucapkan pasangan kata ini dengan jelas, rasakan perbedaan panjang bunyi vokalnya.',
-      textToShadow: 'Bit — bite. Not — note. Cut — cute. Hat — hate. Pin — pine.',
-      ipaPhonetic: '/bɪt/ — /baɪt/ | /nɒt/ — /noʊt/ | /kʌt/ — /kjuːt/ | /hæt/ — /heɪt/ | /pɪn/ — /paɪn/',
-      translation: 'Sedikit — menggigit | tidak — catatan | potong — imut | topi — membenci | jarum — pohon pinus',
+      textToShadow: 'Bit: bite. Not: note. Cut: cute. Hat: hate. Pin: pine.',
+      ipaPhonetic: '/bɪt/: /baɪt/ | /nɒt/: /noʊt/ | /kʌt/: /kjuːt/ | /hæt/: /heɪt/ | /pɪn/: /paɪn/',
+      translation: 'Sedikit: menggigit | tidak: catatan | potong: imut | topi: membenci | jarum: pohon pinus',
       keyIntonationPoints: [
         'Short vowel: bunyi tertahan dan pendek di tenggorokan.',
         'Long vowel: bunyi terbuka dan mengalir lebih lama, mulut lebih terbuka.',
@@ -785,10 +785,10 @@ export const introEnglishExercises: Record<string, Exercise[]> = {
       instruction: 'Pilih bentuk ordinal yang benar.',
       question: 'Apa bentuk ordinal yang benar dari angka 12?',
       options: [
-        { id: 'a', text: 'twelveth', explanation: 'Salah — "twelveth" tidak ada dalam bahasa Inggris.' },
+        { id: 'a', text: 'twelveth', explanation: 'Salah: "twelveth" tidak ada dalam bahasa Inggris.' },
         { id: 'b', text: 'twelfth', explanation: 'Benar! 12th = twelfth. Pola tidak reguler: twelve → twelfth.' },
-        { id: 'c', text: 'twelvth', explanation: 'Salah — ejaan yang benar mengubah -lve menjadi -lft.' },
-        { id: 'd', text: 'twelveeth', explanation: 'Salah — tidak ada penambahan ganda seperti ini.' },
+        { id: 'c', text: 'twelvth', explanation: 'Salah: ejaan yang benar mengubah -lve menjadi -lft.' },
+        { id: 'd', text: 'twelveeth', explanation: 'Salah: tidak ada penambahan ganda seperti ini.' },
       ],
       correctAnswerId: 'b',
       grammarTip: 'Ordinal irregular yang wajib dihafal: 1st(first), 2nd(second), 3rd(third), 5th(fifth), 8th(eighth), 9th(ninth), 12th(twelfth).',
@@ -803,9 +803,9 @@ export const introEnglishExercises: Record<string, Exercise[]> = {
       question: 'Bagaimana cara menulis angka "40" dalam bahasa Inggris?',
       options: [
         { id: 'a', text: 'fourty', explanation: 'Salah! "Fourty" adalah kesalahan ejaan yang sangat umum.' },
-        { id: 'b', text: 'forty', explanation: 'Benar! "Forty" — tanpa huruf U, meskipun "four" memiliki U.' },
-        { id: 'c', text: 'fourtie', explanation: 'Salah — bentuk ini tidak ada.' },
-        { id: 'd', text: 'fortie', explanation: 'Salah — "forty" tidak berubah menjadi "fortie".' },
+        { id: 'b', text: 'forty', explanation: 'Benar! "Forty": tanpa huruf U, meskipun "four" memiliki U.' },
+        { id: 'c', text: 'fourtie', explanation: 'Salah: bentuk ini tidak ada.' },
+        { id: 'd', text: 'fortie', explanation: 'Salah: "forty" tidak berubah menjadi "fortie".' },
       ],
       correctAnswerId: 'b',
       grammarTip: 'four → fourteen ✅ (ada U) | four → forty ✅ (tanpa U). Ini pengecualian unik yang harus dihafal.',
@@ -834,10 +834,10 @@ export const introEnglishExercises: Record<string, Exercise[]> = {
       instruction: 'Pilih kalimat yang benar secara gramatikal.',
       question: 'Mana kalimat yang benar dalam bahasa Inggris?',
       options: [
-        { id: 'a', text: 'She bought a dress red.', explanation: 'Salah — adjective harus SEBELUM noun, bukan sesudah.' },
+        { id: 'a', text: 'She bought a dress red.', explanation: 'Salah: adjective harus SEBELUM noun, bukan sesudah.' },
         { id: 'b', text: 'She bought a red dress.', explanation: 'Benar! Article (a) + Adjective (red) + Noun (dress).' },
-        { id: 'c', text: 'She bought a dress the red.', explanation: 'Salah — penggunaan "the" di sini tidak tepat.' },
-        { id: 'd', text: 'She bought red a dress.', explanation: 'Salah — article "a" harus tepat sebelum adjective atau noun.' },
+        { id: 'c', text: 'She bought a dress the red.', explanation: 'Salah: penggunaan "the" di sini tidak tepat.' },
+        { id: 'd', text: 'She bought red a dress.', explanation: 'Salah: article "a" harus tepat sebelum adjective atau noun.' },
       ],
       correctAnswerId: 'b',
       grammarTip: 'Urutan: Article + Adjective(s) + Noun. Bahasa Indonesia = kebalikannya (gaun merah = dress red).',
@@ -873,7 +873,7 @@ export const introEnglishExercises: Record<string, Exercise[]> = {
         { index: 2, correctAnswers: ['am'], hint: 'To be untuk "I"' },
       ],
       wordBank: ['is', 'am', 'are', 'from', 'in', 'at'],
-      explanation: '"My name is..." — name adalah subjek tunggal, pakai is. "I am from..." — asal pakai preposisi "from". "I am a student" — deskripsi dengan am.',
+      explanation: '"My name is...": name adalah subjek tunggal, pakai is. "I am from...": asal pakai preposisi "from". "I am a student": deskripsi dengan am.',
       points: 15,
     },
     {
@@ -905,7 +905,7 @@ export const introEnglishExercises: Record<string, Exercise[]> = {
       keyIntonationPoints: [
         'Naikkan intonasi saat menyebut nama diri sendiri (penekanan).',
         'Turunkan intonasi di akhir kalimat pernyataan.',
-        'Gunakan nada hangat dan ramah — senyum mempengaruhi kualitas suara!',
+        'Gunakan nada hangat dan ramah: senyum mempengaruhi kualitas suara!',
       ],
       tips: 'Rekam diri Anda dan putar kembali. Perkenalan yang percaya diri mencerminkan kemahiran berbahasa.',
       points: 15,
@@ -918,7 +918,7 @@ export const introEnglishExercises: Record<string, Exercise[]> = {
       type: 'multiple-choice',
       title: 'Memilih WH-word yang Tepat',
       instruction: 'Pilih kata tanya yang tepat.',
-      question: '"________ did you go to the hospital?" — "Because I was feeling very sick."',
+      question: '"________ did you go to the hospital?": "Because I was feeling very sick."',
       options: [
         { id: 'a', text: 'Where', explanation: 'Where menanyakan tempat, bukan alasan.' },
         { id: 'b', text: 'When', explanation: 'When menanyakan waktu, bukan alasan.' },
@@ -964,10 +964,10 @@ export const introEnglishExercises: Record<string, Exercise[]> = {
       instruction: 'Pilih kalimat pertanyaan yang benar.',
       question: 'Mana kalimat pertanyaan yang gramatikal?',
       options: [
-        { id: 'a', text: 'Does she speaks Japanese?', explanation: 'Salah — setelah Does, kata kerja harus V1 tanpa -s.' },
+        { id: 'a', text: 'Does she speaks Japanese?', explanation: 'Salah: setelah Does, kata kerja harus V1 tanpa -s.' },
         { id: 'b', text: 'Does she speak Japanese?', explanation: 'Benar! Does + subject + V1 (base form tanpa -s).' },
-        { id: 'c', text: 'Does she speaking Japanese?', explanation: 'Salah — tidak menggunakan -ing setelah Does.' },
-        { id: 'd', text: 'Does she is speaking Japanese?', explanation: 'Salah — tidak boleh ada "is" setelah "Does".' },
+        { id: 'c', text: 'Does she speaking Japanese?', explanation: 'Salah: tidak menggunakan -ing setelah Does.' },
+        { id: 'd', text: 'Does she is speaking Japanese?', explanation: 'Salah: tidak boleh ada "is" setelah "Does".' },
       ],
       correctAnswerId: 'b',
       grammarTip: 'Does/Did + subject + V1. Tanda -s "berpindah" dari verba ke auxiliary Does.',
@@ -984,7 +984,7 @@ export const introEnglishExercises: Record<string, Exercise[]> = {
       question: 'The coffee and the tea ________ both hot.',
       options: [
         { id: 'a', text: 'am', explanation: 'Am hanya untuk I (subjek pertama tunggal).' },
-        { id: 'b', text: 'is', explanation: 'Salah — "coffee and tea" adalah dua benda (plural).' },
+        { id: 'b', text: 'is', explanation: 'Salah: "coffee and tea" adalah dua benda (plural).' },
         { id: 'c', text: 'are', explanation: 'Benar! Dua noun dihubungkan "and" = plural subject → are.' },
         { id: 'd', text: 'be', explanation: '"Be" adalah bentuk dasar, tidak digunakan sendiri dalam present tense.' },
       ],
@@ -1019,7 +1019,7 @@ export const introEnglishExercises: Record<string, Exercise[]> = {
         { id: 'neg3', left: 'They are busy.', right: "They aren't busy." },
         { id: 'neg4', left: 'It is expensive.', right: "It isn't expensive." },
       ],
-      explanation: 'am not / isn\'t / aren\'t — "I amn\'t" TIDAK ADA dalam bahasa Inggris!',
+      explanation: 'am not / isn\'t / aren\'t: "I amn\'t" TIDAK ADA dalam bahasa Inggris!',
       points: 15,
     },
     {
@@ -1032,11 +1032,11 @@ export const introEnglishExercises: Record<string, Exercise[]> = {
       options: [
         { id: 'a', text: "Its raining outside, and the dog lost it's bone.", explanation: 'Keduanya terbalik!' },
         { id: 'b', text: "It's raining outside, and the dog lost its bone.", explanation: "Benar! It's = it is | its = milik anjing (possessive)." },
-        { id: 'c', text: "It's raining outside, and the dog lost it's bone.", explanation: '"It\'s bone" salah — possessive tidak pakai apostrof.' },
-        { id: 'd', text: "Its raining outside, and the dog lost its bone.", explanation: '"Its raining" salah — untuk "it is raining" gunakan "it\'s".' },
+        { id: 'c', text: "It's raining outside, and the dog lost it's bone.", explanation: '"It\'s bone" salah: possessive tidak pakai apostrof.' },
+        { id: 'd', text: "Its raining outside, and the dog lost its bone.", explanation: '"Its raining" salah: untuk "it is raining" gunakan "it\'s".' },
       ],
       correctAnswerId: 'b',
-      grammarTip: "It's = it is (kontraksi — apostrof menggantikan huruf yang dihapus). Its = miliknya (possessive — tanpa apostrof, seperti his/her).",
+      grammarTip: "It's = it is (kontraksi: apostrof menggantikan huruf yang dihapus). Its = miliknya (possessive: tanpa apostrof, seperti his/her).",
       points: 10,
     },
     {

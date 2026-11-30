@@ -70,11 +70,30 @@ async function removeAvatars(avatars: ReturnType<typeof createClient>["storage"]
   }
 }
 
+const ALLOWED_ORIGINS = new Set([
+  "https://upword-web.upword-web.workers.dev",
+  "https://upword.id",
+  "https://www.upword.id",
+  "https://app.upword.id",
+  "capacitor://localhost",
+  "ionic://localhost",
+  "http://localhost",
+  "http://localhost:5173",
+  "http://localhost:5175",
+  "http://127.0.0.1:5175",
+]);
+
 Deno.serve(async (request) => {
+  const origin = request.headers.get("Origin");
+  const allowedOrigin =
+    origin && ALLOWED_ORIGINS.has(origin)
+      ? origin
+      : "https://upword-web.upword-web.workers.dev";
   const headers = {
-    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Origin": allowedOrigin,
     "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Vary": "Origin",
     "Cache-Control": "no-store",
   };
   const json = (status: number, body: object) => Response.json(body, { status, headers });
@@ -118,7 +137,8 @@ Deno.serve(async (request) => {
     const { error: deletionError } = await caller.rpc("delete_user_account");
     if (deletionError) throw deletionError;
     return json(200, { deleted: true, appleGrantMissing: saved.length === 0 && user.identities?.some(({ provider }) => provider === "apple") });
-  } catch {
+  } catch (err) {
+    console.error("[account-deletion] request failed:", err instanceof Error ? err.message : "unknown_error");
     return json(500, { error: "account_request_failed" });
   }
 });

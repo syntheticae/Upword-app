@@ -160,7 +160,11 @@ export function VaultView({ onStartMistakeDrill }: VaultViewProps) {
             <button
               type="button"
               onClick={() => setConfirmClearOpen(true)}
-              className="px-3 min-h-[38px] rounded-full apple-sub-box text-rose-600 dark:text-rose-400 border border-rose-500/30 text-xs font-bold inline-flex items-center gap-1 shrink-0"
+              className="px-3 min-h-[38px] rounded-full apple-sub-box text-xs font-bold inline-flex items-center gap-1 shrink-0"
+              style={{
+                color: 'var(--bad)',
+                borderColor: 'var(--ao-error-border)',
+              }}
             >
               <Trash2 className="w-3.5 h-3.5" />
               <span>Hapus</span>
@@ -182,7 +186,12 @@ export function VaultView({ onStartMistakeDrill }: VaultViewProps) {
 
       {items.length === 0 ? (
         <div className="p-10 text-center apple-card rounded-3xl border border-[var(--line)] space-y-3 shadow-xs">
-          <CheckCircle2 className="w-12 h-12 text-emerald-600 dark:text-emerald-400 mx-auto" />
+          <div
+            className="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center border border-[var(--line)]"
+            style={{ background: 'var(--ctrl)', color: 'var(--ink)' }}
+          >
+            <CheckCircle2 className="w-6 h-6" />
+          </div>
           <h3 className="font-serif text-2xl font-bold text-[var(--text-primary)]">Mistake Review Bersih!</h3>
           <p className="text-xs sm:text-sm text-[var(--text-secondary)] max-w-md mx-auto leading-relaxed">
             Belum ada soal keliru atau bookmark tersimpan. Setiap jawaban salah di Kuis, Modul, atau Simulasi akan masuk otomatis ke sini untuk diulang berjarak.

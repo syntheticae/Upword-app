@@ -11,10 +11,10 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     options: ["researches", "is researching", "has researched", "researched"],
     correctIndex: 2,
     formula: "Present Perfect: Subject + have/has + V3 ketika ada penanda durasi dari masa lalu hingga kini ('since 2018').",
-    forbiddenRule: "PANTANG memakai Present Simple ('researches') atau Present Continuous ('is researching') untuk durasi 'since / for'!",
+    forbiddenRule: "Hindari memakai Present Simple ('researches') atau Present Continuous ('is researching') untuk durasi 'since / for'!",
     sentenceAnatomy: "[Dr. Lestari] (Tunggal) + [has researched] (Present Perfect) + [since 2018] (Titik awal hingga kini).",
     optionReasons: [
-      "Salah fatal: Present Simple tidak boleh dipasangkan dengan 'since 2018'.",
+      "Tidak tepat: Present Simple tidak boleh dipasangkan dengan 'since 2018'.",
       "Salah: Present Continuous hanya untuk aksi sekarang tanpa durasi 'since'.",
       "Tepat: 'has researched' menghubungkan awal tahun 2018 sampai sekarang.",
       "Salah: Simple Past berarti risetnya sudah berhenti total, tidak cocok dengan 'since 2018'.",
@@ -27,10 +27,10 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     options: ["has released", "released", "have released", "is releasing"],
     correctIndex: 1,
     formula: "Simple Past (V2) WAJIB dipakai jika ada keterangan waktu lampau yang sudah selesai tuntas ('last quarter', 'yesterday', 'in 2022', 'ago').",
-    forbiddenRule: "PANTANG memakai Present Perfect ('has released') berdampingan dengan waktu lampau spesifik 'last quarter'!",
+    forbiddenRule: "Hindari memakai Present Perfect ('has released') berdampingan dengan waktu lampau spesifik 'last quarter'!",
     sentenceAnatomy: "[Our engineering team] + [released] (V2) + [last quarter] (Waktu lampau selesai).",
     optionReasons: [
-      "Salah fatal: Present Perfect haram bertemu keterangan waktu lampau selesai ('last quarter').",
+      "Tidak tepat: Present Perfect tidak boleh diikuti keterangan waktu lampau selesai ('last quarter').",
       "Tepat: Simple Past 'released' sesuai dengan 'last quarter'.",
       "Salah: selain salah tense, 'team' di sini tunggal.",
       "Salah: Present Continuous bertabrakan dengan 'last quarter'.",
@@ -43,7 +43,7 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     options: ["since", "for", "during", "from"],
     correctIndex: 1,
     formula: "For + DURASI lama waktu (eight months, two hours) | Since + TITIK AWAL (2021, Monday, last July).",
-    forbiddenRule: "PANTANG memakai 'since' sebelum satuan durasi ('since eight months')!",
+    forbiddenRule: "Hindari memakai 'since' sebelum satuan durasi ('since eight months')!",
     sentenceAnatomy: "[have been negotiating] (Present Perfect Continuous) + [for] + [nearly eight months] (Durasi).",
     optionReasons: [
       "Salah: 'since' wajib diikuti titik awal waktu (misal 'since January'), bukan lama waktu.",
@@ -75,7 +75,7 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     options: ["graded", "has graded", "grades", "was grading"],
     correctIndex: 1,
     formula: "Penanda Akumulasi Hingga Kini ('so far', 'up to now', 'yet', 'already', 'recently') -> Present Perfect (have/has + V3).",
-    forbiddenRule: "Pantang memakai Simple Past ('graded') ketika ada penanda 'So far this semester' (semester belum selesai)!",
+    forbiddenRule: "Hindari memakai Simple Past ('graded') ketika ada penanda 'So far this semester' (semester belum selesai)!",
     sentenceAnatomy: "[So far this semester] (Belum usai) + [the lab assistant] (Tunggal) + [has graded] (Present Perfect).",
     optionReasons: [
       "Salah: Simple Past untuk periode yang sudah tutup/selesai.",
@@ -107,11 +107,11 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     options: ["read", "am reading", "have been reading", "was reading"],
     correctIndex: 2,
     formula: "Present Perfect Continuous (have/has + been + V-ing) menekankan durasi aksi aktif ('for three hours') yang efeknya terasa sekarang ('eyes are tired').",
-    forbiddenRule: "PANTANG memakai 'am reading' bersama durasi 'for three hours'!",
+    forbiddenRule: "Hindari memakai 'am reading' bersama durasi 'for three hours'!",
     sentenceAnatomy: "Efek sekarang ('are tired') + aksi berkelanjutan [have been reading] + [for three hours].",
     optionReasons: [
       "Salah: Present Simple tidak cocok dengan durasi 'for three hours'.",
-      "Salah fatal: 'am reading' tidak boleh digabung dengan 'for three hours'.",
+      "Tidak tepat: 'am reading' tidak boleh digabung dengan 'for three hours'.",
       "Tepat: 'have been reading' menekankan aktivitas panjang yang baru/masih berlangsung hingga kini.",
       "Salah: 'was reading' terputus dari konteks 'are tired' sekarang.",
     ],
@@ -123,7 +123,7 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     options: ["announce", "announced", "announcing", "announces"],
     correctIndex: 1,
     formula: "Tanya Present Perfect: Has/Have + Subject + V3 + yet?",
-    forbiddenRule: "Pantang memakai V1 ('announce') setelah 'Has'!",
+    forbiddenRule: "Hindari memakai V1 ('announce') setelah 'Has'!",
     sentenceAnatomy: "[Has] + [the admissions office] + [announced] (V3) + [yet].",
     optionReasons: [
       "Salah: 'announce' adalah V1, hanya dipakai setelah 'Does'.",
@@ -143,12 +143,12 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     options: ["spread", "had already spread", "has already spread", "was spreading"],
     correctIndex: 1,
     formula: "Urutan 2 Kejadian Lampau: By the time + S + V2 (Kejadian 2), S + HAD + V3 (Kejadian 1 yang lebih dulu selesai).",
-    forbiddenRule: "PANTANG memakai Present Perfect ('has spread') bersama klausa lampau 'By the time ... reached'!",
+    forbiddenRule: "Hindari memakai Present Perfect ('has spread') bersama klausa lampau 'By the time ... reached'!",
     sentenceAnatomy: "[By the time ... reached] (Kejadian 2: V2) -> [had already spread] (Kejadian 1: Past Perfect).",
     optionReasons: [
       "Kurang presisi: tidak menegaskan bahwa penyebaran asap sudah terjadi SEBELUM pemadam tiba.",
       "Tepat: 'By the time + V2' berpasangan baku dengan Past Perfect 'had already spread' (V3 dari spread tetap spread).",
-      "Salah fatal: 'has' adalah Present, bertabrakan dengan waktu lampau 'reached'.",
+      "Tidak tepat: 'has' adalah Present, bertabrakan dengan waktu lampau 'reached'.",
       "Kurang tepat untuk kata 'already' yang menegaskan kejadian lebih dulu rampung.",
     ],
   },
@@ -159,7 +159,7 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     options: ["conducted", "were conducting", "have conducted", "had conducted"],
     correctIndex: 1,
     formula: "Interupsi Lampau: While + Past Continuous (was/were + V-ing), Simple Past (V2 'went out').",
-    forbiddenRule: "Pantang memakai Present Perfect bersama 'went out', dan utamakan Past Continuous tepat setelah 'While' untuk aksi latar yang terpotong!",
+    forbiddenRule: "Hindari memakai Present Perfect bersama 'went out', dan utamakan Past Continuous tepat setelah 'While' untuk aksi latar yang terpotong!",
     sentenceAnatomy: "[While] + [the students were conducting] (Aksi panjang terinterupsi) + [the power went out] (Aksi penyela V2).",
     optionReasons: [
       "Kurang tepat: Simple Past tidak menunjukkan eksperimen sedang berlangsung saat listrik padam.",
@@ -175,13 +175,13 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     options: ["reviews", "had reviewed", "has reviewed", "was review"],
     correctIndex: 1,
     formula: "After + Past Perfect (had + V3 = Kejadian 1), Simple Past (V2 = Kejadian 2).",
-    forbiddenRule: "PANTANG memakai 'has reviewed' (Present) bersama 'announced' (Past) atau menulis 'was + V1' ('was review')!",
+    forbiddenRule: "Hindari memakai 'has reviewed' (Present) bersama 'announced' (Past) atau menulis 'was + V1' ('was review')!",
     sentenceAnatomy: "[After] + [the panel had reviewed] (Lebih dulu) -> [they announced] (Belakangan: V2).",
     optionReasons: [
       "Salah: Present Simple bertabrakan dengan 'announced'.",
       "Tepat: meninjau proposal terjadi lebih dulu sebelum pengumuman -> 'had reviewed'.",
       "Salah: Present Perfect tidak boleh dipasangkan dengan 'announced'.",
-      "Salah fatal: 'was' tidak pernah boleh bertemu V1 'review'.",
+      "Tidak tepat: 'was' tidak pernah boleh bertemu V1 'review'.",
     ],
   },
   {
@@ -191,11 +191,11 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     options: ["teaches", "has taught", "had been teaching", "is teaching"],
     correctIndex: 2,
     formula: "Durasi sebelum titik waktu lampau ('Before she moved... for five years') -> Past Perfect Continuous (had been + V-ing).",
-    forbiddenRule: "PANTANG memakai Present Perfect ('has taught') untuk durasi yang sudah berakhir sebelum peristiwa lampau ('moved in 2022')!",
+    forbiddenRule: "Hindari memakai Present Perfect ('has taught') untuk durasi yang sudah berakhir sebelum peristiwa lampau ('moved in 2022')!",
     sentenceAnatomy: "[Before she moved] (Titik lampau) + [had been teaching] (Durasi sebelum titik itu) + [for five years].",
     optionReasons: [
       "Salah: Present Simple bertabrakan dengan waktu lampau 2022.",
-      "Salah fatal: 'has taught' merujuk hingga sekarang, padahal durasi itu berakhir saat dia pindah 2022.",
+      "Tidak tepat: 'has taught' merujuk hingga sekarang, padahal durasi itu berakhir saat dia pindah 2022.",
       "Tepat: 'had been teaching ... for five years' sebelum titik lampau 'moved'.",
       "Salah: Present Continuous tidak cocok dengan masa lalu.",
     ],
@@ -207,7 +207,7 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     options: ["edited", "was editing", "had edited", "am editing"],
     correctIndex: 1,
     formula: "Dua aksi paralel sedang berlangsung bersamaan di masa lampau ('while ... was cooking') -> Past Continuous + Past Continuous.",
-    forbiddenRule: "Pantang memakai 'am editing' untuk keterangan 'last night'!",
+    forbiddenRule: "Hindari memakai 'am editing' untuk keterangan 'last night'!",
     sentenceAnatomy: "[At 9:30 PM last night] + [I was editing] (Past Cont) + [while my brother was cooking] (Past Cont).",
     optionReasons: [
       "Kurang tepat: titik jam spesifik 'At 9:30 PM' + 'while ... was cooking' menuntut Past Continuous.",
@@ -223,10 +223,10 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     options: ["have discovered", "had discovered", "discovered", "discover"],
     correctIndex: 2,
     formula: "Satu kejadian lampau tunggal dengan tahun spesifik ('in 1994') -> Simple Past (V2) saja, BUKAN Past Perfect!",
-    forbiddenRule: "PANTANG memakai Past Perfect ('had discovered') atau Present Perfect ('have discovered') untuk satu kejadian lampau tunggal tanpa kejadian pembanding kedua!",
+    forbiddenRule: "Hindari memakai Past Perfect ('had discovered') atau Present Perfect ('have discovered') untuk satu kejadian lampau tunggal tanpa kejadian pembanding kedua!",
     sentenceAnatomy: "[The historians] + [discovered] (Simple Past V2) + [in 1994] (1 titik lampau spesifik).",
     optionReasons: [
-      "Salah fatal: Present Perfect dilarang bertemu 'in 1994'.",
+      "Tidak tepat: Present Perfect dilarang bertemu 'in 1994'.",
       "Salah: Past Perfect hanya dipakai jika ada kejadian lampau kedua yang terjadi sesudahnya.",
       "Tepat: satu peristiwa tuntas di tahun 1994 memakai Simple Past 'discovered'.",
       "Salah: Present Simple bertabrakan dengan 1994.",
@@ -239,7 +239,7 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     options: ["leaves", "had left", "has left", "was leaving"],
     correctIndex: 1,
     formula: "Menyadari belakangan ('realized' = V2) bahwa paspor tertinggal LEBIH DULU -> Past Perfect ('had left').",
-    forbiddenRule: "Pantang memakai 'has left' setelah induk lampau 'realized'!",
+    forbiddenRule: "Hindari memakai 'has left' setelah induk lampau 'realized'!",
     sentenceAnatomy: "[She realized] (Kejadian 2: V2) + [she had left her passport] (Kejadian 1: Past Perfect).",
     optionReasons: [
       "Salah: Present Simple tidak cocok dengan 'realized'.",
@@ -275,13 +275,13 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     options: ["will complete", "completes", "completed", "will be completing"],
     correctIndex: 1,
     formula: "Time Clause Future: As soon as / When / Before / After / Until + PRESENT SIMPLE (V1/s), S + will + V1.",
-    forbiddenRule: "PANTANG menaruh 'will' tepat di dalam klausa waktu ('as soon as ... will complete')!",
+    forbiddenRule: "Hindari menaruh 'will' tepat di dalam klausa waktu ('as soon as ... will complete')!",
     sentenceAnatomy: "[We will email...] (Future) + [as soon as] (Time Clause) + [the verification process completes] (Present Simple).",
     optionReasons: [
-      "Salah fatal: 'will' dilarang keras muncul di dalam klausa waktu setelah 'as soon as'.",
+      "Tidak tepat: 'will' dilarang keras muncul di dalam klausa waktu setelah 'as soon as'.",
       "Tepat: klausa waktu masa depan wajib memakai Present Simple ('completes').",
       "Salah: Simple Past bertabrakan dengan 'will email'.",
-      "Salah fatal: mengandung 'will' di dalam time clause.",
+      "Tidak tepat: mengandung 'will' di dalam time clause.",
     ],
   },
   {
@@ -291,7 +291,7 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     options: ["will complete", "will have completed", "completes", "has completed"],
     correctIndex: 1,
     formula: "Future Perfect: By + [Batas Waktu Masa Depan] -> Subject + will have + V3 (akan sudah selesai sebelum batas waktu itu).",
-    forbiddenRule: "Pantang memakai 'will + V1' biasa atau Present Perfect ('has completed') untuk penanda batas waktu depan 'By December 2028'!",
+    forbiddenRule: "Hindari memakai 'will + V1' biasa atau Present Perfect ('has completed') untuk penanda batas waktu depan 'By December 2028'!",
     sentenceAnatomy: "[By December 2028] (Batas waktu depan) + [the consortium] + [will have completed] (Future Perfect).",
     optionReasons: [
       "Kurang tepat: penanda 'By + waktu depan' menuntut aspek selesai (Future Perfect).",
@@ -313,7 +313,7 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
       "Kurang presisi: titik jam tepat besok ('At 10:00 AM tomorrow') menekankan aksi yang sedang berlangsung.",
       "Tepat: 'will be + V-ing' menggambarkan aksi yang sedang berlangsung pada pukul 10 besok.",
       "Salah: tidak menonjolkan progres pada jam spesifik tersebut.",
-      "Salah fatal: Present Perfect dilarang dengan 'tomorrow'.",
+      "Tidak tepat: Present Perfect dilarang dengan 'tomorrow'.",
     ],
   },
   {
@@ -328,7 +328,7 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     ],
     correctIndex: 1,
     formula: "Future Perfect Continuous: By + [Waktu Depan] + ... + for [Durasi] -> will have been + V-ing.",
-    forbiddenRule: "Pantang memakai Present Perfect Continuous ('has been teaching') bila tolok ukurnya masa depan ('By next October')!",
+    forbiddenRule: "Hindari memakai Present Perfect Continuous ('has been teaching') bila tolok ukurnya masa depan ('By next October')!",
     sentenceAnatomy: "[By next October] (Batas depan) + [will have been teaching] + [for thirty years] (Durasi).",
     optionReasons: [
       "Salah: tidak mencerminkan durasi 30 tahun hingga Oktober depan.",
@@ -344,10 +344,10 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     options: ["will verify", "have verified", "verified", "would verify"],
     correctIndex: 1,
     formula: "Time Clause 'until': gunakan Present Simple atau Present Perfect ('have verified' = selesai memeriksa) tanpa 'will'.",
-    forbiddenRule: "PANTANG menaruh 'will' atau 'would' setelah 'until' dalam perintah/rencana masa depan!",
+    forbiddenRule: "Hindari menaruh 'will' atau 'would' setelah 'until' dalam perintah/rencana masa depan!",
     sentenceAnatomy: "[Do not submit] (Imperative) + [until] (Time Clause) + [you have verified] (Present Perfect).",
     optionReasons: [
-      "Salah fatal: 'will' dilarang di dalam klausa waktu 'until'.",
+      "Tidak tepat: 'will' dilarang di dalam klausa waktu 'until'.",
       "Tepat: Present Perfect di dalam 'until' menekankan verifikasi harus rampung dulu sebelum mengirim.",
       "Salah: Simple Past bertabrakan dengan perintah masa kini/depan.",
       "Salah: 'would' tidak sah di dalam time clause perintah sekarang.",
@@ -376,13 +376,13 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     options: ["will arrive", "arrive", "arrived", "will have arrived"],
     correctIndex: 1,
     formula: "By the time + PRESENT SIMPLE (tanpa 'will'), S + will have + V3 (Future Perfect).",
-    forbiddenRule: "PANTANG menaruh 'will' di dalam klausa 'By the time ...' ketika induknya Future Perfect!",
+    forbiddenRule: "Hindari menaruh 'will' di dalam klausa 'By the time ...' ketika induknya Future Perfect!",
     sentenceAnatomy: "[By the time the delegates arrive] (Present Simple) + [will have started] (Future Perfect).",
     optionReasons: [
-      "Salah fatal: 'will' haram muncul setelah 'By the time'.",
+      "Tidak tepat: 'will' tidak boleh muncul setelah 'By the time'.",
       "Tepat: Present Simple 'arrive' berpasangan baku dengan Future Perfect 'will have started'.",
       "Salah: 'arrived' (V2) berpasangan dengan 'had started' (Past Perfect), bukan 'will have started'.",
-      "Salah fatal: tidak boleh ada 'will' dalam klausa waktu.",
+      "Tidak tepat: tidak boleh ada 'will' dalam klausa waktu.",
     ],
   },
   {
@@ -392,13 +392,13 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     options: ["departs", "will have departed", "departed", "is going to departing"],
     correctIndex: 0,
     formula: "Jadwal Resmi Transportasi / Acara Tetap ('official timetable') -> Present Simple ('departs') meski waktunya 'tomorrow'.",
-    forbiddenRule: "Pantang menulis 'is going to + V-ing' ('is going to departing')! Setelah 'going to' wajib V1.",
+    forbiddenRule: "Hindari menulis 'is going to + V-ing' ('is going to departing'). Setelah 'going to' wajib V1.",
     sentenceAnatomy: "[According to the official timetable] -> [the express ferry departs] (Present Simple jadwal tetap).",
     optionReasons: [
       "Tepat: jadwal resmi kereta, pesawat, feri, dan jadwal kuliah memakai Present Simple.",
       "Salah: Future Perfect tanpa 'by' tidak menyatakan jam keberangkatan.",
       "Salah: Simple Past bertabrakan dengan 'tomorrow'.",
-      "Salah fatal: 'going to' tidak pernah diikuti V-ing.",
+      "Tidak tepat: 'going to' tidak pernah diikuti V-ing.",
     ],
   },
 
@@ -412,13 +412,13 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     options: ["are storing", "are being stored", "have stored", "were store"],
     correctIndex: 1,
     formula: "Present Continuous Passive: Subject Benda Jamak + are + being + V3 ('right now').",
-    forbiddenRule: "Pantang memakai bentuk aktif ('are storing') untuk benda mati yang tidak bisa menyimpan dirinya sendiri, dan pantang menulis 'were + V1'!",
+    forbiddenRule: "Hindari memakai bentuk aktif ('are storing') untuk benda mati yang tidak bisa menyimpan dirinya sendiri, dan hindari menulis 'were + V1'!",
     sentenceAnatomy: "[The rare manuscripts] (Penerima aksi = Pasif, Jamak) + [are being stored] (Cont Passive) + [right now].",
     optionReasons: [
       "Salah voice: 'are storing' bermakna aktif (naskah sedang menyimpan sesuatu).",
       "Tepat: 'are being + V3' menyatakan sedang disimpan sekarang.",
       "Salah voice: 'have stored' bermakna aktif.",
-      "Salah fatal: 'were' tidak boleh diikuti V1 'store'.",
+      "Tidak tepat: 'were' tidak boleh diikuti V1 'store'.",
     ],
   },
   {
@@ -433,13 +433,13 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     ],
     correctIndex: 1,
     formula: "Intransitive Verbs (happen, occur, arrive, appear, disappear, exist, consist) TIDAK punya objek -> SELALU AKTIF.",
-    forbiddenRule: "PANTANG mempasifkan 'happen', 'occur', 'arrive', atau 'consist'! ('was happened' dan 'was occurred' selalu salah).",
+    forbiddenRule: "Hindari mempasifkan 'happen', 'occur', 'arrive', atau 'consist'! ('was happened' dan 'was occurred' selalu salah).",
     sentenceAnatomy: "[A minor power outage] + [happened] (Intransitive Verb aktif).",
     optionReasons: [
-      "Salah fatal: 'happen' adalah intransitive verb yang mustahil dipasifkan.",
+      "Tidak tepat: 'happen' adalah intransitive verb yang mustahil dipasifkan.",
       "Tepat: bentuk aktif Simple Past 'happened'.",
-      "Salah fatal: 'occur' adalah intransitive verb, tidak bisa menjadi 'was occurred'.",
-      "Salah fatal: 'consist of' selalu aktif, tidak pernah 'is consisted of'.",
+      "Tidak tepat: 'occur' adalah intransitive verb, tidak bisa menjadi 'was occurred'.",
+      "Tidak tepat: 'consist of' selalu aktif, tidak pernah 'is consisted of'.",
     ],
   },
   {
@@ -449,7 +449,7 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     options: ["to verify", "verify", "verified", "verifying"],
     correctIndex: 1,
     formula: "Causative Aktif (Have / Make / Let): have + PERSON ('the journalist') + V1 MURNI (tanpa 'to').",
-    forbiddenRule: "PANTANG menaruh 'to' setelah 'have/make/let + Person'! ('had the journalist to verify' salah).",
+    forbiddenRule: "Hindari menaruh 'to' setelah 'have/make/let + Person'! ('had the journalist to verify' salah).",
     sentenceAnatomy: "[had] (Causative) + [the journalist] (Orang pelaku) + [verify] (Bare Infinitive V1).",
     optionReasons: [
       "Salah: 'to V1' adalah milik 'get + Person', bukan 'have + Person'.",
@@ -465,7 +465,7 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     options: ["install", "to install", "installed", "installing"],
     correctIndex: 2,
     formula: "Causative Pasif: have / get + THING ('the acoustic panels') + V3 ('installed').",
-    forbiddenRule: "PANTANG memakai V1 atau 'to V1' jika objek setelah 'have/get' adalah BENDA yang menerima pekerjaan!",
+    forbiddenRule: "Hindari memakai V1 atau 'to V1' jika objek setelah 'have/get' adalah BENDA yang menerima pekerjaan!",
     sentenceAnatomy: "[get] (Causative) + [the acoustic panels] (Benda penerima aksi) + [installed] (V3).",
     optionReasons: [
       "Salah: panel akustik tidak bisa memasang sendiri (bukan pelaku aktif).",
@@ -497,12 +497,12 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     options: ["anonymize", "be anonymized", "been anonymized", "be anonymizing"],
     correctIndex: 1,
     formula: "Modal Passive: Modal ('must/should/can/will') + BE + V3.",
-    forbiddenRule: "PANTANG menulis 'must + V3' tanpa 'be' atau 'must been V3'!",
+    forbiddenRule: "Hindari menulis 'must + V3' tanpa 'be' atau 'must been V3'!",
     sentenceAnatomy: "[All sensitive participant records] (Benda -> Pasif) + [must be anonymized] (Modal + be + V3).",
     optionReasons: [
       "Salah voice: bermakna aktif (data menganonimkan sesuatu).",
       "Tepat: 'must + be + V3' adalah rumus Modal Passive baku.",
-      "Salah fatal: setelah modal wajib 'be' (bukan 'been' tanpa 'have').",
+      "Tidak tepat: setelah modal wajib 'be' (bukan 'been' tanpa 'have').",
       "Salah voice: 'be anonymizing' bermakna aktif berlangsung.",
     ],
   },
@@ -513,7 +513,7 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     options: ["to reproduce", "reproduce", "reproducing", "reproduced"],
     correctIndex: 1,
     formula: "Causative LET: let + Object + V1 MURNI (tanpa 'to').",
-    forbiddenRule: "PANTANG menulis 'let someone to do'! Gunakan 'let someone do' atau 'allow someone to do'.",
+    forbiddenRule: "Hindari menulis 'let someone to do'. Gunakan 'let someone do' atau 'allow someone to do'.",
     sentenceAnatomy: "[do not let] + [publishers] (Orang/pihak) + [reproduce] (Bare Infinitive V1).",
     optionReasons: [
       "Salah: 'to V1' dipakai bersama 'allow/permit', bukan 'let'.",
@@ -532,7 +532,7 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     forbiddenRule: "Hati-hati! 'Make' aktif tanpa 'to', tetapi saat diubah ke PASIF ('be made ...'), partikel 'to' WAJIB muncul kembali!",
     sentenceAnatomy: "[The interns] + [were made] (Passive Causative) + [to attend] (To-Infinitive).",
     optionReasons: [
-      "Salah jebakan C1: 'attend' tanpa 'to' hanya sah pada bentuk aktif ('made the interns attend').",
+      "Salah kesalahan umum C1: 'attend' tanpa 'to' hanya sah pada bentuk aktif ('made the interns attend').",
       "Tepat: dalam bentuk pasif, 'be made' wajib diikuti 'to + V1' ('were made to attend').",
       "Salah: V-ing tidak sah setelah 'be made'.",
       "Salah: V3 tidak tepat di sini.",
@@ -549,12 +549,12 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     options: ["that", "which", "where", "what"],
     correctIndex: 1,
     formula: "Non-Defining Adjective Clause (diapit koma): gunakan 'which' (benda) atau 'who' (orang) + Verb.",
-    forbiddenRule: "PANTANG memakai 'that' setelah tanda koma! Dan pantang memakai 'where' jika langsung diikuti Verb ('is') tanpa Subjek baru.",
+    forbiddenRule: "Hindari memakai 'that' setelah tanda koma! Dan hindari memakai 'where' jika langsung diikuti Verb ('is') tanpa Subjek baru.",
     sentenceAnatomy: "Lake Toba, + [which] (Subjek klausa benda setelah koma) + [is ...], attracts...",
     optionReasons: [
-      "Salah fatal: 'that' dilarang keras muncul setelah tanda koma.",
+      "Tidak tepat: 'that' dilarang keras muncul setelah tanda koma.",
       "Tepat: 'which' sah setelah koma dan berfungsi sebagai subjek dari 'is'.",
-      "Salah jebakan: 'where' adalah relative adverb (butuh S + V di belakangnya), bukan subjek dari 'is'.",
+      "Salah kesalahan umum: 'where' adalah relative adverb (butuh S + V di belakangnya), bukan subjek dari 'is'.",
       "Salah: 'what' tidak boleh merujuk pada kata benda di depannya ('Lake Toba').",
     ],
   },
@@ -565,7 +565,7 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     options: ["who", "whom", "whose", "which"],
     correctIndex: 2,
     formula: "Kepemilikan dalam Relative Clause: whose + NOUN ('research') + Verb.",
-    forbiddenRule: "Pantang memakai 'who' atau 'whom' tepat sebelum kata benda milik ('research')!",
+    forbiddenRule: "Hindari memakai 'who' atau 'whom' tepat sebelum kata benda milik ('research')!",
     sentenceAnatomy: "[The biochemist] + [whose research] (riset miliknya) + [revolutionized...].",
     optionReasons: [
       "Salah: 'who' langsung diikuti Verb, bukan Noun milik ('research').",
@@ -586,7 +586,7 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     ],
     correctIndex: 1,
     formula: "Appositive Pattern: Subject ('Dr. Karina'), [Noun Phrase tanpa Verb], Verb utama ('delivered').",
-    forbiddenRule: "PANTANG menambah Verb kedua ('Dr. Karina is') atau connector ('Because') saat Verb utama 'delivered' sudah ada!",
+    forbiddenRule: "Hindari menambah Verb kedua ('Dr. Karina is') atau connector ('Because') saat Verb utama 'delivered' sudah ada!",
     sentenceAnatomy: "[Dr. Karina] (Subjek) + [, a pioneer...,] (Appositive) + [delivered] (Finite Verb).",
     optionReasons: [
       "Salah: menciptakan dua Finite Verb ('is' dan 'delivered') tanpa penghubung.",
@@ -618,7 +618,7 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     options: ["which", "at which", "that", "what"],
     correctIndex: 1,
     formula: "Preposition + Which = Where: 'at which' (= where) diikuti klausa lengkap (S + V + O: 'she completed her doctorate').",
-    forbiddenRule: "PANTANG memakai 'which' atau 'that' tanpa preposisi bila klausa di belakangnya sudah lengkap punya Subjek dan Objek!",
+    forbiddenRule: "Hindari memakai 'which' atau 'that' tanpa preposisi bila klausa di belakangnya sudah lengkap punya Subjek dan Objek!",
     sentenceAnatomy: "[The university] + [at which] (= where) + [she] (S) + [completed] (V) + [her doctorate] (O lengkap).",
     optionReasons: [
       "Salah: klausa 'she completed her doctorate' sudah punya objek; tanpa preposisi 'at', 'which' kehilangan fungsi.",
@@ -634,12 +634,12 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     options: ["who", "whom", "that", "whose"],
     correctIndex: 1,
     formula: "Preposition ('to', 'with', 'for', 'by') + WHOM (orang) atau WHICH (benda).",
-    forbiddenRule: "PANTANG menaruh 'who' atau 'that' tepat setelah preposisi ('to who', 'to that')!",
+    forbiddenRule: "Hindari menaruh 'who' atau 'that' tepat setelah preposisi ('to who', 'to that')!",
     sentenceAnatomy: "[The diplomat] + [to whom] (Preposisi + Object Relative) + [the ambassador handed...].",
     optionReasons: [
-      "Salah fatal: tepat setelah preposisi, 'who' dilarang; wajib 'whom'.",
+      "Tidak tepat: tepat setelah preposisi, 'who' dilarang; wajib 'whom'.",
       "Tepat: 'to whom' adalah struktur formal baku saat preposisi mendahului relative pronoun orang.",
-      "Salah fatal: 'that' dilarang tepat setelah preposisi.",
+      "Tidak tepat: 'that' dilarang tepat setelah preposisi.",
       "Salah: 'whose' wajib diikuti Noun milik langsung.",
     ],
   },
@@ -650,7 +650,7 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     options: ["depend", "depends", "depending", "are depending"],
     correctIndex: 1,
     formula: "Noun Clause sebagai Subjek ('Whether/That/What + S + V') SELALU dihitung TUNGGAL -> Verb tunggal ('depends').",
-    forbiddenRule: "Pantang menjadikan V-ing ('depending') sebagai Verb utama atau memakai Verb jamak untuk Noun Clause Subject!",
+    forbiddenRule: "Hindari menjadikan V-ing ('depending') sebagai Verb utama atau memakai Verb jamak untuk Noun Clause Subject!",
     sentenceAnatomy: "[Whether the prototype passes the endurance test] (Noun Clause Subject = Tunggal) + [depends] (V1+s).",
     optionReasons: [
       "Salah: 'depend' untuk subjek jamak.",
@@ -670,7 +670,7 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     options: ["Building", "Built", "Having built", "To build"],
     correctIndex: 1,
     formula: "Reduksi Pasif di Awal Kalimat: V3 ('Built') ..., + Subjek Penerima Aksi ('the historic observatory').",
-    forbiddenRule: "PANTANG memakai V-ing ('Building' / 'Having built') untuk benda mati yang DIBANGUN (makna pasif)!",
+    forbiddenRule: "Hindari memakai V-ing ('Building' / 'Having built') untuk benda mati yang DIBANGUN (makna pasif)!",
     sentenceAnatomy: "[Built in 1928] (= Which was built in 1928 -> Pasif V3), [the historic observatory] (Subjek cocok).",
     optionReasons: [
       "Salah voice: 'Building' berarti observatorium itu sedang membangun sesuatu.",
@@ -691,7 +691,7 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     ],
     correctIndex: 1,
     formula: "Anti-Dangling Modifier: Subjek tepat setelah koma WAJIB menjadi pelaku aksi V-ing ('Walking') di awal kalimat!",
-    forbiddenRule: "PANTANG menaruh benda mati ('crater', 'panorama', 'camera') sebagai subjek setelah koma dari 'Walking...'!",
+    forbiddenRule: "Hindari menaruh benda mati ('crater', 'panorama', 'camera') sebagai subjek setelah koma dari 'Walking...'!",
     sentenceAnatomy: "[Walking along the misty ridge] (Pelaku = manusia) -> koma -> [the hikers] (Subjek manusia yang berjalan!).",
     optionReasons: [
       "Salah (Dangling Modifier): kawah gunung tidak bisa berjalan di punggung bukit!",
@@ -707,7 +707,7 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     options: ["applied", "applying", "applies", "is applying"],
     correctIndex: 1,
     formula: "Reduksi Adjective Clause Aktif: 'who applies' -> buang 'who' + ubah jadi V-ing ('applying').",
-    forbiddenRule: "PANTANG memakai Finite Verb kedua ('applies' / 'is applying') tanpa relative pronoun 'who' karena sudah ada Verb utama 'will be placed'!",
+    forbiddenRule: "Hindari memakai Finite Verb kedua ('applies' / 'is applying') tanpa relative pronoun 'who' karena sudah ada Verb utama 'will be placed'!",
     sentenceAnatomy: "[Any candidate] + [applying after 5:00 PM] (= who applies -> Aktif V-ing) + [will be placed] (Verb utama).",
     optionReasons: [
       "Salah voice: kandidat melamar (aktif), bukan 'dilamar' (pasif).",
@@ -739,7 +739,7 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     options: ["outlining", "outlined", "outline", "are outlined"],
     correctIndex: 1,
     formula: "Reduksi Adjective Clause Pasif: 'which are outlined' -> hilangkan 'which are' -> sisakan V3 ('outlined').",
-    forbiddenRule: "PANTANG memasukkan 'are outlined' tanpa 'which' karena kalimat sudah memiliki Finite Verb utama 'require'!",
+    forbiddenRule: "Hindari memasukkan 'are outlined' tanpa 'which' karena kalimat sudah memiliki Finite Verb utama 'require'!",
     sentenceAnatomy: "[The policy recommendations] + [outlined in the white paper] (Pasif V3) + [require] (Verb utama).",
     optionReasons: [
       "Salah voice: rekomendasi diuraikan (pasif), bukan menguraikan secara aktif.",
@@ -755,13 +755,13 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     options: ["Viewing", "Viewed", "Having viewed", "To viewing"],
     correctIndex: 1,
     formula: "Reduksi Adverbial Pasif: 'When it is viewed from space' -> 'Viewed from space, the archipelago...'.",
-    forbiddenRule: "Pantang memakai 'Viewing' karena subjek setelah koma ('the Indonesian archipelago') DILIHAT (pasif), bukan melihat!",
+    forbiddenRule: "Hindari memakai 'Viewing' karena subjek setelah koma ('the Indonesian archipelago') DILIHAT (pasif), bukan melihat!",
     sentenceAnatomy: "[Viewed from space] (Pasif V3), [the Indonesian archipelago] (Objek yang dilihat).",
     optionReasons: [
       "Salah (Dangling/Voice): kepulauan tidak memiliki mata untuk melihat dari luar angkasa.",
       "Tepat: 'Viewed from space' cocok sempurna dengan subjek pasif 'the Indonesian archipelago'.",
       "Salah voice: 'Having viewed' bermakna aktif.",
-      "Salah fatal: 'To' tidak boleh diikuti V-ing di konstruksi ini.",
+      "Tidak tepat: 'To' tidak boleh diikuti V-ing di konstruksi ini.",
     ],
   },
   {
@@ -771,7 +771,7 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     options: ["was", "being", "is", "been"],
     correctIndex: 1,
     formula: "Absolute Construction (Subjek berbeda tanpa konjungsi): [Noun ('The weather') + Participle ('being' / V-ing / V3)], Independent Clause.",
-    forbiddenRule: "PANTANG memakai Finite Verb ('was' / 'is') di depan koma tanpa konjungsi (Comma Splice)!",
+    forbiddenRule: "Hindari memakai Finite Verb ('was' / 'is') di depan koma tanpa konjungsi (Comma Splice)!",
     sentenceAnatomy: "[The weather being unexpectedly mild] (Absolute Phrase), [the expedition continued] (Klausa utama).",
     optionReasons: [
       "Salah (Comma Splice): dua Finite Verb ('was' dan 'continued') dipisahkan koma saja tanpa konjungsi.",
@@ -791,10 +791,10 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     options: ["would have had", "had had", "has had", "have had"],
     correctIndex: 1,
     formula: "Conditional Type 3 (Penyesalan Lampau): If + Past Perfect (had + V3 -> 'had had'), S + would have + V3.",
-    forbiddenRule: "PANTANG menaruh 'would' di dalam klausa 'If'! ('If ... would have' selalu salah).",
+    forbiddenRule: "Hindari menaruh 'would' di dalam klausa 'If'! ('If ... would have' selalu salah).",
     sentenceAnatomy: "[If the laboratory had had] (had + V3 dari have) -> [would not have spoiled] (Type 3).",
     optionReasons: [
-      "Salah fatal: 'would' dilarang keras berada di dalam klausa 'If'.",
+      "Tidak tepat: 'would' dilarang keras berada di dalam klausa 'If'.",
       "Tepat: 'had' (auxiliary Past Perfect) + 'had' (V3 dari 'have') = 'had had'.",
       "Salah: 'has had' adalah Present Perfect, bukan Past Perfect.",
       "Salah: 'have had' adalah Present Perfect jamak.",
@@ -807,10 +807,10 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     options: ["If had", "Had", "Were", "Should"],
     correctIndex: 1,
     formula: "Inversi Conditional Type 3 (Tanpa 'If'): HAD + Subject + V3, S + would have + V3.",
-    forbiddenRule: "PANTANG menulis 'If had + S + V3'! Saat menginversi, kata 'If' WAJIB dihapus.",
+    forbiddenRule: "Hindari menulis 'If had + S + V3'! Saat menginversi, kata 'If' WAJIB dihapus.",
     sentenceAnatomy: "[Had] + [the central bank] + [intervened] (V3) -> [would have been] (Type 3).",
     optionReasons: [
-      "Salah fatal: tidak boleh menggabungkan 'If' dengan inversi 'Had + S'.",
+      "Tidak tepat: tidak boleh menggabungkan 'If' dengan inversi 'Had + S'.",
       "Tepat: 'Had the central bank intervened' = 'If the central bank had intervened'.",
       "Salah: 'Were' adalah inversi Type 2 (berpasangan dengan 'would + V1', bukan 'would have been').",
       "Salah: 'Should' adalah inversi Type 1 (berpasangan dengan 'will + V1').",
@@ -823,13 +823,13 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     options: ["am", "was", "were", "would be"],
     correctIndex: 2,
     formula: "Conditional Type 2 Formal: If + Subject + WERE (untuk SEMUA subjek termasuk I/He/She/It), S + would + V1.",
-    forbiddenRule: "PANTANG memakai 'would be' di klausa 'If', dan hindari 'was' pada ujian formal TOEFL/IELTS Type 2!",
+    forbiddenRule: "Hindari memakai 'would be' di klausa 'If', dan hindari 'was' pada ujian formal TOEFL/IELTS Type 2!",
     sentenceAnatomy: "[If I were] (Past Subjunctive Type 2) -> [I would expand] (would + V1).",
     optionReasons: [
       "Salah: 'am' adalah Type 1, berpasangan dengan 'will', bukan 'would'.",
       "Tidak baku di ujian TOEFL/IELTS: Conditional Type 2 formal mewajibkan 'were' untuk subjek 'I'.",
       "Tepat: 'If I were' adalah bentuk subjunctive Type 2 yang benar.",
-      "Salah fatal: 'would' haram muncul di dalam klausa 'If'.",
+      "Tidak tepat: 'would' tidak boleh muncul di dalam klausa 'If'.",
     ],
   },
   {
@@ -855,13 +855,13 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     options: ["paid", "had paid", "would pay", "have paid"],
     correctIndex: 1,
     formula: "Wish untuk Penyesalan Masa Lampau ('when I was in high school'): S + wish + S + HAD + V3.",
-    forbiddenRule: "PANTANG memakai Present ('have paid') atau Simple Past ('paid') untuk penyesalan kejadian yang sudah lewat di masa lalu!",
+    forbiddenRule: "Hindari memakai Present ('have paid') atau Simple Past ('paid') untuk penyesalan kejadian yang sudah lewat di masa lalu!",
     sentenceAnatomy: "[I wish] + [I had paid] (Mundur ke Past Perfect) + [when I was in high school] (Lampau).",
     optionReasons: [
       "Salah waktu: 'paid' (V2) setelah 'wish' berarti harapan tentang kondisi SEKARANG, bukan saat SMA dulu.",
       "Tepat: penyesalan masa lampau setelah 'wish' wajib Past Perfect 'had paid'.",
       "Salah: 'would pay' untuk keluhan/harapan perubahan perilaku di masa depan.",
-      "Salah fatal: Present Perfect tidak pernah dipakai setelah 'wish'.",
+      "Tidak tepat: Present Perfect tidak pernah dipakai setelah 'wish'.",
     ],
   },
   {
@@ -903,7 +903,7 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     options: ["has happened", "had happened", "happens", "will happen"],
     correctIndex: 1,
     formula: "As if / As though (seolah-olah tidak nyata di konteks lampau 'spoke'): mundur 1 tense -> Past Perfect ('had happened').",
-    forbiddenRule: "Pantang memakai Present Tense ('has happened' / 'happens') setelah 'spoke ... as though' untuk situasi tak nyata lampau!",
+    forbiddenRule: "Hindari memakai Present Tense ('has happened' / 'happens') setelah 'spoke ... as though' untuk situasi tak nyata lampau!",
     sentenceAnatomy: "[spoke] (Past) + [as though] + [nothing unusual had happened] (Past Perfect tak nyata).",
     optionReasons: [
       "Salah: Present Perfect bertabrakan dengan induk lampau 'spoke'.",
@@ -923,10 +923,10 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     options: ["discloses", "disclose", "disclosed", "is disclosing"],
     correctIndex: 1,
     formula: "Mandative Subjunctive: insist / recommend / suggest / demand / require + that + Subject + V1 MURNI (tanpa -s/-ed).",
-    forbiddenRule: "PANTANG menambahkan -s ('discloses') atau V2 ('disclosed') di dalam klausa Subjunctive meskipun subjeknya tunggal ('every researcher')!",
+    forbiddenRule: "Hindari menambahkan -s ('discloses') atau V2 ('disclosed') di dalam klausa Subjunctive meskipun subjeknya tunggal ('every researcher')!",
     sentenceAnatomy: "[insisted that] (Pemicu Subjunctive) + [every researcher] (Tunggal) + [disclose] (Bare Infinitive V1).",
     optionReasons: [
-      "Salah jebakan: meski 'every researcher' tunggal, Subjunctive melarang akhiran -s.",
+      "Salah kesalahan umum: meski 'every researcher' tunggal, Subjunctive melarang akhiran -s.",
       "Tepat: Mandative Subjunctive wajib memakai V1 murni 'disclose'.",
       "Salah: bentuk lampau 'disclosed' tidak dipakai pada Subjunctive formal.",
       "Salah: 'is disclosing' bukan bentuk Subjunctive.",
@@ -939,7 +939,7 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     options: ["is", "be", "was", "will be"],
     correctIndex: 1,
     formula: "Passive Subjunctive: It is essential / vital / imperative / urgent + that + Subject + BE + V3.",
-    forbiddenRule: "PANTANG memakai 'is / are / was' setelah 'It is imperative that...'! Wajib bentuk dasar 'be'.",
+    forbiddenRule: "Hindari memakai 'is / are / was' setelah 'It is imperative that...'. Wajib bentuk dasar 'be'.",
     sentenceAnatomy: "[It is imperative that] (Pemicu Subjunctive) + [the backup server] + [be tested] (be + V3).",
     optionReasons: [
       "Salah: 'is' melanggar hukum Subjunctive yang mewajibkan Bare Infinitive 'be'.",
@@ -955,7 +955,7 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     options: ["doesn't sign", "not sign", "didn't sign", "not signs"],
     correctIndex: 1,
     formula: "Negative Subjunctive: recommend / suggest / advise + that + Subject + NOT + V1 Murni (TANPA do/does/did).",
-    forbiddenRule: "PANTANG memakai 'doesn't' atau 'didn't' untuk membuat Subjunctive negatif! Cukup 'not + V1'.",
+    forbiddenRule: "Hindari memakai 'doesn't' atau 'didn't' untuk membuat Subjunctive negatif! Cukup 'not + V1'.",
     sentenceAnatomy: "[recommended that] + [the founder] + [not sign] (Negative Subjunctive).",
     optionReasons: [
       "Salah: Subjunctive negatif tidak boleh memakai operator 'doesn't'.",
@@ -976,13 +976,13 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     ],
     correctIndex: 1,
     formula: "Negative Inversion: [Rarely / Never / Seldom / Little / Scarcely] di awal kalimat + AUXILIARY + Subject + Verb.",
-    forbiddenRule: "PANTANG mempertahankan urutan normal (S + Aux) saat kata negatif 'Rarely' ditaruh di awal, dan pantang menulis 'did + V2'!",
+    forbiddenRule: "Hindari mempertahankan urutan normal (S + Aux) saat kata negatif 'Rarely' ditaruh di awal, dan hindari menulis 'did + V2'!",
     sentenceAnatomy: "[Rarely] (Adverb negatif awal) + [have] (Aux) + [scholars] (S) + [witnessed] (V3).",
     optionReasons: [
       "Salah: lupa melakukan inversi Auxiliary di depan Subject.",
       "Tepat: Auxiliary 'have' mendahului Subject 'scholars' setelah 'Rarely'.",
       "Salah: tidak ada inversi Auxiliary + Subject.",
-      "Salah fatal: 'did' tidak boleh bertemu V2 'witnessed'.",
+      "Tidak tepat: 'did' tidak boleh bertemu V2 'witnessed'.",
     ],
   },
   {
@@ -997,13 +997,13 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     ],
     correctIndex: 1,
     formula: "Inversi 'Not only' di awal kalimat: Not only + do/does/did/Aux + Subject + V1, but S also + V.",
-    forbiddenRule: "PANTANG lupa Auxiliary ('does') saat menginversi kata kerja aktif ('reduce'), dan pantang memakai 'is + V1'!",
+    forbiddenRule: "Hindari lupa Auxiliary ('does') saat menginversi kata kerja aktif ('reduce'), dan hindari memakai 'is + V1'!",
     sentenceAnatomy: "[Not only] + [does] (Aux) + [the project] (S) + [reduce] (V1), [but ... also lowers].",
     optionReasons: [
       "Salah: tidak melakukan inversi padahal 'Not only' berada di awal kalimat.",
       "Tepat: inversi Present Simple memakai 'does + S + V1 murni'.",
       "Salah: kata kerja aktif 'reduces' tidak bisa dibalik langsung tanpa operator 'does'.",
-      "Salah fatal: 'is' dilarang bertemu V1 'reduce'.",
+      "Tidak tepat: 'is' dilarang bertemu V1 'reduce'.",
     ],
   },
   {
@@ -1013,10 +1013,10 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     options: ["when", "than", "then", "that"],
     correctIndex: 1,
     formula: "Pasangan Inversi Tetap: No sooner + had + S + V3 + THAN  |  Hardly / Scarcely + had + S + V3 + WHEN.",
-    forbiddenRule: "PANTANG memasangkan 'No sooner' dengan 'when' atau 'then'! Karena 'sooner' adalah komparatif, pasangannya wajib 'than'.",
+    forbiddenRule: "Hindari memasangkan 'No sooner' dengan 'when' atau 'then'. Karena 'sooner' adalah komparatif, pasangannya wajib 'than'.",
     sentenceAnatomy: "[No sooner had ... left] + [than] (Pasangan wajib) + [a dense coastal mist rolled in].",
     optionReasons: [
-      "Salah jebakan populer: 'when' adalah pasangan 'Hardly/Scarcely', bukan 'No sooner'.",
+      "Salah kesalahan umum populer: 'when' adalah pasangan 'Hardly/Scarcely', bukan 'No sooner'.",
       "Tepat: 'No sooner ... than ...' adalah pasangan tetap (sooner = comparative -> than).",
       "Salah ejaan/kelas kata: 'then' berarti 'kemudian', bukan pembanding 'than'.",
       "Salah: 'that' bukan pasangan 'No sooner'.",
@@ -1034,12 +1034,12 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     ],
     correctIndex: 1,
     formula: "Delayed Inversion: Only after / Only when / Not until + [Frasa/Klausa] + AUXILIARY + Subject + Verb (inversi terjadi di klausa INDUK!).",
-    forbiddenRule: "PANTANG lupa inversi pada klausa induk setelah 'Only after...', dan pantang menulis 'had + V1'!",
+    forbiddenRule: "Hindari lupa inversi pada klausa induk setelah 'Only after...', dan hindari menulis 'had + V1'!",
     sentenceAnatomy: "[Only after analyzing...] (Pemicu inversi) + [did] (Aux) + [the researchers] (S) + [detect] (V1).",
     optionReasons: [
       "Salah: urutan normal (S + V) tanpa inversi setelah 'Only after'.",
       "Tepat: klausa induk diinversi menjadi 'did + S + V1'.",
-      "Salah fatal: 'had' wajib diikuti V3 ('detected'), bukan V1 'detect'.",
+      "Tidak tepat: 'had' wajib diikuti V3 ('detected'), bukan V1 'detect'.",
       "Salah: kata kerja aktif lampau wajib memakai 'did', bukan membalik V2 langsung.",
     ],
   },
@@ -1055,7 +1055,7 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     ],
     correctIndex: 1,
     formula: "Negative Inversion dengan 'Little' (bermakna 'sama sekali tidak'): Little + did + Subject + know/realize.",
-    forbiddenRule: "Pantang memakai urutan biasa ('Little the founders knew') saat 'Little' bermakna negatif di awal kalimat!",
+    forbiddenRule: "Hindari memakai urutan biasa ('Little the founders knew') saat 'Little' bermakna negatif di awal kalimat!",
     sentenceAnatomy: "[Little] (Negatif awal) + [did] (Aux) + [the founders] (S) + [know] (V1).",
     optionReasons: [
       "Salah: tidak ada inversi Aux + S.",
@@ -1066,7 +1066,7 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
   },
 
   // =========================================================================
-  // 22. ex-exam-toefl-incomplete (8 soal — TOEFL Part A)
+  // 22. ex-exam-toefl-incomplete (8 soal, TOEFL Part A)
   // =========================================================================
   {
     id: "q22-1",
@@ -1080,7 +1080,7 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     ],
     correctIndex: 1,
     formula: "5-Second Scan: Sudah ada S ('the Komodo dragon') + V ('relies') -> slot sebelum koma cukup diisi APPOSITIVE (Noun Phrase tanpa Verb).",
-    forbiddenRule: "PANTANG memilih opsi dengan Finite Verb ('It is...') tanpa connector (Comma Splice), atau connector tanpa Verb ('Because...')!",
+    forbiddenRule: "Hindari memilih opsi dengan Finite Verb ('It is...') tanpa connector (Comma Splice), atau connector tanpa Verb ('Because...')!",
     sentenceAnatomy: "[The largest living lizard] (Appositive), + [the Komodo dragon] (S) + [relies] (V).",
     optionReasons: [
       "Salah (Comma Splice): menambahkan Subjek + Verb baru tanpa konjungsi.",
@@ -1096,11 +1096,11 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     options: ["prompting", "it prompted", "prompted", "which prompted"],
     correctIndex: 2,
     formula: "5-Second Scan: Subjek utama 'The discovery' (coret 'of ... in 1977') -> BELUM ada Finite Verb utama -> isi tepat 1 Finite Verb ('prompted').",
-    forbiddenRule: "PANTANG menambahkan 'which' (membuat kalimat tak punya Verb utama) atau 'it' (Double Subject) atau V-ing telanjang!",
+    forbiddenRule: "Hindari menambahkan 'which' (membuat kalimat tak punya Verb utama) atau 'it' (Double Subject) atau V-ing telanjang!",
     sentenceAnatomy: "[The discovery] (S) + (of ... in 1977 -> coret) + [prompted] (Finite Verb V2).",
     optionReasons: [
       "Salah: V-ing tanpa To Be membuat kalimat jadi Fragment.",
-      "Salah fatal: 'it' menciptakan Double Subject bersama 'The discovery'.",
+      "Tidak tepat: 'it' menciptakan Double Subject bersama 'The discovery'.",
       "Tepat: melengkapi kalimat dengan tepat 1 Finite Verb 'prompted' (selaras dengan 'in 1977').",
       "Salah: 'which prompted' hanyalah Adjective Clause sehingga subjek utama kehilangan Verb.",
     ],
@@ -1112,10 +1112,10 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     options: ["Despite", "However", "Although", "Because of"],
     correctIndex: 1,
     formula: "However + Adverb/Adjective ('rapidly') + Subject + Verb = 'Seberapa cepat pun...'.",
-    forbiddenRule: "Cek kata tepat setelah titik-titik ('rapidly' = Adverb)! 'Despite/Because of' pantang bertemu klausa; 'Although' tidak langsung ditempeli adverb di depan S+V seperti pola 'However + Adv + S + V'.",
+    forbiddenRule: "Cek kata tepat setelah titik-titik ('rapidly' = Adverb)! 'Despite/Because of' hindari bertemu klausa; 'Although' tidak langsung ditempeli adverb di depan S+V seperti pola 'However + Adv + S + V'.",
     sentenceAnatomy: "[However rapidly] (No matter how rapidly) + [urban populations] (S) + [expand] (V), [transit systems must scale].",
     optionReasons: [
-      "Salah: 'Despite' adalah preposisi, haram bertemu S + V ('populations expand').",
+      "Salah: 'Despite' adalah preposisi, tidak boleh diikuti S + V ('populations expand').",
       "Tepat: 'However + Adv + S + V' adalah konjungsi konsesif akademis bermakna 'Seberapa cepat pun'.",
       "Salah urutan: 'Although' diikuti langsung oleh S + V ('Although urban populations expand rapidly').",
       "Salah: 'Because of' adalah preposisi, tidak boleh diikuti S + V.",
@@ -1133,7 +1133,7 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     ],
     correctIndex: 1,
     formula: "Not until + [Frasa Waktu] di awal kalimat WAJIB diikuti INVERSI (Aux 'did' + Subject 'nations' + V1 'begin').",
-    forbiddenRule: "PANTANG memakai urutan biasa ('nations began') atau menambah 'when/that' setelah 'Not until...'!",
+    forbiddenRule: "Hindari memakai urutan biasa ('nations began') atau menambah 'when/that' setelah 'Not until...'!",
     sentenceAnatomy: "[Not until the late 19th century] (Negatif waktu awal) + [did] (Aux) + [nations] (S) + [begin] (V1).",
     optionReasons: [
       "Salah: lupa menginversi Auxiliary di depan Subject.",
@@ -1154,7 +1154,7 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     ],
     correctIndex: 1,
     formula: "Paired Conjunction + Parallelism: not only [to date] + but also [to reconstruct].",
-    forbiddenRule: "PANTANG memutus kesejajaran antara 'to date' (To-V1) dengan 'reconstructing' (V-ing) atau menghilangkan 'but'!",
+    forbiddenRule: "Hindari memutus kesejajaran antara 'to date' (To-V1) dengan 'reconstructing' (V-ing) atau menghilangkan 'but'!",
     sentenceAnatomy: "[not only] + [to date fossils] (To-V1) + [but also] + [to reconstruct...] (To-V1).",
     optionReasons: [
       "Salah paralel: 'reconstructing' (V-ing) tidak sejajar dengan 'to date' (To-V1).",
@@ -1175,7 +1175,7 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     ],
     correctIndex: 1,
     formula: "So + Adjective ('So intricate') di awal kalimat mewajibkan INVERSI: So + Adj + Be + Subject + that...",
-    forbiddenRule: "PANTANG mempertahankan urutan normal ('So intricate the script was') atau memakai 'did' tanpa V1!",
+    forbiddenRule: "Hindari mempertahankan urutan normal ('So intricate the script was') atau memakai 'did' tanpa V1!",
     sentenceAnatomy: "[So intricate] (So + Adj di awal) + [was] (To Be) + [the ancient script] (S) + [that...].",
     optionReasons: [
       "Salah: lupa menginversi To Be 'was' ke depan Subjek.",
@@ -1191,13 +1191,13 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     options: ["which", "whose", "its", "that its"],
     correctIndex: 1,
     formula: "2 Klausa (verb 'trap' + verb 'shields') -> WAJIB 1 Connector kepemilikan benda: 'whose' + Noun ('roots').",
-    forbiddenRule: "PANTANG memakai 'its' saja tanpa connector (Comma Splice) atau 'that' setelah koma!",
+    forbiddenRule: "Hindari memakai 'its' saja tanpa connector (Comma Splice) atau 'that' setelah koma!",
     sentenceAnatomy: "[The mangrove forest], + [whose roots] (Connector + milik) + [trap...] (Klausa 2), + [shields...] (Verb 1).",
     optionReasons: [
       "Salah: 'which roots' tidak menyatakan kepemilikan ('akarnya').",
       "Tepat: 'whose' sah untuk kepemilikan benda maupun orang dan berfungsi sebagai connector.",
       "Salah (Comma Splice): 'its' bukan connector, sehingga dua klausa tidak tersambung sah.",
-      "Salah fatal: 'that' dilarang setelah koma dan 'that its' tidak gramatikal.",
+      "Tidak tepat: 'that' dilarang setelah koma dan 'that its' tidak gramatikal.",
     ],
   },
   {
@@ -1207,7 +1207,7 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     options: ["Carrying", "Carried", "It is carried", "To carry"],
     correctIndex: 1,
     formula: "Penanda 'by wind and tidal currents' -> MAKNA PASIF -> reduksi awal kalimat wajib Past Participle V3 ('Carried').",
-    forbiddenRule: "PANTANG memakai V-ing ('Carrying') sebelum 'by + pelaku' dan pantang memilih 'It is carried' (Comma Splice)!",
+    forbiddenRule: "Hindari memakai V-ing ('Carrying') sebelum 'by + pelaku' dan hindari memilih 'It is carried' (Comma Splice)!",
     sentenceAnatomy: "[Carried by wind...] (Pasif V3), + [floating plastic debris] (Subjek yang terbawa) + [accumulates] (V).",
     optionReasons: [
       "Salah voice: 'Carrying' bermakna aktif, bertentangan dengan 'by wind'.",
@@ -1218,7 +1218,7 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
   },
 
   // =========================================================================
-  // 23. ex-exam-toefl-error-recognition (8 soal — TOEFL Part B [A][B][C][D])
+  // 23. ex-exam-toefl-error-recognition (8 soal, TOEFL Part B [A][B][C][D])
   // =========================================================================
   {
     id: "q23-1",
@@ -1231,8 +1231,8 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
       "[D] digital transcripts",
     ],
     correctIndex: 0,
-    formula: "Quantifier Trap: 'Almost' adalah Adverb (tidak boleh langsung mendahului Noun)! Wajib 'Most universities' atau 'Almost all universities'.",
-    forbiddenRule: "PANTANG menulis 'Almost + Noun' tanpa 'all / every' di tengahnya!",
+    formula: "Quantifier Trap: 'Almost' adalah Adverb (tidak boleh langsung mendahului Noun). Wajib 'Most universities' atau 'Almost all universities'.",
+    forbiddenRule: "Hindari menulis 'Almost + Noun' tanpa 'all / every' di tengahnya!",
     sentenceAnatomy: "[Almost universities] -> SALAH! Perbaikan: [Most universities] atau [Almost all universities].",
     optionReasons: [
       "Tepat (Ini yang salah!): 'Almost' tidak boleh langsung diikuti Noun; ubah menjadi 'Most' atau 'Almost all'.",
@@ -1253,7 +1253,7 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     ],
     correctIndex: 1,
     formula: "Hyphenated Compound Adjective (five-star, three-hour, ten-page) TIDAK PERNAH diberi akhiran jamak -s!",
-    forbiddenRule: "PANTANG menulis 'five-stars hotel' atau 'two-hours exam'! Kata sifat majemuk selalu tunggal ('five-star hotel').",
+    forbiddenRule: "Hindari menulis 'five-stars hotel' atau 'two-hours exam'! Kata sifat majemuk selalu tunggal ('five-star hotel').",
     sentenceAnatomy: "a + [five-star] (Compound Adjective tanpa -s) + [hotel] (Noun).",
     optionReasons: [
       "Sudah benar: 'stayed at' adalah kolokasi tepat untuk hotel.",
@@ -1274,7 +1274,7 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     ],
     correctIndex: 1,
     formula: "Alike vs Much Alike: 'alike' tidak dimodifikasi dengan 'very' dalam TOEFL formal (pakai 'very much alike'), atau cek penggunaan 'alike' (predikatif) vs 'like + Noun'.",
-    forbiddenRule: "Dalam Written Expression TOEFL, pantang menulis 'very alike'! Gunakan 'very much alike' atau 'quite alike'.",
+    forbiddenRule: "Dalam Written Expression TOEFL, hindari menulis 'very alike'. Gunakan 'very much alike' atau 'quite alike'.",
     sentenceAnatomy: "[look] (Linking Verb) + [very much alike] (Bukan 'very alike').",
     optionReasons: [
       "Sudah benar: subjek jamak 'both twins' + 'look'.",
@@ -1295,7 +1295,7 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     ],
     correctIndex: 2,
     formula: "Another vs Other: ANOTHER + Singular Noun ('another chapter')  |  OTHER + Plural/Uncountable Noun ('other chapters').",
-    forbiddenRule: "PANTANG memasangkan 'another' dengan kata benda jamak ('another chapters')!",
+    forbiddenRule: "Hindari memasangkan 'another' dengan kata benda jamak ('another chapters')!",
     sentenceAnatomy: "[another] (= an + other -> tunggal) bertabrakan dengan [chapters] (jamak) -> wajib [other chapters].",
     optionReasons: [
       "Sudah benar: 'the first draft' adalah objek preposisi/gerund 'reviewing'.",
@@ -1316,7 +1316,7 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     ],
     correctIndex: 1,
     formula: "Countable Plural ('bronze coins') WAJIB memakai 'a large number of', BUKAN 'a large amount of'!",
-    forbiddenRule: "PANTANG memakai 'amount of' sebelum kata benda jamak yang dapat dihitung ('coins')!",
+    forbiddenRule: "Hindari memakai 'amount of' sebelum kata benda jamak yang dapat dihitung ('coins')!",
     sentenceAnatomy: "[a large amount of] + [bronze coins] (Countable Plural) -> wajib [a large number of].",
     optionReasons: [
       "Sudah benar: 'team' tunggal + 'has found'.",
@@ -1337,7 +1337,7 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     ],
     correctIndex: 2,
     formula: "Proximity SVA: Neither A nor B -> Verb ikut B ('the digital guide' = TUNGGAL -> 'was updated').",
-    forbiddenRule: "PANTANG memakai Verb jamak 'were' saat subjek setelah 'nor' adalah tunggal ('the digital guide')!",
+    forbiddenRule: "Hindari memakai Verb jamak 'were' saat subjek setelah 'nor' adalah tunggal ('the digital guide')!",
     sentenceAnatomy: "Neither [manuals] nor [the digital guide] (Tunggal) -> wajib [was updated], bukan 'were updated'.",
     optionReasons: [
       "Sudah benar: frasa benda jamak yang valid.",
@@ -1358,7 +1358,7 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     ],
     correctIndex: 1,
     formula: "Strict TOEFL Pronoun Agreement: 'Every participant' (Tunggal) wajib dirujuk dengan pronoun tunggal 'his or her' (bukan 'their').",
-    forbiddenRule: "Dalam standar TOEFL Structure tradisional, pantang merujuk 'Every / Each + Singular Noun' dengan kata ganti jamak 'their'!",
+    forbiddenRule: "Dalam standar TOEFL Structure tradisional, hindari merujuk 'Every / Each + Singular Noun' dengan kata ganti jamak 'their'!",
     sentenceAnatomy: "[Every participant] (Tunggal) -> [their] (Jamak -> konflik rujukan di TOEFL) -> [his or her own laptop].",
     optionReasons: [
       "Sudah benar: Modal 'must' + V1 murni 'bring'.",
@@ -1379,7 +1379,7 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     ],
     correctIndex: 1,
     formula: "Parallel Infinitives: to [reduce], [lower], and [protect] (partikel 'to' di awal berlaku bagi ketiga V1).",
-    forbiddenRule: "PANTANG menyisipkan V-ing ('lowering') di tengah deretan Infinitive ('to reduce ... and protect')!",
+    forbiddenRule: "Hindari menyisipkan V-ing ('lowering') di tengah deretan Infinitive ('to reduce ... and protect')!",
     sentenceAnatomy: "aims to [reduce] (V1), [lowering -> SALAH! harus 'lower'], and [protect] (V1).",
     optionReasons: [
       "Sudah benar: 'aims to + V1' adalah struktur yang sah.",
@@ -1390,7 +1390,7 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
   },
 
   // =========================================================================
-  // 24. ex-exam-ielts-grammar-lexis (8 soal — IELTS Band 7.5 - 8.5)
+  // 24. ex-exam-ielts-grammar-lexis (8 soal, IELTS Band 7.5 - 8.5)
   // =========================================================================
   {
     id: "q24-1",
@@ -1399,7 +1399,7 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     options: ["to", "of", "at", "into"],
     correctIndex: 1,
     formula: "Task 1 Trend Prepositions: Verb + rose BY 15% (selisih) / TO 27% (angka akhir)  |  Noun + an increase OF 15% (besar kenaikan) IN [topik].",
-    forbiddenRule: "PANTANG menulis 'an increase to 15%' untuk besar selisih! Setelah kata benda 'an increase / a rise', besar selisih memakai 'of'.",
+    forbiddenRule: "Hindari menulis 'an increase to 15%' untuk besar selisih. Setelah kata benda 'an increase / a rise', besar selisih memakai 'of'.",
     sentenceAnatomy: "[an increase] (Noun) + [of] (besar margin) + [15 percentage points] (27 - 12 = 15).",
     optionReasons: [
       "Salah: 'to' menunjukkan angka tujuan akhir (27%), bukan selisih 15 poin.",
@@ -1415,10 +1415,10 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     options: ["comprises of", "comprises", "is consisting of", "consists"],
     correctIndex: 1,
     formula: "Academic Collocation: COMPRISE + parts (TANPA 'of')  |  CONSIST OF + parts (selalu aktif, bukan continuous).",
-    forbiddenRule: "PANTANG menulis 'comprises of' atau 'is consisting of' dalam esai IELTS!",
+    forbiddenRule: "Hindari menulis 'comprises of' atau 'is consisting of' dalam esai IELTS!",
     sentenceAnatomy: "[The longitudinal study] + [comprises] (Transitive aktif tanpa 'of') + [four distinct urban neighborhoods].",
     optionReasons: [
-      "Salah fatal: bentuk aktif 'comprise' tidak pernah diikuti preposisi 'of'.",
+      "Tidak tepat: bentuk aktif 'comprise' tidak pernah diikuti preposisi 'of'.",
       "Tepat: 'comprises' langsung diikuti bagian-bagiannya tanpa 'of'.",
       "Salah: 'consist' adalah stative verb, dilarang berbentuk Continuous.",
       "Salah: 'consist' wajib diikuti preposisi 'of'.",
@@ -1431,11 +1431,11 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     options: ["make", "do a", "conduct", "perform a"],
     correctIndex: 2,
     formula: "Academic Collocation & Uncountable: conduct / carry out / undertake + research (TANPA 'a').",
-    forbiddenRule: "PANTANG menulis 'make research' atau 'a research'! 'Research' adalah Uncountable Noun dan kolokasi akademisnya 'conduct research'.",
+    forbiddenRule: "Hindari menulis 'make research' atau 'a research'! 'Research' adalah Uncountable Noun dan kolokasi akademisnya 'conduct research'.",
     sentenceAnatomy: "[to conduct] (Academic verb) + [independent research] (Uncountable Noun tanpa 'a').",
     optionReasons: [
       "Salah kolokasi: bahasa Inggris tidak memakai 'make research'.",
-      "Salah ganda: 'do' kurang akademis dan artikel 'a' haram di depan uncountable 'research'.",
+      "Salah ganda: 'do' kurang akademis dan artikel 'a' tidak boleh di depan uncountable 'research'.",
       "Tepat: 'conduct independent research' adalah kolokasi IELTS Lexical Resource Band 8+.",
       "Salah: 'a' tidak boleh mendahului uncountable noun 'research'.",
     ],
@@ -1468,10 +1468,10 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     options: ["despite", "whereas", "however", "due to"],
     correctIndex: 1,
     formula: "Membandingkan 2 Tren Bertolak Belakang dalam 1 Kalimat Kompleks: Klausa 1, + WHEREAS / WHILE + Klausa 2.",
-    forbiddenRule: "PANTANG memakai 'however' setelah koma biasa (Comma Splice) atau 'despite/due to' sebelum Klausa S + V!",
+    forbiddenRule: "Hindari memakai 'however' setelah koma biasa (Comma Splice) atau 'despite/due to' sebelum Klausa S + V!",
     sentenceAnatomy: "[Coal consumption declined...], + [whereas] (Subordinator kontras) + [wind power capacity tripled].",
     optionReasons: [
-      "Salah: 'despite' adalah preposisi, haram diikuti klausa 'wind power capacity tripled'.",
+      "Salah: 'despite' adalah preposisi, tidak boleh diikuti klausa 'wind power capacity tripled'.",
       "Tepat: 'whereas' adalah konjungsi kontras andalan IELTS Task 1 Band 8.",
       "Salah (Comma Splice): 'however' butuh titik koma (;) sebelumnya.",
       "Salah: 'due to' adalah preposisi sebab, bukan konjungsi kontras.",
@@ -1484,7 +1484,7 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     options: ["in that", "because of", "despite that", "which"],
     correctIndex: 0,
     formula: "C1 Reason Connector: 'in that + S + V' (= dalam hal / karena secara spesifik) sangat dihargai untuk Grammatical Range Band 8+.",
-    forbiddenRule: "Pantang memakai 'because of' atau 'despite that' sebelum klausa penuh, atau 'which' saat klausa sudah memiliki subjek & objek lengkap!",
+    forbiddenRule: "Hindari memakai 'because of' atau 'despite that' sebelum klausa penuh, atau 'which' saat klausa sudah memiliki subjek & objek lengkap!",
     sentenceAnatomy: "[Public transit subsidies are essential], + [in that] (Connector alasan C1) + [they ... benefit commuters].",
     optionReasons: [
       "Tepat: 'in that' menjelaskan alasan spesifik di balik pernyataan utama secara formal C1.",
@@ -1516,7 +1516,7 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     options: ["accounted for", "accounted to", "consisted", "amounted"],
     correctIndex: 0,
     formula: "Pie Chart / Proportion Verbs: account for + % | constitute + % | make up + % | amount to + total.",
-    forbiddenRule: "PANTANG menulis 'accounted to 38%' atau 'consisted 38%' tanpa 'of'!",
+    forbiddenRule: "Hindari menulis 'accounted to 38%' atau 'consisted 38%' tanpa 'of'!",
     sentenceAnatomy: "[renewable sources] + [accounted for] (Menyumbang proporsi) + [nearly 38%].",
     optionReasons: [
       "Tepat: 'account for + persentase' adalah verba wajib untuk pie chart/tabel IELTS Task 1.",

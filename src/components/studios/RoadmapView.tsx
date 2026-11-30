@@ -134,7 +134,16 @@ export function RoadmapView({
     roadmap.days[roadmap.currentDayIndex] ||
     roadmap.days[0];
 
-  const cambridgeEst = estimateHoursToNextCefr(roadmap.diagnosticLevelAtStart || "A1");
+  const presetFallbackCefr =
+    roadmap.targetId === "foundation-30"
+      ? "A1"
+      : roadmap.targetId === "academic-writing-30"
+        ? "A2"
+        : "B1";
+  const cambridgeEst = estimateHoursToNextCefr(
+    roadmap.diagnosticLevelAtStart,
+    presetFallbackCefr,
+  );
 
   const phasesMeta = [
     { phase: 1, title: "Fase 1 · Fondasi Inti" },
@@ -233,7 +242,7 @@ export function RoadmapView({
                     aria-label={
                       task.completed ? `Batalkan ${task.title}` : `Tandai selesai ${task.title}`
                     }
-                    className="w-8 h-8 rounded-full flex items-center justify-center shrink-0 disabled:opacity-45"
+                    className="w-10 h-10 -ml-1 rounded-full flex items-center justify-center shrink-0 disabled:opacity-45"
                   >
                     {task.completed ? (
                       <CheckCircle2 className="w-5 h-5 text-[var(--ok)]" />

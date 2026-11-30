@@ -25,18 +25,18 @@ export const conversationLessons: Lesson[] = [
         content: `Sebagian besar pembelajar bahasa Inggris diajarkan merespons *"How are you?"* dengan *"I'm fine, thank you, and you?"*. Di kehidupan nyata, penutur asli memiliki spektrum salam yang jauh lebih beragam dan cair.
 
 ### Variasi Pertanyaan Sapaan:
-1. **"How's it going?"** /ˈhaʊz ɪt ˈɡoʊɪŋ/ — Sangat umum di AS & UK untuk teman, kolega, atau kenalan.
+1. **"How's it going?"** /ˈhaʊz ɪt ˈɡoʊɪŋ/: Sangat umum di AS & UK untuk teman, kolega, atau kenalan.
    - Respon natural: *"Good, thanks! How about you?"* atau *"Can't complain! Yourself?"*
-2. **"What have you been up to?"** /wʌt həv juː bɪn ʌp tuː/ — Digunakan saat bertemu orang yang sudah lama tidak dijumpai.
+2. **"What have you been up to?"** /wʌt həv juː bɪn ʌp tuː/: Digunakan saat bertemu orang yang sudah lama tidak dijumpai.
    - Respon natural: *"Not much, just work and family. What about you?"*
-3. **"How have you been?"** — Bertanya tentang kabar selama rentang waktu tertentu.
+3. **"How have you been?"**: Bertanya tentang kabar selama rentang waktu tertentu.
    - Respon natural: *"I've been keeping busy! How are things with you?"*
-4. **"All good?" / "You alright?"** (UK/Commonwealth) — Sapaan kilat.
+4. **"All good?" / "You alright?"** (UK/Commonwealth): Sapaan kilat.
    - Respon natural: *"Yeah, good thanks, you?"*`,
         examples: [
           {
-            sentence: 'A: "Hey Alex! How\'s your week going?" — B: "Pretty productive so far, thanks! How are things on your end?"',
-            translation: 'A: "Hei Alex! Bagaimana minggumu sejauh ini?" — B: "Cukup produktif, terima kasih! Bagaimana denganmu?"',
+            sentence: 'A: "Hey Alex! How\'s your week going?": B: "Pretty productive so far, thanks! How are things on your end?"',
+            translation: 'A: "Hei Alex! Bagaimana minggumu sejauh ini?": B: "Cukup produktif, terima kasih! Bagaimana denganmu?"',
             isCorrect: true,
           },
         ],
@@ -63,7 +63,7 @@ export const conversationLessons: Lesson[] = [
 **Liam:** *"I actually just moved here two months ago from Melbourne. Still adjusting to the humidity, honestly!"*
 **Maya:** *(laughs)* *"Oh, I can imagine! Jakarta heat is definitely something else. Have you had the chance to explore the city yet?"*
 **Liam:** *"A little bit! I went to Kota Tua last weekend. Any food recommendations around here?"*
-**Maya:** *"Definitely! You have to try the soto ayam right across the street — it's hands down the best around."*
+**Maya:** *"Definitely! You have to try the soto ayam right across the street: it's hands down the best around."*
 ---`,
         examples: [
           {
@@ -174,7 +174,7 @@ export const conversationLessons: Lesson[] = [
         ],
         ruleBox: {
           formula: 'Would you mind + Verb-ing...?  |  Could you possibly + Verb 1...?',
-          explanation: 'Kunci menjawab "Would you mind...": jika kamu BERSEDIA membantu, jawab "Not at all!" atau "Sure, no problem!" (karena arti harfiahnya "Apakah kamu keberatan? — Tidak keberatan sama sekali").',
+          explanation: 'Kunci menjawab "Would you mind...": jika kamu BERSEDIA membantu, jawab "Not at all!" atau "Sure, no problem!" (karena arti harfiahnya "Apakah kamu keberatan?: Tidak keberatan sama sekali").',
           pitfall: 'Jangan menjawab "Yes!" jika kamu mau membantu, karena "Yes, I mind" berarti "Ya, saya keberatan!".',
         },
       },
@@ -418,7 +418,7 @@ Hedging menunjukkan kehati-hatian intelektual dan kesadaran bahwa fenomena sosia
 ---
 **Prof. Vance:** *"Aisha, building on the reading from Stern on carbon taxation, what\'s your assessment of market-driven climate mechanisms?"*
 **Aisha:** *"Well, from an economic standpoint, carbon pricing creates a compelling incentive for industrial decarbonization. However, we must also consider the regressive impact it can have on low-income households if subsidies aren't redirected equitably."*
-**Julian:** *"If I could just jump in here — while I take Aisha\'s point about equity, empirical case studies from Sweden demonstrate that revenue recycling can largely mitigate those regressive effects."*
+**Julian:** *"If I could just jump in here: while I take Aisha\'s point about equity, empirical case studies from Sweden demonstrate that revenue recycling can largely mitigate those regressive effects."*
 **Aisha:** *"That\'s a fair counterpoint, Julian. But Sweden benefits from exceptionally high institutional trust, which might not be directly applicable to emerging economies."*
 **Prof. Vance:** *"Excellent synthesis from both of you. You've hit on the fundamental tension between theoretical economic models and institutional realities."*
 ---`,
@@ -505,7 +505,7 @@ Hedging menunjukkan kehati-hatian intelektual dan kesadaran bahwa fenomena sosia
 - *"Could I get a flat white with oat milk, please?"*
 - *"I'll have the grilled salmon, but could I get the dressing on the side?"*
 - *"Is it possible to substitute the fries with a side salad?"*
-- *"To stay or to go?"* (US) / *"Having here or takeaway?"* (UK/Aus) — *"To go, please!"*
+- *"To stay or to go?"* (US) / *"Having here or takeaway?"* (UK/Aus): *"To go, please!"*
 - *"Could we split the bill, please?"* atau *"Can we pay separately?"*
 
 ### Menanyakan Alergi & Diet:
@@ -769,7 +769,7 @@ export const conversationExercises: Record<string, Exercise[]> = {
         {
           id: 'opt-2',
           text: 'Recent empirical studies tend to suggest that excessive screen time is correlated with reduced cognitive endurance.',
-          explanation: 'Tepat sekali! Menggunakan "tend to suggest", "excessive", dan "correlated with" — ciri khas penalaran ilmiah yang matang.',
+          explanation: 'Tepat sekali! Menggunakan "tend to suggest", "excessive", dan "correlated with": ciri khas penalaran ilmiah yang matang.',
         },
         {
           id: 'opt-3',

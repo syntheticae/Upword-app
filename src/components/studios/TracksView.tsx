@@ -91,12 +91,12 @@ export function TracksView({ initialTrackSlug, onOpenLesson }: TracksViewProps =
               >
                 <div className="flex items-start justify-between gap-2.5">
                   <div className="space-y-1 min-w-0 flex-1">
-                    <div className="flex items-center gap-2 text-[11px] font-bold text-[var(--mut)]">
-                      <span>JALUR {String(trackIdx + 1).padStart(2, "0")}</span>
-                      <span>·</span>
-                      <span>{track.badgeText}</span>
-                      <span>·</span>
-                      <span>~{track.estimatedHours} jam</span>
+                    <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] font-bold text-[var(--mut)]">
+                      <span className="whitespace-nowrap">JALUR {String(trackIdx + 1).padStart(2, "0")}</span>
+                      <span aria-hidden="true">·</span>
+                      <span className="whitespace-nowrap">{track.badgeText}</span>
+                      <span aria-hidden="true">·</span>
+                      <span className="whitespace-nowrap">~{track.estimatedHours} jam</span>
                     </div>
                     <h2 className="text-base font-bold text-[var(--ink)] m-0 leading-snug">
                       {track.title}

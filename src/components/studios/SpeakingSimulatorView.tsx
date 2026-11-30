@@ -365,9 +365,21 @@ export const SpeakingSimulatorView: React.FC<SpeakingSimulatorViewProps> = ({
               </button>
               <button
                 type="button"
-                className="btn-primary"
                 onClick={() => void startRecordingNow()}
-                style={{ minHeight: 44, borderRadius: 14, fontSize: 12.5, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6 }}
+                style={{
+                  minHeight: 44,
+                  borderRadius: 999,
+                  border: "none",
+                  background: "var(--cta)",
+                  color: "var(--ctat)",
+                  fontWeight: 700,
+                  fontSize: 12.5,
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: 6,
+                  cursor: "pointer",
+                }}
               >
                 <Mic style={{ width: 15, height: 15 }} /> Rekam Suara
               </button>
@@ -393,24 +405,45 @@ export const SpeakingSimulatorView: React.FC<SpeakingSimulatorViewProps> = ({
 
       {/* Transcript & Evaluator */}
       <div className="sf sol" style={{ padding: 16, borderRadius: 22, display: "grid", gap: 10 }}>
-        <div className="between" style={{ alignItems: "center" }}>
+        <div className="between" style={{ alignItems: "center", gap: 8 }}>
           <strong style={{ fontSize: 13.5 }}>Transkrip untuk Analisis Band</strong>
           <button
             type="button"
+            className="chip-pill"
             onClick={() => {
               setTranscript(prompt.modelBand85Answer);
               setSpokenSeconds(Math.max(25, Math.round(prompt.speakSeconds * 0.7)));
             }}
-            style={{ background: "none", border: "none", fontSize: 11.5, fontWeight: 700, color: "var(--t2)", textDecoration: "underline", cursor: "pointer" }}
+            style={{ minHeight: 36, padding: "0 12px", fontSize: 11.5 }}
           >
             Isi Contoh Uji
           </button>
         </div>
+        {typeof window !== "undefined" &&
+          !(
+            "SpeechRecognition" in window ||
+            "webkitSpeechRecognition" in window
+          ) && (
+            <p
+              className="mut"
+              style={{
+                margin: 0,
+                fontSize: 11.5,
+                lineHeight: 1.45,
+                padding: "8px 11px",
+                borderRadius: 12,
+                background: "var(--ctrl)",
+                border: "1px solid var(--line)",
+              }}
+            >
+              Rekaman suara berjalan penuh di iOS. Untuk transkrip otomatis, ketuk kotak di bawah lalu pakai ikon dikte mikrofon di keyboard iPhone atau ketik ringkasan jawabanmu.
+            </p>
+          )}
         <textarea
           value={transcript}
           onChange={(e) => setTranscript(e.target.value)}
           rows={4}
-          placeholder="Ucapkan lewat mic atau ketik ringkasan jawaban bahasa Inggrismu di sini..."
+          placeholder="Ucapkan lewat dikte keyboard atau ketik ringkasan jawaban bahasa Inggrismu di sini..."
           style={{
             width: "100%",
             borderRadius: 14,
@@ -418,17 +451,30 @@ export const SpeakingSimulatorView: React.FC<SpeakingSimulatorViewProps> = ({
             background: "var(--ctrl)",
             color: "var(--ink)",
             padding: 12,
-            fontSize: 13,
+            fontSize: 16,
             lineHeight: 1.5,
             fontFamily: "inherit",
           }}
         />
         <button
           type="button"
-          className="btn-primary"
           disabled={transcript.trim().length < 8}
           onClick={handleEvaluate}
-          style={{ minHeight: 46, borderRadius: 14, fontSize: 13, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6, opacity: transcript.trim().length < 8 ? 0.45 : 1 }}
+          style={{
+            minHeight: 46,
+            borderRadius: 999,
+            border: "none",
+            background: "var(--cta)",
+            color: "var(--ctat)",
+            fontWeight: 700,
+            fontSize: 13,
+            display: "inline-flex",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: 6,
+            opacity: transcript.trim().length < 8 ? 0.45 : 1,
+            cursor: transcript.trim().length < 8 ? "not-allowed" : "pointer",
+          }}
         >
           <Award style={{ width: 16, height: 16 }} /> Evaluasi Kelancaran &amp; Band
         </button>

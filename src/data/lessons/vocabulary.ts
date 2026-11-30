@@ -290,7 +290,7 @@ export const vocabularyLessons: Lesson[] = [
           {
             sentence: 'The research team conducted a comprehensive study and drew several important conclusions that raised significant concerns in the academic community.',
             translation: 'Tim peneliti melakukan studi komprehensif dan menarik beberapa kesimpulan penting yang menimbulkan kekhawatiran signifikan di komunitas akademis.',
-            explanation: 'conducted a study | drew conclusions | raised concerns — semua adalah kolokasi alami.',
+            explanation: 'conducted a study | drew conclusions | raised concerns: semua adalah kolokasi alami.',
             isCorrect: true,
           },
         ],
@@ -317,7 +317,7 @@ export const vocabularyLessons: Lesson[] = [
     ],
     keyTakeaways: [
       'Kolokasi adalah pasangan kata yang terdengar alami bagi penutur asli.',
-      'Make (keputusan/kesalahan) vs Do (penelitian/PR) — jangan tertukar!',
+      'Make (keputusan/kesalahan) vs Do (penelitian/PR): jangan tertukar!',
       'Dalam konteks akademis: "conduct research", "draw conclusions", "raise concerns".',
       'Pelajari kolokasi sebagai satu unit, bukan kata per kata.',
     ],
@@ -328,7 +328,7 @@ export const vocabularyLessons: Lesson[] = [
     id: 'vocab-02',
     trackId: 'vocabulary-mastery',
     slug: 'academic-word-list',
-    title: 'Academic Word List (AWL) — 570 Kata Akademis Esensial',
+    title: 'Academic Word List (AWL): 570 Kata Akademis Esensial',
     order: 2,
     summary: 'Pahami sistem AWL (Coxhead 2000), kuasai 60 kata AWL Sub-lists 1-3 yang paling sering muncul di IELTS/TOEFL, dan pelajari strategi memperluas AWL secara efisien.',
     readTimeMin: 10,
@@ -343,14 +343,14 @@ export const vocabularyLessons: Lesson[] = [
         id: 'sec-v02-1',
         title: '1. Apa itu AWL & Cara Menggunakannya',
         badge: 'Foundation',
-        content: `**Academic Word List (AWL)** adalah daftar 570 kata yang dikembangkan Averil Coxhead (2000) — kata-kata paling umum yang muncul dalam teks akademis di berbagai disiplin ilmu.
+        content: `**Academic Word List (AWL)** adalah daftar 570 kata yang dikembangkan Averil Coxhead (2000): kata-kata paling umum yang muncul dalam teks akademis di berbagai disiplin ilmu.
 
 **Kenapa AWL Penting?**
 - Menutupi sekitar **10% kata** dalam teks akademis
 - Sering muncul di soal **IELTS Reading & Writing**
 - Membuat tulisanmu terdengar lebih akademis dan profesional
 
-**Strategi Belajar AWL — Word Family Approach:**
+**Strategi Belajar AWL: Word Family Approach:**
 Satu kata AWL = 4-5 bentuk turunan (derivasi):
 
 | Base | Noun | Verb | Adjective | Adverb |
@@ -358,8 +358,8 @@ Satu kata AWL = 4-5 bentuk turunan (derivasi):
 | analys- | analysis / analyst | analyze | analytical | analytically |
 | concept- | concept / conception | conceptualize | conceptual | conceptually |
 | signific- | significance | signify | significant | significantly |
-| establish- | establishment | establish | established | — |
-| research- | research / researcher | research | — | — |`,
+| establish- | establishment | establish | established |: |
+| research- | research / researcher | research |: |: |`,
         ruleBox: {
           formula: 'Pelajari 1 kata AWL = pelajari 4-5 kata sekaligus (word family)!',
           explanation: 'Word family approach adalah cara paling efisien memperluas vocabulary akademis.',
@@ -367,7 +367,7 @@ Satu kata AWL = 4-5 bentuk turunan (derivasi):
       },
       {
         id: 'sec-v02-2',
-        title: '2. AWL Sub-list 1 — 60 Kata Paling Sering Muncul',
+        title: '2. AWL Sub-list 1: 60 Kata Paling Sering Muncul',
         badge: 'High Priority',
         content: `**AWL Sub-list 1** (kata paling sering dalam teks akademis):
 
@@ -417,7 +417,7 @@ Satu kata AWL = 4-5 bentuk turunan (derivasi):
     keyTakeaways: [
       'AWL = 570 kata paling sering di teks akademis, menutupi ~10% kata dalam teks IELTS.',
       'Pelajari word families: analysis/analyze/analytical/analytically = 1 kata, 4 bentuk.',
-      'Sub-list 1 paling prioritas — fokus di sini dulu sebelum sub-list lainnya.',
+      'Sub-list 1 paling prioritas: fokus di sini dulu sebelum sub-list lainnya.',
       'AWL muncul sangat sering di IELTS Reading dan Writing.',
     ],
     prevLessonId: 'vocab-01',
@@ -427,7 +427,7 @@ Satu kata AWL = 4-5 bentuk turunan (derivasi):
     id: 'vocab-03',
     trackId: 'vocabulary-mastery',
     slug: 'confusing-word-pairs',
-    title: 'Confusing Word Pairs — Kata yang Sering Tertukar',
+    title: 'Confusing Word Pairs: Kata yang Sering Tertukar',
     order: 3,
     summary: 'Kuasai perbedaan pasangan kata yang paling sering membingungkan: affect/effect, principal/principle, complement/compliment, dan 20 pasangan lainnya.',
     readTimeMin: 8,
@@ -499,7 +499,7 @@ Satu kata AWL = 4-5 bentuk turunan (derivasi):
 - Many = countable: *many students, many studies, many factors*`,
         callout: {
           type: 'exam-tip',
-          title: '"Less vs Fewer" — Sering Diuji di IELTS Writing Task 2',
+          title: '"Less vs Fewer": Sering Diuji di IELTS Writing Task 2',
           text: '"There are less students in rural schools." ❌ → "There are fewer students in rural schools." ✅ "Students" adalah countable → fewer.',
         },
       },
@@ -517,9 +517,9 @@ Satu kata AWL = 4-5 bentuk turunan (derivasi):
     id: 'vocab-04',
     trackId: 'vocabulary-mastery',
     slug: 'academic-phrasal-verbs',
-    title: 'Academic Phrasal Verbs — Phrasal Verbs untuk Tulisan Akademis',
+    title: 'Academic Phrasal Verbs: Phrasal Verbs untuk Tulisan Akademis',
     order: 4,
-    summary: 'Kuasai 30+ phrasal verbs yang umum digunakan dalam konteks akademis dan formal — menggantikan kata-kata sederhana dengan ekspresi yang lebih akademis.',
+    summary: 'Kuasai 30+ phrasal verbs yang umum digunakan dalam konteks akademis dan formal: menggantikan kata-kata sederhana dengan ekspresi yang lebih akademis.',
     readTimeMin: 7,
     difficulty: 'Intermediate',
     objectives: [
@@ -549,12 +549,12 @@ Satu kata AWL = 4-5 bentuk turunan (derivasi):
         id: 'sec-v04-2',
         title: '2. Separable vs Inseparable Phrasal Verbs',
         badge: 'Grammar Note',
-        content: `**Separable Phrasal Verbs** — objek bisa disisipkan di antara verb dan particle:
+        content: `**Separable Phrasal Verbs**: objek bisa disisipkan di antara verb dan particle:
 - *Carry out the experiment* ✅ = *Carry the experiment out* ✅
 - *Point out the limitation* ✅ = *Point the limitation out* ✅
 - ⚠️ Jika objek adalah pronoun, WAJIB disisipkan: *Carry it out* ✅ (bukan "carry out it")
 
-**Inseparable Phrasal Verbs** — objek TIDAK bisa disisipkan:
+**Inseparable Phrasal Verbs**: objek TIDAK bisa disisipkan:
 - *Look into the issue* ✅ ≠ ~~*Look the issue into*~~ ❌
 - *Build on the research* ✅ ≠ ~~*Build the research on*~~ ❌
 - *Draw on the data* ✅ ≠ ~~*Draw the data on*~~ ❌`,
@@ -592,7 +592,7 @@ Satu kata AWL = 4-5 bentuk turunan (derivasi):
     sections: [
       {
         id: 'sec-v05-1',
-        title: '1. Common Prefixes — Pengubah Makna',
+        title: '1. Common Prefixes: Pengubah Makna',
         badge: 'Prefixes',
         content: `| Prefix | Makna | Contoh |
 |--------|-------|--------|
@@ -611,7 +611,7 @@ Satu kata AWL = 4-5 bentuk turunan (derivasi):
       },
       {
         id: 'sec-v05-2',
-        title: '2. Common Suffixes — Penanda Part of Speech',
+        title: '2. Common Suffixes: Penanda Part of Speech',
         badge: 'Suffixes',
         content: `**Noun Suffixes:**
 - *-tion/-sion*: investigation, conclusion, dimension, variation
@@ -638,7 +638,7 @@ Satu kata AWL = 4-5 bentuk turunan (derivasi):
       },
       {
         id: 'sec-v05-3',
-        title: '3. Greek & Latin Roots — Kunci Memahami Ribuan Kata',
+        title: '3. Greek & Latin Roots: Kunci Memahami Ribuan Kata',
         badge: 'Word Roots',
         content: `| Root | Asal | Makna | Contoh Kata |
 |------|------|-------|-------------|
@@ -677,7 +677,7 @@ export const vocabularyExercises: Record<string, Exercise[]> = {
       id: 'ex-v01-1',
       lessonId: 'vocab-01',
       type: 'multiple-choice',
-      title: 'Make vs Do — Verb Collocations',
+      title: 'Make vs Do: Verb Collocations',
       instruction: 'Pilih verb collocate yang tepat.',
       question: 'The research team decided to ________ a thorough investigation into the causes of the phenomenon.',
       options: [
@@ -702,7 +702,7 @@ export const vocabularyExercises: Record<string, Exercise[]> = {
         { id: 'co3', left: 'reach', right: 'a consensus' },
         { id: 'co4', left: 'take', right: 'into account' },
       ],
-      explanation: 'Draw a conclusion | raise awareness | reach a consensus | take into account — kolokasi akademis standar.',
+      explanation: 'Draw a conclusion | raise awareness | reach a consensus | take into account: kolokasi akademis standar.',
       points: 15,
     },
     {
@@ -721,14 +721,14 @@ export const vocabularyExercises: Record<string, Exercise[]> = {
       id: 'ex-v01-4',
       lessonId: 'vocab-01',
       type: 'multiple-choice',
-      title: 'Heavy/Strong/Hard — Common Adjective Collocations',
+      title: 'Heavy/Strong/Hard: Common Adjective Collocations',
       instruction: 'Pilih adjective yang paling tepat.',
       question: 'Despite the ________ rain, the outdoor field survey was completed on schedule.',
       options: [
         { id: 'a', text: 'strong', explanation: '"Strong rain" bukan kolokasi standar dalam bahasa Inggris.' },
         { id: 'b', text: 'heavy', explanation: 'Benar! "Heavy rain" adalah kolokasi standar.' },
         { id: 'c', text: 'big', explanation: '"Big rain" bukan kolokasi yang digunakan dalam bahasa Inggris.' },
-        { id: 'd', text: 'hard', explanation: '"Hard rain" informal — "heavy rain" lebih standar.' },
+        { id: 'd', text: 'hard', explanation: '"Hard rain" informal: "heavy rain" lebih standar.' },
       ],
       correctAnswerId: 'b',
       grammarTip: 'Heavy collocates: heavy rain, heavy traffic, heavy workload, heavy burden, heavy emphasis.',
@@ -744,10 +744,10 @@ export const vocabularyExercises: Record<string, Exercise[]> = {
       instruction: 'Pilih bentuk kata AWL yang tepat untuk konteks kalimat.',
       question: 'The ________ of the data was conducted using multivariate statistical methods.',
       options: [
-        { id: 'a', text: 'analyze', explanation: 'Verb — tapi kalimat memerlukan Noun setelah "The".' },
+        { id: 'a', text: 'analyze', explanation: 'Verb: tapi kalimat memerlukan Noun setelah "The".' },
         { id: 'b', text: 'analysis', explanation: 'Benar! Noun "analysis" adalah bentuk yang tepat setelah "The".' },
-        { id: 'c', text: 'analytical', explanation: 'Adjective — tidak tepat sebagai subjek kalimat.' },
-        { id: 'd', text: 'analytically', explanation: 'Adverb — tidak tepat sebagai subjek kalimat.' },
+        { id: 'c', text: 'analytical', explanation: 'Adjective: tidak tepat sebagai subjek kalimat.' },
+        { id: 'd', text: 'analytically', explanation: 'Adverb: tidak tepat sebagai subjek kalimat.' },
       ],
       correctAnswerId: 'b',
       grammarTip: 'Word family: analyze (V) | analysis (N) | analytical (Adj) | analytically (Adv).',
@@ -796,7 +796,7 @@ export const vocabularyExercises: Record<string, Exercise[]> = {
         { id: 'd', text: 'effecting', explanation: '"Effecting" = bringing about change, tidak tepat dalam konteks ini.' },
       ],
       correctAnswerId: 'b',
-      grammarTip: 'AFFECT (V) — mempengaruhi | EFFECT (N) — dampak/hasil. "An effect ON something" = kolokasi standar.',
+      grammarTip: 'AFFECT (V): mempengaruhi | EFFECT (N): dampak/hasil. "An effect ON something" = kolokasi standar.',
       points: 10,
     },
     {
@@ -809,7 +809,7 @@ export const vocabularyExercises: Record<string, Exercise[]> = {
       options: [
         { id: 'a', text: 'fewer', explanation: '"Fewer" digunakan dengan countable nouns. "Research" adalah uncountable.' },
         { id: 'b', text: 'less', explanation: 'Benar! "Research" adalah uncountable noun → less research.' },
-        { id: 'c', text: 'lesser', explanation: '"Lesser" berarti "lebih rendah nilainya" — tidak tepat untuk kuantitas.' },
+        { id: 'c', text: 'lesser', explanation: '"Lesser" berarti "lebih rendah nilainya": tidak tepat untuk kuantitas.' },
         { id: 'd', text: 'small', explanation: '"Small" adalah adjective yang mendeskripsikan ukuran, bukan kuantitas penelitian.' },
       ],
       correctAnswerId: 'b',
@@ -915,7 +915,7 @@ export const vocabularyExercises: Record<string, Exercise[]> = {
       id: 'ex-v05-3',
       lessonId: 'vocab-05',
       type: 'multiple-choice',
-      title: 'Greek/Latin Root — Decode Vocabulary',
+      title: 'Greek/Latin Root: Decode Vocabulary',
       instruction: 'Gunakan pengetahuan tentang akar kata untuk menjawab.',
       question: 'Berdasarkan akar kata Latin "dict" (mengatakan), apa arti "contradict"?',
       options: [
