@@ -723,7 +723,7 @@ export const MasteryUnitDetailView: React.FC<MasteryUnitDetailViewProps> = ({
               <b style={{ display: "block", fontSize: 13.5 }}>
                 {refModule?.title || "Modul Referensi Lengkap"}
               </b>
-              <small className="mut">{refModule?.levelBadge || "40 Modul Inti"}</small>
+              <small className="mut">{refModule?.levelBadge || "44 Modul Inti"}</small>
             </span>
             <ArrowRight className="i mut" style={{ width: 15, height: 15, flex: "none" }} />
           </button>

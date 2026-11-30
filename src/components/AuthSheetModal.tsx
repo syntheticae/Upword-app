@@ -67,7 +67,7 @@ const SHOWCASE_SLIDES: ShowcaseSlide[] = [
     id: "curriculum",
     titlePlain: "Kuasai setiap",
     titleEmphasis: "struktur bahasa.",
-    subtitle: "40 modul materi, 8 jalur spesialisasi, dan latihan tata bahasa terukur.",
+    subtitle: "44 modul inti, 5 jalur spesialisasi, dan latihan tata bahasa terukur.",
   },
   {
     id: "trajectory",
@@ -79,7 +79,7 @@ const SHOWCASE_SLIDES: ShowcaseSlide[] = [
     id: "ecosystem",
     titlePlain: "Laboratorium bahasa",
     titleEmphasis: "tanpa distraksi.",
-    subtitle: "Oxford 3000 SRS, Writing Linter, Fonetik IPA, dan Bank Khilaf terpadu.",
+    subtitle: "Oxford 3000 SRS, Writing Linter, Fonetik IPA, dan Mistake Review terpadu.",
   },
 ];
 
@@ -943,10 +943,10 @@ export const AuthSheetModal: React.FC<AuthSheetModalProps> = ({
 
                     <div style={{ marginTop: 14 }}>
                       <div className="font-editorial" style={{ fontSize: 28, lineHeight: 1.05, color: "#ffffff" }}>
-                        40 Modul Inti
+                        44 Modul Inti
                       </div>
                       <div style={{ fontSize: 12.5, color: "rgba(255, 255, 255, 0.78)", marginTop: 4 }}>
-                        8 jalur spesialisasi &amp; latihan interaktif terarah
+                        5 jalur spesialisasi &amp; latihan interaktif terarah
                       </div>
                     </div>
 
@@ -1175,7 +1175,7 @@ export const AuthSheetModal: React.FC<AuthSheetModalProps> = ({
                     ? "Daftar cepat dengan Apple, Google, atau Email untuk menyimpan progres."
                     : isReset
                       ? "Masukkan alamat email Anda untuk menerima kode OTP 6 digit pemulihan."
-                      : "Masuk untuk menyinkronkan kurikulum, Oxford SRS, dan Bank Khilaf."}
+                      : "Masuk untuk menyinkronkan kurikulum, Vocabulary SRS, dan Mistake Review."}
               </p>
             </div>
 

@@ -55,7 +55,7 @@ export function TargetSelectionModal({
                 id="roadmap-target-title"
                 className="text-xl sm:text-2xl font-serif font-bold text-[var(--text-primary)]"
               >
-                Pilih Target Jalur Belajar
+                Pilih Target Roadmap Belajar
               </h2>
               <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
                 Pilih jalur yang paling selaras dengan tujuan belajarmu. Sistem menyusun distribusi

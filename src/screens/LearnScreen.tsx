@@ -486,7 +486,7 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
 
                         <div
                           className="list"
-                          style={{ borderTop: "1px solid var(--line)", padding: "4px 0" }}
+                          style={{ borderTop: "1px solid var(--line)", padding: "4px 16px" }}
                         >
                           {modules.map((mod) => {
                             const isDone = completedSet.has(mod.id);
@@ -498,7 +498,8 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
                                 onClick={() => onChangeSubMode("modules", { topicId: mod.id })}
                               >
                                 <span
-                                  className={isDone ? `sol ${phase.tone}` : undefined}
+                                  data-phase-tone={isDone ? phase.tone : undefined}
+                                  className={isDone ? "gm-cta-grad" : undefined}
                                   style={
                                     isDone
                                       ? {
@@ -510,6 +511,8 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
                                           flex: "none",
                                           padding: 0,
                                           color: "#ffffff",
+                                          boxShadow: "none",
+                                          border: "none",
                                         }
                                       : {
                                           width: 36,

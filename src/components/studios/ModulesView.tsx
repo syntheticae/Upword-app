@@ -52,7 +52,6 @@ export function ModulesView({
   const [conceptStepIdx, setConceptStepIdx] = useState(0);
   const [viewAllSteps, setViewAllSteps] = useState(false);
   const [showGoldenRules, setShowGoldenRules] = useState(false);
-  const [showModuleOverview, setShowModuleOverview] = useState(false);
   const [showTranslations, setShowTranslations] = useState(true);
   const [userAnswers, setUserAnswers] = useState<Record<string, string>>({});
   const [submittedQuiz, setSubmittedQuiz] = useState<Record<string, boolean>>({});
@@ -81,7 +80,6 @@ export function ModulesView({
     setActiveTab("quick");
     setConceptStepIdx(0);
     setShowGoldenRules(false);
-    setShowModuleOverview(false);
     setUserAnswers({});
     setSubmittedQuiz({});
     setRevealedFixes({});
@@ -234,7 +232,7 @@ export function ModulesView({
   );
 
   return (
-    <div className="space-y-4 module-reader-root" data-phase-tone={heroTone}>
+    <div className="module-reader-root" data-phase-tone={heroTone}>
       {/* Single Sticky Studio Top Bar */}
       <StudioTopBar
         onBack={() => onBack?.()}
@@ -243,7 +241,7 @@ export function ModulesView({
           <button
             type="button"
             onClick={() => setIsModuleSelectorOpen(true)}
-            className="flex items-center gap-1.5 px-3 min-h-[36px] rounded-full bg-[var(--ctrl)] border border-[var(--line)] text-xs font-bold text-[var(--ink)] max-w-[210px] sm:max-w-xs"
+            className="inline-flex items-center justify-center gap-1.5 px-3 min-h-[36px] rounded-full bg-[var(--ctrl)] border border-[var(--line)] text-xs font-bold text-[var(--ink)] max-w-[210px] sm:max-w-xs"
             aria-label={`Pilih dari ${UPWORD_CURRICULUM.length} modul`}
           >
             <span className="truncate">
@@ -260,7 +258,7 @@ export function ModulesView({
             aria-label={isCurrentCompleted ? "Batalkan tanda selesai" : "Tandai modul selesai"}
             aria-pressed={isCurrentCompleted}
             className={clsx(
-              "w-9 h-9 rounded-full flex items-center justify-center transition-all border",
+              "w-[38px] h-[38px] rounded-full flex items-center justify-center transition-all border shrink-0",
               isCurrentCompleted
                 ? "gm-done-btn"
                 : "bg-[var(--ctrl)] border-[var(--line)] text-[var(--mut)]",
@@ -271,6 +269,7 @@ export function ModulesView({
         }
       />
 
+      <div className="space-y-4">
       {/* Focused Module Hero Card (Signature Gradient Glass) */}
       <article className={clsx("sol", heroTone, "p-5 rounded-[24px] space-y-2.5")}>
         <div className="flex items-center justify-between gap-2">
@@ -292,50 +291,23 @@ export function ModulesView({
           </p>
         </div>
 
-        {((currentTopic.goldenRules && currentTopic.goldenRules.length > 0) ||
-          currentTopic.mentalModelIntro) && (
+        {currentTopic.goldenRules && currentTopic.goldenRules.length > 0 && (
           <div className="pt-1 space-y-2.5">
-            <div className="flex flex-wrap items-center gap-2">
-              {currentTopic.goldenRules && currentTopic.goldenRules.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowGoldenRules((v) => !v);
-                    setShowModuleOverview(false);
-                  }}
-                  aria-expanded={showGoldenRules}
-                  className="px-3 min-h-[34px] rounded-full bg-black/25 border border-white/15 text-[11.5px] font-bold text-white inline-flex items-center gap-1.5"
-                >
-                  <span>Aturan Emas ({currentTopic.goldenRules.length})</span>
-                  {showGoldenRules ? (
-                    <ChevronUp className="w-3.5 h-3.5" />
-                  ) : (
-                    <ChevronDown className="w-3.5 h-3.5" />
-                  )}
-                </button>
+            <button
+              type="button"
+              onClick={() => setShowGoldenRules((v) => !v)}
+              aria-expanded={showGoldenRules}
+              className="px-3 min-h-[34px] rounded-full bg-black/25 border border-white/15 text-[11.5px] font-bold text-white inline-flex items-center gap-1.5"
+            >
+              <span>Aturan Emas ({currentTopic.goldenRules.length})</span>
+              {showGoldenRules ? (
+                <ChevronUp className="w-3.5 h-3.5" />
+              ) : (
+                <ChevronDown className="w-3.5 h-3.5" />
               )}
+            </button>
 
-              {currentTopic.mentalModelIntro && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowModuleOverview((v) => !v);
-                    setShowGoldenRules(false);
-                  }}
-                  aria-expanded={showModuleOverview}
-                  className="px-3 min-h-[34px] rounded-full bg-black/25 border border-white/15 text-[11.5px] font-bold text-white inline-flex items-center gap-1.5"
-                >
-                  <span>Gambaran Modul</span>
-                  {showModuleOverview ? (
-                    <ChevronUp className="w-3.5 h-3.5" />
-                  ) : (
-                    <ChevronDown className="w-3.5 h-3.5" />
-                  )}
-                </button>
-              )}
-            </div>
-
-            {showGoldenRules && currentTopic.goldenRules && (
+            {showGoldenRules && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 hero-ipa-scope">
                 {currentTopic.goldenRules.slice(0, 4).map((rule, rIdx) => (
                   <div
@@ -345,12 +317,6 @@ export function ModulesView({
                     {renderInlineMarkdown(rule)}
                   </div>
                 ))}
-              </div>
-            )}
-
-            {showModuleOverview && currentTopic.mentalModelIntro && (
-              <div className="px-3.5 py-3 rounded-2xl bg-black/25 border border-white/15 text-xs leading-relaxed text-white/95 space-y-2 hero-ipa-scope">
-                <RichMarkdown text={currentTopic.mentalModelIntro} className="text-white/90" />
               </div>
             )}
           </div>
@@ -420,6 +386,19 @@ export function ModulesView({
                 }}
               />
             </div>
+          )}
+
+          {/* Always-Visible Opening Prolog Modul (Step 1 or View All) */}
+          {currentTopic.mentalModelIntro && (safeStepIdx === 0 || viewAllSteps) && (
+            <section className="gm-prolog" aria-label="Prolog Modul">
+              <span className="eyebrow gm-accent-text" style={{ margin: 0 }}>
+                Prolog Modul
+              </span>
+              <RichMarkdown
+                text={currentTopic.mentalModelIntro}
+                className="text-[var(--text-secondary)] text-[13.5px] leading-relaxed"
+              />
+            </section>
           )}
 
           {displayedSections.map((sec, idx) => (
@@ -989,6 +968,7 @@ export function ModulesView({
           </div>
         </SheetPortal>
       )}
+      </div>
     </div>
   );
 }

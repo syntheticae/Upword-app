@@ -338,7 +338,7 @@ export function MockExamView({
           </div>
           <p className="text-xs opacity-90 m-0">
             Akurasi: {examResult.correctCount}/{examResult.totalCount} soal (
-            {Math.round((examResult.correctCount / examResult.totalCount) * 100)}%). Soal yang keliru otomatis masuk ke Bank Khilaf untuk diulang.
+            {Math.round((examResult.correctCount / examResult.totalCount) * 100)}%). Soal yang keliru otomatis masuk ke Mistake Review untuk diulang.
           </p>
         </div>
       )}

@@ -202,7 +202,7 @@ export function PracticeView({
           ruleCategory: currentQ.topicTitle,
         },
       ]);
-      upwordToast.vault('Soal tersimpan ke Bank Khilaf untuk direview.');
+      upwordToast.vault('Soal tersimpan ke Mistake Review untuk diulang.');
     }
   };
 
@@ -247,7 +247,7 @@ export function PracticeView({
           ruleCategory: `IELTS Reading · ${q.type}`,
         },
       ]);
-      upwordToast.vault(`Soal ${q.type} tersimpan ke Bank Khilaf.`);
+      upwordToast.vault(`Soal ${q.type} tersimpan ke Mistake Review.`);
     }
   };
 
@@ -478,7 +478,7 @@ export function PracticeView({
                             ruleCategory: `Grammar Doctor · ${currentDoc.topicTitle}`,
                           },
                         ]);
-                        upwordToast.vault('Kasus Grammar Doctor tersimpan ke Bank Khilaf.');
+                        upwordToast.vault('Kasus Grammar Doctor tersimpan ke Mistake Review.');
                       } else {
                         upwordToast.success('Tepat! Kamu menemukan kata yang keliru.');
                       }
@@ -813,7 +813,7 @@ export function PracticeView({
                               className="text-sm"
                               style={{ color: isCorrect ? 'var(--ok)' : 'var(--bad)' }}
                             >
-                              {isCorrect ? 'Jawaban Benar!' : 'Belum Tepat — Pelajari Strateginya'}
+                              {isCorrect ? 'Jawaban Benar!' : 'Belum Tepat · Pelajari Strateginya'}
                             </strong>
                           </div>
                           <p className="text-xs text-[var(--text-secondary)] leading-relaxed m-0">
@@ -869,7 +869,7 @@ export function PracticeView({
       <ConfirmSheetModal
         isOpen={resetTarget !== null}
         title="Reset Skor Latihan?"
-        message="Skor sesi lokal pada tab ini akan dimulai ulang dari 0. Catatan Bank Khilaf tetap aman."
+        message="Skor sesi lokal pada tab ini akan dimulai ulang dari 0. Catatan Mistake Review tetap aman."
         confirmLabel="Ya, Reset"
         cancelLabel="Batal"
         isDestructive

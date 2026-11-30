@@ -373,7 +373,7 @@ export function App() {
     else root.classList.remove("dark");
     localStorage.setItem(UPWORD_STORAGE_KEYS.theme, theme);
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", theme === "dark" ? "#000000" : "#ededf2");
+    if (meta) meta.setAttribute("content", theme === "dark" ? "#09090b" : "#f4f4f6");
   }, [theme]);
 
   useEffect(() => {

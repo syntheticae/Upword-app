@@ -2,7 +2,6 @@ import React, { useMemo, useState } from "react";
 import {
   ArrowRight,
   BookOpen,
-  CheckCircle2,
   Clock,
   Search,
   TimerOff,
@@ -11,6 +10,7 @@ import {
   computeTopicAccuracyMap,
   EXERCISE_DOMAINS,
   EXERCISE_TOPICS,
+  type ExerciseCardTone,
   type ExerciseDomainId,
   type ExerciseTopicMeta,
 } from "../../data/structured-exercises-meta";
@@ -26,6 +26,19 @@ interface ExercisesCatalogViewProps {
 }
 
 type CountPreset = "default" | 10 | 15;
+
+const DECK_TONES: ExerciseCardTone[] = [
+  "c-crimson",
+  "c-dune",
+  "c-mauve",
+  "c-rose",
+  "c-graphite",
+];
+
+function getStackedCardTone(baseTone: ExerciseCardTone, indexInSection: number): ExerciseCardTone {
+  const startIdx = Math.max(0, DECK_TONES.indexOf(baseTone));
+  return DECK_TONES[(startIdx + indexInSection) % DECK_TONES.length];
+}
 
 export const ExercisesCatalogView: React.FC<ExercisesCatalogViewProps> = ({
   attempts,
@@ -109,14 +122,14 @@ export const ExercisesCatalogView: React.FC<ExercisesCatalogViewProps> = ({
               background: "var(--surf)",
               border: "1px solid var(--line-strong)",
               color: "var(--ink)",
-              fontSize: 13.5,
+              fontSize: 16,
               outline: "none",
             }}
           />
         </div>
 
         <div className="between" style={{ gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
             <div className="apple-segmented-track" role="group" aria-label="Jumlah soal">
               {(
                 [
@@ -140,13 +153,13 @@ export const ExercisesCatalogView: React.FC<ExercisesCatalogViewProps> = ({
               type="button"
               onClick={() => setTimedMode((t) => !t)}
               className="chip-pill"
-              style={{ minHeight: 38, padding: "0 12px", fontSize: 12 }}
+              style={{ minHeight: 38, padding: "0 13px", fontSize: 12.5 }}
               aria-pressed={timedMode}
             >
               {timedMode ? (
-                <Clock className="i" style={{ width: 13, height: 13 }} />
+                <Clock className="i" style={{ width: 13.5, height: 13.5 }} />
               ) : (
-                <TimerOff className="i" style={{ width: 13, height: 13 }} />
+                <TimerOff className="i" style={{ width: 13.5, height: 13.5 }} />
               )}
               <span>{timedMode ? "Timer" : "Santai"}</span>
             </button>
@@ -188,7 +201,7 @@ export const ExercisesCatalogView: React.FC<ExercisesCatalogViewProps> = ({
         })}
       </div>
 
-      {/* Domain Sections & Clean Monochrome Topic Cards */}
+      {/* Stacked Liquid-Glass Card Deck (.sol.stk) */}
       {groupedDomains.length === 0 ? (
         <div className="sf" style={{ padding: 24, textAlign: "center" }}>
           <strong style={{ display: "block", fontSize: 15 }}>Topik tidak ditemukan</strong>
@@ -218,125 +231,91 @@ export const ExercisesCatalogView: React.FC<ExercisesCatalogViewProps> = ({
               </h2>
             </div>
 
-            {topics.map((topic) => {
-              const stat = accuracyMap[topic.id];
-              const targetCount =
-                countPreset === "default" ? topic.defaultQuestionCount : countPreset;
+            <div>
+              {topics.map((topic, idx) => {
+                const stat = accuracyMap[topic.id];
+                const targetCount =
+                  countPreset === "default" ? topic.defaultQuestionCount : countPreset;
+                const cardTone = getStackedCardTone(topic.tone, idx);
+                const masteryLabel = stat ? `${stat.bestScore}%` : "Baru";
 
-              return (
-                <article
-                  key={topic.id}
-                  className="sf"
-                  style={{ padding: 16, borderRadius: 22, display: "grid", gap: 10 }}
-                >
-                  <div className="between" style={{ alignItems: "center", gap: 8 }}>
-                    <span className="chip">
-                      {topic.code} · {topic.cefrLevel}
-                    </span>
-                    <span
-                      style={{
-                        fontSize: 11.5,
-                        fontWeight: 700,
-                        color: stat && stat.bestScore >= 80 ? "var(--ok)" : "var(--mut)",
-                        display: "inline-flex",
-                        alignItems: "center",
-                        gap: 4,
-                      }}
-                    >
-                      {stat ? (
-                        <>
-                          {stat.bestScore >= 80 && (
-                            <CheckCircle2 className="i" style={{ width: 13, height: 13 }} />
-                          )}
-                          <span>Skor {stat.lastScore}%</span>
-                        </>
-                      ) : (
-                        <span>{targetCount} soal</span>
-                      )}
-                    </span>
-                  </div>
-
-                  <div>
-                    <h3
-                      style={{
-                        margin: 0,
-                        fontSize: 15.5,
-                        fontWeight: 700,
-                        lineHeight: 1.28,
-                        color: "var(--ink)",
-                      }}
-                    >
-                      {topic.title}
-                    </h3>
-                    <p
-                      className="mut"
-                      style={{
-                        margin: "4px 0 0",
-                        fontSize: 12.5,
-                        lineHeight: 1.45,
-                        display: "-webkit-box",
-                        WebkitLineClamp: 2,
-                        WebkitBoxOrient: "vertical",
-                        overflow: "hidden",
-                      }}
-                    >
-                      Kunci: {topic.focusRule}
-                    </p>
-                  </div>
-
+                return (
                   <div
-                    style={{
-                      display: "grid",
-                      gridTemplateColumns: "1fr 1fr",
-                      gap: 8,
-                      paddingTop: 2,
+                    key={topic.id}
+                    role="button"
+                    tabIndex={0}
+                    className={`sol stk ${cardTone}`}
+                    onClick={() => launchTopic(topic)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        launchTopic(topic);
+                      }
                     }}
+                    aria-label={`Mulai latihan ${topic.title}`}
                   >
-                    <button
-                      type="button"
-                      onClick={() => setCheatSheetTopic(topic)}
-                      style={{
-                        minHeight: 42,
-                        borderRadius: 999,
-                        border: "1px solid var(--line-strong)",
-                        background: "var(--ctrl)",
-                        color: "var(--ink)",
-                        fontSize: 13,
-                        fontWeight: 700,
-                        display: "inline-flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        gap: 6,
-                      }}
-                    >
-                      <BookOpen className="i" style={{ width: 14, height: 14 }} />
-                      <span>Rumus</span>
-                    </button>
+                    <div className="between" style={{ alignItems: "flex-start", gap: 10 }}>
+                      <span className="stk-title">{topic.title}</span>
+                      <span
+                        style={{
+                          fontSize: 13,
+                          fontWeight: 700,
+                          fontVariantNumeric: "tabular-nums",
+                          flex: "none",
+                          color: "rgba(255, 255, 255, 0.92)",
+                        }}
+                      >
+                        {masteryLabel}
+                      </span>
+                    </div>
 
-                    <button
-                      type="button"
-                      onClick={() => launchTopic(topic)}
+                    <p className="stk-desc" style={{ margin: "7px 0 0" }}>
+                      Kunci: {topic.focusRule} · {topic.summary}
+                    </p>
+
+                    <div
                       style={{
-                        minHeight: 42,
-                        borderRadius: 999,
-                        border: "none",
-                        background: "var(--cta)",
-                        color: "var(--ctat)",
-                        fontSize: 13,
-                        fontWeight: 700,
-                        display: "inline-flex",
+                        display: "flex",
                         alignItems: "center",
-                        justifyContent: "center",
-                        gap: 6,
+                        justifyContent: "space-between",
+                        gap: 8,
+                        marginTop: 14,
                       }}
                     >
-                      <span>Latih</span>
-                      <ArrowRight className="i" style={{ width: 14, height: 14 }} />
-                    </button>
+                      <div
+                        style={{
+                          display: "flex",
+                          flexWrap: "wrap",
+                          alignItems: "center",
+                          gap: 6,
+                          minWidth: 0,
+                          flex: 1,
+                        }}
+                      >
+                        <span className="tag">{topic.cefrLevel}</span>
+                        <span className="tag">{targetCount} soal</span>
+                        {timedMode && <span className="tag">~{topic.recommendedMinutes} mnt</span>}
+                        <button
+                          type="button"
+                          className="stk-rumus-btn"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setCheatSheetTopic(topic);
+                          }}
+                          aria-label={`Buka rumus ${topic.shortTitle}`}
+                        >
+                          <BookOpen className="i" style={{ width: 12.5, height: 12.5 }} />
+                          <span>Rumus</span>
+                        </button>
+                      </div>
+                      <span className="go" style={{ marginLeft: 0 }} aria-hidden="true">
+                        <ArrowRight className="i" />
+                      </span>
+                    </div>
                   </div>
-                </article>
-              );
-            })}
+                );
+              })}
+            </div>
           </section>
         ))
       )}

@@ -438,13 +438,15 @@ describe("Mobile UI/UX reform, CSS cascade hygiene & unified mistake sync", () =
     expect(tsxFiles.length).toBeGreaterThan(25);
 
     for (const filePath of tsxFiles) {
-      const rel = path.relative(APP_ROOT, filePath);
+      const rel = path.relative(APP_ROOT, filePath).replace(/\\/g, "/");
       const src = fs.readFileSync(filePath, "utf8");
-      expect(src, `${rel} must not invoke broken TTS/audio`).not.toMatch(
+      expect(src, `${rel} must not invoke broken Web Speech TTS`).not.toMatch(
         /playTextToSpeech|playNativeAudio|playDialogueSequence|<Volume2\b/,
       );
       expect(src, `${rel} must not use undefined var(--bg)`).not.toContain("var(--bg)");
-      expect(src, `${rel} must not use overlapping sol stk`).not.toContain("sol stk");
+      if (!rel.endsWith("ExercisesCatalogView.tsx")) {
+        expect(src, `${rel} must not use overlapping sol stk`).not.toContain("sol stk");
+      }
     }
 
     const fourLayerSrc = fs.readFileSync(
@@ -559,5 +561,78 @@ describe("Mobile UI/UX reform, CSS cascade hygiene & unified mistake sync", () =
     expect(modSrc).toContain("data-phase-tone");
     expect(modSrc).not.toContain("bg-emerald-500");
     expect(modSrc).not.toContain("bg-rose-500");
+    expect(modSrc).toContain("Prolog Modul");
+    expect(modSrc).not.toContain("showModuleOverview");
+  });
+
+  it("enforces iOS native polish, anti-zoom, non-selectable UI, zero top shadow, stacked Exercises cards, real MP3 Listening audio, and clean copy", () => {
+    const html = fs.readFileSync(path.join(APP_ROOT, "index.html"), "utf8");
+    const css = fs.readFileSync(path.join(APP_ROOT, "src/index.css"), "utf8");
+    const swift = fs.readFileSync(
+      path.join(APP_ROOT, "ios/App/App/SceneDelegate.swift"),
+      "utf8",
+    );
+    const exercisesSrc = fs.readFileSync(
+      path.join(APP_ROOT, "src/components/studios/ExercisesCatalogView.tsx"),
+      "utf8",
+    );
+    const learnSrc = fs.readFileSync(path.join(APP_ROOT, "src/screens/LearnScreen.tsx"), "utf8");
+    const listenSrc = fs.readFileSync(
+      path.join(APP_ROOT, "src/components/studios/ListeningStudioView.tsx"),
+      "utf8",
+    );
+
+    // 1. Anti-zoom viewport, WKWebView zoom lock & >=16px inputs
+    expect(html).toContain("maximum-scale=1.0, user-scalable=no");
+    expect(css).toContain("font-size: max(16px, 1rem) !important;");
+    expect(swift).toContain("scrollView.maximumZoomScale = 1.0");
+    expect(swift).toContain("AVAudioSession");
+
+    // 2. Native non-selectable UI with opt-in text selection for inputs
+    expect(css).toContain("-webkit-user-select: none;");
+    expect(css).toContain("-webkit-touch-callout: none;");
+    expect(css).toContain("-webkit-user-select: text;");
+
+    // 3. Stacked liquid-glass Exercises deck (Karirfy style)
+    expect(exercisesSrc).toContain("sol stk ");
+    expect(exercisesSrc).toContain("stk-rumus-btn");
+    expect(exercisesSrc).toContain('className="go"');
+
+    // 4. Flat zero-shadow top safe-area & inline-flex chip-pill
+    expect(css).toMatch(/\.chip-pill\s*\{[\s\S]*?display:\s*inline-flex;/);
+    expect(css).toMatch(/\.studio-topbar-wrap\s*\{[\s\S]*?border-bottom:\s*none;/);
+    expect(css).not.toMatch(/\.phone::before\s*\{[^}]*backdrop-filter/);
+
+    // 5. Roadmap horizontal padding & aligned completed badge
+    expect(learnSrc).toContain('padding: "4px 16px"');
+    expect(learnSrc).not.toContain('padding: "4px 0"');
+
+    // 6. Real offline Neural MP3 Listening audio files & manifest
+    expect(listenSrc).toContain("<audio");
+    expect(listenSrc).toContain("LISTENING_AUDIO_MANIFEST");
+    for (const track of LISTENING_TRACKS) {
+      const mp3Path = path.join(APP_ROOT, "public/audio/listening", `${track.id}.mp3`);
+      expect(fs.existsSync(mp3Path), `Missing MP3 ${track.id}`).toBe(true);
+      expect(fs.statSync(mp3Path).size, `MP3 too small ${track.id}`).toBeGreaterThan(100_000);
+    }
+
+    // 7. Zero stale legacy copy across TSX files
+    const authSrc = fs.readFileSync(path.join(APP_ROOT, "src/components/AuthSheetModal.tsx"), "utf8");
+    const diagSrc = fs.readFileSync(
+      path.join(APP_ROOT, "src/components/studios/DiagnosticView.tsx"),
+      "utf8",
+    );
+    const mockSrc = fs.readFileSync(
+      path.join(APP_ROOT, "src/components/studios/MockExamView.tsx"),
+      "utf8",
+    );
+    const pracSrc = fs.readFileSync(
+      path.join(APP_ROOT, "src/components/studios/PracticeView.tsx"),
+      "utf8",
+    );
+    for (const src of [authSrc, diagSrc, mockSrc, pracSrc]) {
+      expect(src).not.toContain("Bank Khilaf");
+      expect(src).not.toContain("40 Modul Inti");
+    }
   });
 });

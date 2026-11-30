@@ -1,4 +1,5 @@
 import UIKit
+import AVFoundation
 import Capacitor
 import WebKit
 import SafariServices
@@ -51,9 +52,22 @@ private final class UpwordBridgeViewController: CAPBridgeViewController {
         super.capacitorDidLoad()
         bridge?.registerPluginInstance(UpwordWidgetBridgePlugin())
         bridge?.registerPluginInstance(UpwordAuthPlugin())
-        webView?.scrollView.bounces = false
-        webView?.scrollView.showsVerticalScrollIndicator = false
-        webView?.scrollView.showsHorizontalScrollIndicator = false
+        if let scrollView = webView?.scrollView {
+            scrollView.bounces = false
+            scrollView.showsVerticalScrollIndicator = false
+            scrollView.showsHorizontalScrollIndicator = false
+            scrollView.minimumZoomScale = 1.0
+            scrollView.maximumZoomScale = 1.0
+            scrollView.pinchGestureRecognizer?.isEnabled = false
+        }
+        // Ensure Listening Comprehension MP3 audio plays cleanly even when iPhone silent switch is ON
+        do {
+            let session = AVAudioSession.sharedInstance()
+            try session.setCategory(.playback, mode: .spokenAudio, options: [.mixWithOthers])
+            try session.setActive(true)
+        } catch {
+            // Non-fatal; fallback to default system audio session
+        }
     }
 }
 

@@ -103,8 +103,8 @@ export function FillInBlank({ exercise, onAnswerChecked }: Props) {
                     'px-3 py-1.5 text-base rounded-xl border font-sans font-medium outline-none transition-all text-center min-w-[136px]',
                     isSubmitted
                       ? isTargetCorrect(index)
-                        ? 'bg-emerald-500/15 border-2 border-emerald-600 text-[var(--text-primary)] font-bold'
-                        : 'bg-rose-500/15 border-2 border-rose-500 text-rose-700 dark:text-rose-300 font-semibold'
+                        ? 'gm-option-correct border-2 text-[var(--text-primary)] font-bold'
+                        : 'apple-sub-box border-2 border-[var(--line-strong)] text-[var(--mut)] line-through font-semibold'
                       : 'apple-card border-[var(--line)] text-[var(--text-primary)] focus:border-[var(--accent)]',
                   )}
                 />
@@ -189,22 +189,22 @@ export function FillInBlank({ exercise, onAnswerChecked }: Props) {
           className={clsx(
             'p-5 rounded-2xl border transition-all space-y-2',
             allCorrect
-              ? 'bg-emerald-500/10 border-emerald-500/40 text-[var(--text-primary)]'
-              : 'bg-rose-500/10 border-rose-500/35 text-[var(--text-primary)]',
+              ? 'gm-callout text-[var(--text-primary)]'
+              : 'apple-sub-box border-[var(--line-strong)] text-[var(--text-primary)]',
           )}
         >
           <div className="flex items-center gap-2 font-bold text-sm">
             {allCorrect ? (
               <>
-                <Check className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                <Check className="w-5 h-5 gm-accent-text shrink-0" />
                 <span>Luar biasa! Seluruh kata yang diisikan tepat. (+{exercise.points} Pts)</span>
               </>
             ) : (
               <>
-                <XCircle className="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0" />
-                <span className="text-rose-700 dark:text-rose-300">
+                <XCircle className="w-5 h-5 text-[var(--mut)] shrink-0" />
+                <span className="text-[var(--text-primary)]">
                   Kunci baku:{' '}
-                  <span className="font-mono font-bold underline">
+                  <span className="font-mono font-bold underline gm-accent-text">
                     {exercise.targets.map((t) => t.correctAnswers[0]).join(', ')}
                   </span>
                 </span>

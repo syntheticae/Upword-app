@@ -817,7 +817,7 @@ export function WritingRubric({ exercise, visualSlot, onSubmitted }: Props) {
             <span className="text-[var(--text-secondary)]">
               Estimasi {isIelts ? 'Band' : 'Skor'}:{' '}
               <strong className="text-sm text-[var(--text-primary)]">
-                {ratedCount > 0 ? computedScore.toFixed(1) : '—'}
+                {ratedCount > 0 ? computedScore.toFixed(1) : '-'}
               </strong>
             </span>
           </div>

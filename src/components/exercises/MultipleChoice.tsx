@@ -73,9 +73,9 @@ export function MultipleChoice({ exercise, onAnswerSelected }: Props) {
 
           if (submitted) {
             if (isThisCorrect) {
-              cardStyle = 'bg-emerald-500/15 border-2 border-emerald-600 text-[var(--text-primary)] font-bold';
+              cardStyle = 'gm-option-correct border-2 text-[var(--text-primary)] font-bold';
             } else if (isSelected && !isThisCorrect) {
-              cardStyle = 'bg-rose-500/15 border-2 border-rose-500 text-rose-700 dark:text-rose-300 font-semibold';
+              cardStyle = 'apple-sub-box border-[var(--line-strong)] text-[var(--mut)] line-through font-semibold';
             } else {
               cardStyle = 'apple-sub-box border-[var(--line)] opacity-50 text-[var(--text-tertiary)]';
             }
@@ -104,10 +104,10 @@ export function MultipleChoice({ exercise, onAnswerSelected }: Props) {
               </div>
 
               {submitted && isThisCorrect && (
-                <Check className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" aria-hidden="true" />
+                <Check className="w-5 h-5 gm-accent-text shrink-0" aria-hidden="true" />
               )}
               {submitted && isSelected && !isThisCorrect && (
-                <XCircle className="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0" aria-hidden="true" />
+                <XCircle className="w-5 h-5 text-[var(--mut)] shrink-0" aria-hidden="true" />
               )}
             </button>
           );
@@ -122,21 +122,21 @@ export function MultipleChoice({ exercise, onAnswerSelected }: Props) {
           className={clsx(
             'p-5 rounded-2xl border text-xs sm:text-sm space-y-2.5',
             isCorrect
-              ? 'bg-emerald-500/10 border-emerald-500/40 text-[var(--text-primary)]'
-              : 'bg-rose-500/10 border-rose-500/35 text-[var(--text-primary)]',
+              ? 'gm-callout text-[var(--text-primary)]'
+              : 'apple-sub-box border-[var(--line-strong)] text-[var(--text-primary)]',
           )}
         >
           <div className="flex items-center justify-between gap-2 font-bold">
             <span className="flex items-center gap-2">
               {isCorrect ? (
                 <>
-                  <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                  <Check className="w-4 h-4 gm-accent-text shrink-0" />
                   <span>Jawaban Tepat! (+{exercise.points} Poin)</span>
                 </>
               ) : (
                 <>
-                  <XCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
-                  <span className="text-rose-700 dark:text-rose-300">Kurang Tepat · Lihat Perbandingan Kaidah</span>
+                  <XCircle className="w-4 h-4 text-[var(--mut)] shrink-0" />
+                  <span className="text-[var(--text-primary)]">Kurang Tepat · Lihat Perbandingan Kaidah</span>
                 </>
               )}
             </span>
@@ -152,13 +152,13 @@ export function MultipleChoice({ exercise, onAnswerSelected }: Props) {
 
           {!isCorrect && selectedOption?.explanation && (
             <p className="text-xs leading-relaxed text-[var(--text-secondary)] pt-2 border-t border-[var(--line)]">
-              <strong className="text-rose-700 dark:text-rose-300">Mengapa "{selectedOption.text}" keliru:</strong>{' '}
+              <strong className="text-[var(--text-primary)]">Mengapa "{selectedOption.text}" keliru:</strong>{' '}
               {selectedOption.explanation}
             </p>
           )}
 
           <p className="text-xs leading-relaxed text-[var(--text-secondary)] pt-2 border-t border-[var(--line)]">
-            <strong className="text-emerald-700 dark:text-emerald-300">
+            <strong className="gm-accent-text">
               {isCorrect ? 'Pembahasan:' : `Kunci Benar ("${correctOption?.text || ''}"):`}
             </strong>{' '}
             {correctOption?.explanation ||

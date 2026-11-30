@@ -206,7 +206,7 @@ export function DiagnosticView({
             </div>
             <div className="between">
               <span className="mut">Kalibrasi Otomatis</span>
-              <strong>Profil CEFR &amp; Bank Khilaf</strong>
+              <strong>Profil CEFR &amp; Mistake Review</strong>
             </div>
           </div>
 
@@ -250,7 +250,7 @@ export function DiagnosticView({
           {savedResult.weakCategories.length > 0 ? (
             <div className="space-y-2">
               <p className="mut text-xs m-0">
-                Topik prioritas yang otomatis disimpan ke Bank Khilaf:
+                Topik prioritas yang otomatis disimpan ke Mistake Review:
               </p>
               <div className="flex flex-wrap gap-2">
                 {savedResult.weakCategories.map((cat) => (

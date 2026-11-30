@@ -102,7 +102,7 @@ export function MatchingPairs({ exercise, onAnswerChecked }: Props) {
       {selectedLeft && !isSubmitted && (
         <div className="p-3 rounded-xl bg-[var(--ctrl)] border border-[var(--line)] text-xs font-mono text-[var(--text-primary)] flex items-center gap-2">
           <span className="w-2 h-2 rounded-full bg-[var(--accent)] animate-pulse" />
-          <span>Item #{getLeftNumber(selectedLeft)} terpilih — sekarang pilih pasangannya di Kolom B.</span>
+          <span>Item #{getLeftNumber(selectedLeft)} terpilih, sekarang pilih pasangannya di Kolom B.</span>
         </div>
       )}
 

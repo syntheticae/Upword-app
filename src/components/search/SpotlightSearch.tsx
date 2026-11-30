@@ -38,7 +38,7 @@ export interface SearchResultItem {
     | 'Assessment (6 PG)'
     | 'Modul Kurikulum'
     | 'Matriks Fondasi'
-    | 'Jalur Belajar'
+    | 'Spesialisasi'
     | 'Simulasi Ujian'
     | 'Studio Bahasa'
     | 'Kosakata'
@@ -207,7 +207,7 @@ export function SpotlightSearch({
         id: `track-${t.id}`,
         title: t.title,
         subtitle: `${t.totalLessons} pelajaran terstruktur · ${t.badgeText}`,
-        category: 'Jalur Belajar' as const,
+        category: 'Spesialisasi' as const,
         icon: Compass,
         badge: t.badgeText,
         keywords: [t.title, t.badgeText, ...t.lessons.map((l) => l.title)],
