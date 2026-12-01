@@ -17,7 +17,9 @@ import {
   type AdaptiveAnswerRecord,
   type AdaptivePlacementResult,
   type AdaptiveQuestion,
+  type CefrBand,
 } from "@/lib/adaptiveDiagnosticEngine";
+import { shuffleQuestionOptionsWithSeed } from "@/lib/optionShuffle";
 import { recordMistakes } from "@/lib/mistakeBankService";
 import { applyPlacementSkipToMasteryPath } from "@/lib/masteryPathService";
 import { progressRepository } from "@/services/storage";
@@ -27,6 +29,32 @@ import type { AttemptRecord } from "@/types";
 
 const DIAGNOSTIC_RESULT_KEY = "upword_diagnostic_cat_result_v2";
 const TOTAL_ADAPTIVE_QUESTIONS = 15;
+
+function buildDiagnosticQuestionPool(seed: number): AdaptiveQuestion[] {
+  const metaBandById = new Map<string, CefrBand>(
+    CURRICULUM_META.map((m) => [m.id, m.cefrBand]),
+  );
+  const stageFallbackBands: CefrBand[] = ["A1", "A2", "B1", "B2", "C1"];
+  const list: AdaptiveQuestion[] = [];
+  UPWORD_CURRICULUM.forEach((mod) => {
+    const band =
+      metaBandById.get(mod.id) ??
+      stageFallbackBands[Math.max(0, Math.min(4, (mod.stageNumber ?? 1) - 1))];
+    for (const q of mod.questions || []) {
+      const rawItem: AdaptiveQuestion = {
+        id: q.id,
+        question: q.question,
+        options: q.options,
+        correctAnswer: q.correctAnswer,
+        explanation: q.explanation,
+        category: mod.title,
+        cefrBand: band,
+      };
+      list.push(shuffleQuestionOptionsWithSeed(rawItem, seed));
+    }
+  });
+  return list;
+}
 
 export interface DiagnosticViewProps {
   onRecordAttempt?: (attempt: Omit<AttemptRecord, "id" | "created_at">) => void;
@@ -39,24 +67,11 @@ export function DiagnosticView({
   onCalibrateCefr,
   onOpenRoadmap,
 }: DiagnosticViewProps = {}) {
-  const questionPool: AdaptiveQuestion[] = useMemo(() => {
-    const list: AdaptiveQuestion[] = [];
-    UPWORD_CURRICULUM.forEach((mod, idx) => {
-      const band = CURRICULUM_META[idx]?.cefrBand || "B1";
-      for (const q of mod.questions || []) {
-        list.push({
-          id: q.id,
-          question: q.question,
-          options: q.options,
-          correctAnswer: q.correctAnswer,
-          explanation: q.explanation,
-          category: mod.title,
-          cefrBand: band,
-        });
-      }
-    });
-    return list;
-  }, []);
+  const [sessionSeed, setSessionSeed] = useState<number>(() => Date.now());
+  const questionPool: AdaptiveQuestion[] = useMemo(
+    () => buildDiagnosticQuestionPool(sessionSeed),
+    [sessionSeed],
+  );
 
   const [savedResult, setSavedResult] = useState<AdaptivePlacementResult | null>(() => {
     if (typeof window === "undefined") return null;
@@ -82,12 +97,15 @@ export function DiagnosticView({
 
   const startTest = () => {
     void triggerSelectionHaptic();
+    const nextSeed = Math.max(Date.now(), sessionSeed + 1);
+    const freshPool = buildDiagnosticQuestionPool(nextSeed);
+    setSessionSeed(nextSeed);
     usedIdsRef.current = new Set();
     startedAtRef.current = Date.now();
     setDifficultyIdx(2);
     setRecords([]);
     setSelectedOption(null);
-    const first = pickNextAdaptiveQuestion(questionPool, usedIdsRef.current, 2);
+    const first = pickNextAdaptiveQuestion(freshPool, usedIdsRef.current, 2);
     if (first) usedIdsRef.current.add(first.id);
     setCurrentQuestion(first);
     setPhase("running");
@@ -182,7 +200,7 @@ export function DiagnosticView({
             <span className="chip">
               <Sparkles className="w-3.5 h-3.5" /> Adaptive CAT · 4 Menit
             </span>
-            <span className="chip">A1 – C1</span>
+            <span className="chip">A1 - C1</span>
           </div>
           <div style={{ marginTop: 14 }}>
             <h1 className="text-2xl sm:text-3xl font-bold m-0">
@@ -202,7 +220,7 @@ export function DiagnosticView({
             </div>
             <div className="between">
               <span className="mut">Estimasi Waktu</span>
-              <strong>3 – 5 Menit</strong>
+              <strong>3 - 5 Menit</strong>
             </div>
             <div className="between">
               <span className="mut">Kalibrasi Otomatis</span>

@@ -228,6 +228,15 @@ export function ExamView({ onStartMock, onOpenLesson }: ExamViewProps = {}) {
               <span>Mulai Simulasi TOEFL ITP CBT</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
+            <button
+              type="button"
+              onClick={() =>
+                onOpenLesson?.('toefl-itp-prep', 'toefl-itp-blueprint-and-scoring-strategy')
+              }
+              className="w-full min-h-[44px] py-2.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 text-center text-xs text-white font-semibold block transition-all cursor-pointer"
+            >
+              Pelajari Materi &amp; Silabus TOEFL ITP
+            </button>
           </div>
         </div>
       </div>

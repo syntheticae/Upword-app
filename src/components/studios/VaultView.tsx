@@ -153,7 +153,7 @@ export function VaultView({ onStartMistakeDrill }: VaultViewProps) {
           <div className="space-y-1 min-w-0">
             <span className="eyebrow block">SRS 5-Tahap · {dueItems.length} Jatuh Tempo</span>
             <p className="text-xs text-[var(--text-secondary)] m-0 leading-relaxed">
-              Kesalahan dari Exercises, 44 Modul Roadmap, Grammar Doctor, &amp; Assessment otomatis terkumpul di sini.
+              Kesalahan dari Exercises, 41 Modul Roadmap, Grammar Doctor, &amp; Assessment otomatis terkumpul di sini.
             </p>
           </div>
           {mistakeItems.length > 0 && (

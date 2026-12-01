@@ -25,7 +25,7 @@ import {
   type AssessmentBatteryMeta,
   type ExerciseTopicMeta,
 } from "../../data/structured-exercises-meta";
-import { CURRICULUM_META } from "../../data/curriculumMeta";
+import { CURRICULUM_META, resolveModuleId } from "../../data/curriculumMeta";
 import {
   getMasterySummary,
   isUnitUnlocked,
@@ -35,7 +35,7 @@ import {
 } from "../../lib/masteryPathService";
 import { triggerSelectionHaptic } from "../../lib/haptics";
 import { StudioTopBar } from "../ui/StudioTopBar";
-import { FormulaDisplay, renderInlineMarkdown } from "../ui/RichMarkdown";
+import { FormulaDisplay, RichMarkdown, renderInlineMarkdown } from "../ui/RichMarkdown";
 import type { AttemptRecord } from "../../types";
 
 interface MasteryPathViewProps {
@@ -381,7 +381,8 @@ export const MasteryUnitDetailView: React.FC<MasteryUnitDetailViewProps> = ({
   }, [unitId, summary.activeUnit]);
 
   const unitProg = summary.map[unit.id];
-  const refModule = CURRICULUM_META.find((m) => m.id === unit.referenceModuleId);
+  const resolvedRefModuleId = resolveModuleId(unit.referenceModuleId);
+  const refModule = CURRICULUM_META.find((m) => m.id === resolvedRefModuleId);
 
   const handleOpenGradedInput = () => {
     void triggerSelectionHaptic();
@@ -532,16 +533,17 @@ export const MasteryUnitDetailView: React.FC<MasteryUnitDetailViewProps> = ({
             <span className="eyebrow" style={{ display: "block", marginBottom: 6 }}>
               Rumus Inti
             </span>
-            <FormulaDisplay text={unit.formFocus.formula} />
+            <FormulaDisplay text={unit.formFocus.formula} interactiveMatrix />
           </div>
 
           <div>
             <span className="eyebrow" style={{ display: "block", marginBottom: 4 }}>
               Kontras Bahasa Indonesia
             </span>
-            <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5, color: "var(--ink)" }}>
-              {renderInlineMarkdown(unit.formFocus.l1Contrast)}
-            </p>
+            <RichMarkdown
+              text={unit.formFocus.l1Contrast}
+              className="text-[13px] leading-relaxed text-[var(--ink)]"
+            />
           </div>
 
           <div
@@ -565,9 +567,10 @@ export const MasteryUnitDetailView: React.FC<MasteryUnitDetailViewProps> = ({
             >
               Pantangan Keras
             </span>
-            <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5, color: "var(--ink)" }}>
-              {renderInlineMarkdown(unit.formFocus.forbiddenTrap)}
-            </p>
+            <RichMarkdown
+              text={unit.formFocus.forbiddenTrap}
+              className="text-[13px] leading-relaxed text-[var(--ink)]"
+            />
           </div>
 
           {unit.formFocus.examples.length > 0 && (
@@ -716,14 +719,16 @@ export const MasteryUnitDetailView: React.FC<MasteryUnitDetailViewProps> = ({
             type="button"
             className="it"
             style={{ padding: "11px 2px" }}
-            onClick={() => onOpenModule(unit.referenceModuleId)}
+            onClick={() => onOpenModule(resolvedRefModuleId)}
           >
             <Layers style={{ width: 16, height: 16, flex: "none" }} className="mut" />
             <span style={{ flex: 1, minWidth: 0 }}>
               <b style={{ display: "block", fontSize: 13.5 }}>
                 {refModule?.title || "Modul Referensi Lengkap"}
               </b>
-              <small className="mut">{refModule?.levelBadge || "44 Modul Inti"}</small>
+              <small className="mut">
+                {refModule?.levelBadge || `${CURRICULUM_META.length} Modul Inti`}
+              </small>
             </span>
             <ArrowRight className="i mut" style={{ width: 15, height: 15, flex: "none" }} />
           </button>

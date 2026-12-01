@@ -37,1587 +37,1936 @@ export function hydrateRawQuestion(raw: RawFourLayerQuestion, categoryLabel: str
 }
 
 export const STRUCTURED_BANK_PART1: RawFourLayerQuestion[] = [
-  // =========================================================================
-  // 01. ex-zero-pronouns-tobe (7 soal)
-  // =========================================================================
   {
-    id: "q01-1",
-    topicId: "ex-zero-pronouns-tobe",
-    question: "My younger sister _____ very enthusiastic about learning phonetics.",
-    options: ["is", "are", "does", "be"],
-    correctIndex: 0,
-    formula: "Kalimat Nominal Tunggal: Subject (She/It/Tunggal) + is + Adjective (ANA).",
-    forbiddenRule: "Hindari memakai 'does' di depan Adjective ('very enthusiastic') dan hindari menulis 'be' telanjang tanpa modal.",
-    sentenceAnatomy: "[My younger sister] (Subjek tunggal = She) + [is] (To Be) + [very enthusiastic] (Adjective).",
-    optionReasons: [
-      "Tepat: 'is' menghubungkan subjek tunggal 'My younger sister' dengan kata sifat 'enthusiastic'.",
-      "Salah: 'are' khusus untuk subjek jamak atau 'You/We/They'.",
+    "id": "q01-1",
+    "topicId": "ex-zero-pronouns-tobe",
+    "question": "My younger sister _____ very enthusiastic about learning phonetics.",
+    "options": [
+      "does",
+      "be",
+      "are",
+      "is"
+    ],
+    "correctIndex": 3,
+    "formula": "Kalimat Nominal Tunggal: Subject (She/It/Tunggal) + is + Adjective (ANA).",
+    "forbiddenRule": "Hindari memakai 'does' di depan Adjective ('very enthusiastic') dan hindari menulis 'be' telanjang tanpa modal.",
+    "sentenceAnatomy": "[My younger sister] (Subjek tunggal = She) + [is] (To Be) + [very enthusiastic] (Adjective).",
+    "optionReasons": [
       "Salah: 'does' adalah auxiliary untuk kata kerja aktif (V1), bukan kata sifat.",
       "Salah: 'be' tidak bisa menjadi verb utama tanpa modal seperti 'will/must'.",
-    ],
+      "Salah: 'are' khusus untuk subjek jamak atau 'You/We/They'.",
+      "Tepat: 'is' menghubungkan subjek tunggal 'My younger sister' dengan kata sifat 'enthusiastic'."
+    ]
   },
   {
-    id: "q01-2",
-    topicId: "ex-zero-pronouns-tobe",
-    question: "Choose the grammatically CORRECT sentence.",
-    options: [
+    "id": "q01-2",
+    "topicId": "ex-zero-pronouns-tobe",
+    "question": "Choose the grammatically CORRECT sentence.",
+    "options": [
       "I am agree with the committee's proposal.",
       "I agree with the committee's proposal.",
       "I agreeing with the committee's proposal.",
-      "I am agrees with the committee's proposal.",
+      "I am agrees with the committee's proposal."
     ],
-    correctIndex: 1,
-    formula: "Kalimat Verbal Present Simple: Subject (I/You/We/They) + V1 murni (tanpa To Be).",
-    forbiddenRule: "Hindari menaruh To Be (am/is/are) di depan Verb 1 aktif seperti 'agree', 'work', atau 'go'!",
-    sentenceAnatomy: "[I] (Subjek) + [agree] (Verb 1 aktif) + [with the committee's proposal] (Frasa preposisi).",
-    optionReasons: [
+    "correctIndex": 1,
+    "formula": "Kalimat Verbal Present Simple: Subject (I/You/We/They) + V1 murni (tanpa To Be).",
+    "forbiddenRule": "Hindari menaruh To Be (am/is/are) di depan Verb 1 aktif seperti 'agree', 'work', atau 'go'!",
+    "sentenceAnatomy": "[I] (Subjek) + [agree] (Verb 1 aktif) + [with the committee's proposal] (Frasa preposisi).",
+    "optionReasons": [
       "Tidak tepat: 'am' tidak boleh bertemu Verb 1 'agree'.",
       "Tepat: 'agree' adalah kata kerja aktif, sehingga langsung mengikuti subjek 'I' tanpa 'am'.",
       "Salah: V-ing ('agreeing') tidak bisa menjadi Finite Verb tanpa To Be, dan 'agree' juga stative verb.",
-      "Salah: selain terlarang memakai 'am + V1', subjek 'I' juga tidak memakai akhiran -s.",
-    ],
+      "Salah: selain terlarang memakai 'am + V1', subjek 'I' juga tidak memakai akhiran -s."
+    ]
   },
   {
-    id: "q01-3",
-    topicId: "ex-zero-pronouns-tobe",
-    question: "_____ and I were assigned to prepare the opening presentation.",
-    options: ["Her", "She", "Hers", "Herself"],
-    correctIndex: 1,
-    formula: "Posisi Subjek (sebelum Verb 'were') wajib menggunakan Subject Pronoun: I, you, we, they, he, she, it.",
-    forbiddenRule: "Hindari memakai Object Pronoun ('Her/Me/Him') di posisi Subjek depan meskipun digabung dengan 'and'!",
-    sentenceAnatomy: "[She and I] (Compound Subject -> jamak) + [were assigned] (Passive Verb).",
-    optionReasons: [
-      "Salah: 'Her' adalah Object Pronoun atau Possessive Adjective, tidak boleh menjadi Subjek.",
-      "Tepat: 'She' adalah Subject Pronoun yang sejajar dengan 'I' di depan kata kerja 'were'.",
-      "Salah: 'Hers' adalah Possessive Pronoun (miliknya), bukan subjek orang.",
+    "id": "q01-3",
+    "topicId": "ex-zero-pronouns-tobe",
+    "question": "_____ and I were assigned to prepare the opening presentation.",
+    "options": [
+      "Herself",
+      "Hers",
+      "Her",
+      "She"
+    ],
+    "correctIndex": 3,
+    "formula": "Posisi Subjek (sebelum Verb 'were') wajib menggunakan Subject Pronoun: I, you, we, they, he, she, it.",
+    "forbiddenRule": "Hindari memakai Object Pronoun ('Her/Me/Him') di posisi Subjek depan meskipun digabung dengan 'and'!",
+    "sentenceAnatomy": "[She and I] (Compound Subject -> jamak) + [were assigned] (Passive Verb).",
+    "optionReasons": [
       "Salah: Reflexive 'Herself' tidak boleh berdiri sebagai subjek kalimat.",
-    ],
+      "Salah: 'Hers' adalah Possessive Pronoun (miliknya), bukan subjek orang.",
+      "Salah: 'Her' adalah Object Pronoun atau Possessive Adjective, tidak boleh menjadi Subjek.",
+      "Tepat: 'She' adalah Subject Pronoun yang sejajar dengan 'I' di depan kata kerja 'were'."
+    ]
   },
   {
-    id: "q01-4",
-    topicId: "ex-zero-pronouns-tobe",
-    question: "Both of the laboratory microscopes _____ calibrated yesterday morning.",
-    options: ["was", "is", "were", "are"],
-    correctIndex: 2,
-    formula: "Kalimat Nominal/Pasif Lampau Jamak: Plural Subject + were + Complement/V3 (penanda 'yesterday').",
-    forbiddenRule: "Hindari memakai 'was' untuk subjek jamak ('Both of...') dan hindari memakai 'are' untuk waktu lampau 'yesterday'.",
-    sentenceAnatomy: "[Both of the laboratory microscopes] (Subjek jamak) + [were calibrated] (Past Passive) + [yesterday morning] (Waktu lampau).",
-    optionReasons: [
-      "Salah: 'was' hanya untuk subjek tunggal (I/He/She/It).",
-      "Salah: 'is' untuk tunggal masa sekarang.",
+    "id": "q01-4",
+    "topicId": "ex-zero-pronouns-tobe",
+    "question": "Both of the laboratory microscopes _____ calibrated yesterday morning.",
+    "options": [
+      "were",
+      "is",
+      "was",
+      "are"
+    ],
+    "correctIndex": 0,
+    "formula": "Kalimat Nominal/Pasif Lampau Jamak: Plural Subject + were + Complement/V3 (penanda 'yesterday').",
+    "forbiddenRule": "Hindari memakai 'was' untuk subjek jamak ('Both of...') dan hindari memakai 'are' untuk waktu lampau 'yesterday'.",
+    "sentenceAnatomy": "[Both of the laboratory microscopes] (Subjek jamak) + [were calibrated] (Past Passive) + [yesterday morning] (Waktu lampau).",
+    "optionReasons": [
       "Tepat: 'Both' bermakna dua (jamak) dan 'yesterday' menandakan lampau -> 'were'.",
-      "Salah: 'are' untuk masa sekarang, bertabrakan dengan 'yesterday'.",
-    ],
+      "Salah: 'is' untuk tunggal masa sekarang.",
+      "Salah: 'was' hanya untuk subjek tunggal (I/He/She/It).",
+      "Salah: 'are' untuk masa sekarang, bertabrakan dengan 'yesterday'."
+    ]
   },
   {
-    id: "q01-5",
-    topicId: "ex-zero-pronouns-tobe",
-    question: "Why _____ the conference rooms still locked right now?",
-    options: ["is", "do", "are", "does"],
-    correctIndex: 2,
-    formula: "Pertanyaan Nominal: Question Word + am/is/are + Subject + Adjective/Participle.",
-    forbiddenRule: "Hindari memakai 'do/does' bila predikatnya adalah kata sifat/keadaan ('locked'), bukan kata kerja aksi V1.",
-    sentenceAnatomy: "[Why] (QW) + [are] (To Be jamak) + [the conference rooms] (Subjek jamak) + [still locked] (Adjective/State).",
-    optionReasons: [
-      "Salah: 'is' untuk subjek tunggal, sedangkan 'rooms' jamak.",
-      "Salah: 'do' butuh kata kerja dasar V1, sedangkan 'locked' di sini menyatakan kondisi (terkunci).",
-      "Tepat: subjek jamak 'rooms' + kondisi 'locked' + waktu 'right now' menuntut 'are'.",
+    "id": "q01-5",
+    "topicId": "ex-zero-pronouns-tobe",
+    "question": "Why _____ the conference rooms still locked right now?",
+    "options": [
+      "does",
+      "is",
+      "are",
+      "do"
+    ],
+    "correctIndex": 2,
+    "formula": "Pertanyaan Nominal: Question Word + am/is/are + Subject + Adjective/Participle.",
+    "forbiddenRule": "Hindari memakai 'do/does' bila predikatnya adalah kata sifat/keadaan ('locked'), bukan kata kerja aksi V1.",
+    "sentenceAnatomy": "[Why] (QW) + [are] (To Be jamak) + [the conference rooms] (Subjek jamak) + [still locked] (Adjective/State).",
+    "optionReasons": [
       "Salah: 'does' untuk subjek tunggal verbal, bukan nominal jamak.",
-    ],
+      "Salah: 'is' untuk subjek tunggal, sedangkan 'rooms' jamak.",
+      "Tepat: subjek jamak 'rooms' + kondisi 'locked' + waktu 'right now' menuntut 'are'.",
+      "Salah: 'do' butuh kata kerja dasar V1, sedangkan 'locked' di sini menyatakan kondisi (terkunci)."
+    ]
   },
   {
-    id: "q01-6",
-    topicId: "ex-zero-pronouns-tobe",
-    question: "My colleagues _____ at the Bandung branch every Tuesday.",
-    options: ["is", "work", "are work", "works"],
-    correctIndex: 1,
-    formula: "Verbal Present Simple Jamak: Plural Subject (They) + V1 murni (tanpa -s dan tanpa To Be).",
-    forbiddenRule: "Hindari menulis 'are work' (To Be + V1) dan hindari menambah -s pada subjek jamak 'colleagues'.",
-    sentenceAnatomy: "[My colleagues] (Jamak = They) + [work] (V1 aktif) + [every Tuesday] (Rutinitas).",
-    optionReasons: [
+    "id": "q01-6",
+    "topicId": "ex-zero-pronouns-tobe",
+    "question": "My colleagues _____ at the Bandung branch every Tuesday.",
+    "options": [
+      "is",
+      "work",
+      "works",
+      "are work"
+    ],
+    "correctIndex": 1,
+    "formula": "Verbal Present Simple Jamak: Plural Subject (They) + V1 murni (tanpa -s dan tanpa To Be).",
+    "forbiddenRule": "Hindari menulis 'are work' (To Be + V1) dan hindari menambah -s pada subjek jamak 'colleagues'.",
+    "sentenceAnatomy": "[My colleagues] (Jamak = They) + [work] (V1 aktif) + [every Tuesday] (Rutinitas).",
+    "optionReasons": [
       "Salah: 'is' untuk tunggal dan tidak cocok karena kalimat ini ada pilihan kata kerja aksi 'work'.",
       "Tepat: subjek jamak 'My colleagues' langsung memakai V1 murni 'work'.",
-      "Tidak tepat: To Be 'are' dilarang keras bertemu langsung dengan V1 'work'.",
       "Salah: akhiran -s ('works') hanya untuk subjek tunggal He/She/It.",
-    ],
+      "Tidak tepat: To Be 'are' dilarang keras bertemu langsung dengan V1 'work'."
+    ]
   },
   {
-    id: "q01-7",
-    topicId: "ex-zero-pronouns-tobe",
-    question: "Neither the train nor the buses _____ late, so we _____ ready on schedule.",
-    options: ["was / are", "are / are", "is / am", "were / is"],
-    correctIndex: 1,
-    formula: "Subjek terdekat 'the buses' (jamak) + Adjective 'late' -> 'are'; subjek 'we' + Adjective 'ready' -> 'are'.",
-    forbiddenRule: "Hindari meninggalkan kalimat nominal tanpa To Be atau memakai To Be tunggal untuk subjek jamak 'buses' dan 'we'.",
-    sentenceAnatomy: "[the buses] (Jamak) + [are] + [late], so [we] (Jamak) + [are] + [ready].",
-    optionReasons: [
-      "Salah: 'was' tunggal dan lampau, tidak cocok dengan 'the buses' (jamak) maupun 'are' (present).",
+    "id": "q01-7",
+    "topicId": "ex-zero-pronouns-tobe",
+    "question": "Neither the train nor the buses _____ late, so we _____ ready on schedule.",
+    "options": [
+      "are / are",
+      "is / am",
+      "was / are",
+      "were / is"
+    ],
+    "correctIndex": 0,
+    "formula": "Subjek terdekat 'the buses' (jamak) + Adjective 'late' -> 'are'; subjek 'we' + Adjective 'ready' -> 'are'.",
+    "forbiddenRule": "Hindari meninggalkan kalimat nominal tanpa To Be atau memakai To Be tunggal untuk subjek jamak 'buses' dan 'we'.",
+    "sentenceAnatomy": "[the buses] (Jamak) + [are] + [late], so [we] (Jamak) + [are] + [ready].",
+    "optionReasons": [
       "Tepat: 'the buses' jamak -> 'are', dan 'we' jamak -> 'are' dalam konteks sekarang.",
       "Salah: 'is' tidak cocok dengan 'buses' dan 'am' khusus untuk 'I'.",
-      "Salah: 'we' tidak pernah berpasangan dengan 'is'.",
-    ],
+      "Salah: 'was' tunggal dan lampau, tidak cocok dengan 'the buses' (jamak) maupun 'are' (present).",
+      "Salah: 'we' tidak pernah berpasangan dengan 'is'."
+    ]
   },
-
-  // =========================================================================
-  // 02. ex-zero-aux-do-have (7 soal)
-  // =========================================================================
   {
-    id: "q02-1",
-    topicId: "ex-zero-aux-do-have",
-    question: "The new intern doesn't _____ how to calibrate the audio interface yet.",
-    options: ["knows", "knowing", "know", "knew"],
-    correctIndex: 2,
-    formula: "Negatif Present Simple: Subject + doesn't / don't + V1 MURNI (Bare Infinitive).",
-    forbiddenRule: "Hindari menambahkan -s/-es ('knows') atau V2 ('knew') setelah operator 'doesn't'!",
-    sentenceAnatomy: "[The new intern] (Tunggal) + [doesn't] (Operator sudah membawa -s) + [know] (V1 murni).",
-    optionReasons: [
+    "id": "q02-1",
+    "topicId": "ex-zero-aux-do-have",
+    "question": "The new intern doesn't _____ how to calibrate the audio interface yet.",
+    "options": [
+      "knows",
+      "knowing",
+      "knew",
+      "know"
+    ],
+    "correctIndex": 3,
+    "formula": "Negatif Present Simple: Subject + doesn't / don't + V1 MURNI (Bare Infinitive).",
+    "forbiddenRule": "Hindari menambahkan -s/-es ('knows') atau V2 ('knew') setelah operator 'doesn't'!",
+    "sentenceAnatomy": "[The new intern] (Tunggal) + [doesn't] (Operator sudah membawa -s) + [know] (V1 murni).",
+    "optionReasons": [
       "Tidak tepat: akhiran -s sudah diserap oleh 'doesn't', sehingga 'knows' membuat double inflection.",
       "Salah: V-ing tidak bisa berdiri langsung setelah 'doesn't'.",
-      "Tepat: setelah do/does/did selalu kembali ke bentuk dasar V1 'know'.",
       "Salah: 'knew' adalah bentuk lampau V2, dilarang setelah 'doesn't'.",
-    ],
+      "Tepat: setelah do/does/did selalu kembali ke bentuk dasar V1 'know'."
+    ]
   },
   {
-    id: "q02-2",
-    topicId: "ex-zero-aux-do-have",
-    question: "Did the external auditor _____ every invoice before signing the report?",
-    options: ["verified", "verifies", "verify", "verifying"],
-    correctIndex: 2,
-    formula: "Tanya Lampau Verbal: Did + Subject + V1 Murni.",
-    forbiddenRule: "Hindari memakai V2 ('verified') ketika operator lampau 'Did' sudah ada di awal kalimat!",
-    sentenceAnatomy: "[Did] (Penanda Past) + [the external auditor] (Subjek) + [verify] (V1 murni).",
-    optionReasons: [
+    "id": "q02-2",
+    "topicId": "ex-zero-aux-do-have",
+    "question": "Did the external auditor _____ every invoice before signing the report?",
+    "options": [
+      "verified",
+      "verify",
+      "verifying",
+      "verifies"
+    ],
+    "correctIndex": 1,
+    "formula": "Tanya Lampau Verbal: Did + Subject + V1 Murni.",
+    "forbiddenRule": "Hindari memakai V2 ('verified') ketika operator lampau 'Did' sudah ada di awal kalimat!",
+    "sentenceAnatomy": "[Did] (Penanda Past) + [the external auditor] (Subjek) + [verify] (V1 murni).",
+    "optionReasons": [
       "Salah: 'verified' adalah V2; bentuk lampau sudah diwakili oleh 'Did'.",
-      "Salah: 'verifies' adalah V1+s untuk kalimat positif tunggal.",
       "Tepat: setelah 'Did', kata kerja wajib kembali ke V1 dasar 'verify'.",
       "Salah: 'verifying' memerlukan To Be (was/were), bukan 'Did'.",
-    ],
+      "Salah: 'verifies' adalah V1+s untuk kalimat positif tunggal."
+    ]
   },
   {
-    id: "q02-3",
-    topicId: "ex-zero-aux-do-have",
-    question: "My supervisor _____ two international conferences to attend this month.",
-    options: ["have", "has", "is having", "having"],
-    correctIndex: 1,
-    formula: "Kepemilikan / Kewajiban Tunggal: He/She/It/Tunggal + has + Noun.",
-    forbiddenRule: "Hindari memakai 'have' untuk subjek tunggal orang ketiga dan hindari memakai 'is having' untuk makna kepemilikan tetap.",
-    sentenceAnatomy: "[My supervisor] (Tunggal = He/She) + [has] (Verb kepemilikan) + [two international conferences] (Objek).",
-    optionReasons: [
-      "Salah: 'have' hanya untuk I/You/We/They atau setelah modal/do/does.",
-      "Tepat: subjek tunggal 'My supervisor' wajib memakai 'has'.",
+    "id": "q02-3",
+    "topicId": "ex-zero-aux-do-have",
+    "question": "My supervisor _____ two international conferences to attend this month.",
+    "options": [
+      "is having",
+      "having",
+      "has",
+      "have"
+    ],
+    "correctIndex": 2,
+    "formula": "Kepemilikan / Kewajiban Tunggal: He/She/It/Tunggal + has + Noun.",
+    "forbiddenRule": "Hindari memakai 'have' untuk subjek tunggal orang ketiga dan hindari memakai 'is having' untuk makna kepemilikan tetap.",
+    "sentenceAnatomy": "[My supervisor] (Tunggal = He/She) + [has] (Verb kepemilikan) + [two international conferences] (Objek).",
+    "optionReasons": [
       "Salah: 'have' bermakna memiliki adalah stative verb, tidak dipakai dalam Continuous.",
       "Salah: 'having' bukan Finite Verb.",
-    ],
+      "Tepat: subjek tunggal 'My supervisor' wajib memakai 'has'.",
+      "Salah: 'have' hanya untuk I/You/We/They atau setelah modal/do/does."
+    ]
   },
   {
-    id: "q02-4",
-    topicId: "ex-zero-aux-do-have",
-    question: "The scholarship candidates have already _____ their motivation letters.",
-    options: ["wrote", "write", "written", "writing"],
-    correctIndex: 2,
-    formula: "Aspek Perfect (Sudah): Subject + have/has/had + V3 (Past Participle).",
-    forbiddenRule: "Hindari memakai V2 ('wrote') setelah auxiliary 'have/has/had'. Wajib V3 ('written').",
-    sentenceAnatomy: "[The scholarship candidates] (Jamak) + [have already written] (Present Perfect: have + V3).",
-    optionReasons: [
+    "id": "q02-4",
+    "topicId": "ex-zero-aux-do-have",
+    "question": "The scholarship candidates have already _____ their motivation letters.",
+    "options": [
+      "wrote",
+      "write",
+      "writing",
+      "written"
+    ],
+    "correctIndex": 3,
+    "formula": "Aspek Perfect (Sudah): Subject + have/has/had + V3 (Past Participle).",
+    "forbiddenRule": "Hindari memakai V2 ('wrote') setelah auxiliary 'have/has/had'. Wajib V3 ('written').",
+    "sentenceAnatomy": "[The scholarship candidates] (Jamak) + [have already written] (Present Perfect: have + V3).",
+    "optionReasons": [
       "Tidak tepat: 'wrote' adalah V2 (Simple Past), tidak boleh bertemu 'have'.",
       "Salah: 'write' adalah V1; 'have + V1' tidak gramatikal untuk makna sudah.",
-      "Tepat: 'written' adalah bentuk V3 dari 'write' yang sah setelah 'have'.",
       "Salah: 'have writing' kurang 'been' untuk membentuk Perfect Continuous.",
-    ],
+      "Tepat: 'written' adalah bentuk V3 dari 'write' yang sah setelah 'have'."
+    ]
   },
   {
-    id: "q02-5",
-    topicId: "ex-zero-aux-do-have",
-    question: "Does your research group _____ enough funding for the next phase?",
-    options: ["has", "have", "had", "having"],
-    correctIndex: 1,
-    formula: "Tanya dengan Does: Does + Subject Tunggal + have (V1 murni, BUKAN has).",
-    forbiddenRule: "Hindari menulis 'Does ... has?'. Karena 'Does' sudah membawa penanda tunggal, 'has' wajib kembali menjadi 'have'.",
-    sentenceAnatomy: "[Does] (Operator tunggal) + [your research group] (Subjek) + [have] (V1 murni).",
-    optionReasons: [
-      "Salah kesalahan umum populer: banyak pemula tergoda memakai 'has' karena subjek tunggal, padahal sudah ada 'Does'.",
+    "id": "q02-5",
+    "topicId": "ex-zero-aux-do-have",
+    "question": "Does your research group _____ enough funding for the next phase?",
+    "options": [
+      "have",
+      "having",
+      "had",
+      "has"
+    ],
+    "correctIndex": 0,
+    "formula": "Tanya dengan Does: Does + Subject Tunggal + have (V1 murni, BUKAN has).",
+    "forbiddenRule": "Hindari menulis 'Does ... has?'. Karena 'Does' sudah membawa penanda tunggal, 'has' wajib kembali menjadi 'have'.",
+    "sentenceAnatomy": "[Does] (Operator tunggal) + [your research group] (Subjek) + [have] (V1 murni).",
+    "optionReasons": [
       "Tepat: bentuk dasar V1 dari 'has' adalah 'have'.",
-      "Salah: 'had' adalah bentuk lampau, bertabrakan dengan 'Does'.",
       "Salah: 'having' bukan V1 murni.",
-    ],
+      "Salah: 'had' adalah bentuk lampau, bertabrakan dengan 'Does'.",
+      "Salah kesalahan umum populer: banyak pemula tergoda memakai 'has' karena subjek tunggal, padahal sudah ada 'Does'."
+    ]
   },
   {
-    id: "q02-6",
-    topicId: "ex-zero-aux-do-have",
-    question: "We didn't _____ to pay extra because the workshop was sponsored.",
-    options: ["had", "has", "have", "having"],
-    correctIndex: 2,
-    formula: "Negatif Lampau dari 'had to': Subject + didn't + have to + V1.",
-    forbiddenRule: "Hindari menulis 'didn't had to'. Setelah 'didn't', kata kerja selalu kembali ke bentuk dasar 'have'.",
-    sentenceAnatomy: "[We] + [didn't] (Past operator) + [have to pay] (V1 murni + to V1).",
-    optionReasons: [
-      "Salah: 'had' mengulang tanda lampau yang sudah ada di 'didn't'.",
+    "id": "q02-6",
+    "topicId": "ex-zero-aux-do-have",
+    "question": "We didn't _____ to pay extra because the workshop was sponsored.",
+    "options": [
+      "having",
+      "has",
+      "have",
+      "had"
+    ],
+    "correctIndex": 2,
+    "formula": "Negatif Lampau dari 'had to': Subject + didn't + have to + V1.",
+    "forbiddenRule": "Hindari menulis 'didn't had to'. Setelah 'didn't', kata kerja selalu kembali ke bentuk dasar 'have'.",
+    "sentenceAnatomy": "[We] + [didn't] (Past operator) + [have to pay] (V1 murni + to V1).",
+    "optionReasons": [
+      "Salah: 'having' tidak bisa mengikuti 'didn't'.",
       "Salah: 'has' hanya untuk subjek tunggal kalimat positif.",
       "Tepat: 'didn't have to' adalah bentuk negatif lampau yang sah.",
-      "Salah: 'having' tidak bisa mengikuti 'didn't'.",
-    ],
+      "Salah: 'had' mengulang tanda lampau yang sudah ada di 'didn't'."
+    ]
   },
   {
-    id: "q02-7",
-    topicId: "ex-zero-aux-do-have",
-    question: "She _____ never _____ to Europe before her fellowship began.",
-    options: ["has / went", "had / been", "did / gone", "have / been"],
-    correctIndex: 1,
-    formula: "Past Perfect: Subject + had + never + V3 ('been') sebelum kejadian lampau ('began').",
-    forbiddenRule: "Hindari memakai 'did + V3' atau 'has + V2 (went)'! Auxiliary Perfect wajib 'have/has/had + V3'.",
-    sentenceAnatomy: "[She] + [had never been] (Past Perfect) + [before her fellowship began] (Simple Past).",
-    optionReasons: [
-      "Salah: 'went' adalah V2 (bukan V3) dan 'has' bertabrakan dengan konteks lampau 'began'.",
+    "id": "q02-7",
+    "topicId": "ex-zero-aux-do-have",
+    "question": "She _____ never _____ to Europe before her fellowship began.",
+    "options": [
+      "had / been",
+      "have / been",
+      "did / gone",
+      "has / went"
+    ],
+    "correctIndex": 0,
+    "formula": "Past Perfect: Subject + had + never + V3 ('been') sebelum kejadian lampau ('began').",
+    "forbiddenRule": "Hindari memakai 'did + V3' atau 'has + V2 (went)'! Auxiliary Perfect wajib 'have/has/had + V3'.",
+    "sentenceAnatomy": "[She] + [had never been] (Past Perfect) + [before her fellowship began] (Simple Past).",
+    "optionReasons": [
       "Tepat: 'had + been (V3)' menyatakan pengalaman sebelum titik waktu lampau 'began'.",
-      "Tidak tepat: 'did' tidak pernah boleh diikuti V3 'gone'.",
       "Salah: 'She' tidak cocok dengan 'have' dan konteksnya lampau.",
-    ],
+      "Tidak tepat: 'did' tidak pernah boleh diikuti V3 'gone'.",
+      "Salah: 'went' adalah V2 (bukan V3) dan 'has' bertabrakan dengan konteks lampau 'began'."
+    ]
   },
-
-  // =========================================================================
-  // 03. ex-zero-5w1h-word-order (7 soal)
-  // =========================================================================
   {
-    id: "q03-1",
-    topicId: "ex-zero-5w1h-word-order",
-    question: "Excuse me, _____ the nearest shuttle bus stop located?",
-    options: ["where does", "where is", "where do", "where"],
-    correctIndex: 1,
-    formula: "Direct Question Nominal: Question Word (Where) + To Be (is/are) + Subject + Adjective/Participle ('located').",
-    forbiddenRule: "Hindari menghilangkan To Be ('where the stop located?') dan hindari memakai 'does' sebelum participle 'located'.",
-    sentenceAnatomy: "[Where] (QW) + [is] (To Be) + [the nearest shuttle bus stop] (Subjek tunggal) + [located] (Complement).",
-    optionReasons: [
-      "Salah: 'does' hanya dipakai sebelum V1 aktif, bukan kata sifat/pasif 'located'.",
+    "id": "q03-1",
+    "topicId": "ex-zero-5w1h-word-order",
+    "question": "Excuse me, _____ the nearest shuttle bus stop located?",
+    "options": [
+      "where is",
+      "where do",
+      "where",
+      "where does"
+    ],
+    "correctIndex": 0,
+    "formula": "Direct Question Nominal: Question Word (Where) + To Be (is/are) + Subject + Adjective/Participle ('located').",
+    "forbiddenRule": "Hindari menghilangkan To Be ('where the stop located?') dan hindari memakai 'does' sebelum participle 'located'.",
+    "sentenceAnatomy": "[Where] (QW) + [is] (To Be) + [the nearest shuttle bus stop] (Subjek tunggal) + [located] (Complement).",
+    "optionReasons": [
       "Tepat: subjek tunggal + 'located' membutuhkan To Be 'is' setelah 'where'.",
       "Salah: 'do' untuk subjek jamak verbal.",
       "Salah: pertanyaan langsung tidak boleh tanpa auxiliary/To Be.",
-    ],
+      "Salah: 'does' hanya dipakai sebelum V1 aktif, bukan kata sifat/pasif 'located'."
+    ]
   },
   {
-    id: "q03-2",
-    topicId: "ex-zero-5w1h-word-order",
-    question: "Could you please tell me _____?",
-    options: [
+    "id": "q03-2",
+    "topicId": "ex-zero-5w1h-word-order",
+    "question": "Could you please tell me _____?",
+    "options": [
+      "what time is the library close",
       "what time does the library close",
       "what time closes the library",
-      "what time the library closes",
-      "what time is the library close",
+      "what time the library closes"
     ],
-    correctIndex: 2,
-    formula: "Embedded Question (Tanya Tidak Langsung): Intro ('Could you tell me') + QW + Subject + Verb (urutan kalimat berita!).",
-    forbiddenRule: "Hindari membalik Auxiliary + Subject ('does the library close') di dalam embedded question!",
-    sentenceAnatomy: "[Could you please tell me] (Induk) + [what time] (QW) + [the library] (S) + [closes] (V).",
-    optionReasons: [
+    "correctIndex": 3,
+    "formula": "Embedded Question (Tanya Tidak Langsung): Intro ('Could you tell me') + QW + Subject + Verb (urutan kalimat berita!).",
+    "forbiddenRule": "Hindari membalik Auxiliary + Subject ('does the library close') di dalam embedded question!",
+    "sentenceAnatomy": "[Could you please tell me] (Induk) + [what time] (QW) + [the library] (S) + [closes] (V).",
+    "optionReasons": [
+      "Salah: 'is' dilarang bertemu V1 'close'.",
       "Salah: membalik 'does + S' hanya sah untuk direct question berdiri sendiri.",
       "Salah: membalik Verb sebelum Subject ('closes the library') tidak gramatikal.",
-      "Tepat: setelah frasa pembuka, urutan kembali normal (Subject 'the library' + Verb 'closes').",
-      "Salah: 'is' dilarang bertemu V1 'close'.",
-    ],
+      "Tepat: setelah frasa pembuka, urutan kembali normal (Subject 'the library' + Verb 'closes')."
+    ]
   },
   {
-    id: "q03-3",
-    topicId: "ex-zero-5w1h-word-order",
-    question: "How often _____ the committee review the scholarship guidelines?",
-    options: ["is", "does", "do", "has"],
-    correctIndex: 1,
-    formula: "Direct Question Verbal Tunggal: QW ('How often') + does + Singular Subject + V1 ('review').",
-    forbiddenRule: "Hindari memakai 'is' di depan V1 'review' atau 'has' di depan V1 (has butuh V3).",
-    sentenceAnatomy: "[How often] (QW) + [does] (Aux tunggal) + [the committee] (Subjek tunggal) + [review] (V1).",
-    optionReasons: [
+    "id": "q03-3",
+    "topicId": "ex-zero-5w1h-word-order",
+    "question": "How often _____ the committee review the scholarship guidelines?",
+    "options": [
+      "is",
+      "do",
+      "does",
+      "has"
+    ],
+    "correctIndex": 2,
+    "formula": "Direct Question Verbal Tunggal: QW ('How often') + does + Singular Subject + V1 ('review').",
+    "forbiddenRule": "Hindari memakai 'is' di depan V1 'review' atau 'has' di depan V1 (has butuh V3).",
+    "sentenceAnatomy": "[How often] (QW) + [does] (Aux tunggal) + [the committee] (Subjek tunggal) + [review] (V1).",
+    "optionReasons": [
       "Salah: To Be 'is' dilarang bertemu V1 'review'.",
-      "Tepat: 'the committee' adalah satu kesatuan tunggal dan 'review' adalah V1 -> wajib 'does'.",
       "Salah: 'do' untuk subjek jamak.",
-      "Salah: 'has' membutuhkan V3 ('reviewed'), bukan V1 'review'.",
-    ],
+      "Tepat: 'the committee' adalah satu kesatuan tunggal dan 'review' adalah V1 -> wajib 'does'.",
+      "Salah: 'has' membutuhkan V3 ('reviewed'), bukan V1 'review'."
+    ]
   },
   {
-    id: "q03-4",
-    topicId: "ex-zero-5w1h-word-order",
-    question: "The architect designed _____ for the riverside campus.",
-    options: [
+    "id": "q03-4",
+    "topicId": "ex-zero-5w1h-word-order",
+    "question": "The architect designed _____ for the riverside campus.",
+    "options": [
       "a building modern glass",
       "a modern glass building",
-      "building modern a glass",
       "a glass modern building",
+      "building modern a glass"
     ],
-    correctIndex: 1,
-    formula: "Urutan Frasa Benda Inggris (MD): Determiner ('a') + Age/Opinion ('modern') + Material ('glass') + Noun ('building').",
-    forbiddenRule: "Hindari menaruh Noun di depan Adjective seperti pola bahasa Indonesia ('building modern')!",
-    sentenceAnatomy: "[a] (Article) + [modern] (Age) + [glass] (Material) + [building] (Head Noun).",
-    optionReasons: [
+    "correctIndex": 1,
+    "formula": "Urutan Frasa Benda Inggris (MD): Determiner ('a') + Age/Opinion ('modern') + Material ('glass') + Noun ('building').",
+    "forbiddenRule": "Hindari menaruh Noun di depan Adjective seperti pola bahasa Indonesia ('building modern')!",
+    "sentenceAnatomy": "[a] (Article) + [modern] (Age) + [glass] (Material) + [building] (Head Noun).",
+    "optionReasons": [
       "Salah: menaruh head noun 'building' di depan kata sifat mengikuti pola DM Indonesia.",
       "Tepat: urutannya tepat: Determiner + Age ('modern') + Material ('glass') + Noun ('building').",
-      "Salah: posisi article 'a' tidak boleh berada di tengah frasa benda.",
       "Salah: Material ('glass') harus lebih dekat ke Noun daripada Age ('modern').",
-    ],
+      "Salah: posisi article 'a' tidak boleh berada di tengah frasa benda."
+    ]
   },
   {
-    id: "q03-5",
-    topicId: "ex-zero-5w1h-word-order",
-    question: "I have no idea why _____ the final interview invitation.",
-    options: [
-      "did Raka decline",
-      "Raka declined",
+    "id": "q03-5",
+    "topicId": "ex-zero-5w1h-word-order",
+    "question": "I have no idea why _____ the final interview invitation.",
+    "options": [
       "was Raka decline",
+      "Raka declined",
       "declined Raka",
+      "did Raka decline"
     ],
-    correctIndex: 1,
-    formula: "Noun Clause / Embedded Question: 'I have no idea' + why + Subject + Verb.",
-    forbiddenRule: "Hindari menggunakan 'did + S + V1' setelah 'I have no idea why' karena ini kalimat berita, bukan pertanyaan langsung.",
-    sentenceAnatomy: "[I have no idea] + [why] (Connector) + [Raka] (Subjek) + [declined] (V2).",
-    optionReasons: [
-      "Salah: urutan inversi tanya 'did Raka decline' dilarang dalam anak kalimat.",
-      "Tepat: urutan normal Subject ('Raka') + Verb ('declined').",
+    "correctIndex": 1,
+    "formula": "Noun Clause / Embedded Question: 'I have no idea' + why + Subject + Verb.",
+    "forbiddenRule": "Hindari menggunakan 'did + S + V1' setelah 'I have no idea why' karena ini kalimat berita, bukan pertanyaan langsung.",
+    "sentenceAnatomy": "[I have no idea] + [why] (Connector) + [Raka] (Subjek) + [declined] (V2).",
+    "optionReasons": [
       "Salah: 'was' tidak boleh bertemu V1 'decline' dan susunannya terbalik.",
+      "Tepat: urutan normal Subject ('Raka') + Verb ('declined').",
       "Salah: membalik V + S tidak valid di sini.",
-    ],
+      "Salah: urutan inversi tanya 'did Raka decline' dilarang dalam anak kalimat."
+    ]
   },
   {
-    id: "q03-6",
-    topicId: "ex-zero-5w1h-word-order",
-    question: "_____ designed the solar filtration system for this village?",
-    options: ["Who did", "Who", "Whom", "Who was"],
-    correctIndex: 1,
-    formula: "Subject Question: Ketika 'Who/What' menanyakan SUBJEK pelaku, langsung diikuti Verb tanpa do/does/did!",
-    forbiddenRule: "Hindari menyelipkan 'did' tepat sebelum V2 ('Who did designed?') pada pertanyaan subjek!",
-    sentenceAnatomy: "[Who] (Menanyakan Subjek) + [designed] (V2) + [the solar filtration system] (Objek).",
-    optionReasons: [
+    "id": "q03-6",
+    "topicId": "ex-zero-5w1h-word-order",
+    "question": "_____ designed the solar filtration system for this village?",
+    "options": [
+      "Who did",
+      "Who was",
+      "Who",
+      "Whom"
+    ],
+    "correctIndex": 2,
+    "formula": "Subject Question: Ketika 'Who/What' menanyakan SUBJEK pelaku, langsung diikuti Verb tanpa do/does/did!",
+    "forbiddenRule": "Hindari menyelipkan 'did' tepat sebelum V2 ('Who did designed?') pada pertanyaan subjek!",
+    "sentenceAnatomy": "[Who] (Menanyakan Subjek) + [designed] (V2) + [the solar filtration system] (Objek).",
+    "optionReasons": [
       "Tidak tepat: 'did' tidak boleh bertemu V2 'designed', dan pertanyaan subjek tidak butuh 'did'.",
-      "Tepat: 'Who' langsung berfungsi sebagai subjek dari kata kerja 'designed'.",
-      "Salah: 'Whom' hanya untuk posisi objek, bukan subjek.",
       "Salah: 'Who was designed' bermakna pasif ('Siapa yang dirancang?'), maknanya keliru.",
-    ],
+      "Tepat: 'Who' langsung berfungsi sebagai subjek dari kata kerja 'designed'.",
+      "Salah: 'Whom' hanya untuk posisi objek, bukan subjek."
+    ]
   },
   {
-    id: "q03-7",
-    topicId: "ex-zero-5w1h-word-order",
-    question: "How _____ does it take to travel from Yogyakarta to Semarang by train?",
-    options: ["much", "long", "many", "far"],
-    correctIndex: 1,
-    formula: "Durasi Waktu Perjalanan: How long + does it take + to V1?",
-    forbiddenRule: "Hindari memakai 'How much' (harga/kuantitas) atau 'How far' (jarak km) ketika kata kerjanya adalah 'take' (durasi waktu).",
-    sentenceAnatomy: "[How long] (Durasi) + [does it take] + [to travel...].",
-    optionReasons: [
+    "id": "q03-7",
+    "topicId": "ex-zero-5w1h-word-order",
+    "question": "How _____ does it take to travel from Yogyakarta to Semarang by train?",
+    "options": [
+      "much",
+      "many",
+      "far",
+      "long"
+    ],
+    "correctIndex": 3,
+    "formula": "Durasi Waktu Perjalanan: How long + does it take + to V1?",
+    "forbiddenRule": "Hindari memakai 'How much' (harga/kuantitas) atau 'How far' (jarak km) ketika kata kerjanya adalah 'take' (durasi waktu).",
+    "sentenceAnatomy": "[How long] (Durasi) + [does it take] + [to travel...].",
+    "optionReasons": [
       "Salah: 'How much' menanyakan harga atau jumlah tak terhitung.",
-      "Tepat: 'How long does it take' adalah kolokasi baku untuk menanyakan lama waktu.",
       "Salah: 'How many' wajib diikuti benda jamak yang bisa dihitung.",
       "Salah: 'How far' menanyakan jarak ('How far is it?'), bukan durasi ('take').",
-    ],
+      "Tepat: 'How long does it take' adalah kolokasi baku untuk menanyakan lama waktu."
+    ]
   },
-
-  // =========================================================================
-  // 04. ex-pos-noun-countability (7 soal)
-  // =========================================================================
   {
-    id: "q04-1",
-    topicId: "ex-pos-noun-countability",
-    question: "The consultant provided _____ valuable advice before we signed the contract.",
-    options: ["many", "a", "a great deal of", "several"],
-    correctIndex: 2,
-    formula: "Uncountable Noun (advice, information, research, equipment) hanya boleh dipasangkan dengan much / a little / a great deal of / some.",
-    forbiddenRule: "Hindari memakai 'a/an', 'many', atau 'several' untuk Uncountable Noun seperti 'advice'!",
-    sentenceAnatomy: "[a great deal of] (Quantifier Uncountable) + [valuable advice] (Uncountable Noun).",
-    optionReasons: [
+    "id": "q04-1",
+    "topicId": "ex-pos-noun-countability",
+    "question": "The consultant provided _____ valuable advice before we signed the contract.",
+    "options": [
+      "many",
+      "a great deal of",
+      "a",
+      "several"
+    ],
+    "correctIndex": 1,
+    "formula": "Uncountable Noun (advice, information, research, equipment) hanya boleh dipasangkan dengan much / a little / a great deal of / some.",
+    "forbiddenRule": "Hindari memakai 'a/an', 'many', atau 'several' untuk Uncountable Noun seperti 'advice'!",
+    "sentenceAnatomy": "[a great deal of] (Quantifier Uncountable) + [valuable advice] (Uncountable Noun).",
+    "optionReasons": [
       "Salah: 'many' khusus untuk Countable Plural Noun.",
-      "Salah: artikel 'a' hanya untuk Countable Singular Noun ('a piece of advice', bukan 'a advice').",
       "Tepat: 'a great deal of' adalah quantifier resmi untuk Uncountable Noun.",
-      "Salah: 'several' hanya untuk benda jamak yang bisa dihitung.",
-    ],
+      "Salah: artikel 'a' hanya untuk Countable Singular Noun ('a piece of advice', bukan 'a advice').",
+      "Salah: 'several' hanya untuk benda jamak yang bisa dihitung."
+    ]
   },
   {
-    id: "q04-2",
-    topicId: "ex-pos-noun-countability",
-    question: "Although she waited for _____ hour, she never missed _____ university lecture.",
-    options: ["a / an", "an / a", "an / an", "a / a"],
-    correctIndex: 1,
-    formula: "Artikel A vs An ditentukan oleh BUNYI awal: 'hour' (/aʊər/ = bunyi vokal -> an), 'university' (/juːnɪ-/ = bunyi konsonan /j/ -> a).",
-    forbiddenRule: "Hindari menentukan a/an hanya dari huruf tulisan (a,i,u,e,o)! Cek bunyi pengucapannya.",
-    sentenceAnatomy: "[an] + [hour] (silent H -> bunyi vokal) | [a] + [university] (bunyi konsonan /y/).",
-    optionReasons: [
-      "Salah: terbalik secara fonetik.",
+    "id": "q04-2",
+    "topicId": "ex-pos-noun-countability",
+    "question": "Although she waited for _____ hour, she never missed _____ university lecture.",
+    "options": [
+      "an / a",
+      "a / an",
+      "an / an",
+      "a / a"
+    ],
+    "correctIndex": 0,
+    "formula": "Artikel A vs An ditentukan oleh BUNYI awal: 'hour' (/aʊər/ = bunyi vokal -> an), 'university' (/juːnɪ-/ = bunyi konsonan /j/ -> a).",
+    "forbiddenRule": "Hindari menentukan a/an hanya dari huruf tulisan (a,i,u,e,o)! Cek bunyi pengucapannya.",
+    "sentenceAnatomy": "[an] + [hour] (silent H -> bunyi vokal) | [a] + [university] (bunyi konsonan /y/).",
+    "optionReasons": [
       "Tepat: 'an hour' (bunyi /aʊ/) dan 'a university' (bunyi /j/).",
+      "Salah: terbalik secara fonetik.",
       "Salah: 'university' berbunyi konsonan /juː/, sehingga tidak memakai 'an'.",
-      "Salah: 'hour' memiliki huruf 'h' bisu sehingga berbunyi vokal.",
-    ],
+      "Salah: 'hour' memiliki huruf 'h' bisu sehingga berbunyi vokal."
+    ]
   },
   {
-    id: "q04-3",
-    topicId: "ex-pos-noun-countability",
-    question: "A surprisingly large _____ of applicants passed the written exam this year.",
-    options: ["amount", "number", "deal", "quantity"],
-    correctIndex: 1,
-    formula: "A (large) number of + Countable Plural Noun ('applicants') vs A (large) amount of + Uncountable Noun.",
-    forbiddenRule: "Hindari memakai 'amount of' atau 'deal of' untuk orang/benda jamak yang bisa dihitung ('applicants')!",
-    sentenceAnatomy: "[A surprisingly large number of] + [applicants] (Countable Plural).",
-    optionReasons: [
-      "Salah: 'amount of' khusus untuk Uncountable Noun (seperti water, money, data).",
-      "Tepat: 'applicants' bisa dihitung (countable plural), sehingga wajib 'number of'.",
-      "Salah: 'a great deal of' hanya untuk Uncountable Noun.",
+    "id": "q04-3",
+    "topicId": "ex-pos-noun-countability",
+    "question": "A surprisingly large _____ of applicants passed the written exam this year.",
+    "options": [
+      "quantity",
+      "number",
+      "amount",
+      "deal"
+    ],
+    "correctIndex": 1,
+    "formula": "A (large) number of + Countable Plural Noun ('applicants') vs A (large) amount of + Uncountable Noun.",
+    "forbiddenRule": "Hindari memakai 'amount of' atau 'deal of' untuk orang/benda jamak yang bisa dihitung ('applicants')!",
+    "sentenceAnatomy": "[A surprisingly large number of] + [applicants] (Countable Plural).",
+    "optionReasons": [
       "Salah: 'quantity of' umumnya untuk benda mati/bahan baku, bukan manusia ('applicants').",
-    ],
+      "Tepat: 'applicants' bisa dihitung (countable plural), sehingga wajib 'number of'.",
+      "Salah: 'amount of' khusus untuk Uncountable Noun (seperti water, money, data).",
+      "Salah: 'a great deal of' hanya untuk Uncountable Noun."
+    ]
   },
   {
-    id: "q04-4",
-    topicId: "ex-pos-noun-countability",
-    question: "We have very _____ time left before the boarding gate closes, so let's hurry.",
-    options: ["few", "little", "many", "several"],
-    correctIndex: 1,
-    formula: "Little (hampir habis/sedikit sekali) + Uncountable Noun ('time') vs Few + Countable Plural.",
-    forbiddenRule: "Hindari memakai 'few' untuk Uncountable Noun ('time', 'money', 'water')!",
-    sentenceAnatomy: "[very little] (Hampir tidak ada + Uncountable) + [time] (Uncountable).",
-    optionReasons: [
-      "Salah: 'few' hanya boleh diikuti benda jamak yang bisa dihitung (few minutes, bukan few time).",
+    "id": "q04-4",
+    "topicId": "ex-pos-noun-countability",
+    "question": "We have very _____ time left before the boarding gate closes, so let's hurry.",
+    "options": [
+      "little",
+      "many",
+      "few",
+      "several"
+    ],
+    "correctIndex": 0,
+    "formula": "Little (hampir habis/sedikit sekali) + Uncountable Noun ('time') vs Few + Countable Plural.",
+    "forbiddenRule": "Hindari memakai 'few' untuk Uncountable Noun ('time', 'money', 'water')!",
+    "sentenceAnatomy": "[very little] (Hampir tidak ada + Uncountable) + [time] (Uncountable).",
+    "optionReasons": [
       "Tepat: 'time' tak terhitung dan konteks 'hurry' menunjukkan waktu sangat mepet -> 'very little'.",
       "Salah: 'many' untuk benda jamak countable.",
-      "Salah: 'several' untuk benda jamak countable.",
-    ],
+      "Salah: 'few' hanya boleh diikuti benda jamak yang bisa dihitung (few minutes, bukan few time).",
+      "Salah: 'several' untuk benda jamak countable."
+    ]
   },
   {
-    id: "q04-5",
-    topicId: "ex-pos-noun-countability",
-    question: "All the laboratory _____ in the new wing _____ imported from Germany.",
-    options: ["equipments / were", "equipment / was", "equipment / were", "equipments / was"],
-    correctIndex: 1,
-    formula: "Uncountable Noun (equipment, furniture, luggage, baggage) TIDAK pernah berbentuk jamak (-s) dan SELALU memakai Verb tunggal.",
-    forbiddenRule: "Hindari menambahkan -s pada 'equipment' ('equipments') dan hindari memberinya Verb jamak ('were')!",
-    sentenceAnatomy: "[All the laboratory equipment] (Uncountable -> Tunggal) + [was imported] (Verb tunggal).",
-    optionReasons: [
+    "id": "q04-5",
+    "topicId": "ex-pos-noun-countability",
+    "question": "All the laboratory _____ in the new wing _____ imported from Germany.",
+    "options": [
+      "equipments / were",
+      "equipments / was",
+      "equipment / was",
+      "equipment / were"
+    ],
+    "correctIndex": 2,
+    "formula": "Uncountable Noun (equipment, furniture, luggage, baggage) TIDAK pernah berbentuk jamak (-s) dan SELALU memakai Verb tunggal.",
+    "forbiddenRule": "Hindari menambahkan -s pada 'equipment' ('equipments') dan hindari memberinya Verb jamak ('were')!",
+    "sentenceAnatomy": "[All the laboratory equipment] (Uncountable -> Tunggal) + [was imported] (Verb tunggal).",
+    "optionReasons": [
       "Tidak tepat: 'equipments' bukan kata baku bahasa Inggris dan verb-nya jamak.",
-      "Tepat: 'equipment' tanpa -s dan menggunakan verb tunggal 'was'.",
-      "Salah: Uncountable noun tidak boleh berpasangan dengan verb jamak 'were'.",
       "Salah: 'equipments' dengan akhiran -s dilarang keras.",
-    ],
+      "Tepat: 'equipment' tanpa -s dan menggunakan verb tunggal 'was'.",
+      "Salah: Uncountable noun tidak boleh berpasangan dengan verb jamak 'were'."
+    ]
   },
   {
-    id: "q04-6",
-    topicId: "ex-pos-noun-countability",
-    question: "Each of the _____ in the training cohort receives a personalized workbook.",
-    options: ["participant", "participants", "participate", "participating"],
-    correctIndex: 1,
-    formula: "Distributive Pattern: Each of / One of / Neither of + the + PLURAL NOUN + Singular Verb.",
-    forbiddenRule: "Hindari menaruh Noun tunggal setelah 'Each of the...' atau 'One of the...'! Harus jamak ('participants'), tetapi Verb tetap tunggal ('receives').",
-    sentenceAnatomy: "[Each of the participants] (Satu dari sekian banyak) + [receives] (Verb tunggal).",
-    optionReasons: [
-      "Salah: setelah 'Each of the', benda harus jamak (memilih satu dari banyak peserta).",
-      "Tepat: 'Each of the + Plural Noun (participants)' diikuti verb tunggal 'receives'.",
-      "Salah: 'participate' adalah kata kerja, bukan kata benda.",
+    "id": "q04-6",
+    "topicId": "ex-pos-noun-countability",
+    "question": "Each of the _____ in the training cohort receives a personalized workbook.",
+    "options": [
+      "participating",
+      "participate",
+      "participants",
+      "participant"
+    ],
+    "correctIndex": 2,
+    "formula": "Distributive Pattern: Each of / One of / Neither of + the + PLURAL NOUN + Singular Verb.",
+    "forbiddenRule": "Hindari menaruh Noun tunggal setelah 'Each of the...' atau 'One of the...'! Harus jamak ('participants'), tetapi Verb tetap tunggal ('receives').",
+    "sentenceAnatomy": "[Each of the participants] (Satu dari sekian banyak) + [receives] (Verb tunggal).",
+    "optionReasons": [
       "Salah: bukan kata benda pelaku yang tepat.",
-    ],
+      "Salah: 'participate' adalah kata kerja, bukan kata benda.",
+      "Tepat: 'Each of the + Plural Noun (participants)' diikuti verb tunggal 'receives'.",
+      "Salah: setelah 'Each of the', benda harus jamak (memilih satu dari banyak peserta)."
+    ]
   },
   {
-    id: "q04-7",
-    topicId: "ex-pos-noun-countability",
-    question: "The latest _____ about the scholarship deadline _____ posted on the portal.",
-    options: ["news / are", "news / is", "newses / are", "new / is"],
-    correctIndex: 1,
-    formula: "Kata berakhiran -s yang sebenarnya Uncountable Tunggal: news, economics, physics, mathematics -> SELALU Verb Tunggal.",
-    forbiddenRule: "Hindari tertipu huruf '-s' di akhir kata 'news'! 'News' selalu tunggal ('news is', bukan 'news are').",
-    sentenceAnatomy: "[The latest news] (Uncountable Tunggal) + [is posted] (Verb tunggal).",
-    optionReasons: [
+    "id": "q04-7",
+    "topicId": "ex-pos-noun-countability",
+    "question": "The latest _____ about the scholarship deadline _____ posted on the portal.",
+    "options": [
+      "news / are",
+      "new / is",
+      "newses / are",
+      "news / is"
+    ],
+    "correctIndex": 3,
+    "formula": "Kata berakhiran -s yang sebenarnya Uncountable Tunggal: news, economics, physics, mathematics -> SELALU Verb Tunggal.",
+    "forbiddenRule": "Hindari tertipu huruf '-s' di akhir kata 'news'! 'News' selalu tunggal ('news is', bukan 'news are').",
+    "sentenceAnatomy": "[The latest news] (Uncountable Tunggal) + [is posted] (Verb tunggal).",
+    "optionReasons": [
       "Salah: 'news' bukan bentuk jamak sehingga tidak boleh memakai 'are'.",
-      "Tepat: 'news' adalah Uncountable Noun yang selalu memakai Verb tunggal 'is'.",
-      "Salah: bentuk 'newses' tidak ada dalam bahasa Inggris.",
       "Salah: 'new' adalah kata sifat (baru), bukan kata benda (berita).",
-    ],
+      "Salah: bentuk 'newses' tidak ada dalam bahasa Inggris.",
+      "Tepat: 'news' adalah Uncountable Noun yang selalu memakai Verb tunggal 'is'."
+    ]
   },
-
-  // =========================================================================
-  // 05. ex-pos-pronoun-cases (7 soal)
-  // =========================================================================
   {
-    id: "q05-1",
-    topicId: "ex-pos-pronoun-cases",
-    question: "Please keep the revised salary draft confidential between you and _____.",
-    options: ["I", "me", "my", "myself"],
-    correctIndex: 1,
-    formula: "Preposition ('between', 'for', 'with', 'to') + Object Pronoun (me, him, her, us, them).",
-    forbiddenRule: "Hindari menulis 'between you and I'! Meskipun sering terdengar sopan, setelah preposisi wajib Object Pronoun 'me'.",
-    sentenceAnatomy: "[between] (Preposisi) + [you and me] (Compound Object of Preposition).",
-    optionReasons: [
-      "Tidak tepat: 'I' adalah Subject Pronoun, dilarang berada setelah preposisi 'between'.",
-      "Tepat: 'me' adalah Object Pronoun yang sah sebagai objek preposisi 'between'.",
-      "Salah: 'my' adalah Possessive Adjective yang wajib diikuti Noun.",
+    "id": "q05-1",
+    "topicId": "ex-pos-pronoun-cases",
+    "question": "Please keep the revised salary draft confidential between you and _____.",
+    "options": [
+      "myself",
+      "my",
+      "me",
+      "I"
+    ],
+    "correctIndex": 2,
+    "formula": "Preposition ('between', 'for', 'with', 'to') + Object Pronoun (me, him, her, us, them).",
+    "forbiddenRule": "Hindari menulis 'between you and I'! Meskipun sering terdengar sopan, setelah preposisi wajib Object Pronoun 'me'.",
+    "sentenceAnatomy": "[between] (Preposisi) + [you and me] (Compound Object of Preposition).",
+    "optionReasons": [
       "Salah: 'myself' hanya dipakai bila subjek kalimatnya juga 'I' (di sini subjek perintahnya 'you').",
-    ],
+      "Salah: 'my' adalah Possessive Adjective yang wajib diikuti Noun.",
+      "Tepat: 'me' adalah Object Pronoun yang sah sebagai objek preposisi 'between'.",
+      "Tidak tepat: 'I' adalah Subject Pronoun, dilarang berada setelah preposisi 'between'."
+    ]
   },
   {
-    id: "q05-2",
-    topicId: "ex-pos-pronoun-cases",
-    question: "Every research institute must protect _____ intellectual property rights.",
-    options: ["their", "it's", "its", "they're"],
-    correctIndex: 2,
-    formula: "Pronoun Reference Tunggal: 'Every + Singular Noun' merujuk pada 'its' (tanpa apostrof).",
-    forbiddenRule: "Hindari menulis 'it's' untuk kepemilikan! 'It's' berarti 'it is / it has', sedangkan milik adalah 'its'.",
-    sentenceAnatomy: "[Every research institute] (Tunggal) -> [its] (Possessive Adjective tunggal) + [intellectual property rights].",
-    optionReasons: [
-      "Salah dalam gramatika akademis/TOEFL: 'Every + Singular' menuntut pronoun tunggal 'its', bukan jamak 'their'.",
-      "Tidak tepat: 'it's' adalah kontraksi dari 'it is', bukan kata ganti milik.",
-      "Tepat: 'its' (tanpa apostrof) adalah Possessive Adjective untuk benda/lembaga tunggal.",
+    "id": "q05-2",
+    "topicId": "ex-pos-pronoun-cases",
+    "question": "Every research institute must protect _____ intellectual property rights.",
+    "options": [
+      "they're",
+      "it's",
+      "their",
+      "its"
+    ],
+    "correctIndex": 3,
+    "formula": "Pronoun Reference Tunggal: 'Every + Singular Noun' merujuk pada 'its' (tanpa apostrof).",
+    "forbiddenRule": "Hindari menulis 'it's' untuk kepemilikan! 'It's' berarti 'it is / it has', sedangkan milik adalah 'its'.",
+    "sentenceAnatomy": "[Every research institute] (Tunggal) -> [its] (Possessive Adjective tunggal) + [intellectual property rights].",
+    "optionReasons": [
       "Salah: 'they're' berarti 'they are'.",
-    ],
+      "Tidak tepat: 'it's' adalah kontraksi dari 'it is', bukan kata ganti milik.",
+      "Salah dalam gramatika akademis/TOEFL: 'Every + Singular' menuntut pronoun tunggal 'its', bukan jamak 'their'.",
+      "Tepat: 'its' (tanpa apostrof) adalah Possessive Adjective untuk benda/lembaga tunggal."
+    ]
   },
   {
-    id: "q05-3",
-    topicId: "ex-pos-pronoun-cases",
-    question: "The director appreciated _____ submitting the financial forecast ahead of schedule.",
-    options: ["they", "them", "their", "theirs"],
-    correctIndex: 2,
-    formula: "Formal Possessive before Gerund: Verb + Possessive Adjective (my/your/his/her/their) + V-ing.",
-    forbiddenRule: "Pada standar ujian TOEFL/IELTS formal, hindari memakai Subject Pronoun ('they') atau Possessive Pronoun ('theirs') sebelum Gerund ('submitting').",
-    sentenceAnatomy: "[appreciated] + [their] (Possessive Adj) + [submitting...] (Gerund sebagai Noun).",
-    optionReasons: [
-      "Salah: 'they' adalah subjek, tidak boleh menjadi objek dari 'appreciated'.",
-      "Kurang tepat di standar ujian formal: 'submitting' adalah Gerund (berfungsi seperti Noun), sehingga penentu miliknya 'their'.",
-      "Tepat: dalam tata bahasa baku TOEFL/IELTS, Possessive Adjective 'their' mendahului Gerund 'submitting'.",
+    "id": "q05-3",
+    "topicId": "ex-pos-pronoun-cases",
+    "question": "The director appreciated _____ submitting the financial forecast ahead of schedule.",
+    "options": [
+      "theirs",
+      "their",
+      "them",
+      "they"
+    ],
+    "correctIndex": 1,
+    "formula": "Formal Possessive before Gerund: Verb + Possessive Adjective (my/your/his/her/their) + V-ing.",
+    "forbiddenRule": "Pada standar ujian TOEFL/IELTS formal, hindari memakai Subject Pronoun ('they') atau Possessive Pronoun ('theirs') sebelum Gerund ('submitting').",
+    "sentenceAnatomy": "[appreciated] + [their] (Possessive Adj) + [submitting...] (Gerund sebagai Noun).",
+    "optionReasons": [
       "Salah: 'theirs' berdiri sendiri tanpa diikuti kata benda/gerund.",
-    ],
+      "Tepat: dalam tata bahasa baku TOEFL/IELTS, Possessive Adjective 'their' mendahului Gerund 'submitting'.",
+      "Kurang tepat di standar ujian formal: 'submitting' adalah Gerund (berfungsi seperti Noun), sehingga penentu miliknya 'their'.",
+      "Salah: 'they' adalah subjek, tidak boleh menjadi objek dari 'appreciated'."
+    ]
   },
   {
-    id: "q05-4",
-    topicId: "ex-pos-pronoun-cases",
-    question: "Our lab's methodology is much more reproducible than _____.",
-    options: ["their", "theirs", "them", "they"],
-    correctIndex: 1,
-    formula: "Possessive Pronoun (mine, yours, ours, theirs, hers, his) berdiri sendiri menggantikan 'Possessive Adj + Noun' ('their methodology').",
-    forbiddenRule: "Hindari menaruh Possessive Adjective ('their') di akhir kalimat tanpa diikuti kata benda!",
-    sentenceAnatomy: "[Our lab's methodology] dibandingkan dengan [theirs] (= their methodology).",
-    optionReasons: [
-      "Salah: 'their' wajib diikuti kata benda (misal 'their methodology'), tidak bisa berdiri sendiri.",
-      "Tepat: 'theirs' adalah Possessive Pronoun yang menggantikan 'their methodology'.",
-      "Salah: 'them' berarti membandingkan metodologi dengan orangnya (tidak setara).",
+    "id": "q05-4",
+    "topicId": "ex-pos-pronoun-cases",
+    "question": "Our lab's methodology is much more reproducible than _____.",
+    "options": [
+      "they",
+      "them",
+      "theirs",
+      "their"
+    ],
+    "correctIndex": 2,
+    "formula": "Possessive Pronoun (mine, yours, ours, theirs, hers, his) berdiri sendiri menggantikan 'Possessive Adj + Noun' ('their methodology').",
+    "forbiddenRule": "Hindari menaruh Possessive Adjective ('their') di akhir kalimat tanpa diikuti kata benda!",
+    "sentenceAnatomy": "[Our lab's methodology] dibandingkan dengan [theirs] (= their methodology).",
+    "optionReasons": [
       "Salah: 'they' adalah Subject Pronoun.",
-    ],
+      "Salah: 'them' berarti membandingkan metodologi dengan orangnya (tidak setara).",
+      "Tepat: 'theirs' adalah Possessive Pronoun yang menggantikan 'their methodology'.",
+      "Salah: 'their' wajib diikuti kata benda (misal 'their methodology'), tidak bisa berdiri sendiri."
+    ]
   },
   {
-    id: "q05-5",
-    topicId: "ex-pos-pronoun-cases",
-    question: "The two co-founders blamed _____ for failing to back up the server.",
-    options: ["hisself", "theirselves", "themselves", "they"],
-    correctIndex: 2,
-    formula: "Reflexive Pronoun Jamak: Plural Subject ('The two co-founders') -> 'themselves'.",
-    forbiddenRule: "Hindari memakai bentuk tak baku 'hisself' atau 'theirselves'! Bentuk yang benar selalu 'himself' dan 'themselves'.",
-    sentenceAnatomy: "[The two co-founders] (Subjek jamak) + [blamed] + [themselves] (Objek merujuk kembali ke subjek).",
-    optionReasons: [
+    "id": "q05-5",
+    "topicId": "ex-pos-pronoun-cases",
+    "question": "The two co-founders blamed _____ for failing to back up the server.",
+    "options": [
+      "hisself",
+      "themselves",
+      "they",
+      "theirselves"
+    ],
+    "correctIndex": 1,
+    "formula": "Reflexive Pronoun Jamak: Plural Subject ('The two co-founders') -> 'themselves'.",
+    "forbiddenRule": "Hindari memakai bentuk tak baku 'hisself' atau 'theirselves'! Bentuk yang benar selalu 'himself' dan 'themselves'.",
+    "sentenceAnatomy": "[The two co-founders] (Subjek jamak) + [blamed] + [themselves] (Objek merujuk kembali ke subjek).",
+    "optionReasons": [
       "Salah: 'hisself' bukan kata baku bahasa Inggris dan tidak sesuai subjek jamak.",
-      "Salah: 'theirselves' adalah bentuk non-standar yang selalu salah di ujian.",
       "Tepat: 'themselves' adalah bentuk Reflexive Pronoun baku untuk subjek jamak.",
       "Salah: 'they' adalah Subject Pronoun, tidak bisa berada di posisi objek.",
-    ],
+      "Salah: 'theirselves' adalah bentuk non-standar yang selalu salah di ujian."
+    ]
   },
   {
-    id: "q05-6",
-    topicId: "ex-pos-pronoun-cases",
-    question: "Those scholarships were awarded to _____ who demonstrated community impact.",
-    options: ["they", "them", "those", "theirs"],
-    correctIndex: 2,
-    formula: "Demonstrative Pronoun sebelum Relative Clause: 'those who + Verb' (= orang-orang yang...).",
-    forbiddenRule: "Hindari memakai 'they who' atau 'them who' dalam bahasa Inggris akademis modern; gunakan 'those who'.",
-    sentenceAnatomy: "[awarded to] + [those] (Demonstrative) + [who demonstrated...] (Adjective Clause).",
-    optionReasons: [
-      "Salah: 'they' adalah Subject Pronoun (dilarang setelah preposisi 'to').",
-      "Kurang baku: bahasa akademis memakai 'those who', bukan 'them who'.",
+    "id": "q05-6",
+    "topicId": "ex-pos-pronoun-cases",
+    "question": "Those scholarships were awarded to _____ who demonstrated community impact.",
+    "options": [
+      "those",
+      "theirs",
+      "them",
+      "they"
+    ],
+    "correctIndex": 0,
+    "formula": "Demonstrative Pronoun sebelum Relative Clause: 'those who + Verb' (= orang-orang yang...).",
+    "forbiddenRule": "Hindari memakai 'they who' atau 'them who' dalam bahasa Inggris akademis modern; gunakan 'those who'.",
+    "sentenceAnatomy": "[awarded to] + [those] (Demonstrative) + [who demonstrated...] (Adjective Clause).",
+    "optionReasons": [
       "Tepat: 'to those who...' adalah struktur standar untuk merujuk sekelompok orang.",
       "Salah: 'theirs' menyatakan milik, bukan orang.",
-    ],
+      "Kurang baku: bahasa akademis memakai 'those who', bukan 'them who'.",
+      "Salah: 'they' adalah Subject Pronoun (dilarang setelah preposisi 'to')."
+    ]
   },
   {
-    id: "q05-7",
-    topicId: "ex-pos-pronoun-cases",
-    question: "No one besides _____ knew the exact encryption key.",
-    options: ["she", "her", "hers", "herself"],
-    correctIndex: 1,
-    formula: "Preposisi ('besides', 'except', 'but' bermakna kecuali) + Object Pronoun ('her').",
-    forbiddenRule: "Hindari memakai Subject Pronoun ('she') setelah preposisi 'besides' atau 'except'!",
-    sentenceAnatomy: "[No one] (Subjek) + [besides her] (Frasa preposisi) + [knew] (Verb).",
-    optionReasons: [
-      "Salah: 'she' adalah Subject Pronoun, tidak boleh mengikuti preposisi 'besides'.",
+    "id": "q05-7",
+    "topicId": "ex-pos-pronoun-cases",
+    "question": "No one besides _____ knew the exact encryption key.",
+    "options": [
+      "her",
+      "hers",
+      "herself",
+      "she"
+    ],
+    "correctIndex": 0,
+    "formula": "Preposisi ('besides', 'except', 'but' bermakna kecuali) + Object Pronoun ('her').",
+    "forbiddenRule": "Hindari memakai Subject Pronoun ('she') setelah preposisi 'besides' atau 'except'!",
+    "sentenceAnatomy": "[No one] (Subjek) + [besides her] (Frasa preposisi) + [knew] (Verb).",
+    "optionReasons": [
       "Tepat: 'besides' adalah preposisi sehingga wajib diikuti Object Pronoun 'her'.",
       "Salah: 'hers' adalah Possessive Pronoun (miliknya).",
       "Salah: 'herself' tidak punya subjek 'she' di kalimat ini.",
-    ],
+      "Salah: 'she' adalah Subject Pronoun, tidak boleh mengikuti preposisi 'besides'."
+    ]
   },
-
-  // =========================================================================
-  // 06. ex-pos-verb-gerund-infinitive (7 soal)
-  // =========================================================================
   {
-    id: "q06-1",
-    topicId: "ex-pos-verb-gerund-infinitive",
-    question: "We are genuinely looking forward to _____ with your engineering team in Jakarta.",
-    options: ["collaborate", "collaborating", "collaborated", "collaborates"],
-    correctIndex: 1,
-    formula: "Frasa Preposisi 'to': look forward to / be used to / object to / commit to + V-ing (Gerund).",
-    forbiddenRule: "Hindari menulis 'look forward to + V1'! Kata 'to' di sini adalah PREPOSISI, bukan tanda infinitive.",
-    sentenceAnatomy: "[looking forward to] (Frasa + Preposisi 'to') + [collaborating] (Gerund).",
-    optionReasons: [
-      "Salah kesalahan umum nomor 1: banyak orang mengira semua 'to' diikuti V1, padahal 'look forward to' menuntut Gerund.",
+    "id": "q06-1",
+    "topicId": "ex-pos-verb-gerund-infinitive",
+    "question": "We are genuinely looking forward to _____ with your engineering team in Jakarta.",
+    "options": [
+      "collaborating",
+      "collaborate",
+      "collaborated",
+      "collaborates"
+    ],
+    "correctIndex": 0,
+    "formula": "Frasa Preposisi 'to': look forward to / be used to / object to / commit to + V-ing (Gerund).",
+    "forbiddenRule": "Hindari menulis 'look forward to + V1'! Kata 'to' di sini adalah PREPOSISI, bukan tanda infinitive.",
+    "sentenceAnatomy": "[looking forward to] (Frasa + Preposisi 'to') + [collaborating] (Gerund).",
+    "optionReasons": [
       "Tepat: setelah preposisi 'to' dalam 'look forward to', wajib memakai V-ing ('collaborating').",
+      "Salah kesalahan umum nomor 1: banyak orang mengira semua 'to' diikuti V1, padahal 'look forward to' menuntut Gerund.",
       "Salah: V2/V3 tidak boleh mengikuti 'look forward to'.",
-      "Salah: bentuk V1+s tidak sah setelah preposisi.",
-    ],
+      "Salah: bentuk V1+s tidak sah setelah preposisi."
+    ]
   },
   {
-    id: "q06-2",
-    topicId: "ex-pos-verb-gerund-infinitive",
-    question: "The airline avoided _____ the flight until visibility improved.",
-    options: ["to cancel", "cancel", "canceling", "canceled"],
-    correctIndex: 2,
-    formula: "Gerund-Only Verbs (avoid, enjoy, mind, suggest, postpone, admit, deny, risk) + V-ing.",
-    forbiddenRule: "Hindari memakai 'to + V1' setelah 'avoid', 'enjoy', 'mind', atau 'suggest'!",
-    sentenceAnatomy: "[The airline] + [avoided] (Verb wajib Gerund) + [canceling] (Gerund).",
-    optionReasons: [
-      "Salah: 'avoid' tidak pernah boleh diikuti To-Infinitive.",
+    "id": "q06-2",
+    "topicId": "ex-pos-verb-gerund-infinitive",
+    "question": "The airline avoided _____ the flight until visibility improved.",
+    "options": [
+      "cancel",
+      "to cancel",
+      "canceled",
+      "canceling"
+    ],
+    "correctIndex": 3,
+    "formula": "Gerund-Only Verbs (avoid, enjoy, mind, suggest, postpone, admit, deny, risk) + V-ing.",
+    "forbiddenRule": "Hindari memakai 'to + V1' setelah 'avoid', 'enjoy', 'mind', atau 'suggest'!",
+    "sentenceAnatomy": "[The airline] + [avoided] (Verb wajib Gerund) + [canceling] (Gerund).",
+    "optionReasons": [
       "Salah: Bare Infinitive 'cancel' tidak sah setelah 'avoid'.",
-      "Tepat: 'avoid' mutlak diikuti Gerund (V-ing -> 'canceling').",
+      "Salah: 'avoid' tidak pernah boleh diikuti To-Infinitive.",
       "Salah: dua kata kerja lampau berurutan ('avoided canceled') salah struktur.",
-    ],
+      "Tepat: 'avoid' mutlak diikuti Gerund (V-ing -> 'canceling')."
+    ]
   },
   {
-    id: "q06-3",
-    topicId: "ex-pos-verb-gerund-infinitive",
-    question: "Despite the budget cut, the startup managed _____ the beta release on time.",
-    options: ["launching", "launch", "to launch", "launched"],
-    correctIndex: 2,
-    formula: "To-Infinitive Verbs (manage, afford, decide, refuse, agree, promise, fail, expect) + to + V1.",
-    forbiddenRule: "Hindari memakai V-ing ('managed launching') setelah kata kerja 'manage', 'decide', atau 'afford'!",
-    sentenceAnatomy: "[the startup] + [managed] (Verb wajib To-V1) + [to launch] (To-Infinitive).",
-    optionReasons: [
+    "id": "q06-3",
+    "topicId": "ex-pos-verb-gerund-infinitive",
+    "question": "Despite the budget cut, the startup managed _____ the beta release on time.",
+    "options": [
+      "launching",
+      "to launch",
+      "launch",
+      "launched"
+    ],
+    "correctIndex": 1,
+    "formula": "To-Infinitive Verbs (manage, afford, decide, refuse, agree, promise, fail, expect) + to + V1.",
+    "forbiddenRule": "Hindari memakai V-ing ('managed launching') setelah kata kerja 'manage', 'decide', atau 'afford'!",
+    "sentenceAnatomy": "[the startup] + [managed] (Verb wajib To-V1) + [to launch] (To-Infinitive).",
+    "optionReasons": [
       "Salah: 'manage' selalu menuntut To-Infinitive, bukan Gerund.",
-      "Salah: hilang partikel 'to' setelah 'manage'.",
       "Tepat: 'manage to + V1' bermakna berhasil menyelesaikan sesuatu yang sulit.",
-      "Salah: V2/V3 tidak bisa langsung mengikuti 'managed'.",
-    ],
+      "Salah: hilang partikel 'to' setelah 'manage'.",
+      "Salah: V2/V3 tidak bisa langsung mengikuti 'managed'."
+    ]
   },
   {
-    id: "q06-4",
-    topicId: "ex-pos-verb-gerund-infinitive",
-    question: "Before _____ the final manuscript, double-check all citation formats.",
-    options: ["submit", "submitting", "submitted", "to submit"],
-    correctIndex: 1,
-    formula: "Preposisi Waktu/Cara (before, after, without, by, instead of) + V-ing (Gerund).",
-    forbiddenRule: "Hindari menaruh V1 telanjang ('before submit') atau 'to V1' ('before to submit') tepat setelah preposisi!",
-    sentenceAnatomy: "[Before] (Preposisi) + [submitting] (Gerund) + [the final manuscript].",
-    optionReasons: [
+    "id": "q06-4",
+    "topicId": "ex-pos-verb-gerund-infinitive",
+    "question": "Before _____ the final manuscript, double-check all citation formats.",
+    "options": [
+      "submit",
+      "submitted",
+      "to submit",
+      "submitting"
+    ],
+    "correctIndex": 3,
+    "formula": "Preposisi Waktu/Cara (before, after, without, by, instead of) + V-ing (Gerund).",
+    "forbiddenRule": "Hindari menaruh V1 telanjang ('before submit') atau 'to V1' ('before to submit') tepat setelah preposisi!",
+    "sentenceAnatomy": "[Before] (Preposisi) + [submitting] (Gerund) + [the final manuscript].",
+    "optionReasons": [
       "Tidak tepat: preposisi 'before' tanpa subjek tidak boleh langsung diikuti V1.",
-      "Tepat: tanpa subjek baru, preposisi wajib diikuti Gerund ('submitting').",
       "Salah: bentuk pasif/lampau 'submitted' tidak cocok dengan pelaku aktif ('you').",
       "Salah: preposisi tidak pernah diikuti 'to + V1'.",
-    ],
+      "Tepat: tanpa subjek baru, preposisi wajib diikuti Gerund ('submitting')."
+    ]
   },
   {
-    id: "q06-5",
-    topicId: "ex-pos-verb-gerund-infinitive",
-    question: "Choose the sentence that uses Stative Verbs CORRECTLY.",
-    options: [
-      "This vintage camera is belonging to my grandfather.",
+    "id": "q06-5",
+    "topicId": "ex-pos-verb-gerund-infinitive",
+    "question": "Choose the sentence that uses Stative Verbs CORRECTLY.",
+    "options": [
+      "She is owning three bookstores in Bandung.",
       "This vintage camera belongs to my grandfather.",
       "I am knowing the exact formula for that equation.",
-      "She is owning three bookstores in Bandung.",
+      "This vintage camera is belonging to my grandfather."
     ],
-    correctIndex: 1,
-    formula: "Stative Verbs (belong, own, know, believe, consist, prefer, understand) menyatakan keadaan, jadi gunakan Simple Tense (bukan Continuous).",
-    forbiddenRule: "Hindari mengubah Stative Verb kepemilikan/kognisi menjadi bentuk Continuous ('is belonging', 'am knowing', 'is owning')!",
-    sentenceAnatomy: "[This vintage camera] (Tunggal) + [belongs] (Present Simple Stative) + [to my grandfather].",
-    optionReasons: [
-      "Salah: 'belong' adalah Stative Verb kepemilikan yang tidak boleh dibentuk -ing.",
+    "correctIndex": 1,
+    "formula": "Stative Verbs (belong, own, know, believe, consist, prefer, understand) menyatakan keadaan, jadi gunakan Simple Tense (bukan Continuous).",
+    "forbiddenRule": "Hindari mengubah Stative Verb kepemilikan/kognisi menjadi bentuk Continuous ('is belonging', 'am knowing', 'is owning')!",
+    "sentenceAnatomy": "[This vintage camera] (Tunggal) + [belongs] (Present Simple Stative) + [to my grandfather].",
+    "optionReasons": [
+      "Salah: 'own' (memiliki) tidak boleh dibentuk Continuous 'is owning'.",
       "Tepat: Present Simple 'belongs' adalah bentuk sah untuk Stative Verb.",
       "Salah: 'know' adalah Stative Verb kognisi, tidak boleh 'am knowing'.",
-      "Salah: 'own' (memiliki) tidak boleh dibentuk Continuous 'is owning'.",
-    ],
+      "Salah: 'belong' adalah Stative Verb kepemilikan yang tidak boleh dibentuk -ing."
+    ]
   },
   {
-    id: "q06-6",
-    topicId: "ex-pos-verb-gerund-infinitive",
-    question: "She stopped _____ coffee last year because it disrupted her sleep.",
-    options: ["to drink", "drinking", "drink", "drank"],
-    correctIndex: 1,
-    formula: "Makna Berbeda: stop + V-ing = berhenti melakukan kebiasaan itu | stop + to V1 = berhenti berjalan/beraktivitas demi minum.",
-    forbiddenRule: "Hindari tertukar 'stop + V-ing' (menghentikan aksi) dengan 'stop + to V1' (berhenti sejenak untuk melakukan aksi).",
-    sentenceAnatomy: "[She stopped] + [drinking coffee] (menghentikan kebiasaan minum kopi) + [because it disrupted her sleep].",
-    optionReasons: [
-      "Salah secara makna: 'stopped to drink' berarti dia berhenti sebentar supaya bisa minum kopi.",
+    "id": "q06-6",
+    "topicId": "ex-pos-verb-gerund-infinitive",
+    "question": "She stopped _____ coffee last year because it disrupted her sleep.",
+    "options": [
+      "drinking",
+      "to drink",
+      "drink",
+      "drank"
+    ],
+    "correctIndex": 0,
+    "formula": "Makna Berbeda: stop + V-ing = berhenti melakukan kebiasaan itu | stop + to V1 = berhenti berjalan/beraktivitas demi minum.",
+    "forbiddenRule": "Hindari tertukar 'stop + V-ing' (menghentikan aksi) dengan 'stop + to V1' (berhenti sejenak untuk melakukan aksi).",
+    "sentenceAnatomy": "[She stopped] + [drinking coffee] (menghentikan kebiasaan minum kopi) + [because it disrupted her sleep].",
+    "optionReasons": [
       "Tepat: 'stopped drinking' berarti dia menghentikan kebiasaan minum kopi.",
+      "Salah secara makna: 'stopped to drink' berarti dia berhenti sebentar supaya bisa minum kopi.",
       "Salah: 'stop' tidak pernah diikuti Bare Infinitive 'drink'.",
-      "Salah: V2 'drank' tidak bisa langsung mengikuti 'stopped'.",
-    ],
+      "Salah: V2 'drank' tidak bisa langsung mengikuti 'stopped'."
+    ]
   },
   {
-    id: "q06-7",
-    topicId: "ex-pos-verb-gerund-infinitive",
-    question: "The medical board suggested _____ the clinical trial protocol immediately.",
-    options: ["to revise", "revising", "us to revise", "revise"],
-    correctIndex: 1,
-    formula: "Pola 'suggest': suggest + V-ing  ATAU  suggest + (that) + S + V1 murni.",
-    forbiddenRule: "Hindari menulis 'suggest + someone + to V1' ('suggested us to revise')! Itu kesalahan umum terjemahan langsung dari bahasa Indonesia.",
-    sentenceAnatomy: "[The medical board] + [suggested] + [revising...] (Gerund).",
-    optionReasons: [
+    "id": "q06-7",
+    "topicId": "ex-pos-verb-gerund-infinitive",
+    "question": "The medical board suggested _____ the clinical trial protocol immediately.",
+    "options": [
+      "revise",
+      "to revise",
+      "revising",
+      "us to revise"
+    ],
+    "correctIndex": 2,
+    "formula": "Pola 'suggest': suggest + V-ing  ATAU  suggest + (that) + S + V1 murni.",
+    "forbiddenRule": "Hindari menulis 'suggest + someone + to V1' ('suggested us to revise')! Itu kesalahan umum terjemahan langsung dari bahasa Indonesia.",
+    "sentenceAnatomy": "[The medical board] + [suggested] + [revising...] (Gerund).",
+    "optionReasons": [
+      "Salah: tanpa subjek ('that we revise'), 'suggest' tidak langsung diikuti V1.",
       "Salah: 'suggest' tidak boleh diikuti To-Infinitive.",
       "Tepat: 'suggest + V-ing' ('suggested revising') adalah pola baku.",
-      "Salah kesalahan umum populer: 'suggest + objek + to V1' tidak gramatikal dalam bahasa Inggris.",
-      "Salah: tanpa subjek ('that we revise'), 'suggest' tidak langsung diikuti V1.",
-    ],
+      "Salah kesalahan umum populer: 'suggest + objek + to V1' tidak gramatikal dalam bahasa Inggris."
+    ]
   },
-
-  // =========================================================================
-  // 07. ex-pos-modals-perfective (7 soal)
-  // =========================================================================
   {
-    id: "q07-1",
-    topicId: "ex-pos-modals-perfective",
-    question: "After completing the intensive course, learners will _____ analyze academic journals independently.",
-    options: ["can", "be able to", "could", "able to"],
-    correctIndex: 1,
-    formula: "Anti Double-Modal: will + be able to + V1 (menggantikan 'will can').",
-    forbiddenRule: "Hindari menumpuk dua Modal berurutan ('will can', 'will must', 'might can')!",
-    sentenceAnatomy: "[learners] + [will] (Modal 1) + [be able to] (Semi-modal) + [analyze] (V1).",
-    optionReasons: [
-      "Tidak tepat: 'will can' adalah Double Modal yang dilarang keras.",
-      "Tepat: 'be able to' adalah padanan 'can' yang sah setelah modal 'will'.",
-      "Tidak tepat: 'will could' juga Double Modal terlarang.",
+    "id": "q07-1",
+    "topicId": "ex-pos-modals-perfective",
+    "question": "After completing the intensive course, learners will _____ analyze academic journals independently.",
+    "options": [
+      "able to",
+      "can",
+      "could",
+      "be able to"
+    ],
+    "correctIndex": 3,
+    "formula": "Anti Double-Modal: will + be able to + V1 (menggantikan 'will can').",
+    "forbiddenRule": "Hindari menumpuk dua Modal berurutan ('will can', 'will must', 'might can')!",
+    "sentenceAnatomy": "[learners] + [will] (Modal 1) + [be able to] (Semi-modal) + [analyze] (V1).",
+    "optionReasons": [
       "Salah: setelah 'will' wajib ada verb dasar 'be' sebelum kata sifat 'able'.",
-    ],
+      "Tidak tepat: 'will can' adalah Double Modal yang dilarang keras.",
+      "Tidak tepat: 'will could' juga Double Modal terlarang.",
+      "Tepat: 'be able to' adalah padanan 'can' yang sah setelah modal 'will'."
+    ]
   },
   {
-    id: "q07-2",
-    topicId: "ex-pos-modals-perfective",
-    question: "You had better _____ a backup copy of your thesis before updating the OS.",
-    options: ["to save", "save", "saving", "saved"],
-    correctIndex: 1,
-    formula: "Semi-Modal Saran Kuat: Subject + had better + V1 MURNI (tanpa 'to').",
-    forbiddenRule: "Hindari menambahkan 'to' setelah 'had better'! ('had better to save' selalu salah).",
-    sentenceAnatomy: "[You] + [had better] + [save] (Bare Infinitive V1).",
-    optionReasons: [
-      "Salah: 'had better' berfungsi seperti modal sehingga tidak boleh ada 'to'.",
+    "id": "q07-2",
+    "topicId": "ex-pos-modals-perfective",
+    "question": "You had better _____ a backup copy of your thesis before updating the OS.",
+    "options": [
+      "save",
+      "saved",
+      "saving",
+      "to save"
+    ],
+    "correctIndex": 0,
+    "formula": "Semi-Modal Saran Kuat: Subject + had better + V1 MURNI (tanpa 'to').",
+    "forbiddenRule": "Hindari menambahkan 'to' setelah 'had better'! ('had better to save' selalu salah).",
+    "sentenceAnatomy": "[You] + [had better] + [save] (Bare Infinitive V1).",
+    "optionReasons": [
       "Tepat: 'had better + V1 murni' ('had better save').",
-      "Salah: V-ing tidak sah setelah 'had better'.",
       "Salah: meski ada kata 'had', 'had better' bermakna saran sekarang/depan dan wajib V1.",
-    ],
+      "Salah: V-ing tidak sah setelah 'had better'.",
+      "Salah: 'had better' berfungsi seperti modal sehingga tidak boleh ada 'to'."
+    ]
   },
   {
-    id: "q07-3",
-    topicId: "ex-pos-modals-perfective",
-    question: "Every laboratory technician must _____ protective eyewear inside Zone B.",
-    options: ["wears", "to wear", "wear", "wearing"],
-    correctIndex: 2,
-    formula: "Modal Murni (must/should/can/may/might/will/would) + V1 MURNI tanpa -s dan tanpa 'to'.",
-    forbiddenRule: "Hindari menambah akhiran -s ('must wears') atau 'to' ('must to wear') setelah Modal!",
-    sentenceAnatomy: "[Every laboratory technician] + [must] (Modal) + [wear] (V1 murni).",
-    optionReasons: [
+    "id": "q07-3",
+    "topicId": "ex-pos-modals-perfective",
+    "question": "Every laboratory technician must _____ protective eyewear inside Zone B.",
+    "options": [
+      "wears",
+      "to wear",
+      "wear",
+      "wearing"
+    ],
+    "correctIndex": 2,
+    "formula": "Modal Murni (must/should/can/may/might/will/would) + V1 MURNI tanpa -s dan tanpa 'to'.",
+    "forbiddenRule": "Hindari menambah akhiran -s ('must wears') atau 'to' ('must to wear') setelah Modal!",
+    "sentenceAnatomy": "[Every laboratory technician] + [must] (Modal) + [wear] (V1 murni).",
+    "optionReasons": [
       "Salah: setelah modal, verb tidak pernah mendapat akhiran -s meski subjek tunggal.",
       "Salah: modal murni 'must' tidak boleh diikuti 'to'.",
       "Tepat: Bare Infinitive 'wear' wajib mengikuti 'must'.",
-      "Salah: 'must wearing' kurang 'be' dan maknanya bukan kewajiban umum.",
-    ],
+      "Salah: 'must wearing' kurang 'be' dan maknanya bukan kewajiban umum."
+    ]
   },
   {
-    id: "q07-4",
-    topicId: "ex-pos-modals-perfective",
-    question: "The streets are completely flooded this morning; it _____ heavily overnight.",
-    options: ["must rain", "must have rained", "should have rained", "must has rained"],
-    correctIndex: 1,
-    formula: "Deduksi Pasti tentang Kejadian Lampau: must + have + V3 (pasti sudah terjadi).",
-    forbiddenRule: "Hindari menulis 'must has V3'. Setelah modal, auxiliary selalu bentuk dasar 'have', bukan 'has/had'.",
-    sentenceAnatomy: "Bukti sekarang ('streets are flooded') -> kesimpulan pasti lampau ('overnight'): [must have rained].",
-    optionReasons: [
-      "Salah: 'must rain' untuk deduksi sekarang/keharusan, bukan peristiwa semalam ('overnight').",
-      "Tepat: 'must have + V3' menyatakan kesimpulan logis yang sangat kuat tentang masa lalu.",
+    "id": "q07-4",
+    "topicId": "ex-pos-modals-perfective",
+    "question": "The streets are completely flooded this morning; it _____ heavily overnight.",
+    "options": [
+      "should have rained",
+      "must has rained",
+      "must have rained",
+      "must rain"
+    ],
+    "correctIndex": 2,
+    "formula": "Deduksi Pasti tentang Kejadian Lampau: must + have + V3 (pasti sudah terjadi).",
+    "forbiddenRule": "Hindari menulis 'must has V3'. Setelah modal, auxiliary selalu bentuk dasar 'have', bukan 'has/had'.",
+    "sentenceAnatomy": "Bukti sekarang ('streets are flooded') -> kesimpulan pasti lampau ('overnight'): [must have rained].",
+    "optionReasons": [
       "Salah makna: 'should have rained' berarti 'seharusnya hujan tapi ternyata tidak'.",
       "Tidak tepat: modal 'must' tidak pernah diikuti 'has'.",
-    ],
+      "Tepat: 'must have + V3' menyatakan kesimpulan logis yang sangat kuat tentang masa lalu.",
+      "Salah: 'must rain' untuk deduksi sekarang/keharusan, bukan peristiwa semalam ('overnight')."
+    ]
   },
   {
-    id: "q07-5",
-    topicId: "ex-pos-modals-perfective",
-    question: "You _____ the original receipt; without it, the store cannot process a refund.",
-    options: ["should keep", "should have kept", "must keep", "could keep"],
-    correctIndex: 1,
-    formula: "Penyesalan / Kritik atas Masa Lalu (yang tidak dilakukan): should have + V3.",
-    forbiddenRule: "Jangan memakai 'should + V1' ketika konteks menunjukkan kesalahan sudah telanjur terjadi ('without it, cannot process').",
-    sentenceAnatomy: "Fakta sekarang: struk sudah tidak ada -> penyesalan lampau: [should have kept] (seharusnya dulu disimpan).",
-    optionReasons: [
-      "Salah konteks waktu: 'should keep' untuk saran masa depan, sedangkan struknya sudah hilang sekarang.",
+    "id": "q07-5",
+    "topicId": "ex-pos-modals-perfective",
+    "question": "You _____ the original receipt; without it, the store cannot process a refund.",
+    "options": [
+      "could keep",
+      "should have kept",
+      "must keep",
+      "should keep"
+    ],
+    "correctIndex": 1,
+    "formula": "Penyesalan / Kritik atas Masa Lalu (yang tidak dilakukan): should have + V3.",
+    "forbiddenRule": "Jangan memakai 'should + V1' ketika konteks menunjukkan kesalahan sudah telanjur terjadi ('without it, cannot process').",
+    "sentenceAnatomy": "Fakta sekarang: struk sudah tidak ada -> penyesalan lampau: [should have kept] (seharusnya dulu disimpan).",
+    "optionReasons": [
+      "Salah konteks: tidak menyampaikan makna kritik/penyesalan lampau.",
       "Tepat: 'should have + V3' mengekspresikan hal yang seharusnya dilakukan di masa lalu.",
       "Salah konteks waktu: 'must keep' adalah kewajiban sekarang/depan.",
-      "Salah konteks: tidak menyampaikan makna kritik/penyesalan lampau.",
-    ],
+      "Salah konteks waktu: 'should keep' untuk saran masa depan, sedangkan struknya sudah hilang sekarang."
+    ]
   },
   {
-    id: "q07-6",
-    topicId: "ex-pos-modals-perfective",
-    question: "Having lived in London for six years, Nadia is finally used to _____ on the left.",
-    options: ["drive", "driving", "drove", "driven"],
-    correctIndex: 1,
-    formula: "Be/Get used to + V-ing/Noun (sudah terbiasa) vs Used to + V1 (kebiasaan dulu yang sudah berhenti).",
-    forbiddenRule: "Hindari menaruh V1 setelah 'is used to' / 'get used to'. Karena ada 'be/get', kata 'to' adalah preposisi -> wajib V-ing.",
-    sentenceAnatomy: "[Nadia] + [is finally used to] (Sudah terbiasa) + [driving] (Gerund).",
-    optionReasons: [
-      "Salah kesalahan umum: 'used to + V1' hanya jika TIDAK ada 'is/am/are/get' di depannya.",
-      "Tepat: 'is used to + V-ing' berarti Nadia sekarang sudah terbiasa menyetir di kiri.",
-      "Salah: V2 tidak boleh setelah 'to'.",
+    "id": "q07-6",
+    "topicId": "ex-pos-modals-perfective",
+    "question": "Having lived in London for six years, Nadia is finally used to _____ on the left.",
+    "options": [
+      "driven",
+      "drive",
+      "drove",
+      "driving"
+    ],
+    "correctIndex": 3,
+    "formula": "Be/Get used to + V-ing/Noun (sudah terbiasa) vs Used to + V1 (kebiasaan dulu yang sudah berhenti).",
+    "forbiddenRule": "Hindari menaruh V1 setelah 'is used to' / 'get used to'. Karena ada 'be/get', kata 'to' adalah preposisi -> wajib V-ing.",
+    "sentenceAnatomy": "[Nadia] + [is finally used to] (Sudah terbiasa) + [driving] (Gerund).",
+    "optionReasons": [
       "Salah: V3 tidak sah di posisi ini.",
-    ],
+      "Salah kesalahan umum: 'used to + V1' hanya jika TIDAK ada 'is/am/are/get' di depannya.",
+      "Salah: V2 tidak boleh setelah 'to'.",
+      "Tepat: 'is used to + V-ing' berarti Nadia sekarang sudah terbiasa menyetir di kiri."
+    ]
   },
   {
-    id: "q07-7",
-    topicId: "ex-pos-modals-perfective",
-    question: "We ought _____ the revised itinerary to all delegates before noon.",
-    options: ["send", "to send", "sending", "sent"],
-    correctIndex: 1,
-    formula: "Semi-Modal Wajib 'to': ought to + V1 (setara dengan 'should + V1').",
-    forbiddenRule: "Hindari menghilangkan 'to' pada 'ought to'! Berbeda dari 'should/had better', 'ought' selalu berpasangan dengan 'to'.",
-    sentenceAnatomy: "[We] + [ought to send] (Semi-modal + to + V1).",
-    optionReasons: [
+    "id": "q07-7",
+    "topicId": "ex-pos-modals-perfective",
+    "question": "We ought _____ the revised itinerary to all delegates before noon.",
+    "options": [
+      "send",
+      "to send",
+      "sending",
+      "sent"
+    ],
+    "correctIndex": 1,
+    "formula": "Semi-Modal Wajib 'to': ought to + V1 (setara dengan 'should + V1').",
+    "forbiddenRule": "Hindari menghilangkan 'to' pada 'ought to'! Berbeda dari 'should/had better', 'ought' selalu berpasangan dengan 'to'.",
+    "sentenceAnatomy": "[We] + [ought to send] (Semi-modal + to + V1).",
+    "optionReasons": [
       "Salah: 'ought' tidak boleh langsung diikuti V1 tanpa 'to'.",
       "Tepat: 'ought to + V1' adalah bentuk baku.",
       "Salah: V-ing tidak sah setelah 'ought'.",
-      "Salah: V2/V3 tidak bisa langsung mengikuti 'ought'.",
-    ],
+      "Salah: V2/V3 tidak bisa langsung mengikuti 'ought'."
+    ]
   },
-
-  // =========================================================================
-  // 08. ex-pos-adj-adv-derivative (7 soal)
-  // =========================================================================
   {
-    id: "q08-1",
-    topicId: "ex-pos-adj-adv-derivative",
-    question: "Despite the unexpected market crash, the startup's leadership remained remarkably _____.",
-    options: ["calmly", "calm", "calmness", "calming"],
-    correctIndex: 1,
-    formula: "Linking Verb (remain, seem, appear, feel, look, taste, smell, sound, become) + ADJECTIVE.",
-    forbiddenRule: "Hindari menaruh Adverb (-ly) setelah Linking Verb 'remained'! Adverb 'remarkably' di sini menjelaskan Adjective 'calm'.",
-    sentenceAnatomy: "[leadership] (Subjek) + [remained] (Linking Verb) + [remarkably] (Adv) + [calm] (Adjective).",
-    optionReasons: [
-      "Salah kesalahan umum: 'calmly' adalah Adverb; setelah Linking Verb 'remained' wajib Adjective.",
-      "Tepat: 'calm' (Adjective) menerangkan kondisi subjek 'leadership'.",
-      "Salah: 'calmness' adalah Noun, tidak pas dengan 'remarkably' (Adverb).",
+    "id": "q08-1",
+    "topicId": "ex-pos-adj-adv-derivative",
+    "question": "Despite the unexpected market crash, the startup's leadership remained remarkably _____.",
+    "options": [
+      "calming",
+      "calmly",
+      "calmness",
+      "calm"
+    ],
+    "correctIndex": 3,
+    "formula": "Linking Verb (remain, seem, appear, feel, look, taste, smell, sound, become) + ADJECTIVE.",
+    "forbiddenRule": "Hindari menaruh Adverb (-ly) setelah Linking Verb 'remained'! Adverb 'remarkably' di sini menjelaskan Adjective 'calm'.",
+    "sentenceAnatomy": "[leadership] (Subjek) + [remained] (Linking Verb) + [remarkably] (Adv) + [calm] (Adjective).",
+    "optionReasons": [
       "Salah makna: 'calming' berarti 'menenangkan pihak lain', bukan kondisi tenang sang pemimpin.",
-    ],
+      "Salah kesalahan umum: 'calmly' adalah Adverb; setelah Linking Verb 'remained' wajib Adjective.",
+      "Salah: 'calmness' adalah Noun, tidak pas dengan 'remarkably' (Adverb).",
+      "Tepat: 'calm' (Adjective) menerangkan kondisi subjek 'leadership'."
+    ]
   },
   {
-    id: "q08-2",
-    topicId: "ex-pos-adj-adv-derivative",
-    question: "The data analyst checked every spreadsheet entry _____ to prevent reporting errors.",
-    options: ["careful", "carefully", "carefulness", "care"],
-    correctIndex: 1,
-    formula: "Action Verb ('checked') dijelaskan oleh ADVERB of Manner (-ly: 'carefully').",
-    forbiddenRule: "Hindari memakai Adjective ('careful') untuk menjelaskan bagaimana sebuah Action Verb dilakukan!",
-    sentenceAnatomy: "[checked] (Action Verb) + [every spreadsheet entry] (Objek) + [carefully] (Adverb of manner).",
-    optionReasons: [
-      "Salah: 'careful' adalah Adjective, hanya boleh menjelaskan Noun atau mengikuti Linking Verb.",
-      "Tepat: 'carefully' (Adverb) menjelaskan cara aksi 'checked' dilakukan.",
-      "Salah: 'carefulness' adalah Noun.",
+    "id": "q08-2",
+    "topicId": "ex-pos-adj-adv-derivative",
+    "question": "The data analyst checked every spreadsheet entry _____ to prevent reporting errors.",
+    "options": [
+      "care",
+      "carefulness",
+      "carefully",
+      "careful"
+    ],
+    "correctIndex": 2,
+    "formula": "Action Verb ('checked') dijelaskan oleh ADVERB of Manner (-ly: 'carefully').",
+    "forbiddenRule": "Hindari memakai Adjective ('careful') untuk menjelaskan bagaimana sebuah Action Verb dilakukan!",
+    "sentenceAnatomy": "[checked] (Action Verb) + [every spreadsheet entry] (Objek) + [carefully] (Adverb of manner).",
+    "optionReasons": [
       "Salah: 'care' adalah Noun/Verb.",
-    ],
+      "Salah: 'carefulness' adalah Noun.",
+      "Tepat: 'carefully' (Adverb) menjelaskan cara aksi 'checked' dilakukan.",
+      "Salah: 'careful' adalah Adjective, hanya boleh menjelaskan Noun atau mengikuti Linking Verb."
+    ]
   },
   {
-    id: "q08-3",
-    topicId: "ex-pos-adj-adv-derivative",
-    question: "Many first-year students found the statistical modeling workshop deeply _____.",
-    options: ["confused", "confusing", "confusion", "confuse"],
-    correctIndex: 1,
-    formula: "Participle Adjective: -ing = sifat benda/acara yang MENYEBABKAN perasaan | -ed = perasaan yang DIALAMI manusia.",
-    forbiddenRule: "Hindari memakai -ed ('confused') untuk benda mati/acara ('workshop')! Workshop memicu kebingungan -> 'confusing'.",
-    sentenceAnatomy: "[found] + [the workshop] (Objek benda/acara) + [deeply confusing] (Object Complement -ing).",
-    optionReasons: [
+    "id": "q08-3",
+    "topicId": "ex-pos-adj-adv-derivative",
+    "question": "Many first-year students found the statistical modeling workshop deeply _____.",
+    "options": [
+      "confused",
+      "confusing",
+      "confuse",
+      "confusion"
+    ],
+    "correctIndex": 1,
+    "formula": "Participle Adjective: -ing = sifat benda/acara yang MENYEBABKAN perasaan | -ed = perasaan yang DIALAMI manusia.",
+    "forbiddenRule": "Hindari memakai -ed ('confused') untuk benda mati/acara ('workshop')! Workshop memicu kebingungan -> 'confusing'.",
+    "sentenceAnatomy": "[found] + [the workshop] (Objek benda/acara) + [deeply confusing] (Object Complement -ing).",
+    "optionReasons": [
       "Salah: 'confused' dipakai untuk orang yang merasa bingung ('Students felt confused').",
       "Tepat: 'workshop' adalah penyebab rasa bingung, sehingga wajib memakai '-ing' ('confusing').",
-      "Salah: 'confusion' adalah Noun, tidak cocok setelah adverb 'deeply'.",
       "Salah: 'confuse' adalah Verb.",
-    ],
+      "Salah: 'confusion' adalah Noun, tidak cocok setelah adverb 'deeply'."
+    ]
   },
   {
-    id: "q08-4",
-    topicId: "ex-pos-adj-adv-derivative",
-    question: "Because of the dense fog, the pilots could _____ see the runway lights.",
-    options: ["hard", "hardly", "harder", "hardness"],
-    correctIndex: 1,
-    formula: "Beda Arti Kritis: hard = keras/giat (di belakang verb) | hardly = hampir tidak (negatif, sebelum verb utama).",
-    forbiddenRule: "Hindari tertukar 'hard' (giat) dengan 'hardly' (hampir tidak) dan hindari menggabungkan 'hardly' dengan 'not'!",
-    sentenceAnatomy: "[could] + [hardly] (Adverb bermakna hampir tidak) + [see] (Verb).",
-    optionReasons: [
-      "Salah: 'hard' bermakna dengan keras/giat dan biasanya diletakkan setelah objek.",
+    "id": "q08-4",
+    "topicId": "ex-pos-adj-adv-derivative",
+    "question": "Because of the dense fog, the pilots could _____ see the runway lights.",
+    "options": [
+      "hardly",
+      "harder",
+      "hardness",
+      "hard"
+    ],
+    "correctIndex": 0,
+    "formula": "Beda Arti Kritis: hard = keras/giat (di belakang verb) | hardly = hampir tidak (negatif, sebelum verb utama).",
+    "forbiddenRule": "Hindari tertukar 'hard' (giat) dengan 'hardly' (hampir tidak) dan hindari menggabungkan 'hardly' dengan 'not'!",
+    "sentenceAnatomy": "[could] + [hardly] (Adverb bermakna hampir tidak) + [see] (Verb).",
+    "optionReasons": [
       "Tepat: 'could hardly see' = hampir tidak bisa melihat karena kabut tebal.",
       "Salah: bentuk komparatif 'harder' tidak cocok.",
       "Salah: 'hardness' adalah Noun.",
-    ],
+      "Salah: 'hard' bermakna dengan keras/giat dan biasanya diletakkan setelah objek."
+    ]
   },
   {
-    id: "q08-5",
-    topicId: "ex-pos-adj-adv-derivative",
-    question: "The ministry announced a comprehensive _____ strategy to stabilize inflation.",
-    options: ["economy", "economic", "economically", "economize"],
-    correctIndex: 1,
-    formula: "Word Form Position: Determiner ('a') + Adj ('comprehensive') + ADJECTIVE ('economic') + Noun ('strategy').",
-    forbiddenRule: "Hindari memakai Noun ('economy') atau Adverb ('economically') langsung untuk memodifikasi Noun ('strategy') bila tersedia Adjective bakunya ('economic').",
-    sentenceAnatomy: "[a comprehensive] + [economic] (Adjective) + [strategy] (Noun).",
-    optionReasons: [
-      "Salah: 'economy' adalah Noun; untuk menerangkan strategi terkait perekonomian gunakan Adjective 'economic'.",
-      "Tepat: 'economic' (Adjective) menerangkan 'strategy' (berhubungan dengan ekonomi).",
+    "id": "q08-5",
+    "topicId": "ex-pos-adj-adv-derivative",
+    "question": "The ministry announced a comprehensive _____ strategy to stabilize inflation.",
+    "options": [
+      "economically",
+      "economy",
+      "economize",
+      "economic"
+    ],
+    "correctIndex": 3,
+    "formula": "Word Form Position: Determiner ('a') + Adj ('comprehensive') + ADJECTIVE ('economic') + Noun ('strategy').",
+    "forbiddenRule": "Hindari memakai Noun ('economy') atau Adverb ('economically') langsung untuk memodifikasi Noun ('strategy') bila tersedia Adjective bakunya ('economic').",
+    "sentenceAnatomy": "[a comprehensive] + [economic] (Adjective) + [strategy] (Noun).",
+    "optionReasons": [
       "Salah: 'economically' adalah Adverb, tidak memodifikasi kata benda 'strategy'.",
+      "Salah: 'economy' adalah Noun; untuk menerangkan strategi terkait perekonomian gunakan Adjective 'economic'.",
       "Salah: 'economize' adalah Verb.",
-    ],
+      "Tepat: 'economic' (Adjective) menerangkan 'strategy' (berhubungan dengan ekonomi)."
+    ]
   },
   {
-    id: "q08-6",
-    topicId: "ex-pos-adj-adv-derivative",
-    question: "During the exhibition, the museum unveiled _____.",
-    options: [
-      "a wooden ancient Javanese sculpture",
-      "an ancient Javanese wooden sculpture",
-      "a Javanese wooden ancient sculpture",
+    "id": "q08-6",
+    "topicId": "ex-pos-adj-adv-derivative",
+    "question": "During the exhibition, the museum unveiled _____.",
+    "options": [
       "an wooden Javanese ancient sculpture",
+      "a Javanese wooden ancient sculpture",
+      "an ancient Javanese wooden sculpture",
+      "a wooden ancient Javanese sculpture"
     ],
-    correctIndex: 1,
-    formula: "Royal Order OSASCOMP: Age ('ancient') -> Origin ('Javanese') -> Material ('wooden') -> Noun ('sculpture').",
-    forbiddenRule: "Hindari meletakkan Material ('wooden') di depan Age ('ancient') atau Origin ('Javanese')!",
-    sentenceAnatomy: "[an] + [ancient] (Age) + [Javanese] (Origin) + [wooden] (Material) + [sculpture] (Noun).",
-    optionReasons: [
-      "Salah: Material ('wooden') harus paling dekat dengan Noun.",
-      "Tepat: mengikuti urutan baku OSASCOMP (Age -> Origin -> Material -> Noun) dan artikel 'an' sebelum 'ancient'.",
-      "Salah: Age ('ancient') harus mendahului Origin dan Material.",
+    "correctIndex": 2,
+    "formula": "Royal Order OSASCOMP: Age ('ancient') -> Origin ('Javanese') -> Material ('wooden') -> Noun ('sculpture').",
+    "forbiddenRule": "Hindari meletakkan Material ('wooden') di depan Age ('ancient') atau Origin ('Javanese')!",
+    "sentenceAnatomy": "[an] + [ancient] (Age) + [Javanese] (Origin) + [wooden] (Material) + [sculpture] (Noun).",
+    "optionReasons": [
       "Salah: urutan salah dan 'an wooden' melanggar bunyi konsonan /w/.",
-    ],
+      "Salah: Age ('ancient') harus mendahului Origin dan Material.",
+      "Tepat: mengikuti urutan baku OSASCOMP (Age -> Origin -> Material -> Noun) dan artikel 'an' sebelum 'ancient'.",
+      "Salah: Material ('wooden') harus paling dekat dengan Noun."
+    ]
   },
   {
-    id: "q08-7",
-    topicId: "ex-pos-adj-adv-derivative",
-    question: "The new receptionist greeted every international guest in a _____ manner.",
-    options: ["friend", "friendly", "friendliness", "befriend"],
-    correctIndex: 1,
-    formula: "Kesalahan umum -ly Adjective: friendly, lively, costly, lovely, lonely adalah ADJECTIVE (bukan Adverb)! Untuk fungsi adverb dipakai frasa 'in a friendly manner'.",
-    forbiddenRule: "Hindari mengira semua kata berakhiran -ly adalah Adverb! 'Friendly' adalah Adjective sehingga sah di antara 'a ... manner'.",
-    sentenceAnatomy: "[in a] + [friendly] (Adjective) + [manner] (Noun).",
-    optionReasons: [
-      "Salah: 'friend' adalah Noun, tidak cocok memodifikasi 'manner'.",
+    "id": "q08-7",
+    "topicId": "ex-pos-adj-adv-derivative",
+    "question": "The new receptionist greeted every international guest in a _____ manner.",
+    "options": [
+      "friendly",
+      "friend",
+      "friendliness",
+      "befriend"
+    ],
+    "correctIndex": 0,
+    "formula": "Kesalahan umum -ly Adjective: friendly, lively, costly, lovely, lonely adalah ADJECTIVE (bukan Adverb)! Untuk fungsi adverb dipakai frasa 'in a friendly manner'.",
+    "forbiddenRule": "Hindari mengira semua kata berakhiran -ly adalah Adverb! 'Friendly' adalah Adjective sehingga sah di antara 'a ... manner'.",
+    "sentenceAnatomy": "[in a] + [friendly] (Adjective) + [manner] (Noun).",
+    "optionReasons": [
       "Tepat: 'friendly' adalah Adjective yang tepat menerangkan kata benda 'manner'.",
+      "Salah: 'friend' adalah Noun, tidak cocok memodifikasi 'manner'.",
       "Salah: 'friendliness' adalah Noun.",
-      "Salah: 'befriend' adalah Verb.",
-    ],
+      "Salah: 'befriend' adalah Verb."
+    ]
   },
-
-  // =========================================================================
-  // 09. ex-pos-preposition-conjunction (7 soal)
-  // =========================================================================
   {
-    id: "q09-1",
-    topicId: "ex-pos-preposition-conjunction",
-    question: "_____ the severe funding shortage, the rural clinic kept operating seven days a week.",
-    options: ["Although", "Despite", "Despite of", "Even though"],
-    correctIndex: 1,
-    formula: "PREPOSISI ('Despite' / 'In spite of') + Noun Phrase ('the severe funding shortage', TANPA Verb).",
-    forbiddenRule: "Hindari menulis 'Despite of'! Dan hindari memakai 'Although/Even though' jika di belakangnya hanya frasa benda tanpa Verb.",
-    sentenceAnatomy: "[Despite] (Preposisi) + [the severe funding shortage] (Noun Phrase tanpa S+V), [the rural clinic kept...].",
-    optionReasons: [
+    "id": "q09-1",
+    "topicId": "ex-pos-preposition-conjunction",
+    "question": "_____ the severe funding shortage, the rural clinic kept operating seven days a week.",
+    "options": [
+      "Despite of",
+      "Although",
+      "Despite",
+      "Even though"
+    ],
+    "correctIndex": 2,
+    "formula": "PREPOSISI ('Despite' / 'In spite of') + Noun Phrase ('the severe funding shortage', TANPA Verb).",
+    "forbiddenRule": "Hindari menulis 'Despite of'! Dan hindari memakai 'Although/Even though' jika di belakangnya hanya frasa benda tanpa Verb.",
+    "sentenceAnatomy": "[Despite] (Preposisi) + [the severe funding shortage] (Noun Phrase tanpa S+V), [the rural clinic kept...].",
+    "optionReasons": [
+      "Tidak tepat: 'Despite of' adalah kesalahan klasik yang selalu salah (yang benar 'Despite' atau 'In spite of').",
       "Salah: 'Although' adalah konjungsi yang mewajibkan Klausa lengkap (Subject + Verb).",
       "Tepat: 'Despite' adalah preposisi yang diikuti langsung oleh Noun Phrase tanpa 'of'.",
-      "Tidak tepat: 'Despite of' adalah kesalahan klasik yang selalu salah (yang benar 'Despite' atau 'In spite of').",
-      "Salah: 'Even though' mewajibkan Subject + Verb.",
-    ],
+      "Salah: 'Even though' mewajibkan Subject + Verb."
+    ]
   },
   {
-    id: "q09-2",
-    topicId: "ex-pos-preposition-conjunction",
-    question: "The outdoor symposium was moved indoors _____ the sudden thunderstorm intensified.",
-    options: ["because of", "due to", "because", "owing to"],
-    correctIndex: 2,
-    formula: "KONJUNGSI ('because' / 'since' / 'as') + Klausa Lengkap (Subject 'the sudden thunderstorm' + Verb 'intensified').",
-    forbiddenRule: "Hindari memakai 'because of / due to / owing to' tepat sebelum Subject + Verb!",
-    sentenceAnatomy: "[The outdoor symposium was moved] + [because] (Conjunction) + [the sudden thunderstorm] (S) + [intensified] (V).",
-    optionReasons: [
+    "id": "q09-2",
+    "topicId": "ex-pos-preposition-conjunction",
+    "question": "The outdoor symposium was moved indoors _____ the sudden thunderstorm intensified.",
+    "options": [
+      "because of",
+      "because",
+      "owing to",
+      "due to"
+    ],
+    "correctIndex": 1,
+    "formula": "KONJUNGSI ('because' / 'since' / 'as') + Klausa Lengkap (Subject 'the sudden thunderstorm' + Verb 'intensified').",
+    "forbiddenRule": "Hindari memakai 'because of / due to / owing to' tepat sebelum Subject + Verb!",
+    "sentenceAnatomy": "[The outdoor symposium was moved] + [because] (Conjunction) + [the sudden thunderstorm] (S) + [intensified] (V).",
+    "optionReasons": [
       "Salah: 'because of' adalah preposisi, hanya boleh diikuti Noun Phrase ('because of the sudden thunderstorm').",
-      "Salah: 'due to' hanya diikuti Noun Phrase, bukan S + V.",
       "Tepat: ada Subjek ('thunderstorm') dan Verb ('intensified'), sehingga wajib konjungsi 'because'.",
       "Salah: 'owing to' juga preposisi yang menuntut Noun Phrase.",
-    ],
+      "Salah: 'due to' hanya diikuti Noun Phrase, bukan S + V."
+    ]
   },
   {
-    id: "q09-3",
-    topicId: "ex-pos-preposition-conjunction",
-    question: "Choose the grammatically CORRECT contrast sentence.",
-    options: [
-      "Although the software is expensive, but it saves hours of manual auditing.",
+    "id": "q09-3",
+    "topicId": "ex-pos-preposition-conjunction",
+    "question": "Choose the grammatically CORRECT contrast sentence.",
+    "options": [
       "Even though the software is expensive, it saves hours of manual auditing.",
+      "Although the software is expensive, but it saves hours of manual auditing.",
       "Despite the software is expensive, it saves hours of manual auditing.",
-      "In spite of the software is expensive, yet it saves hours of manual auditing.",
+      "In spite of the software is expensive, yet it saves hours of manual auditing."
     ],
-    correctIndex: 1,
-    formula: "2 Klausa = TEPAT 1 Konjungsi: Even though / Although + S1 + V1, S2 + V2 (tanpa 'but').",
-    forbiddenRule: "Hindari menggabungkan 'Although ... but ...' dalam satu kalimat! Pilih salah satu saja.",
-    sentenceAnatomy: "[Even though] (1 Konjungsi) + [the software is expensive] (Klausa 1), [it saves...] (Klausa 2).",
-    optionReasons: [
-      "Tidak tepat: double conjunction ('Although' + 'but') untuk dua klausa.",
+    "correctIndex": 0,
+    "formula": "2 Klausa = TEPAT 1 Konjungsi: Even though / Although + S1 + V1, S2 + V2 (tanpa 'but').",
+    "forbiddenRule": "Hindari menggabungkan 'Although ... but ...' dalam satu kalimat! Pilih salah satu saja.",
+    "sentenceAnatomy": "[Even though] (1 Konjungsi) + [the software is expensive] (Klausa 1), [it saves...] (Klausa 2).",
+    "optionReasons": [
       "Tepat: tepat satu konjungsi ('Even though') untuk dua klausa lengkap.",
+      "Tidak tepat: double conjunction ('Although' + 'but') untuk dua klausa.",
       "Tidak tepat: 'Despite' tidak boleh diikuti klausa ('the software is expensive').",
-      "Salah ganda: 'In spite of' bertemu klausa sekaligus menumpuk 'yet'.",
-    ],
+      "Salah ganda: 'In spite of' bertemu klausa sekaligus menumpuk 'yet'."
+    ]
   },
   {
-    id: "q09-4",
-    topicId: "ex-pos-preposition-conjunction",
-    question: "Several participants took detailed notes _____ the keynote speech.",
-    options: ["while", "during", "when", "whereas"],
-    correctIndex: 1,
-    formula: "During + Noun Phrase ('the keynote speech') vs While + Clause (S + V) / V-ing.",
-    forbiddenRule: "Hindari memakai 'while' langsung sebelum frasa benda tanpa Verb ('while the keynote speech')!",
-    sentenceAnatomy: "[Several participants took notes] + [during] (Preposisi) + [the keynote speech] (Noun Phrase).",
-    optionReasons: [
+    "id": "q09-4",
+    "topicId": "ex-pos-preposition-conjunction",
+    "question": "Several participants took detailed notes _____ the keynote speech.",
+    "options": [
+      "while",
+      "when",
+      "during",
+      "whereas"
+    ],
+    "correctIndex": 2,
+    "formula": "During + Noun Phrase ('the keynote speech') vs While + Clause (S + V) / V-ing.",
+    "forbiddenRule": "Hindari memakai 'while' langsung sebelum frasa benda tanpa Verb ('while the keynote speech')!",
+    "sentenceAnatomy": "[Several participants took notes] + [during] (Preposisi) + [the keynote speech] (Noun Phrase).",
+    "optionReasons": [
       "Salah: 'while' adalah konjungsi yang menuntut klausa (S+V) atau V-ing.",
-      "Tepat: 'during' adalah preposisi waktu yang tepat sebelum Noun Phrase 'the keynote speech'.",
       "Salah: 'when' memerlukan Subject + Verb.",
-      "Salah: 'whereas' adalah konjungsi kontras yang memerlukan klausa.",
-    ],
+      "Tepat: 'during' adalah preposisi waktu yang tepat sebelum Noun Phrase 'the keynote speech'.",
+      "Salah: 'whereas' adalah konjungsi kontras yang memerlukan klausa."
+    ]
   },
   {
-    id: "q09-5",
-    topicId: "ex-pos-preposition-conjunction",
-    question: "The committee will _____ the proposed curriculum changes at tomorrow's meeting.",
-    options: ["discuss about", "discuss on", "discuss", "discuss with"],
-    correctIndex: 2,
-    formula: "Transitive Verb Tanpa Preposisi: discuss / enter / reach / emphasize / mention / marry + Direct Object langsung.",
-    forbiddenRule: "Hindari menulis 'discuss about' atau 'emphasize on'! 'Discuss' sudah bermakna 'berdiskusi tentang'.",
-    sentenceAnatomy: "[will discuss] (Transitive Verb) + [the proposed curriculum changes] (Direct Object langsung).",
-    optionReasons: [
-      "Salah kesalahan umum populer: terjemahan langsung 'mendiskusikan tentang' -> 'discuss about' selalu salah.",
-      "Salah: 'discuss' tidak memakai preposisi 'on' sebelum topiknya.",
-      "Tepat: 'discuss' langsung bertemu objek tanpa preposisi perantara.",
+    "id": "q09-5",
+    "topicId": "ex-pos-preposition-conjunction",
+    "question": "The committee will _____ the proposed curriculum changes at tomorrow's meeting.",
+    "options": [
+      "discuss with",
+      "discuss on",
+      "discuss about",
+      "discuss"
+    ],
+    "correctIndex": 3,
+    "formula": "Transitive Verb Tanpa Preposisi: discuss / enter / reach / emphasize / mention / marry + Direct Object langsung.",
+    "forbiddenRule": "Hindari menulis 'discuss about' atau 'emphasize on'! 'Discuss' sudah bermakna 'berdiskusi tentang'.",
+    "sentenceAnatomy": "[will discuss] (Transitive Verb) + [the proposed curriculum changes] (Direct Object langsung).",
+    "optionReasons": [
       "Salah: 'discuss with' hanya untuk lawan bicara ('discuss X with someone'), bukan topiknya.",
-    ],
+      "Salah: 'discuss' tidak memakai preposisi 'on' sebelum topiknya.",
+      "Salah kesalahan umum populer: terjemahan langsung 'mendiskusikan tentang' -> 'discuss about' selalu salah.",
+      "Tepat: 'discuss' langsung bertemu objek tanpa preposisi perantara."
+    ]
   },
   {
-    id: "q09-6",
-    topicId: "ex-pos-preposition-conjunction",
-    question: "The final scholarship results will be published _____ Monday morning _____ 9:00 AM.",
-    options: ["in / at", "on / at", "at / on", "on / in"],
-    correctIndex: 1,
-    formula: "Hierarki Preposisi Waktu: AT (jam tepat: at 9:00 AM) < ON (hari/tanggal: on Monday morning) < IN (bulan/tahun/pagi umum: in May, in the morning).",
-    forbiddenRule: "Hindari memakai 'in' ketika nama hari disebutkan ('in Monday morning' salah -> wajib 'on Monday morning')!",
-    sentenceAnatomy: "[on] + [Monday morning] (Ada nama hari) + [at] + [9:00 AM] (Jam spesifik).",
-    optionReasons: [
-      "Salah: jika ada nama hari ('Monday'), selalu pakai 'on', bukan 'in'.",
-      "Tepat: hari menggunakan 'on', jam tepat menggunakan 'at'.",
+    "id": "q09-6",
+    "topicId": "ex-pos-preposition-conjunction",
+    "question": "The final scholarship results will be published _____ Monday morning _____ 9:00 AM.",
+    "options": [
+      "at / on",
+      "in / at",
+      "on / in",
+      "on / at"
+    ],
+    "correctIndex": 3,
+    "formula": "Hierarki Preposisi Waktu: AT (jam tepat: at 9:00 AM) < ON (hari/tanggal: on Monday morning) < IN (bulan/tahun/pagi umum: in May, in the morning).",
+    "forbiddenRule": "Hindari memakai 'in' ketika nama hari disebutkan ('in Monday morning' salah -> wajib 'on Monday morning')!",
+    "sentenceAnatomy": "[on] + [Monday morning] (Ada nama hari) + [at] + [9:00 AM] (Jam spesifik).",
+    "optionReasons": [
       "Salah: terbalik antara hari dan jam.",
+      "Salah: jika ada nama hari ('Monday'), selalu pakai 'on', bukan 'in'.",
       "Salah: jam tepat wajib 'at', bukan 'in'.",
-    ],
+      "Tepat: hari menggunakan 'on', jam tepat menggunakan 'at'."
+    ]
   },
   {
-    id: "q09-7",
-    topicId: "ex-pos-preposition-conjunction",
-    question: "The environmental agency is deeply concerned _____ the rising microplastic levels.",
-    options: ["for", "about", "to", "into"],
-    correctIndex: 1,
-    formula: "Dependent Preposition: concerned about (khawatir tentang) | keen on | interested in | responsible for | consist of.",
-    forbiddenRule: "Jangan menebak preposisi lewat terjemahan bebas; pasangkan kolokasi baku 'concerned about'.",
-    sentenceAnatomy: "[is deeply concerned] + [about] (Dependent Preposition) + [the rising microplastic levels].",
-    optionReasons: [
-      "Kurang tepat: 'concerned for' umumnya untuk keselamatan orang ('concerned for his safety'); untuk isu/masalah gunakan 'about'.",
+    "id": "q09-7",
+    "topicId": "ex-pos-preposition-conjunction",
+    "question": "The environmental agency is deeply concerned _____ the rising microplastic levels.",
+    "options": [
+      "about",
+      "into",
+      "to",
+      "for"
+    ],
+    "correctIndex": 0,
+    "formula": "Dependent Preposition: concerned about (khawatir tentang) | keen on | interested in | responsible for | consist of.",
+    "forbiddenRule": "Jangan menebak preposisi lewat terjemahan bebas; pasangkan kolokasi baku 'concerned about'.",
+    "sentenceAnatomy": "[is deeply concerned] + [about] (Dependent Preposition) + [the rising microplastic levels].",
+    "optionReasons": [
       "Tepat: 'concerned about [isu/masalah]' adalah kolokasi baku akademis.",
-      "Salah: 'concerned to' tidak dipakai sebelum Noun.",
       "Salah: 'into' bukan pasangan 'concerned'.",
-    ],
+      "Salah: 'concerned to' tidak dipakai sebelum Noun.",
+      "Kurang tepat: 'concerned for' umumnya untuk keselamatan orang ('concerned for his safety'); untuk isu/masalah gunakan 'about'."
+    ]
   },
-
-  // =========================================================================
-  // 10. ex-sent-svo-patterns (7 soal)
-  // =========================================================================
   {
-    id: "q10-1",
-    topicId: "ex-sent-svo-patterns",
-    question: "The solar microgrid installed across three remote islands _____ reliable power to 4,000 residents.",
-    options: ["supplying", "to supply", "supplies", "it supplies"],
-    correctIndex: 2,
-    formula: "1 Klausa Utama = 1 Subject ('The solar microgrid') + 1 Finite Verb ('supplies'). Abaikan reduksi 'installed across...'.",
-    forbiddenRule: "Hindari memilih V-ing tanpa To Be ('supplying') atau Double Subject ('it supplies')!",
-    sentenceAnatomy: "[The solar microgrid] (S tunggal) + [installed across...] (Modifier) + [supplies] (Finite Verb tunggal).",
-    optionReasons: [
+    "id": "q10-1",
+    "topicId": "ex-sent-svo-patterns",
+    "question": "The solar microgrid installed across three remote islands _____ reliable power to 4,000 residents.",
+    "options": [
+      "supplying",
+      "it supplies",
+      "supplies",
+      "to supply"
+    ],
+    "correctIndex": 2,
+    "formula": "1 Klausa Utama = 1 Subject ('The solar microgrid') + 1 Finite Verb ('supplies'). Abaikan reduksi 'installed across...'.",
+    "forbiddenRule": "Hindari memilih V-ing tanpa To Be ('supplying') atau Double Subject ('it supplies')!",
+    "sentenceAnatomy": "[The solar microgrid] (S tunggal) + [installed across...] (Modifier) + [supplies] (Finite Verb tunggal).",
+    "optionReasons": [
       "Salah: 'supplying' (V-ing tanpa be) bukan Finite Verb, membuat kalimat menjadi Fragment.",
-      "Salah: 'to supply' (Infinitive) tidak bisa menjadi Verb utama kalimat.",
-      "Tepat: 'supplies' adalah Finite Verb tunggal yang melengkapi subjek 'The solar microgrid'.",
       "Tidak tepat: 'it supplies' menciptakan Double Subject karena 'The solar microgrid' sudah menjadi subjek.",
-    ],
+      "Tepat: 'supplies' adalah Finite Verb tunggal yang melengkapi subjek 'The solar microgrid'.",
+      "Salah: 'to supply' (Infinitive) tidak bisa menjadi Verb utama kalimat."
+    ]
   },
   {
-    id: "q10-2",
-    topicId: "ex-sent-svo-patterns",
-    question: "Choose the sentence that is FREE from Comma Splice or Run-On errors.",
-    options: [
+    "id": "q10-2",
+    "topicId": "ex-sent-svo-patterns",
+    "question": "Choose the sentence that is FREE from Comma Splice or Run-On errors.",
+    "options": [
       "The dataset was incomplete, therefore, the researchers delayed publication.",
       "The dataset was incomplete; therefore, the researchers delayed publication.",
-      "The dataset was incomplete, the researchers delayed publication.",
       "The dataset was incomplete therefore the researchers delayed publication.",
+      "The dataset was incomplete, the researchers delayed publication."
     ],
-    correctIndex: 1,
-    formula: "Conjunctive Adverb (however, therefore, moreover, nevertheless) menyambung dua kalimat dengan: Klausa 1; therefore, Klausa 2.",
-    forbiddenRule: "Hindari menaruh koma saja sebelum 'however / therefore' di antara dua kalimat lengkap (Comma Splice)!",
-    sentenceAnatomy: "[The dataset was incomplete] (IC 1) + [; therefore,] + [the researchers delayed publication] (IC 2).",
-    optionReasons: [
+    "correctIndex": 1,
+    "formula": "Conjunctive Adverb (however, therefore, moreover, nevertheless) menyambung dua kalimat dengan: Klausa 1; therefore, Klausa 2.",
+    "forbiddenRule": "Hindari menaruh koma saja sebelum 'however / therefore' di antara dua kalimat lengkap (Comma Splice)!",
+    "sentenceAnatomy": "[The dataset was incomplete] (IC 1) + [; therefore,] + [the researchers delayed publication] (IC 2).",
+    "optionReasons": [
       "Salah (Comma Splice): 'therefore' bukan FANBOYS, sehingga koma di depannya tidak cukup memisahkan dua klausa.",
       "Tepat: titik koma (;) memisahkan klausa pertama dengan sah sebelum 'therefore,'.",
-      "Salah (Comma Splice): dua kalimat lengkap tidak boleh dihubungkan dengan koma saja.",
       "Salah (Run-On / Fused Sentence): tidak ada tanda baca pemisah antar dua klausa lengkap.",
-    ],
+      "Salah (Comma Splice): dua kalimat lengkap tidak boleh dihubungkan dengan koma saja."
+    ]
   },
   {
-    id: "q10-3",
-    topicId: "ex-sent-svo-patterns",
-    question: "In the northern corridor of the botanical garden _____ a rare collection of alpine orchids.",
-    options: ["growing", "grows", "it grows", "grow"],
-    correctIndex: 1,
-    formula: "Object of Preposition ('In the northern corridor...') BUKAN Subjek! Subjek aslinya di belakang: 'a rare collection' (tunggal) -> Verb 'grows'.",
-    forbiddenRule: "Hindari menjadikan kata setelah preposisi 'In/On/At/Of' sebagai Subjek, dan hindari memakai V-ing telanjang!",
-    sentenceAnatomy: "[In the northern corridor...] (Place Phrase) + [grows] (Finite Verb tunggal) + [a rare collection...] (Subjek tunggal).",
-    optionReasons: [
-      "Salah: 'growing' tanpa To Be tidak bisa menjadi Finite Verb.",
+    "id": "q10-3",
+    "topicId": "ex-sent-svo-patterns",
+    "question": "In the northern corridor of the botanical garden _____ a rare collection of alpine orchids.",
+    "options": [
+      "grows",
+      "grow",
+      "it grows",
+      "growing"
+    ],
+    "correctIndex": 0,
+    "formula": "Object of Preposition ('In the northern corridor...') BUKAN Subjek! Subjek aslinya di belakang: 'a rare collection' (tunggal) -> Verb 'grows'.",
+    "forbiddenRule": "Hindari menjadikan kata setelah preposisi 'In/On/At/Of' sebagai Subjek, dan hindari memakai V-ing telanjang!",
+    "sentenceAnatomy": "[In the northern corridor...] (Place Phrase) + [grows] (Finite Verb tunggal) + [a rare collection...] (Subjek tunggal).",
+    "optionReasons": [
       "Tepat: subjek sesungguhnya 'a rare collection' (tunggal), sehingga Place Inversion memakai 'grows'.",
-      "Salah: 'it' membuat subjek ganda bersama 'a rare collection'.",
       "Salah: 'grow' untuk subjek jamak, sedangkan 'a rare collection' tunggal (inti: collection, bukan orchids).",
-    ],
+      "Salah: 'it' membuat subjek ganda bersama 'a rare collection'.",
+      "Salah: 'growing' tanpa To Be tidak bisa menjadi Finite Verb."
+    ]
   },
   {
-    id: "q10-4",
-    topicId: "ex-sent-svo-patterns",
-    question: "Clear visual feedback makes complex grammar rules _____ to memorize.",
-    options: ["easily", "easier", "ease", "easiness"],
-    correctIndex: 1,
-    formula: "Pola Kalimat 5 (S-V-O-OC): make / consider / find / keep + Object + ADJECTIVE Complement.",
-    forbiddenRule: "Hindari memakai Adverb ('easily') sebagai Object Complement setelah 'make + Object'!",
-    sentenceAnatomy: "[Clear visual feedback] (S) + [makes] (V) + [complex grammar rules] (O) + [easier] (Object Complement: Adj).",
-    optionReasons: [
-      "Salah: 'easily' adalah Adverb; 'make + Object' membutuhkan Adjective untuk menerangkan kondisi objeknya.",
-      "Tepat: 'easier' (Comparative Adjective) menjelaskan sifat 'complex grammar rules'.",
+    "id": "q10-4",
+    "topicId": "ex-sent-svo-patterns",
+    "question": "Clear visual feedback makes complex grammar rules _____ to memorize.",
+    "options": [
+      "ease",
+      "easier",
+      "easiness",
+      "easily"
+    ],
+    "correctIndex": 1,
+    "formula": "Pola Kalimat 5 (S-V-O-OC): make / consider / find / keep + Object + ADJECTIVE Complement.",
+    "forbiddenRule": "Hindari memakai Adverb ('easily') sebagai Object Complement setelah 'make + Object'!",
+    "sentenceAnatomy": "[Clear visual feedback] (S) + [makes] (V) + [complex grammar rules] (O) + [easier] (Object Complement: Adj).",
+    "optionReasons": [
       "Salah: 'ease' adalah Noun/Verb.",
+      "Tepat: 'easier' (Comparative Adjective) menjelaskan sifat 'complex grammar rules'.",
       "Salah: 'easiness' adalah Noun.",
-    ],
+      "Salah: 'easily' adalah Adverb; 'make + Object' membutuhkan Adjective untuk menerangkan kondisi objeknya."
+    ]
   },
   {
-    id: "q10-5",
-    topicId: "ex-sent-svo-patterns",
-    question: "Which of the following is a COMPLETE sentence (not a Fragment)?",
-    options: [
+    "id": "q10-5",
+    "topicId": "ex-sent-svo-patterns",
+    "question": "Which of the following is a COMPLETE sentence (not a Fragment)?",
+    "options": [
+      "Although the software prototype that the interns built over the weekend.",
       "Because the coastal highway flooded after three days of torrential rain.",
       "Running out of clean drinking water during the prolonged drought.",
-      "The committee approved the revised budget after reviewing all three audits.",
-      "Although the software prototype that the interns built over the weekend.",
+      "The committee approved the revised budget after reviewing all three audits."
     ],
-    correctIndex: 2,
-    formula: "Kalimat Utuh wajib memiliki minimal satu Independent Clause (Subject + Finite Verb tanpa dibelenggu subordinator).",
-    forbiddenRule: "Hindari menganggap klausa berawalan 'Because / Although' tanpa klausa induk sebagai kalimat utuh (Subordinate Fragment)!",
-    sentenceAnatomy: "[The committee] (S) + [approved] (Finite Verb) + [the revised budget] (O) + [after reviewing...] (Adjunct).",
-    optionReasons: [
+    "correctIndex": 3,
+    "formula": "Kalimat Utuh wajib memiliki minimal satu Independent Clause (Subject + Finite Verb tanpa dibelenggu subordinator).",
+    "forbiddenRule": "Hindari menganggap klausa berawalan 'Because / Although' tanpa klausa induk sebagai kalimat utuh (Subordinate Fragment)!",
+    "sentenceAnatomy": "[The committee] (S) + [approved] (Finite Verb) + [the revised budget] (O) + [after reviewing...] (Adjunct).",
+    "optionReasons": [
+      "Salah (Fragment): diawali 'Although' dan tidak memiliki Verb untuk 'the software prototype' maupun klausa induk.",
       "Salah (Fragment): diawali 'Because' tetapi tidak ada klausa induk setelahnya.",
       "Salah (Fragment): hanya frasa V-ing tanpa Subjek dan Finite Verb.",
-      "Tepat: memiliki Subjek ('The committee') dan Finite Verb ('approved') dalam klausa independen utuh.",
-      "Salah (Fragment): diawali 'Although' dan tidak memiliki Verb untuk 'the software prototype' maupun klausa induk.",
-    ],
+      "Tepat: memiliki Subjek ('The committee') dan Finite Verb ('approved') dalam klausa independen utuh."
+    ]
   },
   {
-    id: "q10-6",
-    topicId: "ex-sent-svo-patterns",
-    question: "_____ revolutionized how linguists study spoken dialects across Indonesia.",
-    options: [
-      "Digital recording technology it",
-      "Because digital recording technology",
-      "Digital recording technology",
+    "id": "q10-6",
+    "topicId": "ex-sent-svo-patterns",
+    "question": "_____ revolutionized how linguists study spoken dialects across Indonesia.",
+    "options": [
       "That digital recording technology",
+      "Because digital recording technology",
+      "Digital recording technology it",
+      "Digital recording technology"
     ],
-    correctIndex: 2,
-    formula: "Kalimat 1 Klausa membutuhkan tepat 1 Subject (tanpa extra connector dan tanpa redundant pronoun 'it').",
-    forbiddenRule: "Hindari menambahkan 'Because' atau 'That' di awal kalimat yang hanya punya 1 Finite Verb utama ('revolutionized')!",
-    sentenceAnatomy: "[Digital recording technology] (Subjek tunggal) + [revolutionized] (Finite Verb) + [how linguists study...] (Noun Clause Object).",
-    optionReasons: [
-      "Tidak tepat: 'technology it' adalah Double Subject.",
-      "Salah: 'Because' mengubah klausa utama menjadi Fragment tanpa klausa induk.",
-      "Tepat: frasa benda utuh langsung menjadi Subjek bagi Verb 'revolutionized'.",
+    "correctIndex": 3,
+    "formula": "Kalimat 1 Klausa membutuhkan tepat 1 Subject (tanpa extra connector dan tanpa redundant pronoun 'it').",
+    "forbiddenRule": "Hindari menambahkan 'Because' atau 'That' di awal kalimat yang hanya punya 1 Finite Verb utama ('revolutionized')!",
+    "sentenceAnatomy": "[Digital recording technology] (Subjek tunggal) + [revolutionized] (Finite Verb) + [how linguists study...] (Noun Clause Object).",
+    "optionReasons": [
       "Salah: 'That + S + V' hanya menjadi subjek jika masih ada Finite Verb kedua sesudahnya.",
-    ],
+      "Salah: 'Because' mengubah klausa utama menjadi Fragment tanpa klausa induk.",
+      "Tidak tepat: 'technology it' adalah Double Subject.",
+      "Tepat: frasa benda utuh langsung menjadi Subjek bagi Verb 'revolutionized'."
+    ]
   },
   {
-    id: "q10-7",
-    topicId: "ex-sent-svo-patterns",
-    question: "The prototype passed every stress test, _____ the manufacturing cost remained too high.",
-    options: ["however", "yet", "despite", "therefore"],
-    correctIndex: 1,
-    formula: "Menyambung 2 Independent Clauses dengan koma (,) wajib memakai FANBOYS (for, and, nor, but, or, yet, so).",
-    forbiddenRule: "Hindari memakai 'however' atau 'therefore' setelah tanda koma biasa di antara dua kalimat lengkap!",
-    sentenceAnatomy: "[The prototype passed...] (IC 1), + [yet] (FANBOYS kontras) + [the manufacturing cost remained...] (IC 2).",
-    optionReasons: [
+    "id": "q10-7",
+    "topicId": "ex-sent-svo-patterns",
+    "question": "The prototype passed every stress test, _____ the manufacturing cost remained too high.",
+    "options": [
+      "therefore",
+      "however",
+      "yet",
+      "despite"
+    ],
+    "correctIndex": 2,
+    "formula": "Menyambung 2 Independent Clauses dengan koma (,) wajib memakai FANBOYS (for, and, nor, but, or, yet, so).",
+    "forbiddenRule": "Hindari memakai 'however' atau 'therefore' setelah tanda koma biasa di antara dua kalimat lengkap!",
+    "sentenceAnatomy": "[The prototype passed...] (IC 1), + [yet] (FANBOYS kontras) + [the manufacturing cost remained...] (IC 2).",
+    "optionReasons": [
+      "Salah tanda baca dan makna: 'therefore' butuh titik koma dan maknanya sebab-akibat, bukan kontras.",
       "Salah (Comma Splice): 'however' butuh titik koma (;) di depannya, bukan koma biasa.",
       "Tepat: 'yet' adalah anggota FANBOYS bermakna kontras ('namun') yang sah setelah koma.",
-      "Salah: 'despite' adalah preposisi, tidak boleh diikuti S + V.",
-      "Salah tanda baca dan makna: 'therefore' butuh titik koma dan maknanya sebab-akibat, bukan kontras.",
-    ],
+      "Salah: 'despite' adalah preposisi, tidak boleh diikuti S + V."
+    ]
   },
-
-  // =========================================================================
-  // 11. ex-sent-concordance-sva (7 soal)
-  // =========================================================================
   {
-    id: "q11-1",
-    topicId: "ex-sent-concordance-sva",
-    question: "The accuracy of the automated translation models _____ improved dramatically since 2024.",
-    options: ["have", "has", "are", "were"],
-    correctIndex: 1,
-    formula: "Intervening Prepositional Phrase ('of the automated translation models') DICORET; Verb mengikuti Subjek Inti ('The accuracy' = Tunggal).",
-    forbiddenRule: "Hindari mengikuti kata benda jamak 'models' tepat di sebelah kiri Verb karena 'models' hanyalah objek preposisi 'of'!",
-    sentenceAnatomy: "[The accuracy] (Inti Subjek Tunggal) + (of ... models -> coret) + [has improved] (Present Perfect Tunggal).",
-    optionReasons: [
-      "Salah kesalahan umum: terkecoh oleh kata jamak 'models' yang berada di dalam frasa 'of'.",
-      "Tepat: subjek intinya 'The accuracy' (tunggal) + 'since 2024' -> 'has improved'.",
+    "id": "q11-1",
+    "topicId": "ex-sent-concordance-sva",
+    "question": "The accuracy of the automated translation models _____ improved dramatically since 2024.",
+    "options": [
+      "are",
+      "were",
+      "have",
+      "has"
+    ],
+    "correctIndex": 3,
+    "formula": "Intervening Prepositional Phrase ('of the automated translation models') DICORET; Verb mengikuti Subjek Inti ('The accuracy' = Tunggal).",
+    "forbiddenRule": "Hindari mengikuti kata benda jamak 'models' tepat di sebelah kiri Verb karena 'models' hanyalah objek preposisi 'of'!",
+    "sentenceAnatomy": "[The accuracy] (Inti Subjek Tunggal) + (of ... models -> coret) + [has improved] (Present Perfect Tunggal).",
+    "optionReasons": [
       "Salah: 'are improved' adalah pasif jamak, tidak cocok dengan 'accuracy' maupun 'since 2024'.",
       "Salah: 'were' jamak dan lampau.",
-    ],
+      "Salah kesalahan umum: terkecoh oleh kata jamak 'models' yang berada di dalam frasa 'of'.",
+      "Tepat: subjek intinya 'The accuracy' (tunggal) + 'since 2024' -> 'has improved'."
+    ]
   },
   {
-    id: "q11-2",
-    topicId: "ex-sent-concordance-sva",
-    question: "The lead architect, together with three structural engineers, _____ inspecting the bridge today.",
-    options: ["are", "is", "were", "have been"],
-    correctIndex: 1,
-    formula: "Frasa penyerta (together with / along with / as well as / accompanied by + Noun) TIDAK mengubah jumlah Subjek pertama!",
-    forbiddenRule: "Hindari menganggap 'together with / as well as' sama dengan 'and'! Verb selalu mengikuti Subjek PERTAMA.",
-    sentenceAnatomy: "[The lead architect] (Subjek 1 = Tunggal) + (, together with ... engineers, -> abaikan) + [is inspecting].",
-    optionReasons: [
+    "id": "q11-2",
+    "topicId": "ex-sent-concordance-sva",
+    "question": "The lead architect, together with three structural engineers, _____ inspecting the bridge today.",
+    "options": [
+      "are",
+      "is",
+      "were",
+      "have been"
+    ],
+    "correctIndex": 1,
+    "formula": "Frasa penyerta (together with / along with / as well as / accompanied by + Noun) TIDAK mengubah jumlah Subjek pertama!",
+    "forbiddenRule": "Hindari menganggap 'together with / as well as' sama dengan 'and'! Verb selalu mengikuti Subjek PERTAMA.",
+    "sentenceAnatomy": "[The lead architect] (Subjek 1 = Tunggal) + (, together with ... engineers, -> abaikan) + [is inspecting].",
+    "optionReasons": [
       "Salah kesalahan umum: terkecoh mengira 'architect + engineers' dijumlahkan menjadi jamak.",
       "Tepat: Subjek 1 'The lead architect' tunggal -> 'is inspecting'.",
       "Salah: jamak dan lampau (bertabrakan dengan 'today').",
-      "Salah: 'have been' untuk subjek jamak.",
-    ],
+      "Salah: 'have been' untuk subjek jamak."
+    ]
   },
   {
-    id: "q11-3",
-    topicId: "ex-sent-concordance-sva",
-    question: "The number of international students enrolled in Indonesian universities _____ risen steadily.",
-    options: ["have", "has", "are", "were"],
-    correctIndex: 1,
-    formula: "The number of + Plural Noun + VERB TUNGGAL  |  A number of + Plural Noun + VERB JAMAK.",
-    forbiddenRule: "Hindari tertukar 'The number of' (angka jumlah = tunggal) dengan 'A number of' (sejumlah/banyak = jamak)!",
-    sentenceAnatomy: "[The number] (Inti subjek tunggal) + (of international students...) + [has risen] (Verb tunggal).",
-    optionReasons: [
-      "Salah: 'have' hanya untuk 'A number of', bukan 'The number of'.",
+    "id": "q11-3",
+    "topicId": "ex-sent-concordance-sva",
+    "question": "The number of international students enrolled in Indonesian universities _____ risen steadily.",
+    "options": [
+      "has",
+      "were",
+      "have",
+      "are"
+    ],
+    "correctIndex": 0,
+    "formula": "The number of + Plural Noun + VERB TUNGGAL  |  A number of + Plural Noun + VERB JAMAK.",
+    "forbiddenRule": "Hindari tertukar 'The number of' (angka jumlah = tunggal) dengan 'A number of' (sejumlah/banyak = jamak)!",
+    "sentenceAnatomy": "[The number] (Inti subjek tunggal) + (of international students...) + [has risen] (Verb tunggal).",
+    "optionReasons": [
       "Tepat: 'The number of' selalu merujuk pada satu nilai angka (tunggal) -> 'has'.",
-      "Salah: 'are risen' salah secara voice maupun jumlah.",
       "Salah: 'were' jamak dan pasif.",
-    ],
+      "Salah: 'have' hanya untuk 'A number of', bukan 'The number of'.",
+      "Salah: 'are risen' salah secara voice maupun jumlah."
+    ]
   },
   {
-    id: "q11-4",
-    topicId: "ex-sent-concordance-sva",
-    question: "A growing number of coastal cities _____ investing in mangrove restoration.",
-    options: ["is", "are", "has", "was"],
-    correctIndex: 1,
-    formula: "A (growing) number of + Plural Noun ('coastal cities') = 'banyak kota' -> VERB JAMAK.",
-    forbiddenRule: "Hindari memakai Verb tunggal ('is') untuk 'A number of + Plural Noun'!",
-    sentenceAnatomy: "[A growing number of coastal cities] (Makna jamak = many cities) + [are investing].",
-    optionReasons: [
+    "id": "q11-4",
+    "topicId": "ex-sent-concordance-sva",
+    "question": "A growing number of coastal cities _____ investing in mangrove restoration.",
+    "options": [
+      "has",
+      "is",
+      "are",
+      "was"
+    ],
+    "correctIndex": 2,
+    "formula": "A (growing) number of + Plural Noun ('coastal cities') = 'banyak kota' -> VERB JAMAK.",
+    "forbiddenRule": "Hindari memakai Verb tunggal ('is') untuk 'A number of + Plural Noun'!",
+    "sentenceAnatomy": "[A growing number of coastal cities] (Makna jamak = many cities) + [are investing].",
+    "optionReasons": [
+      "Salah: 'has investing' salah bentuk dan tunggal.",
       "Salah: 'A number of' bermakna 'banyak/sejumlah' (jamak), bukan tunggal.",
       "Tepat: subjek jamak + V-ing 'investing' membutuhkan 'are'.",
-      "Salah: 'has investing' salah bentuk dan tunggal.",
-      "Salah: 'was' tunggal.",
-    ],
+      "Salah: 'was' tunggal."
+    ]
   },
   {
-    id: "q11-5",
-    topicId: "ex-sent-concordance-sva",
-    question: "Neither the senior editors nor the chief illustrator _____ satisfied with the cover layout.",
-    options: ["were", "was", "are", "have been"],
-    correctIndex: 1,
-    formula: "Aturan Proximity (Terdekat): Neither A nor B / Either A or B -> Verb ikut subjek TERDEKAT dengan Verb (B).",
-    forbiddenRule: "Hindari mengikuti subjek pertama ('editors') pada pola 'Neither A nor B'! Cek subjek yang paling dekat dengan Verb.",
-    sentenceAnatomy: "Neither [the senior editors] nor [the chief illustrator] (Terdekat = Tunggal) + [was] (Tunggal).",
-    optionReasons: [
-      "Salah: 'were' jamak, mengikuti 'editors' yang jauh dari Verb.",
+    "id": "q11-5",
+    "topicId": "ex-sent-concordance-sva",
+    "question": "Neither the senior editors nor the chief illustrator _____ satisfied with the cover layout.",
+    "options": [
+      "was",
+      "are",
+      "were",
+      "have been"
+    ],
+    "correctIndex": 0,
+    "formula": "Aturan Proximity (Terdekat): Neither A nor B / Either A or B -> Verb ikut subjek TERDEKAT dengan Verb (B).",
+    "forbiddenRule": "Hindari mengikuti subjek pertama ('editors') pada pola 'Neither A nor B'! Cek subjek yang paling dekat dengan Verb.",
+    "sentenceAnatomy": "Neither [the senior editors] nor [the chief illustrator] (Terdekat = Tunggal) + [was] (Tunggal).",
+    "optionReasons": [
       "Tepat: subjek terdekat 'the chief illustrator' adalah tunggal -> 'was'.",
       "Salah: 'are' jamak.",
-      "Salah: 'have been' jamak.",
-    ],
+      "Salah: 'were' jamak, mengikuti 'editors' yang jauh dari Verb.",
+      "Salah: 'have been' jamak."
+    ]
   },
   {
-    id: "q11-6",
-    topicId: "ex-sent-concordance-sva",
-    question: "Every chapter and every practice exercise in this handbook _____ reviewed by linguists.",
-    options: ["have been", "are", "has been", "were"],
-    correctIndex: 2,
-    formula: "Each / Every di depan subjek (meski dihubungkan 'and') SELALU mewajibkan VERB TUNGGAL.",
-    forbiddenRule: "Hindari memakai Verb jamak bila subjek diawali 'Each' atau 'Every', bahkan pada pola 'Every A and every B'!",
-    sentenceAnatomy: "[Every chapter and every practice exercise] (Diawali 'Every' -> Tunggal) + [has been reviewed].",
-    optionReasons: [
-      "Salah: terkecoh kata 'and', padahal ada penanda 'Every'.",
-      "Salah: 'are' untuk jamak.",
-      "Tepat: 'Every...' mutlak menuntut Verb tunggal 'has been'.",
+    "id": "q11-6",
+    "topicId": "ex-sent-concordance-sva",
+    "question": "Every chapter and every practice exercise in this handbook _____ reviewed by linguists.",
+    "options": [
+      "were",
+      "has been",
+      "have been",
+      "are"
+    ],
+    "correctIndex": 1,
+    "formula": "Each / Every di depan subjek (meski dihubungkan 'and') SELALU mewajibkan VERB TUNGGAL.",
+    "forbiddenRule": "Hindari memakai Verb jamak bila subjek diawali 'Each' atau 'Every', bahkan pada pola 'Every A and every B'!",
+    "sentenceAnatomy": "[Every chapter and every practice exercise] (Diawali 'Every' -> Tunggal) + [has been reviewed].",
+    "optionReasons": [
       "Salah: 'were' untuk jamak.",
-    ],
+      "Tepat: 'Every...' mutlak menuntut Verb tunggal 'has been'.",
+      "Salah: terkecoh kata 'and', padahal ada penanda 'Every'.",
+      "Salah: 'are' untuk jamak."
+    ]
   },
   {
-    id: "q11-7",
-    topicId: "ex-sent-concordance-sva",
-    question: "Analyzing long academic passages without skimming first often _____ unnecessary fatigue.",
-    options: ["cause", "causes", "causing", "are causing"],
-    correctIndex: 1,
-    formula: "Gerund Phrase sebagai Subjek ('Analyzing long academic passages...') SELALU dianggap TUNGGAL -> Verb + s/es.",
-    forbiddenRule: "Hindari mengikuti kata jamak 'passages' di dalam frasa Gerund Subject! Inti subjeknya adalah aktivitas 'Analyzing' (tunggal).",
-    sentenceAnatomy: "[Analyzing long academic passages...] (Gerund Subject = Tunggal) + [causes] (V1+s).",
-    optionReasons: [
-      "Salah: 'cause' untuk subjek jamak.",
-      "Tepat: satu aktivitas Gerund ('Analyzing...') selalu dihitung tunggal -> 'causes'.",
+    "id": "q11-7",
+    "topicId": "ex-sent-concordance-sva",
+    "question": "Analyzing long academic passages without skimming first often _____ unnecessary fatigue.",
+    "options": [
+      "causing",
+      "cause",
+      "are causing",
+      "causes"
+    ],
+    "correctIndex": 3,
+    "formula": "Gerund Phrase sebagai Subjek ('Analyzing long academic passages...') SELALU dianggap TUNGGAL -> Verb + s/es.",
+    "forbiddenRule": "Hindari mengikuti kata jamak 'passages' di dalam frasa Gerund Subject! Inti subjeknya adalah aktivitas 'Analyzing' (tunggal).",
+    "sentenceAnatomy": "[Analyzing long academic passages...] (Gerund Subject = Tunggal) + [causes] (V1+s).",
+    "optionReasons": [
       "Salah: 'causing' bukan Finite Verb.",
+      "Salah: 'cause' untuk subjek jamak.",
       "Salah: 'are' untuk subjek jamak.",
-    ],
+      "Tepat: satu aktivitas Gerund ('Analyzing...') selalu dihitung tunggal -> 'causes'."
+    ]
   },
-
-  // =========================================================================
-  // 12. ex-sent-comparison-preference (8 soal)
-  // =========================================================================
   {
-    id: "q12-1",
-    topicId: "ex-sent-comparison-preference",
-    question: "The deeper you understand sentence patterns, _____ you can diagnose grammar traps.",
-    options: [
+    "id": "q12-1",
+    "topicId": "ex-sent-comparison-preference",
+    "question": "The deeper you understand sentence patterns, _____ you can diagnose grammar traps.",
+    "options": [
       "the fastest",
-      "the faster",
-      "faster",
       "more faster",
+      "the faster",
+      "faster"
     ],
-    correctIndex: 1,
-    formula: "Double / Proportional Comparative: The + Comparative (-er / more) + S + V, the + Comparative (-er / more) + S + V.",
-    forbiddenRule: "Hindari memakai Superlative ('the fastest'), menghilangkan 'the', atau membuat Double Comparative ('more faster')!",
-    sentenceAnatomy: "[The deeper] (The + Comp) + S + V, [the faster] (The + Comp) + S + V.",
-    optionReasons: [
+    "correctIndex": 2,
+    "formula": "Double / Proportional Comparative: The + Comparative (-er / more) + S + V, the + Comparative (-er / more) + S + V.",
+    "forbiddenRule": "Hindari memakai Superlative ('the fastest'), menghilangkan 'the', atau membuat Double Comparative ('more faster')!",
+    "sentenceAnatomy": "[The deeper] (The + Comp) + S + V, [the faster] (The + Comp) + S + V.",
+    "optionReasons": [
       "Salah: 'the fastest' adalah Superlative, bukan Comparative.",
-      "Tepat: pola simetris 'The deeper ..., the faster ...'.",
-      "Salah: kehilangan kata 'the' yang wajib pada pola proporsional.",
       "Tidak tepat: 'more faster' adalah Double Comparative terlarang.",
-    ],
+      "Tepat: pola simetris 'The deeper ..., the faster ...'.",
+      "Salah: kehilangan kata 'the' yang wajib pada pola proporsional."
+    ]
   },
   {
-    id: "q12-2",
-    topicId: "ex-sent-comparison-preference",
-    question: "The average humidity in Singapore is consistently higher than _____ of Madrid.",
-    options: ["those", "that", "it", "what"],
-    correctIndex: 1,
-    formula: "Parallel Comparison: bandingkan benda setara. Gunakan 'that of' untuk Noun tunggal ('humidity') dan 'those of' untuk Noun jamak.",
-    forbiddenRule: "Hindari membandingkan 'humidity' langsung dengan kota 'Madrid' atau memakai 'those of' untuk Noun tunggal!",
-    sentenceAnatomy: "[The average humidity] (Tunggal) compared to [that of Madrid] (= the humidity of Madrid).",
-    optionReasons: [
-      "Salah: 'those' hanya menggantikan kata benda jamak, sedangkan 'humidity' tunggal.",
-      "Tepat: 'that of Madrid' menggantikan 'the average humidity of Madrid'.",
-      "Salah: 'it of Madrid' tidak gramatikal dalam bahasa Inggris.",
+    "id": "q12-2",
+    "topicId": "ex-sent-comparison-preference",
+    "question": "The average humidity in Singapore is consistently higher than _____ of Madrid.",
+    "options": [
+      "what",
+      "that",
+      "those",
+      "it"
+    ],
+    "correctIndex": 1,
+    "formula": "Parallel Comparison: bandingkan benda setara. Gunakan 'that of' untuk Noun tunggal ('humidity') dan 'those of' untuk Noun jamak.",
+    "forbiddenRule": "Hindari membandingkan 'humidity' langsung dengan kota 'Madrid' atau memakai 'those of' untuk Noun tunggal!",
+    "sentenceAnatomy": "[The average humidity] (Tunggal) compared to [that of Madrid] (= the humidity of Madrid).",
+    "optionReasons": [
       "Salah: 'what of Madrid' tidak gramatikal.",
-    ],
+      "Tepat: 'that of Madrid' menggantikan 'the average humidity of Madrid'.",
+      "Salah: 'those' hanya menggantikan kata benda jamak, sedangkan 'humidity' tunggal.",
+      "Salah: 'it of Madrid' tidak gramatikal dalam bahasa Inggris."
+    ]
   },
   {
-    id: "q12-3",
-    topicId: "ex-sent-comparison-preference",
-    question: "Most TOEFL test-takers prefer practicing with timed simulations _____ reading grammar theory alone.",
-    options: ["than", "over than", "to", "rather than"],
-    correctIndex: 2,
-    formula: "Preference Wajib: prefer [Noun/V-ing] TO [Noun/V-ing].",
-    forbiddenRule: "Hindari memasangkan 'prefer' dengan 'than' ('prefer A than B')! Pasangan baku 'prefer' selalu 'to'.",
-    sentenceAnatomy: "[prefer] + [practicing...] (V-ing) + [to] + [reading...] (V-ing).",
-    optionReasons: [
+    "id": "q12-3",
+    "topicId": "ex-sent-comparison-preference",
+    "question": "Most TOEFL test-takers prefer practicing with timed simulations _____ reading grammar theory alone.",
+    "options": [
+      "than",
+      "to",
+      "over than",
+      "rather than"
+    ],
+    "correctIndex": 1,
+    "formula": "Preference Wajib: prefer [Noun/V-ing] TO [Noun/V-ing].",
+    "forbiddenRule": "Hindari memasangkan 'prefer' dengan 'than' ('prefer A than B')! Pasangan baku 'prefer' selalu 'to'.",
+    "sentenceAnatomy": "[prefer] + [practicing...] (V-ing) + [to] + [reading...] (V-ing).",
+    "optionReasons": [
       "Tidak tepat: 'prefer ... than' adalah kesalahan klasik; 'than' milik 'would rather'.",
-      "Salah: 'over than' tidak baku.",
       "Tepat: 'prefer + V-ing + to + V-ing' adalah struktur resmi.",
-      "Kurang tepat di sini: 'rather than' umumnya mengikuti 'prefer to V1' (prefer to practice rather than read).",
-    ],
+      "Salah: 'over than' tidak baku.",
+      "Kurang tepat di sini: 'rather than' umumnya mengikuti 'prefer to V1' (prefer to practice rather than read)."
+    ]
   },
   {
-    id: "q12-4",
-    topicId: "ex-sent-comparison-preference",
-    question: "Of the two proposed marketing campaigns, the digital one is definitely _____.",
-    options: ["the most effective", "the more effective", "more effective than", "most effective"],
-    correctIndex: 1,
-    formula: "Membandingkan TEPAT DUA benda ('Of the two...'): gunakan 'the + Comparative' ('the more effective', BUKAN 'the most').",
-    forbiddenRule: "Hindari memakai Superlative ('the most / -est') jika jumlah yang dibandingkan hanya DUA ('the two')!",
-    sentenceAnatomy: "[Of the two...] (Tepat 2 objek) -> [the more effective] (The + Comparative).",
-    optionReasons: [
+    "id": "q12-4",
+    "topicId": "ex-sent-comparison-preference",
+    "question": "Of the two proposed marketing campaigns, the digital one is definitely _____.",
+    "options": [
+      "the most effective",
+      "most effective",
+      "the more effective",
+      "more effective than"
+    ],
+    "correctIndex": 2,
+    "formula": "Membandingkan TEPAT DUA benda ('Of the two...'): gunakan 'the + Comparative' ('the more effective', BUKAN 'the most').",
+    "forbiddenRule": "Hindari memakai Superlative ('the most / -est') jika jumlah yang dibandingkan hanya DUA ('the two')!",
+    "sentenceAnatomy": "[Of the two...] (Tepat 2 objek) -> [the more effective] (The + Comparative).",
+    "optionReasons": [
       "Salah: Superlative ('most') baru boleh dipakai untuk 3 objek atau lebih.",
-      "Tepat: struktur baku 'Of the two X, Y is the + Comparative'.",
-      "Salah: 'than' tidak perlu karena objek pembanding sudah disebut di awal ('Of the two').",
       "Salah: selain salah derajat, juga tidak memakai 'the'.",
-    ],
+      "Tepat: struktur baku 'Of the two X, Y is the + Comparative'.",
+      "Salah: 'than' tidak perlu karena objek pembanding sudah disebut di awal ('Of the two')."
+    ]
   },
   {
-    id: "q12-5",
-    topicId: "ex-sent-comparison-preference",
-    question: "The new syllabus is completely different _____ the version used five years ago.",
-    options: ["than", "with", "from", "as"],
-    correctIndex: 2,
-    formula: "Preposisi Perbandingan Baku: different FROM | similar TO | the same ... AS.",
-    forbiddenRule: "Pada ujian TOEFL/IELTS akademis, hindari menulis 'different with' (pengaruh 'berbeda dengan') atau 'different as'!",
-    sentenceAnatomy: "[different] + [from] (Preposisi baku) + [the version...].",
-    optionReasons: [
+    "id": "q12-5",
+    "topicId": "ex-sent-comparison-preference",
+    "question": "The new syllabus is completely different _____ the version used five years ago.",
+    "options": [
+      "than",
+      "with",
+      "as",
+      "from"
+    ],
+    "correctIndex": 3,
+    "formula": "Preposisi Perbandingan Baku: different FROM | similar TO | the same ... AS.",
+    "forbiddenRule": "Pada ujian TOEFL/IELTS akademis, hindari menulis 'different with' (pengaruh 'berbeda dengan') atau 'different as'!",
+    "sentenceAnatomy": "[different] + [from] (Preposisi baku) + [the version...].",
+    "optionReasons": [
       "Kurang baku di TOEFL/IELTS akademis: 'different from' adalah standar utama yang diuji.",
       "Tidak tepat: 'different with' adalah kesalahan umum terjemahan langsung bahasa Indonesia.",
-      "Tepat: 'different from' adalah pasangan standar internasional.",
       "Salah: 'as' adalah pasangan 'the same ... as', bukan 'different'.",
-    ],
+      "Tepat: 'different from' adalah pasangan standar internasional."
+    ]
   },
   {
-    id: "q12-6",
-    topicId: "ex-sent-comparison-preference",
-    question: "I would rather _____ my essay twice tonight than submit it with avoidable errors.",
-    options: ["proofreading", "to proofread", "proofread", "proofreaded"],
-    correctIndex: 2,
-    formula: "Preference dengan Would Rather: Subject + would rather + V1 Murni + than + V1 Murni.",
-    forbiddenRule: "Hindari menambahkan 'to' atau '-ing' setelah 'would rather'!",
-    sentenceAnatomy: "[would rather] + [proofread] (V1 murni) + [than] + [submit] (V1 murni).",
-    optionReasons: [
+    "id": "q12-6",
+    "topicId": "ex-sent-comparison-preference",
+    "question": "I would rather _____ my essay twice tonight than submit it with avoidable errors.",
+    "options": [
+      "proofreading",
+      "to proofread",
+      "proofreaded",
+      "proofread"
+    ],
+    "correctIndex": 3,
+    "formula": "Preference dengan Would Rather: Subject + would rather + V1 Murni + than + V1 Murni.",
+    "forbiddenRule": "Hindari menambahkan 'to' atau '-ing' setelah 'would rather'!",
+    "sentenceAnatomy": "[would rather] + [proofread] (V1 murni) + [than] + [submit] (V1 murni).",
+    "optionReasons": [
       "Salah: V-ing dipakai bersama 'prefer', bukan 'would rather'.",
       "Salah: 'would rather' langsung diikuti V1 tanpa 'to'.",
-      "Tepat: sejajar dengan 'submit' di belakang 'than' -> V1 murni 'proofread'.",
       "Salah: 'proofreaded' bukan kata yang valid (V2/V3 dari proofread tetap proofread).",
-    ],
+      "Tepat: sejajar dengan 'submit' di belakang 'than' -> V1 murni 'proofread'."
+    ]
   },
   {
-    id: "q12-7",
-    topicId: "ex-sent-comparison-preference",
-    question: "The updated commuter train runs twice as _____ as the previous fleet.",
-    options: ["faster", "fast", "fastest", "more fast"],
-    correctIndex: 1,
-    formula: "Multiple Number Comparison: twice / three times / half + as + Positive Adj/Adv ('fast') + as.",
-    forbiddenRule: "Hindari menaruh bentuk Comparative ('faster' / 'more fast') di antara 'as ... as'!",
-    sentenceAnatomy: "[twice] + [as] + [fast] (Bentuk dasar) + [as].",
-    optionReasons: [
-      "Tidak tepat: 'as faster as' melanggar aturan equative; di antara 'as...as' wajib bentuk dasar.",
+    "id": "q12-7",
+    "topicId": "ex-sent-comparison-preference",
+    "question": "The updated commuter train runs twice as _____ as the previous fleet.",
+    "options": [
+      "fast",
+      "fastest",
+      "faster",
+      "more fast"
+    ],
+    "correctIndex": 0,
+    "formula": "Multiple Number Comparison: twice / three times / half + as + Positive Adj/Adv ('fast') + as.",
+    "forbiddenRule": "Hindari menaruh bentuk Comparative ('faster' / 'more fast') di antara 'as ... as'!",
+    "sentenceAnatomy": "[twice] + [as] + [fast] (Bentuk dasar) + [as].",
+    "optionReasons": [
       "Tepat: 'twice as fast as' adalah pola kelipatan perbandingan yang benar.",
       "Salah: Superlative dilarang di dalam 'as ... as'.",
-      "Tidak tepat: 'more fast' tidak baku dan salah pola.",
-    ],
+      "Tidak tepat: 'as faster as' melanggar aturan equative; di antara 'as...as' wajib bentuk dasar.",
+      "Tidak tepat: 'more fast' tidak baku dan salah pola."
+    ]
   },
   {
-    id: "q12-8",
-    topicId: "ex-sent-comparison-preference",
-    question: "The structural criteria for IELTS Task 2 are slightly stricter than _____ for Task 1.",
-    options: ["that", "those", "this", "them"],
-    correctIndex: 1,
-    formula: "Parallel Comparison Jamak: 'criteria' adalah bentuk jamak dari 'criterion', sehingga penggantinya 'those' (bukan 'that').",
-    forbiddenRule: "Hindari mengira 'criteria / phenomena / data' tunggal dalam TOEFL/IELTS! Bentuk tunggalnya 'criterion', jamaknya 'criteria' -> 'those'.",
-    sentenceAnatomy: "[The structural criteria] (Jamak) compared to [those] (= the criteria) [for Task 1].",
-    optionReasons: [
-      "Salah: 'that' untuk benda tunggal, sedangkan 'criteria' jamak (terlihat dari verb 'are').",
+    "id": "q12-8",
+    "topicId": "ex-sent-comparison-preference",
+    "question": "The structural criteria for IELTS Task 2 are slightly stricter than _____ for Task 1.",
+    "options": [
+      "those",
+      "them",
+      "that",
+      "this"
+    ],
+    "correctIndex": 0,
+    "formula": "Parallel Comparison Jamak: 'criteria' adalah bentuk jamak dari 'criterion', sehingga penggantinya 'those' (bukan 'that').",
+    "forbiddenRule": "Hindari mengira 'criteria / phenomena / data' tunggal dalam TOEFL/IELTS! Bentuk tunggalnya 'criterion', jamaknya 'criteria' -> 'those'.",
+    "sentenceAnatomy": "[The structural criteria] (Jamak) compared to [those] (= the criteria) [for Task 1].",
+    "optionReasons": [
       "Tepat: 'those' menggantikan kata benda jamak 'criteria'.",
-      "Salah: 'this' tunggal dan tidak dipakai dalam perbandingan seperti ini.",
       "Salah: 'them' adalah Object Pronoun, tidak diikuti 'for Task 1' sebagai pengganti noun phrase.",
-    ],
+      "Salah: 'that' untuk benda tunggal, sedangkan 'criteria' jamak (terlihat dari verb 'are').",
+      "Salah: 'this' tunggal dan tidak dipakai dalam perbandingan seperti ini."
+    ]
   },
-
-  // =========================================================================
-  // 13. ex-sent-parallel-elliptical (7 soal)
-  // =========================================================================
   {
-    id: "q13-1",
-    topicId: "ex-sent-parallel-elliptical",
-    question: "An effective academic paragraph should be coherent, well-supported, and _____.",
-    options: ["concisely", "conciseness", "concise", "to be concise"],
-    correctIndex: 2,
-    formula: "Parallel Structure: Adjective ('coherent'), Adjective ('well-supported'), and ADJECTIVE ('concise').",
-    forbiddenRule: "Hindari mencampur Adverb ('concisely') atau Noun ('conciseness') ke dalam deretan kata sifat!",
-    sentenceAnatomy: "be + [coherent] (Adj), [well-supported] (Adj), and [concise] (Adj).",
-    optionReasons: [
-      "Salah: 'concisely' adalah Adverb, memutus kesejajaran kata sifat.",
-      "Salah: 'conciseness' adalah Noun.",
+    "id": "q13-1",
+    "topicId": "ex-sent-parallel-elliptical",
+    "question": "An effective academic paragraph should be coherent, well-supported, and _____.",
+    "options": [
+      "concise",
+      "conciseness",
+      "concisely",
+      "to be concise"
+    ],
+    "correctIndex": 0,
+    "formula": "Parallel Structure: Adjective ('coherent'), Adjective ('well-supported'), and ADJECTIVE ('concise').",
+    "forbiddenRule": "Hindari mencampur Adverb ('concisely') atau Noun ('conciseness') ke dalam deretan kata sifat!",
+    "sentenceAnatomy": "be + [coherent] (Adj), [well-supported] (Adj), and [concise] (Adj).",
+    "optionReasons": [
       "Tepat: 'concise' adalah Adjective yang sejajar sempurna dengan 'coherent' dan 'well-supported'.",
-      "Salah: menambahkan 'to be' membuat struktur berat dan tidak sejajar.",
-    ],
+      "Salah: 'conciseness' adalah Noun.",
+      "Salah: 'concisely' adalah Adverb, memutus kesejajaran kata sifat.",
+      "Salah: menambahkan 'to be' membuat struktur berat dan tidak sejajar."
+    ]
   },
   {
-    id: "q13-2",
-    topicId: "ex-sent-parallel-elliptical",
-    question: "The scholarship committee evaluates applicants not only on their GPA _____ on their leadership record.",
-    options: ["and also", "but also", "or also", "as well as"],
-    correctIndex: 1,
-    formula: "Paired Conjunction Mutlak: not only [A] but also [B].",
-    forbiddenRule: "Hindari mengganti pasangan 'not only' menjadi 'and also' atau 'or also'!",
-    sentenceAnatomy: "[not only] + [on their GPA] + [but also] + [on their leadership record] (keduanya 'on + NP').",
-    optionReasons: [
-      "Salah: 'and also' bukan pasangan resmi dari 'not only'.",
+    "id": "q13-2",
+    "topicId": "ex-sent-parallel-elliptical",
+    "question": "The scholarship committee evaluates applicants not only on their GPA _____ on their leadership record.",
+    "options": [
+      "but also",
+      "or also",
+      "and also",
+      "as well as"
+    ],
+    "correctIndex": 0,
+    "formula": "Paired Conjunction Mutlak: not only [A] but also [B].",
+    "forbiddenRule": "Hindari mengganti pasangan 'not only' menjadi 'and also' atau 'or also'!",
+    "sentenceAnatomy": "[not only] + [on their GPA] + [but also] + [on their leadership record] (keduanya 'on + NP').",
+    "optionReasons": [
       "Tepat: 'not only ... but also ...' adalah pasangan correlative yang mutlak.",
       "Salah: 'or also' tidak gramatikal.",
-      "Salah: 'as well as' tidak berpasangan dengan 'not only'.",
-    ],
+      "Salah: 'and also' bukan pasangan resmi dari 'not only'.",
+      "Salah: 'as well as' tidak berpasangan dengan 'not only'."
+    ]
   },
   {
-    id: "q13-3",
-    topicId: "ex-sent-parallel-elliptical",
-    question: "The new firmware improves battery efficiency, reduces heat output, and _____ startup time.",
-    options: ["shortening", "shortens", "to shorten", "shortened"],
-    correctIndex: 1,
-    formula: "Verb Parallelism: V1+s ('improves'), V1+s ('reduces'), and V1+s ('shortens').",
-    forbiddenRule: "Hindari mencampur V-ing ('shortening') atau V2 ('shortened') dalam seri Present Simple Verb!",
-    sentenceAnatomy: "[improves] (V1+s), [reduces] (V1+s), and [shortens] (V1+s).",
-    optionReasons: [
-      "Salah: V-ing tidak sejajar dengan 'improves' dan 'reduces'.",
-      "Tepat: sama-sama Present Simple tunggal ('shortens').",
-      "Salah: To-Infinitive memutus kesejajaran verb.",
+    "id": "q13-3",
+    "topicId": "ex-sent-parallel-elliptical",
+    "question": "The new firmware improves battery efficiency, reduces heat output, and _____ startup time.",
+    "options": [
+      "shortened",
+      "shortens",
+      "shortening",
+      "to shorten"
+    ],
+    "correctIndex": 1,
+    "formula": "Verb Parallelism: V1+s ('improves'), V1+s ('reduces'), and V1+s ('shortens').",
+    "forbiddenRule": "Hindari mencampur V-ing ('shortening') atau V2 ('shortened') dalam seri Present Simple Verb!",
+    "sentenceAnatomy": "[improves] (V1+s), [reduces] (V1+s), and [shortens] (V1+s).",
+    "optionReasons": [
       "Salah: V2 ('shortened') bertabrakan tense dengan dua verb sebelumnya.",
-    ],
+      "Tepat: sama-sama Present Simple tunggal ('shortens').",
+      "Salah: V-ing tidak sejajar dengan 'improves' dan 'reduces'.",
+      "Salah: To-Infinitive memutus kesejajaran verb."
+    ]
   },
   {
-    id: "q13-4",
-    topicId: "ex-sent-parallel-elliptical",
-    question: "Both the keynote lecture _____ the afternoon panel will be recorded in 4K.",
-    options: ["or", "and", "nor", "as well as"],
-    correctIndex: 1,
-    formula: "Paired Conjunction Mutlak: Both A AND B (selalu berpasangan dengan 'and').",
-    forbiddenRule: "Hindari menulis 'Both A as well as B' atau 'Both A or B'!",
-    sentenceAnatomy: "[Both] + [the keynote lecture] + [and] + [the afternoon panel].",
-    optionReasons: [
+    "id": "q13-4",
+    "topicId": "ex-sent-parallel-elliptical",
+    "question": "Both the keynote lecture _____ the afternoon panel will be recorded in 4K.",
+    "options": [
+      "nor",
+      "or",
+      "and",
+      "as well as"
+    ],
+    "correctIndex": 2,
+    "formula": "Paired Conjunction Mutlak: Both A AND B (selalu berpasangan dengan 'and').",
+    "forbiddenRule": "Hindari menulis 'Both A as well as B' atau 'Both A or B'!",
+    "sentenceAnatomy": "[Both] + [the keynote lecture] + [and] + [the afternoon panel].",
+    "optionReasons": [
+      "Salah: 'nor' adalah pasangan 'neither'.",
       "Salah: 'or' adalah pasangan 'either', bukan 'both'.",
       "Tepat: 'both ... and ...' adalah pasangan tetap.",
-      "Salah: 'nor' adalah pasangan 'neither'.",
-      "Salah kesalahan umum: 'both' dan 'as well as' redundan jika dipakai bersama.",
-    ],
+      "Salah kesalahan umum: 'both' dan 'as well as' redundan jika dipakai bersama."
+    ]
   },
   {
-    id: "q13-5",
-    topicId: "ex-sent-parallel-elliptical",
-    question: "Raka has finished the mock reading test, and _____.",
-    options: ["so did Nadia", "so has Nadia", "Nadia does too", "neither has Nadia"],
-    correctIndex: 1,
-    formula: "Elliptical Positif: Induk memakai 'has + V3' -> sambungan wajib mengulang auxiliary yang SAMA: 'and so has Nadia' / 'and Nadia has too'.",
-    forbiddenRule: "Hindari mengganti auxiliary 'has' menjadi 'did/does' atau memakai 'neither' pada kalimat positif!",
-    sentenceAnatomy: "Raka [has] finished (+) -> and [so] + [has] (Aux sama) + [Nadia].",
-    optionReasons: [
+    "id": "q13-5",
+    "topicId": "ex-sent-parallel-elliptical",
+    "question": "Raka has finished the mock reading test, and _____.",
+    "options": [
+      "so did Nadia",
+      "Nadia does too",
+      "neither has Nadia",
+      "so has Nadia"
+    ],
+    "correctIndex": 3,
+    "formula": "Elliptical Positif: Induk memakai 'has + V3' -> sambungan wajib mengulang auxiliary yang SAMA: 'and so has Nadia' / 'and Nadia has too'.",
+    "forbiddenRule": "Hindari mengganti auxiliary 'has' menjadi 'did/does' atau memakai 'neither' pada kalimat positif!",
+    "sentenceAnatomy": "Raka [has] finished (+) -> and [so] + [has] (Aux sama) + [Nadia].",
+    "optionReasons": [
       "Salah: induk memakai 'has' (Present Perfect), bukan Simple Past ('did').",
-      "Tepat: 'so + auxiliary sama (has) + Subject' untuk persetujuan kalimat positif.",
       "Salah: 'does' tidak cocok dengan auxiliary 'has'.",
       "Salah: 'neither' khusus untuk kalimat negatif.",
-    ],
+      "Tepat: 'so + auxiliary sama (has) + Subject' untuk persetujuan kalimat positif."
+    ]
   },
   {
-    id: "q13-6",
-    topicId: "ex-sent-parallel-elliptical",
-    question: "The engineering interns did not receive the memo, and _____.",
-    options: [
-      "neither didn't the designers",
+    "id": "q13-6",
+    "topicId": "ex-sent-parallel-elliptical",
+    "question": "The engineering interns did not receive the memo, and _____.",
+    "options": [
+      "the designers did either",
       "neither did the designers",
       "so didn't the designers",
-      "the designers did either",
+      "neither didn't the designers"
     ],
-    correctIndex: 1,
-    formula: "Elliptical Negatif: Induk negatif ('did not') -> 'and neither + Aux POSITIF (did) + Subject' ATAU 'and Subject + Aux NEGATIF (didn't) + either'.",
-    forbiddenRule: "Hindari membuat Double Negative ('neither didn't') dan hindari menulis 'did either' tanpa 'not'!",
-    sentenceAnatomy: "Induk [did not] (-) -> and [neither] (sudah negatif) + [did] (positif) + [the designers].",
-    optionReasons: [
-      "Tidak tepat: 'neither' sudah negatif, bertemu 'didn't' menjadi Double Negative.",
+    "correctIndex": 1,
+    "formula": "Elliptical Negatif: Induk negatif ('did not') -> 'and neither + Aux POSITIF (did) + Subject' ATAU 'and Subject + Aux NEGATIF (didn't) + either'.",
+    "forbiddenRule": "Hindari membuat Double Negative ('neither didn't') dan hindari menulis 'did either' tanpa 'not'!",
+    "sentenceAnatomy": "Induk [did not] (-) -> and [neither] (sudah negatif) + [did] (positif) + [the designers].",
+    "optionReasons": [
+      "Salah: 'either' wajib didahului auxiliary negatif ('didn't either').",
       "Tepat: 'neither + Aux positif (did) + Subject'.",
       "Salah: 'so' tidak dipakai untuk kalimat negatif.",
-      "Salah: 'either' wajib didahului auxiliary negatif ('didn't either').",
-    ],
+      "Tidak tepat: 'neither' sudah negatif, bertemu 'didn't' menjadi Double Negative."
+    ]
   },
   {
-    id: "q13-7",
-    topicId: "ex-sent-parallel-elliptical",
-    question: "Participants may submit their portfolio either via the web portal _____ by certified mail.",
-    options: ["nor", "and", "or", "but"],
-    correctIndex: 2,
-    formula: "Paired Conjunction Mutlak: Either [prepositional phrase] OR [prepositional phrase].",
-    forbiddenRule: "Hindari memasangkan 'either' dengan 'nor' atau 'and'! Either selalu bertemu 'or'.",
-    sentenceAnatomy: "[either] + [via the web portal] + [or] + [by certified mail].",
-    optionReasons: [
-      "Salah: 'nor' khusus untuk 'neither'.",
-      "Salah: 'and' adalah pasangan 'both'.",
-      "Tepat: 'either ... or ...' dengan dua frasa preposisi yang sejajar.",
-      "Salah: 'but' bukan pasangan 'either'.",
+    "id": "q13-7",
+    "topicId": "ex-sent-parallel-elliptical",
+    "question": "Participants may submit their portfolio either via the web portal _____ by certified mail.",
+    "options": [
+      "nor",
+      "but",
+      "or",
+      "and"
     ],
-  },
+    "correctIndex": 2,
+    "formula": "Paired Conjunction Mutlak: Either [prepositional phrase] OR [prepositional phrase].",
+    "forbiddenRule": "Hindari memasangkan 'either' dengan 'nor' atau 'and'! Either selalu bertemu 'or'.",
+    "sentenceAnatomy": "[either] + [via the web portal] + [or] + [by certified mail].",
+    "optionReasons": [
+      "Salah: 'nor' khusus untuk 'neither'.",
+      "Salah: 'but' bukan pasangan 'either'.",
+      "Tepat: 'either ... or ...' dengan dua frasa preposisi yang sejajar.",
+      "Salah: 'and' adalah pasangan 'both'."
+    ]
+  }
 ];

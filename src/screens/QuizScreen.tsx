@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Bookmark,
   BookOpen,
@@ -38,12 +38,20 @@ import {
   writeQuizDraft,
   type UpwordQuizDraft,
 } from "../lib/quizDraft";
+import { shuffleQuestionOptionsWithSeed } from "../lib/optionShuffle";
 import type {
   QuizFontSize,
   QuizResultPayload,
   QuizResultReviewItem,
   QuizSessionConfig,
 } from "../types";
+
+let lastQuizAttemptSeed = 0;
+
+function nextQuizAttemptSeed(): number {
+  lastQuizAttemptSeed = Math.max(Date.now(), lastQuizAttemptSeed + 1);
+  return lastQuizAttemptSeed;
+}
 
 interface QuizScreenProps {
   session: QuizSessionConfig;
@@ -62,8 +70,37 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
   onBack,
   onFinish,
 }) => {
-  const questions = session.questions;
-  const [idx, setIdx] = useState(initialDraft?.currentIndex ?? 0);
+  const [attemptSeed] = useState<number>(() =>
+    typeof initialDraft?.attemptSeed === "number"
+      ? initialDraft.attemptSeed
+      : nextQuizAttemptSeed(),
+  );
+
+  const questions = useMemo(() => {
+    const baseList = session.questions;
+    const ordered =
+      initialDraft?.questionIds && initialDraft.questionIds.length > 0
+        ? (() => {
+            const byId = new Map(baseList.map((q) => [q.id, q]));
+            const reconstructed = initialDraft.questionIds
+              .map((id) => byId.get(id))
+              .filter((q): q is (typeof baseList)[number] => Boolean(q));
+            return reconstructed.length > 0 ? reconstructed : baseList;
+          })()
+        : baseList;
+
+    // Resumed drafts from initialDraft.session already store the exact shuffled options
+    // and aligned fourLayer.optionBreakdown from the paused attempt.
+    if (initialDraft && session === initialDraft.session) {
+      return ordered;
+    }
+
+    return ordered.map((q) => shuffleQuestionOptionsWithSeed(q, attemptSeed));
+  }, [attemptSeed, initialDraft, session]);
+
+  const [idx, setIdx] = useState(() =>
+    Math.min(initialDraft?.currentIndex ?? 0, Math.max(0, questions.length - 1)),
+  );
   const [answers, setAnswers] = useState<Record<string, string>>(() => {
     if (!initialDraft) return {};
     const map: Record<string, string> = {};
@@ -111,15 +148,17 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
     if (finished || questions.length === 0) return;
     writeQuizDraft({
       ownerId,
-      session,
+      session: { ...session, questions },
       currentIndex: idx,
       answers: questions.map((q) => answers[q.id] ?? null),
       flagged: Array.from(flagged),
       startedAt: startedAtRef.current,
       timeLeftSeconds: isTimed ? secondsLeft : null,
+      attemptSeed,
+      questionIds: questions.map((q) => q.id),
       savedAt: Date.now(),
     });
-  }, [answers, finished, flagged, idx, isTimed, ownerId, questions, secondsLeft, session]);
+  }, [answers, attemptSeed, finished, flagged, idx, isTimed, ownerId, questions, secondsLeft, session]);
 
   const handleSubmit = () => {
     if (finishedRef.current) return;

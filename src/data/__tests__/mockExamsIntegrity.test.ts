@@ -11,7 +11,9 @@ import {
   getMockExamsByType,
 } from "../mock-exams";
 import { IELTS_READING_QUESTIONS } from "../ielts-reading-practice";
+import { ieltsExercises, ieltsLessons } from "../lessons/ielts-lessons";
 import { toeflExercises, toeflLessons } from "../lessons/toefl-lessons";
+import { toeflItpExercises, toeflItpLessons } from "../lessons/toefl-itp-lessons";
 import { estimateListeningBand } from "../listening-studio-data";
 import { gradeIeltsGapFill } from "../../lib/examScoring";
 
@@ -209,16 +211,36 @@ describe("Mock Exams, Practice, TOEFL Exercises & Listening Data Integrity", () 
     }
   });
 
-  it("populates 12 original TOEFL exercises (2 per lesson across all 6 lessons)", () => {
-    expect(toeflLessons).toHaveLength(6);
-    let total = 0;
+  it("populates 8 units and 32 exercises each across TOEFL iBT 2026, IELTS Band 7.0+, and TOEFL ITP Level 1 tracks", () => {
+    expect(toeflLessons).toHaveLength(8);
+    let toeflTotal = 0;
     for (const lesson of toeflLessons) {
       const list = toeflExercises[lesson.id];
       expect(list, `Missing exercises for ${lesson.id}`).toBeDefined();
-      expect(list).toHaveLength(2);
-      total += list.length;
+      expect(list.length).toBeGreaterThanOrEqual(4);
+      toeflTotal += list.length;
     }
-    expect(total).toBe(12);
+    expect(toeflTotal).toBe(32);
+
+    expect(ieltsLessons).toHaveLength(8);
+    let ieltsTotal = 0;
+    for (const lesson of ieltsLessons) {
+      const list = ieltsExercises[lesson.id];
+      expect(list, `Missing exercises for ${lesson.id}`).toBeDefined();
+      expect(list.length).toBeGreaterThanOrEqual(4);
+      ieltsTotal += list.length;
+    }
+    expect(ieltsTotal).toBe(32);
+
+    expect(toeflItpLessons).toHaveLength(8);
+    let itpTotal = 0;
+    for (const lesson of toeflItpLessons) {
+      const list = toeflItpExercises[lesson.id];
+      expect(list, `Missing exercises for ${lesson.id}`).toBeDefined();
+      expect(list.length).toBeGreaterThanOrEqual(4);
+      itpTotal += list.length;
+    }
+    expect(itpTotal).toBe(32);
   });
 
   it("maps listening band estimator accurately to Band 9.0 (IELTS) and dual 1-6 / 0-120 (TOEFL)", () => {
@@ -234,7 +256,9 @@ describe("Mock Exams, Practice, TOEFL Exercises & Listening Data Integrity", () 
       "src/types/exam.ts",
       "src/data/mock-exams.ts",
       "src/data/ielts-reading-practice.ts",
+      "src/data/lessons/ielts-lessons.ts",
       "src/data/lessons/toefl-lessons.ts",
+      "src/data/lessons/toefl-itp-lessons.ts",
       "src/data/listening-studio-data.ts",
       "src/data/__tests__/mockExamsIntegrity.test.ts",
     ];

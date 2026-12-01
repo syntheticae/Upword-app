@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import {
   Clock,
   CheckCircle2,
@@ -7,20 +7,29 @@ import {
   ChevronUp,
   Bookmark,
 } from "lucide-react";
-import { TRACKS } from "@/data/tracks";
+import { TRACKS, getTrackBySlug } from "@/data/tracks";
+import { normalizeActiveCompletedLessons } from "@/data/curriculumMeta";
 import { progressRepository } from "@/services/storage";
 import { UserProgress } from "@/types/user";
 
 export interface TracksViewProps {
   initialTrackSlug?: string;
+  activeCompletedLessons?: string[];
   onOpenLesson?: (trackSlug: string, lessonSlug: string) => void;
 }
 
-export function TracksView({ initialTrackSlug, onOpenLesson }: TracksViewProps = {}) {
-  const [selectedLevel, setSelectedLevel] = useState<string>("all");
+export function TracksView({
+  initialTrackSlug,
+  activeCompletedLessons,
+  onOpenLesson,
+}: TracksViewProps = {}) {
+  const normalizedInitialSlug = initialTrackSlug
+    ? getTrackBySlug(initialTrackSlug)?.slug || initialTrackSlug
+    : "";
+  const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [progress, setProgress] = useState<UserProgress | null>(null);
   const [expandedSlug, setExpandedSlug] = useState<string>(
-    initialTrackSlug || TRACKS[0]?.slug || "",
+    normalizedInitialSlug || TRACKS[0]?.slug || "",
   );
 
   useEffect(() => {
@@ -28,46 +37,89 @@ export function TracksView({ initialTrackSlug, onOpenLesson }: TracksViewProps =
   }, []);
 
   useEffect(() => {
-    if (!initialTrackSlug) return;
-    setSelectedLevel("all");
-    setExpandedSlug(initialTrackSlug);
+    if (!normalizedInitialSlug) return;
+    setSelectedCategory("all");
+    setExpandedSlug(normalizedInitialSlug);
     const timer = window.setTimeout(() => {
-      document.getElementById(initialTrackSlug)?.scrollIntoView({
+      document.getElementById(normalizedInitialSlug)?.scrollIntoView({
         behavior: "smooth",
         block: "start",
       });
     }, 120);
     return () => window.clearTimeout(timer);
-  }, [initialTrackSlug]);
+  }, [normalizedInitialSlug]);
 
-  const completedSet = new Set(progress?.completedLessons || []);
-  const bookmarkedSet = new Set(progress?.bookmarkedLessons || []);
+  const completedSet = useMemo(
+    () =>
+      new Set(
+        progress
+          ? normalizeActiveCompletedLessons(
+              progress.completedLessons,
+              progress.completedTopics,
+            )
+          : normalizeActiveCompletedLessons(activeCompletedLessons),
+      ),
+    [progress, activeCompletedLessons],
+  );
+  const bookmarkedSet = useMemo(
+    () => new Set(progress?.bookmarkedLessons || []),
+    [progress?.bookmarkedLessons],
+  );
+
+  const totalUnits = useMemo(
+    () => TRACKS.reduce((sum, track) => sum + track.lessons.length, 0),
+    [],
+  );
 
   const filteredTracks = TRACKS.filter((track) => {
-    if (selectedLevel === "all") return true;
-    return track.level === selectedLevel;
+    if (selectedCategory === "all") return true;
+    if (selectedCategory === "speaking") {
+      return track.category === "pronunciation" || track.category === "conversation";
+    }
+    if (selectedCategory === "academic") {
+      return (
+        track.category === "vocabulary" ||
+        track.category === "reading-writing" ||
+        track.category === "writing"
+      );
+    }
+    if (selectedCategory === "exam-prep") return track.level === "exam-prep";
+    return true;
   });
 
   return (
     <div className="space-y-4">
-      {/* Compact Level Filter Chips */}
+      {/* 6-Track Header Copy */}
+      <div className="sf" style={{ padding: 15, borderRadius: 22 }}>
+        <span className="eyebrow" style={{ display: "block", marginBottom: 4 }}>
+          {TRACKS.length} Jalur Spesialisasi &amp; Ujian Terpadu · {completedSet.size}/{totalUnits} Unit
+        </span>
+        <h2 style={{ margin: "0 0 4px", fontSize: 16, fontWeight: 700, color: "var(--ink)" }}>
+          Jalur Spesialisasi Keterampilan &amp; Ujian
+        </h2>
+        <p className="mut" style={{ margin: 0, fontSize: 12, lineHeight: 1.45 }}>
+          Pendalaman khusus di luar modul inti: fonetik, dikte, dan kefasihan lisan; kosakata dan morfologi akademik; membaca dan sintesis multi-sumber; hingga strategi resmi IELTS Band 7.0+, TOEFL iBT 2026, dan TOEFL ITP Level 1.
+        </p>
+      </div>
+
+      {/* Category Filter Chips */}
       <div className="chips-scroll" role="tablist" aria-label="Filter jalur spesialisasi">
         {[
-          { id: "all", label: `Semua (${TRACKS.length})` },
-          { id: "intermediate", label: "Intermediate" },
-          { id: "advanced", label: "Advanced" },
-          { id: "exam-prep", label: "IELTS & TOEFL" },
-        ].map((lvl) => (
+          { id: "all", label: "Semua" },
+          { id: "speaking", label: "Speaking & Phonetics" },
+          { id: "academic", label: "Lexicon & Academic" },
+          { id: "exam-prep", label: "Exam Prep" },
+        ].map((cat) => (
           <button
-            key={lvl.id}
+            key={cat.id}
             type="button"
             role="tab"
-            aria-selected={selectedLevel === lvl.id}
-            onClick={() => setSelectedLevel(lvl.id)}
-            className={`chip-pill${selectedLevel === lvl.id ? " on" : ""}`}
+            aria-selected={selectedCategory === cat.id}
+            onClick={() => setSelectedCategory(cat.id)}
+            className={`chip-pill${selectedCategory === cat.id ? " on" : ""}`}
             style={{ minHeight: 38, padding: "0 14px", fontSize: 12 }}
           >
-            {lvl.label}
+            {cat.label}
           </button>
         ))}
       </div>
@@ -76,8 +128,10 @@ export function TracksView({ initialTrackSlug, onOpenLesson }: TracksViewProps =
       <div className="space-y-3">
         {filteredTracks.map((track, trackIdx) => {
           const trackCompletedCount = track.lessons.filter((l) => completedSet.has(l.id)).length;
-          const trackPct = Math.round(
-            (trackCompletedCount / Math.max(1, track.totalLessons)) * 100,
+          const trackTotal = track.lessons.length;
+          const trackPct = Math.min(
+            100,
+            Math.round((trackCompletedCount / Math.max(1, trackTotal)) * 100),
           );
           const isOpen = expandedSlug === track.slug;
 
@@ -117,10 +171,10 @@ export function TracksView({ initialTrackSlug, onOpenLesson }: TracksViewProps =
                 <div className="space-y-1">
                   <div className="flex justify-between text-[11px]">
                     <span className="text-[var(--mut)] font-semibold">
-                      {track.totalLessons} Pelajaran
+                      {trackTotal} Unit
                     </span>
                     <span className="font-bold text-[var(--ink)]">
-                      {trackCompletedCount}/{track.totalLessons} ({trackPct}%)
+                      {trackCompletedCount}/{trackTotal} ({trackPct}%)
                     </span>
                   </div>
                   <div
@@ -150,6 +204,7 @@ export function TracksView({ initialTrackSlug, onOpenLesson }: TracksViewProps =
                   {track.lessons.map((lesson, lessonIdx) => {
                     const isDone = completedSet.has(lesson.id);
                     const isSaved = bookmarkedSet.has(lesson.id);
+                    const unitNumber = String(lessonIdx + 1).padStart(2, "0");
 
                     return (
                       <button
@@ -179,7 +234,7 @@ export function TracksView({ initialTrackSlug, onOpenLesson }: TracksViewProps =
                           {isDone ? (
                             <CheckCircle2 style={{ width: 16, height: 16 }} />
                           ) : (
-                            String(lessonIdx + 1).padStart(2, "0")
+                            unitNumber
                           )}
                         </span>
 
@@ -202,8 +257,11 @@ export function TracksView({ initialTrackSlug, onOpenLesson }: TracksViewProps =
                               alignItems: "center",
                               gap: 6,
                               marginTop: 2,
+                              flexWrap: "wrap",
                             }}
                           >
+                            <span style={{ fontWeight: 700 }}>Unit {unitNumber}</span>
+                            <span>·</span>
                             <span style={{ display: "inline-flex", alignItems: "center", gap: 3 }}>
                               <Clock style={{ width: 11, height: 11 }} /> {lesson.readTimeMin} mnt
                             </span>

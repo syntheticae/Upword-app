@@ -54,7 +54,7 @@ const GOAL_CARDS = [
   {
     id: "General Fluency C1",
     title: "Fluency & Grammar",
-    desc: "44 Modul Roadmap & 16 Tenses",
+    desc: "41 Modul Roadmap & 16 Tenses",
     icon: BookOpen,
   },
   {
@@ -74,9 +74,9 @@ const GOAL_CARDS = [
 const ACCURACY_PRESETS = [75, 80, 85, 90] as const;
 const DAILY_MINUTE_PRESETS = [15, 25, 40, 60] as const;
 const LEVEL_CHOICES = [
-  { id: "A1", title: "Pemula (A1–A2)", desc: "Mulai dari fondasi" },
+  { id: "A1", title: "Pemula (A1-A2)", desc: "Mulai dari fondasi" },
   { id: "B1", title: "Menengah (B1)", desc: "Perkuat struktur" },
-  { id: "B2", title: "Mahir (B2–C1)", desc: "Target akademis" },
+  { id: "B2", title: "Mahir (B2-C1)", desc: "Target akademis" },
   { id: "diagnostic", title: "Cek Otomatis", desc: "Tes cepat 3 menit" },
 ] as const;
 
@@ -156,7 +156,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
             Pilih fokus <span className="trouv-headline-em">bahasamu.</span>
           </h1>
           <p className="mut" style={{ fontSize: 14, lineHeight: 1.5, margin: "10px 0 0" }}>
-            Upword menyusun roadmap harian, 44 modul inti, dan latihan agar selaras dengan target belajarmu.
+            Upword menyusun roadmap harian, 41 modul inti, 6 jalur spesialisasi &amp; ujian, dan latihan agar selaras dengan target belajarmu.
           </p>
 
           <div className="onboard-grid" role="radiogroup" aria-label="Pilihan fokus bahasa Inggris">

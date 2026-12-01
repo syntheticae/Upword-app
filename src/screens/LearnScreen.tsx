@@ -14,7 +14,8 @@ import {
   CURRICULUM_META,
   CURRICULUM_MODULE_COUNT,
   ROADMAP_PHASES,
-  resolveModuleId,
+  TRACK_COUNT,
+  normalizeActiveCompletedTopics,
   type CurriculumModuleMeta,
   type RoadmapPhaseMeta,
 } from "../data/curriculumMeta";
@@ -50,6 +51,8 @@ interface LearnScreenProps {
   activeTopicId?: string;
   activeTrackSlug?: string;
   activeLessonSlug?: string;
+  activeCompletedTopics?: string[];
+  activeCompletedLessons?: string[];
   onChangeSubMode: (
     mode: LearnSubMode,
     opts?: { topicId?: string; trackSlug?: string; lessonSlug?: string },
@@ -78,6 +81,8 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
   activeTopicId,
   activeTrackSlug,
   activeLessonSlug,
+  activeCompletedTopics,
+  activeCompletedLessons,
   onChangeSubMode,
   onBackFromSubMode,
   onNavigateRoadmapTask,
@@ -87,17 +92,22 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
   onStartAssessmentBattery,
   onRecordAttempt,
 }) => {
-  const [completedTopicIds, setCompletedTopicIds] = useState<string[]>([]);
+  const [completedTopicIds, setCompletedTopicIds] = useState<string[]>(
+    () => normalizeActiveCompletedTopics(activeCompletedTopics),
+  );
   const [cefrFilter, setCefrFilter] = useState<(typeof CEFR_FILTERS)[number]>("all");
   const [moduleQuery, setModuleQuery] = useState("");
   const [collapsedPhases, setCollapsedPhases] = useState<Record<number, boolean>>({});
 
   useEffect(() => {
+    if (activeCompletedTopics) {
+      setCompletedTopicIds(normalizeActiveCompletedTopics(activeCompletedTopics));
+    }
+  }, [activeCompletedTopics]);
+
+  useEffect(() => {
     progressRepository.getProgress().then((p) => {
-      const normalized = Array.from(
-        new Set((p.completedTopics || []).map((id) => resolveModuleId(id))),
-      );
-      setCompletedTopicIds(normalized);
+      setCompletedTopicIds(normalizeActiveCompletedTopics(p.completedTopics));
     });
   }, [subMode, segment]);
 
@@ -208,8 +218,12 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
     TOP_SEGMENTS.findIndex((s) => s.id === segment),
   );
   const completedCount = CURRICULUM_META.filter((m) => completedSet.has(m.id)).length;
-  const modulePct = Math.round(
-    (completedCount / Math.max(1, CURRICULUM_MODULE_COUNT)) * 100,
+  const modulePct = Math.min(
+    100,
+    Math.round((completedCount / Math.max(1, CURRICULUM_MODULE_COUNT)) * 100),
+  );
+  const showPhoneticsHighlight = /alfabet|ejaan|fonetik|pronunciation|bunyi|dikte|stress/i.test(
+    moduleQuery.trim(),
   );
 
   return (
@@ -217,7 +231,7 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
       <div className="between page-actions" style={{ marginBottom: 4 }}>
         <div>
           <p className="mut" style={{ margin: "0 0 2px", fontSize: 12.5 }}>
-            5 Fase CEFR A1-C1 · {completedCount}/{CURRICULUM_MODULE_COUNT} Modul Tuntas
+            5 Fase CEFR A1-C1 · {completedCount}/{CURRICULUM_MODULE_COUNT} Modul · {TRACK_COUNT} Jalur
           </p>
           <h1 className="page-title">Roadmap</h1>
         </div>
@@ -335,7 +349,7 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
                   type="text"
                   value={moduleQuery}
                   onChange={(e) => setModuleQuery(e.target.value)}
-                  placeholder={`Cari ${CURRICULUM_MODULE_COUNT} modul (Alfabet, Bunyi, Tenses, Passive)...`}
+                  placeholder="Cari modul (Pronoun, Tenses, Passive, Clauses...)"
                   className="w-full pl-10 pr-3 py-2.5 rounded-2xl apple-sub-box text-sm text-[var(--text-primary)] outline-none"
                 />
               </div>
@@ -356,6 +370,47 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
               </div>
             </div>
 
+            {/* 1-Line Phonetics & Dictation Shortcut */}
+            <button
+              type="button"
+              className="sf home-action"
+              onClick={() =>
+                onChangeSubMode("lesson", {
+                  trackSlug: "pronunciation-speaking",
+                  lessonSlug: "spelling-numbers-dictation-survival",
+                })
+              }
+              style={{
+                width: "100%",
+                padding: "11px 14px",
+                borderRadius: 18,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: 10,
+                textAlign: "left",
+                borderColor: showPhoneticsHighlight ? "var(--line-strong)" : undefined,
+              }}
+            >
+              <span
+                style={{
+                  fontSize: 12,
+                  color: "var(--mut)",
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                  whiteSpace: "nowrap",
+                  flex: 1,
+                  minWidth: 0,
+                }}
+              >
+                Alfabet &amp; Fonetik IPA:{" "}
+                <strong style={{ color: "var(--ink)" }}>
+                  Speaking, Phonetics &amp; Dictation Clarity
+                </strong>
+              </span>
+              <ArrowRight className="i mut" style={{ width: 14, height: 14, flex: "none" }} />
+            </button>
+
             {/* 5 CEFR Phase Groups */}
             {filteredPhases.length === 0 ? (
               <div className="sf" style={{ padding: 24, borderRadius: 24, textAlign: "center" }}>
@@ -367,7 +422,10 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
               filteredPhases.map(({ phase, modules }) => {
                 const phaseDone = phase.moduleIds.filter((id) => completedSet.has(id)).length;
                 const phaseTotal = phase.moduleIds.length;
-                const phasePct = Math.round((phaseDone / Math.max(1, phaseTotal)) * 100);
+                const phasePct = Math.min(
+                  100,
+                  Math.round((phaseDone / Math.max(1, phaseTotal)) * 100),
+                );
                 const isCollapsed = Boolean(collapsedPhases[phase.phaseNumber]) && !moduleQuery.trim();
 
                 return (
@@ -575,6 +633,7 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
         {segment === "tracks" && (
           <TracksView
             initialTrackSlug={activeTrackSlug}
+            activeCompletedLessons={activeCompletedLessons}
             onOpenLesson={(trackSlug, lessonSlug) =>
               onChangeSubMode("lesson", { trackSlug, lessonSlug })
             }

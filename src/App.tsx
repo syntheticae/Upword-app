@@ -4,8 +4,13 @@ import { Award, Compass, Home as HomeIcon, TrendingUp, Zap } from "lucide-react"
 import type { User } from "@supabase/supabase-js";
 import {
   CURRICULUM_MODULE_COUNT,
+  RELOCATED_MODULE_TO_LESSON_SLUG,
+  normalizeActiveCompletedLessons,
+  normalizeActiveCompletedTopics,
+  resolveModuleId,
   sampleCurriculumQuestionsAsync,
 } from "./data/curriculumMeta";
+import { getLessonBySlug, getTrackBySlug } from "./data/tracks";
 import {
   getAssessmentBatteryById,
   getExerciseTopicById,
@@ -334,6 +339,8 @@ export function App() {
   const [savingTarget, setSavingTarget] = useState(false);
 
   const [missions, setMissions] = useState<SmartDailyMission[]>(() => loadDailyMissions());
+  const [activeCompletedTopics, setActiveCompletedTopics] = useState<string[]>([]);
+  const [activeCompletedLessons, setActiveCompletedLessons] = useState<string[]>([]);
   const [widgetTick, setWidgetTick] = useState(0);
 
   const setLastViewedTopicId = useAppStore((s) => s.setLastViewedTopicId);
@@ -347,8 +354,18 @@ export function App() {
     }
   }, [activeView, ownerId]);
 
-  // Listen to cross-studio mission & mistake events
+  // Listen to cross-studio mission, mistake & vault progress events (non-destructive normalization)
   useEffect(() => {
+    let active = true;
+    const syncNormalizedProgress = () => {
+      void progressRepository.getProgress().then((progress) => {
+        if (!active) return;
+        setActiveCompletedTopics(normalizeActiveCompletedTopics(progress.completedTopics));
+        setActiveCompletedLessons(
+          normalizeActiveCompletedLessons(progress.completedLessons, progress.completedTopics),
+        );
+      });
+    };
     const syncMissions = () => {
       setMissions(loadDailyMissions());
       setWidgetTick((t) => t + 1);
@@ -357,14 +374,22 @@ export function App() {
       setDueMistakeCount(getDueMistakes().length);
       setWidgetTick((t) => t + 1);
     };
+    const syncVault = () => {
+      syncNormalizedProgress();
+      setWidgetTick((t) => t + 1);
+    };
     setDueMistakeCount(getDueMistakes().length);
+    syncNormalizedProgress();
     window.addEventListener(MISSIONS_UPDATED_EVENT, syncMissions);
     window.addEventListener(MISTAKES_UPDATED_EVENT, syncMistakes);
+    window.addEventListener(VAULT_DIRTY_EVENT, syncVault);
     return () => {
+      active = false;
       window.removeEventListener(MISSIONS_UPDATED_EVENT, syncMissions);
       window.removeEventListener(MISTAKES_UPDATED_EVENT, syncMistakes);
+      window.removeEventListener(VAULT_DIRTY_EVENT, syncVault);
     };
-  }, []);
+  }, [authReady, userId, isGuest, activeView, learnMode, widgetTick]);
 
   // Sync theme & quiz font DOM attributes (+ native iOS window/WKWebView appearance & edge gradient guard)
   useEffect(() => {
@@ -742,6 +767,7 @@ export function App() {
       if (!active) return;
       const doneMissions = missions.filter((m) => m.done).length;
       const mistakes = getMistakeCount();
+      const activeTopics = normalizeActiveCompletedTopics(progress.completedTopics);
       const snapshot = buildWidgetSnapshot({
         now: new Date(),
         examPlan,
@@ -749,7 +775,7 @@ export function App() {
         targetAccuracy: profile.target_accuracy,
         missionsDone: doneMissions,
         missionsTotal: missions.length,
-        modulesDone: (progress.completedTopics || []).length,
+        modulesDone: activeTopics.length,
         modulesTotal: CURRICULUM_MODULE_COUNT,
         mistakeCount: mistakes,
       });
@@ -1072,6 +1098,54 @@ export function App() {
     [returnOrigin],
   );
 
+  const openModuleOrRelocatedLesson = useCallback(
+    (topicId?: string) => {
+      if (topicId) {
+        const relocatedSlug = RELOCATED_MODULE_TO_LESSON_SLUG[topicId];
+        if (relocatedSlug) {
+          setLearnTrackSlug("pronunciation-speaking");
+          setLearnLessonSlug(relocatedSlug);
+          setLearnMode("lesson");
+          setActiveView("learn");
+          return;
+        }
+        const resolvedId = resolveModuleId(topicId);
+        setLearnTopicId(resolvedId);
+        setLastViewedTopicId(resolvedId);
+      } else {
+        const storedLast = useAppStore.getState().lastViewedTopicId;
+        if (storedLast && RELOCATED_MODULE_TO_LESSON_SLUG[storedLast]) {
+          setLearnTopicId("modul-01-subject-pronouns");
+          setLastViewedTopicId("modul-01-subject-pronouns");
+        }
+      }
+      setLearnMode("modules");
+      setActiveView("learn");
+    },
+    [setLastViewedTopicId],
+  );
+
+  const openTrackOrLesson = useCallback((trackSlug?: string, lessonSlug?: string) => {
+    if (trackSlug && lessonSlug) {
+      const resolved = getLessonBySlug(trackSlug, lessonSlug);
+      const canonicalTrack =
+        resolved?.track.slug || getTrackBySlug(trackSlug)?.slug || trackSlug;
+      const canonicalLesson = resolved?.lesson.slug || lessonSlug;
+      setLearnTrackSlug(canonicalTrack);
+      setLearnLessonSlug(canonicalLesson);
+      setLearnMode("lesson");
+      setActiveView("learn");
+      return;
+    }
+    if (trackSlug) {
+      const resolvedTrack = getTrackBySlug(trackSlug);
+      setLearnTrackSlug(resolvedTrack ? resolvedTrack.slug : trackSlug);
+    }
+    setLearnSegment("tracks");
+    setLearnMode("hub");
+    setActiveView("learn");
+  }, []);
+
   const handleNavigateRoadmapTask = useCallback(
     (tabId: string, opts?: RoadmapTask["targetOptions"]) => {
       navigateWithOrigin(() => {
@@ -1092,16 +1166,7 @@ export function App() {
           setLabTool(tabId as LabToolId);
           setActiveView("lab");
         } else if (tabId === "tracks") {
-          if (opts?.trackSlug && opts?.lessonSlug) {
-            setLearnTrackSlug(opts.trackSlug);
-            setLearnLessonSlug(opts.lessonSlug);
-            setLearnMode("lesson");
-          } else {
-            if (opts?.trackSlug) setLearnTrackSlug(opts.trackSlug);
-            setLearnSegment("tracks");
-            setLearnMode("hub");
-          }
-          setActiveView("learn");
+          openTrackOrLesson(opts?.trackSlug, opts?.lessonSlug);
         } else if (tabId === "practice") {
           setLabTool(opts?.subMode === "ielts" ? "ielts" : "doctor");
           setActiveView("lab");
@@ -1109,16 +1174,11 @@ export function App() {
           setExamMode("hub");
           setActiveView("assessment");
         } else {
-          if (opts?.topicId) {
-            setLearnTopicId(opts.topicId);
-            setLastViewedTopicId(opts.topicId);
-          }
-          setLearnMode("modules");
-          setActiveView("learn");
+          openModuleOrRelocatedLesson(opts?.topicId);
         }
       });
     },
-    [navigateWithOrigin, setLastViewedTopicId],
+    [navigateWithOrigin, openModuleOrRelocatedLesson, openTrackOrLesson],
   );
 
   const handleSwitchTab = (tab: TabId) => {
@@ -1356,6 +1416,7 @@ export function App() {
                 examPlan={examPlan}
                 attempts={attempts}
                 missions={missions}
+                activeCompletedTopics={activeCompletedTopics}
                 pendingDraft={pendingDraft}
                 onResumeDraft={() => {
                   if (!pendingDraft) return;
@@ -1389,8 +1450,7 @@ export function App() {
                     });
                   } else {
                     navigateWithOrigin(() => {
-                      setLearnMode("modules");
-                      setActiveView("learn");
+                      openModuleOrRelocatedLesson();
                     });
                   }
                 }}
@@ -1404,20 +1464,12 @@ export function App() {
                 onStartDailySprint={() => void startSprintSession()}
                 onOpenModules={(topicId) => {
                   navigateWithOrigin(() => {
-                    if (topicId) {
-                      setLearnTopicId(topicId);
-                      setLastViewedTopicId(topicId);
-                    }
-                    setLearnMode("modules");
-                    setActiveView("learn");
+                    openModuleOrRelocatedLesson(topicId);
                   });
                 }}
                 onOpenLesson={(trackSlug, lessonSlug) => {
                   navigateWithOrigin(() => {
-                    setLearnTrackSlug(trackSlug);
-                    setLearnLessonSlug(lessonSlug);
-                    setLearnMode("lesson");
-                    setActiveView("learn");
+                    openTrackOrLesson(trackSlug, lessonSlug);
                   });
                 }}
                 onOpenRoadmap={() => {
@@ -1451,16 +1503,46 @@ export function App() {
                 activeTopicId={learnTopicId}
                 activeTrackSlug={learnTrackSlug}
                 activeLessonSlug={learnLessonSlug}
+                activeCompletedTopics={activeCompletedTopics}
+                activeCompletedLessons={activeCompletedLessons}
                 onChangeSubMode={(mode, opts) => {
                   if (mode !== "hub" && learnMode === "hub") {
                     setReturnOrigin(null);
                   }
+                  if (mode === "modules" && opts?.topicId) {
+                    const relocatedSlug = RELOCATED_MODULE_TO_LESSON_SLUG[opts.topicId];
+                    if (relocatedSlug) {
+                      setLearnTrackSlug("pronunciation-speaking");
+                      setLearnLessonSlug(relocatedSlug);
+                      setLearnMode("lesson");
+                      return;
+                    }
+                    const resolvedId = resolveModuleId(opts.topicId);
+                    setLearnTopicId(resolvedId);
+                    setLastViewedTopicId(resolvedId);
+                    setLearnMode("modules");
+                    return;
+                  }
+                  if (mode === "lesson" && opts?.trackSlug && opts?.lessonSlug) {
+                    const resolved = getLessonBySlug(opts.trackSlug, opts.lessonSlug);
+                    setLearnTrackSlug(
+                      resolved?.track.slug ||
+                        getTrackBySlug(opts.trackSlug)?.slug ||
+                        opts.trackSlug,
+                    );
+                    setLearnLessonSlug(resolved?.lesson.slug || opts.lessonSlug);
+                    setLearnMode("lesson");
+                    return;
+                  }
                   setLearnMode(mode);
                   if (opts?.topicId) {
-                    setLearnTopicId(opts.topicId);
-                    setLastViewedTopicId(opts.topicId);
+                    const resolvedId = resolveModuleId(opts.topicId);
+                    setLearnTopicId(resolvedId);
+                    setLastViewedTopicId(resolvedId);
                   }
-                  if (opts?.trackSlug) setLearnTrackSlug(opts.trackSlug);
+                  if (opts?.trackSlug) {
+                    setLearnTrackSlug(getTrackBySlug(opts.trackSlug)?.slug || opts.trackSlug);
+                  }
                   if (opts?.lessonSlug) setLearnLessonSlug(opts.lessonSlug);
                 }}
                 onBackFromSubMode={() =>
@@ -1491,6 +1573,7 @@ export function App() {
               <ExamHubScreen
                 quotaStatus={quotaStatus}
                 attempts={attempts}
+                activeCompletedTopics={activeCompletedTopics}
                 subMode={examMode}
                 onChangeSubMode={(mode) => {
                   if (mode !== "hub" && examMode === "hub") {
@@ -1513,10 +1596,7 @@ export function App() {
                 }}
                 onOpenLesson={(trackSlug, lessonSlug) => {
                   navigateWithOrigin(() => {
-                    setLearnTrackSlug(trackSlug);
-                    setLearnLessonSlug(lessonSlug);
-                    setLearnMode("lesson");
-                    setActiveView("learn");
+                    openTrackOrLesson(trackSlug, lessonSlug);
                   });
                 }}
                 onOpenVocabLevelTest={() => {
@@ -1550,6 +1630,8 @@ export function App() {
               <ProgresScreen
                 attempts={attempts}
                 profile={profile}
+                activeCompletedTopics={activeCompletedTopics}
+                activeCompletedLessons={activeCompletedLessons}
                 onOpenRoadmap={() => {
                   setReturnOrigin(null);
                   setLearnSegment("roadmap");
@@ -1706,6 +1788,8 @@ export function App() {
                   setProfile(DEFAULT_PROFILE);
                   setExamPlan(defaultExamPlan());
                   setMissions(loadDailyMissions());
+                  setActiveCompletedTopics([]);
+                  setActiveCompletedLessons([]);
                   setLearnSegment("roadmap");
                   setLearnMode("hub");
                   setExamMode("hub");
@@ -1727,6 +1811,8 @@ export function App() {
                   setProfile(DEFAULT_PROFILE);
                   setExamPlan(defaultExamPlan());
                   setMissions(loadDailyMissions());
+                  setActiveCompletedTopics([]);
+                  setActiveCompletedLessons([]);
                   setLearnSegment("roadmap");
                   setLearnMode("hub");
                   setExamMode("hub");
@@ -1800,10 +1886,7 @@ export function App() {
                 }
                 onOpenModule={(topicId) => {
                   navigateWithOrigin(() => {
-                    setLearnTopicId(topicId);
-                    setLastViewedTopicId(topicId);
-                    setLearnMode("modules");
-                    setActiveView("learn");
+                    openModuleOrRelocatedLesson(topicId);
                   });
                 }}
                 onClose={() => setActiveView(quizOriginView)}
@@ -1853,10 +1936,7 @@ export function App() {
               onClose={() => setSearchOpen(false)}
               onSelectTopic={(topicId) => {
                 navigateWithOrigin(() => {
-                  setLearnTopicId(topicId);
-                  setLastViewedTopicId(topicId);
-                  setLearnMode("modules");
-                  setActiveView("learn");
+                  openModuleOrRelocatedLesson(topicId);
                 });
               }}
               onSelectExerciseTopic={(topic) =>
@@ -1932,18 +2012,10 @@ export function App() {
                   }
                 } else if (tabId === "tracks") {
                   setReturnOrigin(null);
-                  if (opts?.trackSlug) setLearnTrackSlug(opts.trackSlug);
-                  setLearnSegment("tracks");
-                  setLearnMode("hub");
-                  setActiveView("learn");
+                  openTrackOrLesson(opts?.trackSlug);
                 } else {
                   navigateWithOrigin(() => {
-                    if (opts?.topicId) {
-                      setLearnTopicId(opts.topicId);
-                      setLastViewedTopicId(opts.topicId);
-                    }
-                    setLearnMode("modules");
-                    setActiveView("learn");
+                    openModuleOrRelocatedLesson(opts?.topicId);
                   });
                 }
               }}

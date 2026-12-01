@@ -327,12 +327,12 @@ E. Regulatory frameworks have gradually caught up with these engineering advance
             prompt:
               "According to Paragraph E, what long-term structural model do most engineers anticipate for tall urban buildings?",
             options: [
-              { id: "a", text: "All-timber skyscrapers replacing steel and concrete in every seismic zone" },
-              { id: "b", text: "Hybrid towers pairing reinforced concrete cores with lightweight timber floor plates" },
-              { id: "c", text: "Low-rise wooden estates replacing metropolitan office districts" },
-              { id: "d", text: "Pure steel frames clad in decorative wooden panels" },
+              { id: "a", text: "Low-rise wooden estates replacing metropolitan office districts" },
+              { id: "b", text: "All-timber skyscrapers replacing steel and concrete in every seismic zone" },
+              { id: "c", text: "Pure steel frames clad in decorative wooden panels" },
+              { id: "d", text: "Hybrid towers pairing reinforced concrete cores with lightweight timber floor plates" },
             ],
-            correctAnswer: "b",
+            correctAnswer: "d",
             evidenceQuote:
               "most structural engineers envision hybrid towers that combine reinforced concrete cores with lightweight timber floor plates to optimize both seismic stability and carbon reduction.",
             explanation:
@@ -538,11 +538,11 @@ E. Nevertheless, researchers caution against romanticizing vernacular techniques
               "What overall conclusion does Dr. Tomas Vega reach at the end of Passage 2?",
             options: [
               { id: "a", text: "Passive windtowers should immediately replace all refrigeration in coastal ports." },
-              { id: "b", text: "Windcatchers are only useful as historical tourist attractions." },
-              { id: "c", text: "Vernacular towers work best inside coordinated district planning rather than as lone humid-zone replacements." },
-              { id: "d", text: "Glass towers should always be built without exhaust fans." },
+              { id: "b", text: "Vernacular towers work best inside coordinated district planning rather than as lone humid-zone replacements." },
+              { id: "c", text: "Glass towers should always be built without exhaust fans." },
+              { id: "d", text: "Windcatchers are only useful as historical tourist attractions." },
             ],
-            correctAnswer: "c",
+            correctAnswer: "b",
             evidenceQuote:
               "vernacular windtowers perform best as part of integrated district planning rather than isolated replacements for mechanical refrigeration in humid coastal zones.",
             explanation:
@@ -762,12 +762,12 @@ E. Encouragingly, lighting engineers stress that curbing artificial skyglow does
             prompt:
               "According to Paragraph B, what immediate biological effect follows exposure to blue-rich light after sunset?",
             options: [
-              { id: "a", text: "Accelerated nocturnal melatonin release" },
-              { id: "b", text: "Potent suppression of melatonin, delaying sleep onset and next-day alertness" },
-              { id: "c", text: "Permanent blindness in retinal ganglion cells" },
+              { id: "a", text: "Permanent blindness in retinal ganglion cells" },
+              { id: "b", text: "Accelerated nocturnal melatonin release" },
+              { id: "c", text: "Potent suppression of melatonin, delaying sleep onset and next-day alertness" },
               { id: "d", text: "Higher electricity consumption in residential homes" },
             ],
-            correctAnswer: "b",
+            correctAnswer: "c",
             evidenceQuote:
               "exposure to blue-rich illumination after sunset suppresses nocturnal melatonin secretion far more potently than amber lighting, delaying sleep onset and impairing next-day cognitive vigilance.",
             explanation:
@@ -970,12 +970,12 @@ E. Unlike persistent chemical pollutants or seabed plastic debris, underwater no
             prompt:
               "Why is sound the primary long-distance sensory channel in the open ocean according to Paragraph A?",
             options: [
-              { id: "a", text: "Seawater blocks sound waves while amplifying sunlight." },
-              { id: "b", text: "Sound moves over four times faster in water than in air and travels vast distances with minimal loss." },
+              { id: "a", text: "Sound moves over four times faster in water than in air and travels vast distances with minimal loss." },
+              { id: "b", text: "Seawater blocks sound waves while amplifying sunlight." },
               { id: "c", text: "Marine animals lack eyes below twenty meters depth." },
               { id: "d", text: "Commercial shipping echoes help fish navigate open basins." },
             ],
-            correctAnswer: "b",
+            correctAnswer: "a",
             evidenceQuote:
               "Sound, by contrast, travels more than four times faster in water than in air and propagates across entire ocean basins with remarkably little attenuation.",
             explanation:
@@ -1195,12 +1195,12 @@ E. Back on Earth, however, the same mineral chimneys that fascinate scientists h
             prompt:
               "Which statement best summarizes the overall thesis of Passage 1?",
             options: [
-              { id: "a", text: "Submersibles are too costly to investigate icy moons." },
-              { id: "b", text: "Chemosynthetic vent ecosystems overturned solar-only biology, expanded astrobiology, and now face seabed mining dilemmas." },
-              { id: "c", text: "Photosynthesis no longer supports shallow ocean food webs." },
-              { id: "d", text: "Polymetallic mining improves growth rates of blind abyssal shrimp." },
+              { id: "a", text: "Photosynthesis no longer supports shallow ocean food webs." },
+              { id: "b", text: "Polymetallic mining improves growth rates of blind abyssal shrimp." },
+              { id: "c", text: "Submersibles are too costly to investigate icy moons." },
+              { id: "d", text: "Chemosynthetic vent ecosystems overturned solar-only biology, expanded astrobiology, and now face seabed mining dilemmas." },
             ],
-            correctAnswer: "b",
+            correctAnswer: "d",
             evidenceQuote:
               "Consequently, astrobiologists no longer restrict the habitable zone exclusively to sun-warmed planetary surfaces.",
             explanation:
@@ -1401,12 +1401,12 @@ E. Retrieving such ancient strata pushes polar engineering to its physical limit
             prompt:
               "Why are international teams currently searching for Antarctic ice older than 1.5 million years in Paragraph D?",
             options: [
-              { id: "a", text: "To explain why ice-age cycles shifted from 41,000-year intervals to 100,000-year intervals" },
+              { id: "a", text: "To prove that Dome C melted completely during the last ice age" },
               { id: "b", text: "To verify whether Greenland had active volcanoes last century" },
               { id: "c", text: "To replace laser optical analyzers with manual saws" },
-              { id: "d", text: "To prove that Dome C melted completely during the last ice age" },
+              { id: "d", text: "To explain why ice-age cycles shifted from 41,000-year intervals to 100,000-year intervals" },
             ],
-            correctAnswer: "a",
+            correctAnswer: "d",
             evidenceQuote:
               "prior to one million years ago, ice ages pulsed on a faster forty-one-thousand-year cycle. To solve this puzzle, known as the Mid-Pleistocene Transition, international drilling teams are currently targeting undisturbed basal ice older than one and a half million years",
             explanation:
@@ -1492,12 +1492,12 @@ Printing also accelerated vernacular scientific writing. Earlier manuscript cult
             prompt:
               "According to Part A, why must researchers submit an online call slip 24 hours before viewing pre-1800 books?",
             options: [
-              { id: "a", text: "To reserve one of the free ground-floor lockers" },
-              { id: "b", text: "So archivists have time to acclimatize fragile bindings from cold storage" },
-              { id: "c", text: "Because the reading room closes at noon on Mondays" },
-              { id: "d", text: "To waive the $0.50 scanning fee for undergraduates" },
+              { id: "a", text: "Because the reading room closes at noon on Mondays" },
+              { id: "b", text: "To waive the $0.50 scanning fee for undergraduates" },
+              { id: "c", text: "So archivists have time to acclimatize fragile bindings from cold storage" },
+              { id: "d", text: "To reserve one of the free ground-floor lockers" },
             ],
-            correctAnswer: "b",
+            correctAnswer: "c",
             evidenceQuote:
               "Researchers wishing to inspect pre-1800 printed volumes must submit an online call slip at least twenty-four hours in advance so archivists can acclimatize fragile bindings from cold storage.",
             explanation:
@@ -1515,9 +1515,9 @@ Printing also accelerated vernacular scientific writing. Earlier manuscript cult
             prompt:
               "Which item is researchers ALLOWED to bring inside the Rare-Book Reading Room?",
             options: [
-              { id: "a", text: "Bottled water" },
-              { id: "b", text: "Ballpoint ink pens" },
-              { id: "c", text: "Padded laptop sleeves" },
+              { id: "a", text: "Ballpoint ink pens" },
+              { id: "b", text: "Padded laptop sleeves" },
+              { id: "c", text: "Bottled water" },
               { id: "d", text: "Smartphone cameras with the flash turned off" },
             ],
             correctAnswer: "d",
@@ -1538,12 +1538,12 @@ Printing also accelerated vernacular scientific writing. Earlier manuscript cult
             prompt:
               "How much would a graduate student pay for 30 high-resolution overhead scan pages in one semester?",
             options: [
-              { id: "a", text: "$0.00" },
-              { id: "b", text: "$5.00" },
+              { id: "a", text: "$20.00" },
+              { id: "b", text: "$0.00" },
               { id: "c", text: "$15.00" },
-              { id: "d", text: "$20.00" },
+              { id: "d", text: "$5.00" },
             ],
-            correctAnswer: "b",
+            correctAnswer: "d",
             evidenceQuote:
               "Graduate students requesting high-resolution overhead scans for thesis citations receive up to twenty complimentary pages per semester, while additional pages cost $0.50 each.",
             explanation:
@@ -1561,12 +1561,12 @@ Printing also accelerated vernacular scientific writing. Earlier manuscript cult
             prompt:
               "According to Part B, why was cumulative scientific verification difficult prior to mechanical printing?",
             options: [
-              { id: "a", text: "Medieval scribes refused to copy astronomical treatises." },
-              { id: "b", text: "Manual copying introduced transcription errors and distorted diagrams across copies." },
-              { id: "c", text: "European universities banned botanical woodcuts." },
+              { id: "a", text: "European universities banned botanical woodcuts." },
+              { id: "b", text: "Medieval scribes refused to copy astronomical treatises." },
+              { id: "c", text: "Manual copying introduced transcription errors and distorted diagrams across copies." },
               { id: "d", text: "Oil-based ink faded completely within weeks." },
             ],
-            correctAnswer: "b",
+            correctAnswer: "c",
             evidenceQuote:
               "every manual transcription inevitably introduced copying errors, distorted anatomical diagrams, and altered numerical tables.",
             explanation:
@@ -1584,12 +1584,12 @@ Printing also accelerated vernacular scientific writing. Earlier manuscript cult
             prompt:
               "Why does the author mention Ptolemy and Galen in Part B?",
             options: [
-              { id: "a", text: "To credit them with inventing the modified screw press" },
-              { id: "b", text: "To exemplify classical authorities whose discrepancies became apparent through uniform printed editions" },
-              { id: "c", text: "To show that ancient manuscripts contained zero numerical errors" },
-              { id: "d", text: "To argue that Latin disappeared from European universities overnight" },
+              { id: "a", text: "To argue that Latin disappeared from European universities overnight" },
+              { id: "b", text: "To show that ancient manuscripts contained zero numerical errors" },
+              { id: "c", text: "To exemplify classical authorities whose discrepancies became apparent through uniform printed editions" },
+              { id: "d", text: "To credit them with inventing the modified screw press" },
             ],
-            correctAnswer: "b",
+            correctAnswer: "c",
             evidenceQuote:
               "Discrepancies in earlier classical authorities, such as Ptolemy's astronomy or Galen's anatomy, became unmistakably visible when laid side by side",
             explanation:
@@ -1608,9 +1608,9 @@ Printing also accelerated vernacular scientific writing. Earlier manuscript cult
               "The word 'vernacular' in the final paragraph of Part B is closest in meaning to:",
             options: [
               { id: "a", text: "local everyday language" },
-              { id: "b", text: "encrypted mathematical code" },
-              { id: "c", text: "ancient ceremonial Latin" },
-              { id: "d", text: "strictly unpublished" },
+              { id: "b", text: "ancient ceremonial Latin" },
+              { id: "c", text: "strictly unpublished" },
+              { id: "d", text: "encrypted mathematical code" },
             ],
             correctAnswer: "a",
             evidenceQuote:
@@ -1632,8 +1632,8 @@ Printing also accelerated vernacular scientific writing. Earlier manuscript cult
             options: [
               { id: "a", text: "Artisans contributed crucial instrument-making skills to experimental physics." },
               { id: "b", text: "Commercial printers abandoned navigation guides entirely." },
-              { id: "c", text: "Clerics replaced artisans as lens manufacturers." },
-              { id: "d", text: "Book prices rose tenfold across London and Padua." },
+              { id: "c", text: "Book prices rose tenfold across London and Padua." },
+              { id: "d", text: "Clerics replaced artisans as lens manufacturers." },
             ],
             correctAnswer: "a",
             evidenceQuote:
@@ -1671,12 +1671,12 @@ By the 1450s, a thriving network of paper mills supplied sheets at roughly one-s
             prompt:
               "Why were parchment books so expensive during the Middle Ages according to paragraph 1?",
             options: [
-              { id: "a", text: "Parchment dissolved rapidly in cool rooms." },
-              { id: "b", text: "Producing a single large book could require hides from over two hundred animals." },
+              { id: "a", text: "Waterwheels could not process parchment strips." },
+              { id: "b", text: "Parchment dissolved rapidly in cool rooms." },
               { id: "c", text: "Italian guilds prohibited the sale of sheep skins." },
-              { id: "d", text: "Waterwheels could not process parchment strips." },
+              { id: "d", text: "Producing a single large book could require hides from over two hundred animals." },
             ],
-            correctAnswer: "b",
+            correctAnswer: "d",
             evidenceQuote:
               "producing a single large Bible could require the hides of more than two hundred sheep or calves, keeping books scarce and costly.",
             explanation:
@@ -1694,12 +1694,12 @@ By the 1450s, a thriving network of paper mills supplied sheets at roughly one-s
             prompt:
               "What raw materials were used to make early European paper in paragraph 2?",
             options: [
-              { id: "a", text: "Fresh pine wood pulp" },
-              { id: "b", text: "Recycled linen and hemp rags" },
-              { id: "c", text: "Dried calf hides" },
-              { id: "d", text: "Crushed river limestone" },
+              { id: "a", text: "Crushed river limestone" },
+              { id: "b", text: "Fresh pine wood pulp" },
+              { id: "c", text: "Recycled linen and hemp rags" },
+              { id: "d", text: "Dried calf hides" },
             ],
-            correctAnswer: "b",
+            correctAnswer: "c",
             evidenceQuote:
               "Unlike modern wood-pulp paper, early European paper was manufactured from recycled linen and hemp rags soaked in water",
             explanation:
@@ -1719,8 +1719,8 @@ By the 1450s, a thriving network of paper mills supplied sheets at roughly one-s
             options: [
               { id: "a", text: "It was invented independently in Fabriano without external influence." },
               { id: "b", text: "It originated in Han Dynasty China and traveled westward through Samarkand, Baghdad, and Islamic Spain." },
-              { id: "c", text: "It was introduced by Gutenberg in the 1450s." },
-              { id: "d", text: "It arrived directly from North American mills." },
+              { id: "c", text: "It arrived directly from North American mills." },
+              { id: "d", text: "It was introduced by Gutenberg in the 1450s." },
             ],
             correctAnswer: "b",
             evidenceQuote:
@@ -1741,8 +1741,8 @@ By the 1450s, a thriving network of paper mills supplied sheets at roughly one-s
               "The word 'substrate' in paragraph 3 refers to:",
             options: [
               { id: "a", text: "the surface material (paper) on which text is printed" },
-              { id: "b", text: "an iron hammer inside a watermill" },
-              { id: "c", text: "a tax paid by urban cloth merchants" },
+              { id: "b", text: "a tax paid by urban cloth merchants" },
+              { id: "c", text: "an iron hammer inside a watermill" },
               { id: "d", text: "the ink applied to copper plates" },
             ],
             correctAnswer: "a",
@@ -1763,12 +1763,12 @@ By the 1450s, a thriving network of paper mills supplied sheets at roughly one-s
             prompt:
               "How much less expensive was rag paper compared to parchment by the 1450s?",
             options: [
-              { id: "a", text: "It cost roughly one-sixth as much as parchment." },
+              { id: "a", text: "It was distributed completely free of charge." },
               { id: "b", text: "It cost twice as much as parchment." },
-              { id: "c", text: "It was distributed completely free of charge." },
+              { id: "c", text: "It cost roughly one-sixth as much as parchment." },
               { id: "d", text: "It matched parchment prices exactly." },
             ],
-            correctAnswer: "a",
+            correctAnswer: "c",
             evidenceQuote:
               "By the 1450s, a thriving network of paper mills supplied sheets at roughly one-sixth the cost of parchment.",
             explanation:
@@ -1788,8 +1788,8 @@ By the 1450s, a thriving network of paper mills supplied sheets at roughly one-s
             options: [
               { id: "a", text: "Wool coats were easily pressed into thin books." },
               { id: "b", text: "Wider adoption of linen garments provided steady quantities of worn rags for paper mills." },
-              { id: "c", text: "Tailors stopped buying woven textiles." },
-              { id: "d", text: "Cities banned cotton garments to save water." },
+              { id: "c", text: "Cities banned cotton garments to save water." },
+              { id: "d", text: "Tailors stopped buying woven textiles." },
             ],
             correctAnswer: "b",
             evidenceQuote:
@@ -1829,16 +1829,16 @@ Yet scholars emphasize that this transition remained gradual and uneven. Early e
             prompt:
               "Which of the following is NOT mentioned in paragraph 1 as a tactic used by unscrupulous early printers?",
             options: [
-              { id: "a", text: "Omitting thorough proofreading to beat rivals to market" },
-              { id: "b", text: "Replacing accurate anatomical plates with generic woodblocks" },
-              { id: "c", text: "Inventing false endorsements attributed to famous scholars" },
-              { id: "d", text: "Bribing municipal guilds to burn competing paper mills" },
+              { id: "a", text: "Bribing municipal guilds to burn competing paper mills" },
+              { id: "b", text: "Inventing false endorsements attributed to famous scholars" },
+              { id: "c", text: "Replacing accurate anatomical plates with generic woodblocks" },
+              { id: "d", text: "Omitting thorough proofreading to beat rivals to market" },
             ],
-            correctAnswer: "d",
+            correctAnswer: "a",
             evidenceQuote:
               "unscrupulous publishers skipped careful proofreading, substituted generic woodblocks for accurate anatomical plates, and fabricated sensational endorsements from prominent scholars",
             explanation:
-              "Negative Factual: opsi A, B, dan C semuanya disebut eksplisit di Paragraf 1; penyuapan gilda untuk membakar pabrik kertas tidak pernah disebutkan.",
+              "Negative Factual: pengabaian koreksi naskah (proofreading), penggantian pelat anatomi dengan balok kayu generik, dan pemalsuan rekomendasi ilmuwan ternama semuanya disebut eksplisit di Paragraf 1; penyuapan gilda kota untuk membakar pabrik kertas pesaing tidak pernah disebutkan.",
             skillTested: "Negative Factual",
           },
           {
@@ -1852,12 +1852,12 @@ Yet scholars emphasize that this transition remained gradual and uneven. Early e
             prompt:
               "What can be inferred from paragraph 2 about the visual appearance of printed books in the sixteenth century?",
             options: [
-              { id: "a", text: "Uniform typography made unreliable claims look just as authoritative as verified data." },
-              { id: "b", text: "Readers could immediately recognize pirated editions by their faded ink." },
-              { id: "c", text: "Geographical fabrications were printed exclusively in Latin." },
-              { id: "d", text: "Mariners refused to carry any printed tables aboard ships." },
+              { id: "a", text: "Geographical fabrications were printed exclusively in Latin." },
+              { id: "b", text: "Mariners refused to carry any printed tables aboard ships." },
+              { id: "c", text: "Readers could immediately recognize pirated editions by their faded ink." },
+              { id: "d", text: "Uniform typography made unreliable claims look just as authoritative as verified data." },
             ],
-            correctAnswer: "a",
+            correctAnswer: "d",
             evidenceQuote:
               "printed typography lent an aura of permanence and legitimacy equally to verified celestial tables and outright geographical fabrications.",
             explanation:
@@ -1876,11 +1876,11 @@ Yet scholars emphasize that this transition remained gradual and uneven. Early e
               "Why does the author describe an astronomer's planetary ephemerides in paragraph 2?",
             options: [
               { id: "a", text: "To show that astronomers earned higher profits from pirated books" },
-              { id: "b", text: "To provide a concrete example of how careless typographical piracy created real-world navigational danger" },
-              { id: "c", text: "To argue that handwritten star tables had zero numerical mistakes" },
-              { id: "d", text: "To prove that the Royal Society invented maritime compasses" },
+              { id: "b", text: "To prove that the Royal Society invented maritime compasses" },
+              { id: "c", text: "To provide a concrete example of how careless typographical piracy created real-world navigational danger" },
+              { id: "d", text: "To argue that handwritten star tables had zero numerical mistakes" },
             ],
-            correctAnswer: "b",
+            correctAnswer: "c",
             evidenceQuote:
               "A renowned astronomer could spend a decade refining planetary ephemerides, only to watch unauthorized editions circulate riddled with transposed digits that rendered navigational calculations hazardous at sea.",
             explanation:
@@ -1898,12 +1898,12 @@ Yet scholars emphasize that this transition remained gradual and uneven. Early e
             prompt:
               "The word 'epistemic' in paragraph 3 is closest in meaning to:",
             options: [
-              { id: "a", text: "relating to knowledge and how truth is validated" },
-              { id: "b", text: "pertaining to metal alloy durability" },
-              { id: "c", text: "concerning maritime shipping tariffs" },
-              { id: "d", text: "restricted to private royal libraries" },
+              { id: "a", text: "pertaining to metal alloy durability" },
+              { id: "b", text: "relating to knowledge and how truth is validated" },
+              { id: "c", text: "restricted to private royal libraries" },
+              { id: "d", text: "concerning maritime shipping tariffs" },
             ],
-            correctAnswer: "a",
+            correctAnswer: "b",
             evidenceQuote:
               "Resolving this epistemic instability required institutional innovations rather than purely mechanical ones.",
             explanation:
@@ -1921,12 +1921,12 @@ Yet scholars emphasize that this transition remained gradual and uneven. Early e
             prompt:
               "Which sentence best expresses the essential information of the final sentence in paragraph 4?",
             options: [
-              { id: "a", text: "Moving verification from private patrons to open communal review turned print into a self-correcting scientific tool." },
-              { id: "b", text: "Anonymous rivalries forced seventeenth-century academies to abandon printed journals." },
-              { id: "c", text: "Solitary patronage proved far more reliable than communal inspection for scientific accuracy." },
-              { id: "d", text: "Early editorial boards never made mistakes once peer review began." },
+              { id: "a", text: "Early editorial boards never made mistakes once peer review began." },
+              { id: "b", text: "Moving verification from private patrons to open communal review turned print into a self-correcting scientific tool." },
+              { id: "c", text: "Anonymous rivalries forced seventeenth-century academies to abandon printed journals." },
+              { id: "d", text: "Solitary patronage proved far more reliable than communal inspection for scientific accuracy." },
             ],
-            correctAnswer: "a",
+            correctAnswer: "b",
             evidenceQuote:
               "Even so, shifting verification from solitary patronage to repeatable communal inspection transformed print from an indiscriminate megaphone into an indispensable self-correcting instrument of modern science.",
             explanation:
@@ -1944,12 +1944,12 @@ Yet scholars emphasize that this transition remained gradual and uneven. Early e
             prompt:
               "According to paragraph 4, why do historians describe the rise of peer review as 'gradual and uneven'?",
             options: [
-              { id: "a", text: "Henry Oldenburg refused to publish errata notices." },
-              { id: "b", text: "Early boards sometimes dismissed valuable unconventional ideas and faced bias from personal rivalries." },
-              { id: "c", text: "Printing presses broke down frequently in London." },
-              { id: "d", text: "Scientists stopped submitting manuscripts after 1665." },
+              { id: "a", text: "Scientists stopped submitting manuscripts after 1665." },
+              { id: "b", text: "Printing presses broke down frequently in London." },
+              { id: "c", text: "Henry Oldenburg refused to publish errata notices." },
+              { id: "d", text: "Early boards sometimes dismissed valuable unconventional ideas and faced bias from personal rivalries." },
             ],
-            correctAnswer: "b",
+            correctAnswer: "d",
             evidenceQuote:
               "Early editorial boards occasionally rejected unconventional hypotheses that later proved foundational, while personal rivalries colored anonymous assessments.",
             explanation:
@@ -2125,10 +2125,10 @@ Critics of a purely climatic explanation emphasize a striking chronological patt
             prompt:
               "According to Part A, why are digital screenshots of the excavation permit NOT accepted at the ranger checkpoint?",
             options: [
-              { id: "a", text: "Phones are prohibited inside the departure van." },
+              { id: "a", text: "Teaching assistants collect all smartphones on Friday afternoon." },
               { id: "b", text: "There is no cellular reception at the checkpoint and rangers require printed copies." },
-              { id: "c", text: "The provincial forestry office only accepts handwritten letters." },
-              { id: "d", text: "Teaching assistants collect all smartphones on Friday afternoon." },
+              { id: "c", text: "Phones are prohibited inside the departure van." },
+              { id: "d", text: "The provincial forestry office only accepts handwritten letters." },
             ],
             correctAnswer: "b",
             evidenceQuote:
@@ -2148,12 +2148,12 @@ Critics of a purely climatic explanation emphasize a striking chronological patt
             prompt:
               "Which item will be provided by the teaching assistants rather than brought personally by students?",
             options: [
-              { id: "a", text: "Ankle-support hiking boots" },
-              { id: "b", text: "Two liters of drinking water" },
-              { id: "c", text: "Soil coring augers and GPS transponders" },
-              { id: "d", text: "A wide-brimmed sun hat" },
+              { id: "a", text: "Two liters of drinking water" },
+              { id: "b", text: "Soil coring augers and GPS transponders" },
+              { id: "c", text: "A wide-brimmed sun hat" },
+              { id: "d", text: "Ankle-support hiking boots" },
             ],
-            correctAnswer: "c",
+            correctAnswer: "b",
             evidenceQuote:
               "Soil coring augers, GPS transponders, and first-aid kits will be issued by the teaching assistants at Friday's 14:00 safety briefing in Room 210.",
             explanation:
@@ -2172,11 +2172,11 @@ Critics of a purely climatic explanation emphasize a striking chronological patt
               "What must a student do to join Saturday's van if they miss Friday's 14:00 safety briefing?",
             options: [
               { id: "a", text: "Arrive thirty minutes early at Science Hall West" },
-              { id: "b", text: "Obtain written clearance from the department chair" },
-              { id: "c", text: "Pay an extra wilderness permit fee" },
-              { id: "d", text: "Borrow another student's GPS transponder" },
+              { id: "b", text: "Borrow another student's GPS transponder" },
+              { id: "c", text: "Obtain written clearance from the department chair" },
+              { id: "d", text: "Pay an extra wilderness permit fee" },
             ],
-            correctAnswer: "b",
+            correctAnswer: "c",
             evidenceQuote:
               "Students who miss Friday's briefing cannot board Saturday's van without written clearance from the department chair.",
             explanation:
@@ -2194,12 +2194,12 @@ Critics of a purely climatic explanation emphasize a striking chronological patt
             prompt:
               "What made the Late Pleistocene extinctions notably selective according to Part B?",
             options: [
-              { id: "a", text: "Only deep-ocean mammals went extinct." },
-              { id: "b", text: "Large-bodied mammals disappeared while smaller rodents and birds largely survived." },
-              { id: "c", text: "Extinctions took place solely on tropical islands." },
-              { id: "d", text: "All grazing grasses vanished from Eurasia permanently." },
+              { id: "a", text: "Large-bodied mammals disappeared while smaller rodents and birds largely survived." },
+              { id: "b", text: "All grazing grasses vanished from Eurasia permanently." },
+              { id: "c", text: "Only deep-ocean mammals went extinct." },
+              { id: "d", text: "Extinctions took place solely on tropical islands." },
             ],
-            correctAnswer: "b",
+            correctAnswer: "a",
             evidenceQuote:
               "Woolly mammoths, giant ground sloths, saber-toothed cats, and marsupial lions vanished across Australia, the Americas, and Eurasia, whereas smaller rodents and birds largely persisted.",
             explanation:
@@ -2217,12 +2217,12 @@ Critics of a purely climatic explanation emphasize a striking chronological patt
             prompt:
               "Why were large herbivores particularly vulnerable to habitat fragmentation according to paragraph 2 of Part B?",
             options: [
-              { id: "a", text: "They reproduce slowly and need extensive grazing territories." },
+              { id: "a", text: "They lacked natural fur coats." },
               { id: "b", text: "They fed strictly on boreal peat moss." },
               { id: "c", text: "They could not tolerate seasonal snowfall." },
-              { id: "d", text: "They lacked natural fur coats." },
+              { id: "d", text: "They reproduce slowly and need extensive grazing territories." },
             ],
-            correctAnswer: "a",
+            correctAnswer: "d",
             evidenceQuote:
               "Because large herbivores reproduce slowly and require extensive territories, sudden habitat fragmentation could have pushed their populations below viable recovery thresholds.",
             explanation:
@@ -2240,12 +2240,12 @@ Critics of a purely climatic explanation emphasize a striking chronological patt
             prompt:
               "What strongest counterargument do critics raise against a purely climatic cause in paragraph 3 of Part B?",
             options: [
-              { id: "a", text: "Radiocarbon dating cannot measure bones older than 5,000 years." },
-              { id: "b", text: "Earlier interglacial warming cycles did not cause mass die-offs, whereas extinction waves matched human arrival times." },
-              { id: "c", text: "Australia never possessed steppe grasslands." },
-              { id: "d", text: "Humans arrived in Madagascar before Australia." },
+              { id: "a", text: "Humans arrived in Madagascar before Australia." },
+              { id: "b", text: "Radiocarbon dating cannot measure bones older than 5,000 years." },
+              { id: "c", text: "Earlier interglacial warming cycles did not cause mass die-offs, whereas extinction waves matched human arrival times." },
+              { id: "d", text: "Australia never possessed steppe grasslands." },
             ],
-            correctAnswer: "b",
+            correctAnswer: "c",
             evidenceQuote:
               "Earlier interglacial warming cycles over the previous million years repeatedly shrunk grasslands without triggering mass megafaunal die-offs. Radiocarbon dating indicates instead that extinction pulses closely tracked the staggered arrival of anatomically modern humans",
             explanation:
@@ -2263,12 +2263,12 @@ Critics of a purely climatic explanation emphasize a striking chronological patt
             prompt:
               "The phrase 'behaviorally naive' in Part B implies that newly encountered animals:",
             options: [
-              { id: "a", text: "migrated swiftly away from coastal camps" },
-              { id: "b", text: "lacked instinctive fear of human hunters" },
-              { id: "c", text: "lived underground to escape winter cold" },
-              { id: "d", text: "preyed actively on saber-toothed cats" },
+              { id: "a", text: "lived underground to escape winter cold" },
+              { id: "b", text: "preyed actively on saber-toothed cats" },
+              { id: "c", text: "lacked instinctive fear of human hunters" },
+              { id: "d", text: "migrated swiftly away from coastal camps" },
             ],
-            correctAnswer: "b",
+            correctAnswer: "c",
             evidenceQuote:
               "Animals that evolved without human predators were behaviorally naive, making them vulnerable to coordinated hunters.",
             explanation:
@@ -2304,9 +2304,9 @@ Because sticky bark traps small forest dwellers selectively, amber records ecolo
             prompt:
               "Why did prehistoric conifers and tropical legumes originally secrete sticky resin?",
             options: [
-              { id: "a", text: "To attract flowering bees for pollination" },
+              { id: "a", text: "To dissolve underground stone minerals" },
               { id: "b", text: "To seal bark injuries against beetles and fungal infections" },
-              { id: "c", text: "To dissolve underground stone minerals" },
+              { id: "c", text: "To attract flowering bees for pollination" },
               { id: "d", text: "To fertilize surrounding forest soil" },
             ],
             correctAnswer: "b",
@@ -2327,12 +2327,12 @@ Because sticky bark traps small forest dwellers selectively, amber records ecolo
             prompt:
               "How do later flows of tree resin help preserve trapped insects?",
             options: [
-              { id: "a", text: "By sealing organisms away from oxygen and decay bacteria" },
-              { id: "b", text: "By replacing insect wings with solid granite" },
-              { id: "c", text: "By boiling away internal insect organs" },
+              { id: "a", text: "By boiling away internal insect organs" },
+              { id: "b", text: "By sealing organisms away from oxygen and decay bacteria" },
+              { id: "c", text: "By replacing insect wings with solid granite" },
               { id: "d", text: "By keeping insects alive underground" },
             ],
-            correctAnswer: "a",
+            correctAnswer: "b",
             evidenceQuote:
               "subsequent flows sealed them completely from oxygen and decay bacteria.",
             explanation:
@@ -2350,12 +2350,12 @@ Because sticky bark traps small forest dwellers selectively, amber records ecolo
             prompt:
               "What advantage does X-ray microtomography offer paleontologists in paragraph 2?",
             options: [
-              { id: "a", text: "It speeds up resin polymerization in laboratories." },
-              { id: "b", text: "It lets scientists examine internal anatomy without cutting open the amber." },
-              { id: "c", text: "It turns brittle copal into Baltic gemstones." },
-              { id: "d", text: "It locates dinosaur skeletons buried below rivers." },
+              { id: "a", text: "It lets scientists examine internal anatomy without cutting open the amber." },
+              { id: "b", text: "It locates dinosaur skeletons buried below rivers." },
+              { id: "c", text: "It speeds up resin polymerization in laboratories." },
+              { id: "d", text: "It turns brittle copal into Baltic gemstones." },
             ],
-            correctAnswer: "b",
+            correctAnswer: "a",
             evidenceQuote:
               "modern paleontologists can inspect the internal mouthparts and wing veins of enclosed insects without ever cutting open the precious gemstone.",
             explanation:
@@ -2373,12 +2373,12 @@ Because sticky bark traps small forest dwellers selectively, amber records ecolo
             prompt:
               "The word 'exuded' in paragraph 1 is closest in meaning to:",
             options: [
-              { id: "a", text: "released slowly" },
-              { id: "b", text: "absorbed rapidly" },
-              { id: "c", text: "shattered loudly" },
-              { id: "d", text: "frozen instantly" },
+              { id: "a", text: "absorbed rapidly" },
+              { id: "b", text: "frozen instantly" },
+              { id: "c", text: "released slowly" },
+              { id: "d", text: "shattered loudly" },
             ],
-            correctAnswer: "a",
+            correctAnswer: "c",
             evidenceQuote:
               "conifers and tropical legumes exuded sticky resin to seal bark wounds",
             explanation:
@@ -2396,10 +2396,10 @@ Because sticky bark traps small forest dwellers selectively, amber records ecolo
             prompt:
               "What ecological evidence do amber inclusions reveal in paragraph 3?",
             options: [
-              { id: "a", text: "Flowering plants evolved only after the Baltic deposits formed." },
+              { id: "a", text: "Prehistoric ants avoided fungal spores completely." },
               { id: "b", text: "Specialized plant-insect pollination partnerships were already active in the late Cretaceous." },
-              { id: "c", text: "Prehistoric ants avoided fungal spores completely." },
-              { id: "d", text: "Rock strata preserve insect hairs better than amber." },
+              { id: "c", text: "Rock strata preserve insect hairs better than amber." },
+              { id: "d", text: "Flowering plants evolved only after the Baltic deposits formed." },
             ],
             correctAnswer: "b",
             evidenceQuote:
@@ -2419,12 +2419,12 @@ Because sticky bark traps small forest dwellers selectively, amber records ecolo
             prompt:
               "Which transitional material forms before buried resin hardens into true amber?",
             options: [
-              { id: "a", text: "Copal" },
-              { id: "b", text: "Pollen" },
-              { id: "c", text: "Granite" },
-              { id: "d", text: "Bark" },
+              { id: "a", text: "Bark" },
+              { id: "b", text: "Granite" },
+              { id: "c", text: "Copal" },
+              { id: "d", text: "Pollen" },
             ],
-            correctAnswer: "a",
+            correctAnswer: "c",
             evidenceQuote:
               "transforming first into brittle copal and eventually into durable amber.",
             explanation:
@@ -2462,12 +2462,12 @@ Significantly, sub-Saharan Africa provides a natural control case supporting thi
             prompt:
               "What problem does the 'Signor-Lipps effect' describe in paragraph 1?",
             options: [
-              { id: "a", text: "Permafrost cores contaminate ancient dung with modern bacteria." },
-              { id: "b", text: "Incomplete fossil preservation makes species appear extinct earlier than they truly died out." },
-              { id: "c", text: "Hunters carried mammoth bones into acidic caves." },
-              { id: "d", text: "Frozen tundra preserves only large skulls rather than small rodents." },
+              { id: "a", text: "Incomplete fossil preservation makes species appear extinct earlier than they truly died out." },
+              { id: "b", text: "Hunters carried mammoth bones into acidic caves." },
+              { id: "c", text: "Frozen tundra preserves only large skulls rather than small rodents." },
+              { id: "d", text: "Permafrost cores contaminate ancient dung with modern bacteria." },
             ],
-            correctAnswer: "b",
+            correctAnswer: "a",
             evidenceQuote:
               "creating misleading gaps known as the Signor-Lipps effect, in which a species appears to vanish millennia before its last surviving individual actually died.",
             explanation:
@@ -2485,10 +2485,10 @@ Significantly, sub-Saharan Africa provides a natural control case supporting thi
             prompt:
               "How did permafrost sedaDNA evidence revise earlier views on mainland woolly mammoths in paragraph 2?",
             options: [
-              { id: "a", text: "It proved mammoths died out 50,000 years ago across Siberia." },
+              { id: "a", text: "It demonstrated that moss wetlands provided richer winter nutrition than dry steppes." },
               { id: "b", text: "It showed mammoth populations lingered in isolated tundra pockets thousands of years after skeletal fossils stopped appearing." },
-              { id: "c", text: "It demonstrated that moss wetlands provided richer winter nutrition than dry steppes." },
-              { id: "d", text: "It confirmed that mammoths migrated to sub-Saharan Africa." },
+              { id: "c", text: "It confirmed that mammoths migrated to sub-Saharan Africa." },
+              { id: "d", text: "It proved mammoths died out 50,000 years ago across Siberia." },
             ],
             correctAnswer: "b",
             evidenceQuote:
@@ -2509,9 +2509,9 @@ Significantly, sub-Saharan Africa provides a natural control case supporting thi
               "In paragraph 3, the word 'anthropogenic' is closest in meaning to:",
             options: [
               { id: "a", text: "human-driven" },
-              { id: "b", text: "glacial" },
-              { id: "c", text: "botanical" },
-              { id: "d", text: "accidental" },
+              { id: "b", text: "botanical" },
+              { id: "c", text: "accidental" },
+              { id: "d", text: "glacial" },
             ],
             correctAnswer: "a",
             evidenceQuote:
@@ -2531,12 +2531,12 @@ Significantly, sub-Saharan Africa provides a natural control case supporting thi
             prompt:
               "According to paragraph 3, how do climate change and hunting interact in the synergistic model?",
             options: [
-              { id: "a", text: "Climate shrinkage isolated herds into small pockets where even moderate hunting prevented recovery." },
+              { id: "a", text: "Refugia permanently increased genetic diversity among herbivores." },
               { id: "b", text: "Hunting increased rainfall and directly created moss wetlands." },
-              { id: "c", text: "Climate warming alone killed all megafauna before humans entered the Yukon." },
-              { id: "d", text: "Refugia permanently increased genetic diversity among herbivores." },
+              { id: "c", text: "Climate shrinkage isolated herds into small pockets where even moderate hunting prevented recovery." },
+              { id: "d", text: "Climate warming alone killed all megafauna before humans entered the Yukon." },
             ],
-            correctAnswer: "a",
+            correctAnswer: "c",
             evidenceQuote:
               "Climate-driven habitat contraction squeezed once-continuous populations into isolated ecological refugia, eroding genetic diversity and magnifying local vulnerability. Once herds were fragmented into tiny pockets, even modest anthropogenic hunting pressure proved sufficient to prevent demographic recovery",
             explanation:
@@ -2554,12 +2554,12 @@ Significantly, sub-Saharan Africa provides a natural control case supporting thi
             prompt:
               "Why does the author introduce sub-Saharan Africa in paragraph 4?",
             options: [
-              { id: "a", text: "To argue that Africa experienced zero climate fluctuations during the Quaternary" },
-              { id: "b", text: "To show a comparison case where long co-evolution with hominins helped large mammals survive" },
-              { id: "c", text: "To prove that projectile weapons were never invented in Africa" },
-              { id: "d", text: "To demonstrate that acidic soils exist only in North America" },
+              { id: "a", text: "To prove that projectile weapons were never invented in Africa" },
+              { id: "b", text: "To demonstrate that acidic soils exist only in North America" },
+              { id: "c", text: "To show a comparison case where long co-evolution with hominins helped large mammals survive" },
+              { id: "d", text: "To argue that Africa experienced zero climate fluctuations during the Quaternary" },
             ],
-            correctAnswer: "b",
+            correctAnswer: "c",
             evidenceQuote:
               "Because African mammals co-evolved alongside tool-using hominins for over two million years, they gradually acquired defensive wariness toward human hunters",
             explanation:
@@ -2578,11 +2578,11 @@ Significantly, sub-Saharan Africa provides a natural control case supporting thi
               "In paragraph 4, the pronoun 'they' in 'they gradually acquired defensive wariness' refers to:",
             options: [
               { id: "a", text: "tool-using hominins" },
-              { id: "b", text: "African mammals" },
-              { id: "c", text: "projectile technologies" },
-              { id: "d", text: "Quaternary climate fluctuations" },
+              { id: "b", text: "projectile technologies" },
+              { id: "c", text: "Quaternary climate fluctuations" },
+              { id: "d", text: "African mammals" },
             ],
-            correctAnswer: "b",
+            correctAnswer: "d",
             evidenceQuote:
               "Because African mammals co-evolved alongside tool-using hominins for over two million years, they gradually acquired defensive wariness toward human hunters",
             explanation:
@@ -2757,11 +2757,11 @@ Drawing on these insights, policymakers began applying choice architecture, ofte
               "According to Part A, what is the MAXIMUM total payment a participant can earn in Study #DS-412?",
             options: [
               { id: "a", text: "$12" },
-              { id: "b", text: "$15" },
-              { id: "c", text: "$22" },
-              { id: "d", text: "$30" },
+              { id: "b", text: "$22" },
+              { id: "c", text: "$30" },
+              { id: "d", text: "$15" },
             ],
-            correctAnswer: "c",
+            correctAnswer: "b",
             evidenceQuote:
               "Every participant receives a guaranteed $12 attendance stipend plus a performance bonus ranging from $3 to $10 depending on choices made during the simulation.",
             explanation:
@@ -2779,10 +2779,10 @@ Drawing on these insights, policymakers began applying choice architecture, ofte
             prompt:
               "Why are participants from Study #DS-390 ineligible for Study #DS-412?",
             options: [
-              { id: "a", text: "They are under 18 years old." },
+              { id: "a", text: "Room 108 only accepts walk-in freshmen." },
               { id: "b", text: "The two experiments share overlapping prompts." },
               { id: "c", text: "They already received the maximum annual lab budget." },
-              { id: "d", text: "Room 108 only accepts walk-in freshmen." },
+              { id: "d", text: "They are under 18 years old." },
             ],
             correctAnswer: "b",
             evidenceQuote:
@@ -2802,12 +2802,12 @@ Drawing on these insights, policymakers began applying choice architecture, ofte
             prompt:
               "What must interested students do BEFORE arriving at Room 108?",
             options: [
-              { id: "a", text: "Reserve a slot online at least 12 hours ahead and bring a valid student ID" },
-              { id: "b", text: "Show up as a walk-in on Monday morning" },
-              { id: "c", text: "Complete Study #DS-390 first" },
-              { id: "d", text: "Bring their own personal desktop computer" },
+              { id: "a", text: "Show up as a walk-in on Monday morning" },
+              { id: "b", text: "Complete Study #DS-390 first" },
+              { id: "c", text: "Bring their own personal desktop computer" },
+              { id: "d", text: "Reserve a slot online at least 12 hours ahead and bring a valid student ID" },
             ],
-            correctAnswer: "a",
+            correctAnswer: "d",
             evidenceQuote:
               "Walk-ins cannot be seated; please reserve a time slot on the lab portal at least 12 hours ahead and bring a valid student ID card.",
             explanation:
@@ -2825,12 +2825,12 @@ Drawing on these insights, policymakers began applying choice architecture, ofte
             prompt:
               "How does behavioral economics challenge classical economic models in Part B?",
             options: [
-              { id: "a", text: "It proves individuals never care about long-term savings." },
-              { id: "b", text: "It shows human decision-makers rely on mental shortcuts prone to predictable biases rather than pure calculation." },
-              { id: "c", text: "It claims laboratory experiments cannot measure financial judgment." },
-              { id: "d", text: "It argues that taxes are the only effective policy tool." },
+              { id: "a", text: "It claims laboratory experiments cannot measure financial judgment." },
+              { id: "b", text: "It argues that taxes are the only effective policy tool." },
+              { id: "c", text: "It proves individuals never care about long-term savings." },
+              { id: "d", text: "It shows human decision-makers rely on mental shortcuts prone to predictable biases rather than pure calculation." },
             ],
-            correctAnswer: "b",
+            correctAnswer: "d",
             evidenceQuote:
               "Because human attention is finite, decision-makers rely on cognitive shortcuts called heuristics, which conserve mental effort but expose individuals to systematic biases.",
             explanation:
@@ -2871,10 +2871,10 @@ Drawing on these insights, policymakers began applying choice architecture, ofte
             prompt:
               "The word 'coercive' in paragraph 3 of Part B is closest in meaning to:",
             options: [
-              { id: "a", text: "voluntary" },
+              { id: "a", text: "affordable" },
               { id: "b", text: "compulsory or forceful" },
-              { id: "c", text: "experimental" },
-              { id: "d", text: "affordable" },
+              { id: "c", text: "voluntary" },
+              { id: "d", text: "experimental" },
             ],
             correctAnswer: "b",
             evidenceQuote:
@@ -2894,12 +2894,12 @@ Drawing on these insights, policymakers began applying choice architecture, ofte
             prompt:
               "Why does the author cite workplace retirement enrollment in Part B?",
             options: [
-              { id: "a", text: "To illustrate how switching a default setting can lift participation sharply while preserving freedom of choice" },
-              { id: "b", text: "To recommend banning opt-out clauses for employees" },
+              { id: "a", text: "To recommend banning opt-out clauses for employees" },
+              { id: "b", text: "To illustrate how switching a default setting can lift participation sharply while preserving freedom of choice" },
               { id: "c", text: "To prove that half of all employees dislike retirement benefits" },
               { id: "d", text: "To show that paperwork costs employers more than salaries" },
             ],
-            correctAnswer: "a",
+            correctAnswer: "b",
             evidenceQuote:
               "Merely changing the default to automatic enrollment, while preserving every worker's full freedom to opt out, routinely lifts savings participation above eighty-five percent.",
             explanation:
@@ -2935,12 +2935,12 @@ Consumer advocates note that anchoring persists even among trained negotiators a
             prompt:
               "What is an 'anchor' in behavioral psychology according to paragraph 1?",
             options: [
-              { id: "a", text: "An initial reference number that disproportionately shapes subsequent estimates" },
-              { id: "b", text: "A legal ceiling imposed by government trade regulators" },
-              { id: "c", text: "A receipt confirming an online subscription" },
-              { id: "d", text: "An average of ten independent market prices" },
+              { id: "a", text: "A legal ceiling imposed by government trade regulators" },
+              { id: "b", text: "A receipt confirming an online subscription" },
+              { id: "c", text: "An average of ten independent market prices" },
+              { id: "d", text: "An initial reference number that disproportionately shapes subsequent estimates" },
             ],
-            correctAnswer: "a",
+            correctAnswer: "d",
             evidenceQuote:
               "they latch onto the very first number presented to them, known in behavioral psychology as an anchor, and adjust their estimate only partway from that starting point.",
             explanation:
@@ -2958,12 +2958,12 @@ Consumer advocates note that anchoring persists even among trained negotiators a
             prompt:
               "What did the classroom olive-oil bidding demonstration reveal?",
             options: [
-              { id: "a", text: "Students refused to bid on cooking oils without tasting them." },
-              { id: "b", text: "Even completely unrelated random numbers influenced how much students offered to pay." },
+              { id: "a", text: "Anchoring disappears when bids take place in classrooms." },
+              { id: "b", text: "Students refused to bid on cooking oils without tasting them." },
               { id: "c", text: "Phone numbers accurately predict a shopper's annual income." },
-              { id: "d", text: "Anchoring disappears when bids take place in classrooms." },
+              { id: "d", text: "Even completely unrelated random numbers influenced how much students offered to pay." },
             ],
-            correctAnswer: "b",
+            correctAnswer: "d",
             evidenceQuote:
               "students asked to write down the last two digits of their phone numbers before bidding on a bottle of olive oil consistently offer higher bids if their random phone digits happen to be large.",
             explanation:
@@ -2981,12 +2981,12 @@ Consumer advocates note that anchoring persists even among trained negotiators a
             prompt:
               "Why do some restaurants place an unusually expensive steak near the top of a menu?",
             options: [
-              { id: "a", text: "Because most guests order only the priciest item on the page" },
-              { id: "b", text: "To make moderately priced main courses below it seem more reasonable" },
+              { id: "a", text: "To make moderately priced main courses below it seem more reasonable" },
+              { id: "b", text: "Because most guests order only the priciest item on the page" },
               { id: "c", text: "To comply with culinary labeling regulations" },
               { id: "d", text: "Because steaks are cheaper to store than vegetables" },
             ],
-            correctAnswer: "b",
+            correctAnswer: "a",
             evidenceQuote:
               "Few diners actually order that luxury dish, yet its presence makes mid-priced entrees below it appear far more reasonable by comparison.",
             explanation:
@@ -3004,12 +3004,12 @@ Consumer advocates note that anchoring persists even among trained negotiators a
             prompt:
               "The word 'arbitrary' in paragraph 3 is closest in meaning to:",
             options: [
-              { id: "a", text: "chosen without objective basis" },
-              { id: "b", text: "verified by independent laboratories" },
+              { id: "a", text: "verified by independent laboratories" },
+              { id: "b", text: "chosen without objective basis" },
               { id: "c", text: "mandated by tax law" },
               { id: "d", text: "permanently discounted" },
             ],
-            correctAnswer: "a",
+            correctAnswer: "b",
             evidenceQuote:
               "replacing a seller's arbitrary figure with an informed reference point of one's own.",
             explanation:
@@ -3028,11 +3028,11 @@ Consumer advocates note that anchoring persists even among trained negotiators a
               "According to paragraph 3, who can still be influenced by anchoring?",
             options: [
               { id: "a", text: "Only inexperienced teenage shoppers" },
-              { id: "b", text: "Even trained negotiators and real estate agents" },
-              { id: "c", text: "Strictly software designers" },
-              { id: "d", text: "Nobody who knows what anchoring means" },
+              { id: "b", text: "Nobody who knows what anchoring means" },
+              { id: "c", text: "Even trained negotiators and real estate agents" },
+              { id: "d", text: "Strictly software designers" },
             ],
-            correctAnswer: "b",
+            correctAnswer: "c",
             evidenceQuote:
               "anchoring persists even among trained negotiators and real estate agents who claim to rely strictly on objective market comparables.",
             explanation:
@@ -3051,11 +3051,11 @@ Consumer advocates note that anchoring persists even among trained negotiators a
               "What defense against misleading anchors do consumer advocates recommend?",
             options: [
               { id: "a", text: "Refusing to inspect crossed-out prices forever" },
-              { id: "b", text: "Researching independent benchmark prices before negotiating" },
+              { id: "b", text: "Ordering only items listed at the top of a menu" },
               { id: "c", text: "Memorizing random telephone digits before entering a shop" },
-              { id: "d", text: "Ordering only items listed at the top of a menu" },
+              { id: "d", text: "Researching independent benchmark prices before negotiating" },
             ],
-            correctAnswer: "b",
+            correctAnswer: "d",
             evidenceQuote:
               "The most practical defense against misleading anchors is gathering independent benchmark data before entering a showroom or contract negotiation",
             explanation:
@@ -3093,12 +3093,12 @@ Consequently, contemporary behavioral economists increasingly advocate pairing e
             prompt:
               "Why did governments rapidly adopt behavioral insights units according to paragraph 1?",
             options: [
-              { id: "a", text: "Low-cost framing adjustments improved compliance without triggering the backlash of direct regulations or taxes." },
-              { id: "b", text: "Meta-analyses proved nudges eliminate poverty within a decade." },
-              { id: "c", text: "Direct subsidies became unconstitutional in most nations." },
+              { id: "a", text: "Direct subsidies became unconstitutional in most nations." },
+              { id: "b", text: "Low-cost framing adjustments improved compliance without triggering the backlash of direct regulations or taxes." },
+              { id: "c", text: "Meta-analyses proved nudges eliminate poverty within a decade." },
               { id: "d", text: "Commercial platforms funded all municipal tax forms." },
             ],
-            correctAnswer: "a",
+            correctAnswer: "b",
             evidenceQuote:
               "Low-cost framing tweaks, reminder text messages, and redesigned tax forms promised measurable compliance gains without provoking the political backlash associated with direct regulation or price subsidies.",
             explanation:
@@ -3116,12 +3116,12 @@ Consequently, contemporary behavioral economists increasingly advocate pairing e
             prompt:
               "What unintended political risk do some policy scholars warn about in paragraph 2?",
             options: [
-              { id: "a", text: "Calorie labels increase grocery store prices immediately." },
-              { id: "b", text: "Over-relying on lightweight nudges may weaken political support for deeper structural reforms." },
-              { id: "c", text: "Gig workers prefer complicated pension paperwork." },
-              { id: "d", text: "Carbon pricing eliminates administrative friction automatically." },
+              { id: "a", text: "Over-relying on lightweight nudges may weaken political support for deeper structural reforms." },
+              { id: "b", text: "Gig workers prefer complicated pension paperwork." },
+              { id: "c", text: "Carbon pricing eliminates administrative friction automatically." },
+              { id: "d", text: "Calorie labels increase grocery store prices immediately." },
             ],
-            correctAnswer: "b",
+            correctAnswer: "a",
             evidenceQuote:
               "celebrating lightweight nudges can inadvertently crowd out political momentum for harder structural reforms, such as minimum-wage updates or direct carbon pricing.",
             explanation:
@@ -3139,12 +3139,12 @@ Consequently, contemporary behavioral economists increasingly advocate pairing e
             prompt:
               "Which of the following is NOT listed as a commercial 'dark pattern' in paragraph 3?",
             options: [
-              { id: "a", text: "Pre-checked add-on insurance boxes" },
-              { id: "b", text: "Complicated cancellation menus" },
+              { id: "a", text: "Complicated cancellation menus" },
+              { id: "b", text: "Transparent public organ donation registries" },
               { id: "c", text: "Artificial countdown timers" },
-              { id: "d", text: "Transparent public organ donation registries" },
+              { id: "d", text: "Pre-checked add-on insurance boxes" },
             ],
-            correctAnswer: "d",
+            correctAnswer: "b",
             evidenceQuote:
               'digital platforms routinely deploy manipulative "dark patterns" or "sludge": pre-checked add-on insurance boxes, labyrinthine cancellation menus, and artificial countdown timers',
             explanation:
@@ -3162,12 +3162,12 @@ Consequently, contemporary behavioral economists increasingly advocate pairing e
             prompt:
               "The word 'labyrinthine' in paragraph 3 is closest in meaning to:",
             options: [
-              { id: "a", text: "intricately confusing and hard to navigate" },
-              { id: "b", text: "transparent and one-click" },
+              { id: "a", text: "transparent and one-click" },
+              { id: "b", text: "temporarily offline" },
               { id: "c", text: "legally audited" },
-              { id: "d", text: "temporarily offline" },
+              { id: "d", text: "intricately confusing and hard to navigate" },
             ],
-            correctAnswer: "a",
+            correctAnswer: "d",
             evidenceQuote:
               "labyrinthine cancellation menus, and artificial countdown timers engineered to exploit loss aversion",
             explanation:
@@ -3185,12 +3185,12 @@ Consequently, contemporary behavioral economists increasingly advocate pairing e
             prompt:
               "What can be inferred from paragraph 2 about why automatic enrollment fails some gig-economy workers?",
             options: [
-              { id: "a", text: "Behavioral friction is not their primary barrier; insufficient disposable income is." },
+              { id: "a", text: "They have no access to digital banking portals." },
               { id: "b", text: "They do not understand how text message reminders work." },
-              { id: "c", text: "They have no access to digital banking portals." },
-              { id: "d", text: "They are legally excluded from opt-out plans." },
+              { id: "c", text: "They are legally excluded from opt-out plans." },
+              { id: "d", text: "Behavioral friction is not their primary barrier; insufficient disposable income is." },
             ],
-            correctAnswer: "a",
+            correctAnswer: "d",
             evidenceQuote:
               "automatic enrollment cannot help gig-economy workers who lack surplus wages to set aside in the first place",
             explanation:
@@ -3208,12 +3208,12 @@ Consequently, contemporary behavioral economists increasingly advocate pairing e
             prompt:
               "Which statement best reflects the author's overall tone and conclusion in paragraph 4?",
             options: [
-              { id: "a", text: "Choice architecture is completely obsolete and should be dismantled." },
-              { id: "b", text: "Behavioral design works best as a transparent last-mile complement to structural economic policy." },
-              { id: "c", text: "Dark patterns prove that citizens cannot handle free market choices." },
-              { id: "d", text: "Public auditing eliminates the need for minimum-wage reforms." },
+              { id: "a", text: "Public auditing eliminates the need for minimum-wage reforms." },
+              { id: "b", text: "Dark patterns prove that citizens cannot handle free market choices." },
+              { id: "c", text: "Behavioral design works best as a transparent last-mile complement to structural economic policy." },
+              { id: "d", text: "Choice architecture is completely obsolete and should be dismantled." },
             ],
-            correctAnswer: "b",
+            correctAnswer: "c",
             evidenceQuote:
               "behavioral design serves neither as a magic wand nor as a discarded fad, but as a precision last-mile tool that works best once underlying economic barriers have been addressed.",
             explanation:
@@ -3345,12 +3345,12 @@ Consequently, contemporary behavioral economists increasingly advocate pairing e
             prompt:
               "The safety committee strongly recommended that every laboratory assistant ______ the calibration log before Friday afternoon.",
             options: [
-              { id: "a", text: "submits" },
-              { id: "b", text: "submit" },
-              { id: "c", text: "submitted" },
-              { id: "d", text: "to submit" },
+              { id: "a", text: "submitted" },
+              { id: "b", text: "submits" },
+              { id: "c", text: "to submit" },
+              { id: "d", text: "submit" },
             ],
-            correctAnswer: "b",
+            correctAnswer: "d",
             explanation:
               "CARCEP Trap #1 (Mandative Subjunctive): Setelah kata kerja 'recommend/insist/suggest that', klausa bawahan wajib memakai bare infinitive ('submit') tanpa akhiran -s meski subjeknya tunggal ('every laboratory assistant').",
             skillTested: "Subjunctive Mood",
@@ -3365,12 +3365,12 @@ Consequently, contemporary behavioral economists increasingly advocate pairing e
             prompt:
               "______ the unusual tidal surge earlier, coastal engineers would have reinforced the harbor seawall before monsoon season.",
             options: [
-              { id: "a", text: "If had they anticipated" },
-              { id: "b", text: "Had they anticipated" },
-              { id: "c", text: "They had anticipated" },
-              { id: "d", text: "Anticipating they had" },
+              { id: "a", text: "They had anticipated" },
+              { id: "b", text: "Anticipating they had" },
+              { id: "c", text: "Had they anticipated" },
+              { id: "d", text: "If had they anticipated" },
             ],
-            correctAnswer: "b",
+            correctAnswer: "c",
             explanation:
               "CARCEP Trap #3 (Inverted Conditional Tipe 3): Tanpa 'if', bentuk kondisional tipe 3 dibalik menjadi 'Had + S + V3' ('Had they anticipated').",
             skillTested: "Inverted Conditionals",
@@ -3405,12 +3405,12 @@ Consequently, contemporary behavioral economists increasingly advocate pairing e
             prompt:
               "Banda Neira, ______, became a focal point of maritime spice diplomacy throughout the sixteenth century.",
             options: [
-              { id: "a", text: "it is an eastern archipelago famed for nutmeg" },
-              { id: "b", text: "an eastern archipelago famed for nutmeg" },
-              { id: "c", text: "was an eastern archipelago famed for nutmeg" },
+              { id: "a", text: "an eastern archipelago famed for nutmeg" },
+              { id: "b", text: "was an eastern archipelago famed for nutmeg" },
+              { id: "c", text: "it is an eastern archipelago famed for nutmeg" },
               { id: "d", text: "which an eastern archipelago famed for nutmeg" },
             ],
-            correctAnswer: "b",
+            correctAnswer: "a",
             explanation:
               "CARCEP Trap #6 (Appositive): Frasa apositif di antara dua koma menerangkan subjek tanpa mengulang subjek ('it') maupun finite verb ('was').",
             skillTested: "Appositives",
@@ -3425,12 +3425,12 @@ Consequently, contemporary behavioral economists increasingly advocate pairing e
             prompt:
               "______ from interlocking volcanic stone blocks without mortar, the ninth-century sanctuary withstood centuries of seismic tremors.",
             options: [
-              { id: "a", text: "Constructing" },
-              { id: "b", text: "Constructed" },
-              { id: "c", text: "To construct" },
-              { id: "d", text: "It was constructed" },
+              { id: "a", text: "Constructed" },
+              { id: "b", text: "Constructing" },
+              { id: "c", text: "It was constructed" },
+              { id: "d", text: "To construct" },
             ],
-            correctAnswer: "b",
+            correctAnswer: "a",
             explanation:
               "CARCEP Trap #7 (Passive Participial Reduction): Subjek 'the ninth-century sanctuary' bermakna pasif ('dibangun'), sehingga memakai past participle V3 ('Constructed').",
             skillTested: "Participial Reduction",
@@ -3445,12 +3445,12 @@ Consequently, contemporary behavioral economists increasingly advocate pairing e
             prompt:
               "Geophysicists could not immediately determine ______ so abruptly following the minor earthquake.",
             options: [
-              { id: "a", text: "why had the subterranean spring cooled" },
-              { id: "b", text: "why the subterranean spring had cooled" },
-              { id: "c", text: "why did the subterranean spring cool" },
+              { id: "a", text: "why did the subterranean spring cool" },
+              { id: "b", text: "why had the subterranean spring cooled" },
+              { id: "c", text: "why the subterranean spring had cooled" },
               { id: "d", text: "the subterranean spring why had cooled" },
             ],
-            correctAnswer: "b",
+            correctAnswer: "c",
             explanation:
               "CARCEP Trap #10 (Noun Clause Statement Order): Klausa nomina sebagai objek 'determine' wajib berurutan QW + S + V ('why the subterranean spring had cooled'), bukan urutan kalimat tanya.",
             skillTested: "Noun Clause Word Order",
@@ -3465,12 +3465,12 @@ Consequently, contemporary behavioral economists increasingly advocate pairing e
             prompt:
               "The deeper an unmanned sensor descends into a marine trench, ______.",
             options: [
-              { id: "a", text: "greater the hydrostatic pressure becomes" },
-              { id: "b", text: "the greater the hydrostatic pressure becomes" },
+              { id: "a", text: "the greater the hydrostatic pressure becomes" },
+              { id: "b", text: "more great becomes the hydrostatic pressure" },
               { id: "c", text: "the hydrostatic pressure becomes more greater" },
-              { id: "d", text: "more great becomes the hydrostatic pressure" },
+              { id: "d", text: "greater the hydrostatic pressure becomes" },
             ],
-            correctAnswer: "b",
+            correctAnswer: "a",
             explanation:
               "CARCEP Trap #13 (Double Comparatives): Pola simetris wajib 'The + comparative..., the + comparative + S + V' ('the greater the hydrostatic pressure becomes').",
             skillTested: "Double Comparatives",
@@ -3485,10 +3485,10 @@ Consequently, contemporary behavioral economists increasingly advocate pairing e
             prompt:
               "At the center of the historic terraced basin ______ dating back more than eight hundred years.",
             options: [
-              { id: "a", text: "a carved stone weir stands" },
+              { id: "a", text: "is stood a carved stone weir" },
               { id: "b", text: "stands a carved stone weir" },
-              { id: "c", text: "standing a carved stone weir" },
-              { id: "d", text: "is stood a carved stone weir" },
+              { id: "c", text: "a carved stone weir stands" },
+              { id: "d", text: "standing a carved stone weir" },
             ],
             correctAnswer: "b",
             explanation:
@@ -3764,12 +3764,12 @@ When Portuguese and later Dutch trading companies entered Maluku in the sixteent
             prompt:
               "What is the primary topic of the passage?",
             options: [
-              { id: "a", text: "How iron nails transformed nineteenth-century European warships" },
-              { id: "b", text: "How monsoon wind systems, indigenous shipbuilding, and eastern Maluku spices anchored ancient maritime trade" },
-              { id: "c", text: "Why cloves and nutmeg failed to grow on volcanic slopes" },
-              { id: "d", text: "The decline of Malay as a spoken language in Sumatra" },
+              { id: "a", text: "How monsoon wind systems, indigenous shipbuilding, and eastern Maluku spices anchored ancient maritime trade" },
+              { id: "b", text: "Why cloves and nutmeg failed to grow on volcanic slopes" },
+              { id: "c", text: "The decline of Malay as a spoken language in Sumatra" },
+              { id: "d", text: "How iron nails transformed nineteenth-century European warships" },
             ],
-            correctAnswer: "b",
+            correctAnswer: "a",
             evidenceQuote:
               "the waters of the Indonesian archipelago formed the bustling hinge of an intercontinental spice network linking China, India, Arabia, and East Africa.",
             explanation:
@@ -3787,11 +3787,11 @@ When Portuguese and later Dutch trading companies entered Maluku in the sixteent
               "According to paragraph 2, when did steady southeasterly winds carry ships westward from Maluku toward Malacca?",
             options: [
               { id: "a", text: "Between November and March" },
-              { id: "b", text: "Between May and September" },
+              { id: "b", text: "Only once every ten years" },
               { id: "c", text: "Exclusively during April" },
-              { id: "d", text: "Only once every ten years" },
+              { id: "d", text: "Between May and September" },
             ],
-            correctAnswer: "b",
+            correctAnswer: "d",
             evidenceQuote:
               "Between May and September, steady southeasterly winds carried outrigger vessels and plank-built trading ships westward from Maluku toward entrepot ports along Java, Sumatra, and the Strait of Malacca.",
             explanation:
@@ -3809,9 +3809,9 @@ When Portuguese and later Dutch trading companies entered Maluku in the sixteent
               "Why did relay ports along the Strait of Malacca develop into cosmopolitan towns according to paragraph 2?",
             options: [
               { id: "a", text: "Merchants waited months between voyages for the seasonal monsoon winds to reverse." },
-              { id: "b", text: "Portuguese governors required traders to reside there permanently." },
+              { id: "b", text: "Iron nails could only be forged in Java." },
               { id: "c", text: "Nutmeg trees grew exclusively along the Malacca shoreline." },
-              { id: "d", text: "Iron nails could only be forged in Java." },
+              { id: "d", text: "Portuguese governors required traders to reside there permanently." },
             ],
             correctAnswer: "a",
             evidenceQuote:
@@ -3830,12 +3830,12 @@ When Portuguese and later Dutch trading companies entered Maluku in the sixteent
             prompt:
               "What structural benefit did wooden dowels give traditional Nusantara ships in paragraph 3?",
             options: [
-              { id: "a", text: "They made hulls rigid enough to crush coral reefs." },
-              { id: "b", text: "They created flexible hulls able to absorb heavy ocean swells without splitting." },
-              { id: "c", text: "They eliminated the need for wooden sails." },
-              { id: "d", text: "They guided ships automatically toward seabird colonies." },
+              { id: "a", text: "They guided ships automatically toward seabird colonies." },
+              { id: "b", text: "They made hulls rigid enough to crush coral reefs." },
+              { id: "c", text: "They created flexible hulls able to absorb heavy ocean swells without splitting." },
+              { id: "d", text: "They eliminated the need for wooden sails." },
             ],
-            correctAnswer: "b",
+            correctAnswer: "c",
             evidenceQuote:
               "Traditional Nusantara vessels were assembled edge-to-edge with wooden dowels rather than iron nails, creating flexible hulls capable of absorbing heavy ocean swells without splitting.",
             explanation:
@@ -3853,8 +3853,8 @@ When Portuguese and later Dutch trading companies entered Maluku in the sixteent
               "The word 'entrepot' in paragraph 2 is closest in meaning to:",
             options: [
               { id: "a", text: "a major transshipment and trading port" },
-              { id: "b", text: "a deep volcanic crater" },
-              { id: "c", text: "an ancient wooden dowel" },
+              { id: "b", text: "an ancient wooden dowel" },
+              { id: "c", text: "a deep volcanic crater" },
               { id: "d", text: "a seasonal rainstorm" },
             ],
             correctAnswer: "a",
@@ -3874,12 +3874,12 @@ When Portuguese and later Dutch trading companies entered Maluku in the sixteent
             prompt:
               "In paragraph 4, the pronoun 'their' in 'their subsequent efforts to enforce rigid trade monopolies' refers to:",
             options: [
-              { id: "a", text: "Portuguese and Dutch trading companies" },
-              { id: "b", text: "indigenous Nusantara shipbuilders" },
-              { id: "c", text: "Arab star navigators" },
-              { id: "d", text: "ancient volcanic slopes" },
+              { id: "a", text: "Arab star navigators" },
+              { id: "b", text: "ancient volcanic slopes" },
+              { id: "c", text: "indigenous Nusantara shipbuilders" },
+              { id: "d", text: "Portuguese and Dutch trading companies" },
             ],
-            correctAnswer: "a",
+            correctAnswer: "d",
             evidenceQuote:
               "When Portuguese and later Dutch trading companies entered Maluku in the sixteenth and seventeenth centuries, they initially plugged into these preexisting monsoon corridors rather than inventing new sea lanes. Yet their subsequent efforts to enforce rigid trade monopolies",
             explanation:
@@ -3915,12 +3915,12 @@ Geologists nonetheless highlight delicate engineering trade-offs in developing v
             prompt:
               "According to paragraph 1, what triggers magma formation beneath the Sunda Arc?",
             options: [
-              { id: "a", text: "Rainwater freezing inside highland caves" },
-              { id: "b", text: "Water released from the subducting oceanic plate lowering the melting point of overlying mantle rock" },
-              { id: "c", text: "Wind erosion stripping away basaltic topsoil" },
-              { id: "d", text: "Geothermal power plants drilling into shallow lakes" },
+              { id: "a", text: "Geothermal power plants drilling into shallow lakes" },
+              { id: "b", text: "Rainwater freezing inside highland caves" },
+              { id: "c", text: "Water released from the subducting oceanic plate lowering the melting point of overlying mantle rock" },
+              { id: "d", text: "Wind erosion stripping away basaltic topsoil" },
             ],
-            correctAnswer: "b",
+            correctAnswer: "c",
             evidenceQuote:
               "As hydrated ocean crust descends into the hotter mantle, released water lowers the melting point of overlying rock, generating buoyant magma chambers",
             explanation:
@@ -3938,11 +3938,11 @@ Geologists nonetheless highlight delicate engineering trade-offs in developing v
               "Why are Javanese volcanic soils more fertile than many other equatorial rainforest soils in paragraph 2?",
             options: [
               { id: "a", text: "Java receives zero annual rainfall." },
-              { id: "b", text: "Periodic basaltic and andesitic ash weathers into nutrient-rich, moisture-retaining andosols." },
-              { id: "c", text: "Farmers import synthetic clay from the Indo-Australian plate." },
-              { id: "d", text: "Volcanic heat eliminates all soil clay minerals." },
+              { id: "b", text: "Farmers import synthetic clay from the Indo-Australian plate." },
+              { id: "c", text: "Volcanic heat eliminates all soil clay minerals." },
+              { id: "d", text: "Periodic basaltic and andesitic ash weathers into nutrient-rich, moisture-retaining andosols." },
             ],
-            correctAnswer: "b",
+            correctAnswer: "d",
             evidenceQuote:
               "Javanese highlands receive periodic dustings of basaltic and andesitic volcanic ash. As this glassy ash weathers chemically in warm humid air, it forms fertile soils known as andosols, rich in phosphorus, potassium, and porous clay minerals",
             explanation:
@@ -3959,12 +3959,12 @@ Geologists nonetheless highlight delicate engineering trade-offs in developing v
             prompt:
               "What key advantage of geothermal electricity over solar or wind power is stated in paragraph 3?",
             options: [
-              { id: "a", text: "It requires zero underground drilling." },
-              { id: "b", text: "It produces steady baseload electricity day and night regardless of weather." },
+              { id: "a", text: "It operates only during tropical rainstorms." },
+              { id: "b", text: "It requires zero underground drilling." },
               { id: "c", text: "It produces pure drinking water instead of steam." },
-              { id: "d", text: "It operates only during tropical rainstorms." },
+              { id: "d", text: "It produces steady baseload electricity day and night regardless of weather." },
             ],
-            correctAnswer: "b",
+            correctAnswer: "d",
             evidenceQuote:
               "geothermal power stations generate baseload electricity day and night regardless of cloud cover or wind speed",
             explanation:
@@ -3981,12 +3981,12 @@ Geologists nonetheless highlight delicate engineering trade-offs in developing v
             prompt:
               "The word 'percolating' in paragraph 3 is closest in meaning to:",
             options: [
-              { id: "a", text: "filtering slowly downward through porous rock" },
-              { id: "b", text: "evaporating upward into clouds" },
-              { id: "c", text: "freezing instantaneously into sheets" },
-              { id: "d", text: "erupting violently from volcanoes" },
+              { id: "a", text: "erupting violently from volcanoes" },
+              { id: "b", text: "freezing instantaneously into sheets" },
+              { id: "c", text: "filtering slowly downward through porous rock" },
+              { id: "d", text: "evaporating upward into clouds" },
             ],
-            correctAnswer: "a",
+            correctAnswer: "c",
             evidenceQuote:
               "Rainwater percolating down through fractured volcanic bedrock encounters superheated intrusive rock",
             explanation:
@@ -4003,12 +4003,12 @@ Geologists nonetheless highlight delicate engineering trade-offs in developing v
             prompt:
               "Why do geothermal stations reinject cooled condensate back into the ground according to paragraph 3?",
             options: [
-              { id: "a", text: "To trigger new volcanic ash deposits" },
-              { id: "b", text: "To maintain underground reservoir pressure" },
+              { id: "a", text: "To slow down the Indo-Australian tectonic plate" },
+              { id: "b", text: "To trigger new volcanic ash deposits" },
               { id: "c", text: "To dissolve corrosive hydrogen sulfide into river water" },
-              { id: "d", text: "To slow down the Indo-Australian tectonic plate" },
+              { id: "d", text: "To maintain underground reservoir pressure" },
             ],
-            correctAnswer: "b",
+            correctAnswer: "d",
             evidenceQuote:
               "then reinject cooled condensate back underground to sustain reservoir pressure.",
             explanation:
@@ -4027,8 +4027,8 @@ Geologists nonetheless highlight delicate engineering trade-offs in developing v
             options: [
               { id: "a", text: "Dissolved silica and corrosive hydrogen sulfide requiring specialized alloy piping" },
               { id: "b", text: "Insufficient underground temperature beneath Java" },
-              { id: "c", text: "Complete absence of rainfall along the Sunda Arc" },
-              { id: "d", text: "Inability to drill deeper than twenty meters" },
+              { id: "c", text: "Inability to drill deeper than twenty meters" },
+              { id: "d", text: "Complete absence of rainfall along the Sunda Arc" },
             ],
             correctAnswer: "a",
             evidenceQuote:
@@ -4073,10 +4073,10 @@ Geologists nonetheless highlight delicate engineering trade-offs in developing v
             prompt:
               "Conservation guidelines insist that fragile nitrate film reels ______ in humidity-controlled cold vaults.",
             options: [
-              { id: "a", text: "are stored" },
+              { id: "a", text: "being stored" },
               { id: "b", text: "be stored" },
-              { id: "c", text: "were stored" },
-              { id: "d", text: "being stored" },
+              { id: "c", text: "are stored" },
+              { id: "d", text: "were stored" },
             ],
             correctAnswer: "b",
             explanation:
@@ -4093,12 +4093,12 @@ Geologists nonetheless highlight delicate engineering trade-offs in developing v
             prompt:
               "Before submitting the dam proposal, the chief hydrologist had the junior engineers ______ the seasonal flood projections.",
             options: [
-              { id: "a", text: "to recalculate" },
-              { id: "b", text: "recalculate" },
-              { id: "c", text: "recalculating" },
-              { id: "d", text: "recalculated" },
+              { id: "a", text: "recalculating" },
+              { id: "b", text: "to recalculate" },
+              { id: "c", text: "recalculated" },
+              { id: "d", text: "recalculate" },
             ],
-            correctAnswer: "b",
+            correctAnswer: "d",
             explanation:
               "CARCEP Trap #2 (Active Causative): Pola aktif 'have + orang (the junior engineers) + V1 bare infinitive' ('recalculate'), berbeda dari 'get + orang + to V1'.",
             skillTested: "Active Causative",
@@ -4113,12 +4113,12 @@ Geologists nonetheless highlight delicate engineering trade-offs in developing v
             prompt:
               "______ coastal mangrove belts along low-lying deltas, storm-surge erosion would drop substantially.",
             options: [
-              { id: "a", text: "Were municipalities to restore" },
-              { id: "b", text: "If were municipalities to restore" },
-              { id: "c", text: "Municipalities were to restore" },
+              { id: "a", text: "Municipalities were to restore" },
+              { id: "b", text: "Were municipalities to restore" },
+              { id: "c", text: "If were municipalities to restore" },
               { id: "d", text: "Restoring were municipalities" },
             ],
-            correctAnswer: "a",
+            correctAnswer: "b",
             explanation:
               "CARCEP Trap #3 (Inverted Conditional Tipe 2): Tanpa 'if', bentuk inversi kondisional tipe 2 adalah 'Were + Subject + to V1' ('Were municipalities to restore').",
             skillTested: "Inverted Conditionals",
@@ -4133,12 +4133,12 @@ Geologists nonetheless highlight delicate engineering trade-offs in developing v
             prompt:
               "Not only ______ monsoon runoff across terraced valleys, but they also synchronize fallow periods to suppress crop pests.",
             options: [
-              { id: "a", text: "traditional irrigation guilds distribute" },
-              { id: "b", text: "do traditional irrigation guilds distribute" },
-              { id: "c", text: "distributing traditional irrigation guilds" },
-              { id: "d", text: "traditional irrigation guilds do distribute" },
+              { id: "a", text: "do traditional irrigation guilds distribute" },
+              { id: "b", text: "traditional irrigation guilds distribute" },
+              { id: "c", text: "traditional irrigation guilds do distribute" },
+              { id: "d", text: "distributing traditional irrigation guilds" },
             ],
-            correctAnswer: "b",
+            correctAnswer: "a",
             explanation:
               "CARCEP Trap #4 (Negative Inversion): 'Not only' di awal kalimat mewajibkan inversi Auxiliary + Subject + Verb ('do traditional irrigation guilds distribute').",
             skillTested: "Negative Inversion",
@@ -4153,12 +4153,12 @@ Geologists nonetheless highlight delicate engineering trade-offs in developing v
             prompt:
               "Beneath the submerged limestone karst shelf ______ fed steadily by upland mountain rainfall.",
             options: [
-              { id: "a", text: "extensive freshwater aquifers lie" },
-              { id: "b", text: "lie extensive freshwater aquifers" },
-              { id: "c", text: "lies extensive freshwater aquifers" },
-              { id: "d", text: "laying extensive freshwater aquifers" },
+              { id: "a", text: "lies extensive freshwater aquifers" },
+              { id: "b", text: "laying extensive freshwater aquifers" },
+              { id: "c", text: "extensive freshwater aquifers lie" },
+              { id: "d", text: "lie extensive freshwater aquifers" },
             ],
-            correctAnswer: "b",
+            correctAnswer: "d",
             explanation:
               "CARCEP Trap #5 (Locative Inversion + Concordance): Subjek setelah verba adalah jamak ('extensive freshwater aquifers'), sehingga verba inversinya wajib jamak 'lie', bukan 'lies'.",
             skillTested: "Locative Inversion",
@@ -4175,8 +4175,8 @@ Geologists nonetheless highlight delicate engineering trade-offs in developing v
             options: [
               { id: "a", text: "Operate" },
               { id: "b", text: "Operating" },
-              { id: "c", text: "Operated it" },
-              { id: "d", text: "Was operating" },
+              { id: "c", text: "Was operating" },
+              { id: "d", text: "Operated it" },
             ],
             correctAnswer: "b",
             explanation:
@@ -4193,12 +4193,12 @@ Geologists nonetheless highlight delicate engineering trade-offs in developing v
             prompt:
               "______ from inland rainforest trees is their specialized membrane capacity to exclude dissolved sea salt.",
             options: [
-              { id: "a", text: "That distinguishes coastal mangroves" },
-              { id: "b", text: "What distinguishes coastal mangroves" },
+              { id: "a", text: "What distinguishes coastal mangroves" },
+              { id: "b", text: "Distinguishing coastal mangroves" },
               { id: "c", text: "Which distinguishes coastal mangroves" },
-              { id: "d", text: "Distinguishing coastal mangroves" },
+              { id: "d", text: "That distinguishes coastal mangroves" },
             ],
-            correctAnswer: "b",
+            correctAnswer: "a",
             explanation:
               "CARCEP Trap #10 (Nominal 'What' Clause as Subject): 'What distinguishes...' ('Hal yang membedakan...') bertindak sebagai subjek tunggal yang dipasangkan dengan verb 'is'.",
             skillTested: "Noun Clause Subject",
@@ -4215,8 +4215,8 @@ Geologists nonetheless highlight delicate engineering trade-offs in developing v
             options: [
               { id: "a", text: "more credible the published results appear" },
               { id: "b", text: "the more credible the published results appear" },
-              { id: "c", text: "the most credible the published results appear" },
-              { id: "d", text: "the published results appear more credibly" },
+              { id: "c", text: "the published results appear more credibly" },
+              { id: "d", text: "the most credible the published results appear" },
             ],
             correctAnswer: "b",
             explanation:
@@ -4494,8 +4494,8 @@ During the late twentieth century, externally designed agricultural modernizatio
             options: [
               { id: "a", text: "Preventing volcanic landslides while mining mountain limestone" },
               { id: "b", text: "Balancing fair downstream water sharing against synchronized pest suppression" },
-              { id: "c", text: "Exporting surplus river water to neighboring islands" },
-              { id: "d", text: "Eliminating all natural fallow periods year-round" },
+              { id: "c", text: "Eliminating all natural fallow periods year-round" },
+              { id: "d", text: "Exporting surplus river water to neighboring islands" },
             ],
             correctAnswer: "b",
             evidenceQuote:
@@ -4514,12 +4514,12 @@ During the late twentieth century, externally designed agricultural modernizatio
             prompt:
               "According to paragraph 2, what happens if individual households plant rice on uncoordinated schedules?",
             options: [
-              { id: "a", text: "Mountain streams stop flowing completely in winter." },
-              { id: "b", text: "Pests migrate easily from harvested fields to newly planted neighboring plots." },
-              { id: "c", text: "Water tunnels collapse under excessive fertilizer weight." },
-              { id: "d", text: "Lake Batur loses its volcanic mineral content." },
+              { id: "a", text: "Pests migrate easily from harvested fields to newly planted neighboring plots." },
+              { id: "b", text: "Mountain streams stop flowing completely in winter." },
+              { id: "c", text: "Lake Batur loses its volcanic mineral content." },
+              { id: "d", text: "Water tunnels collapse under excessive fertilizer weight." },
             ],
-            correctAnswer: "b",
+            correctAnswer: "a",
             evidenceQuote:
               "if individual households planted whenever they pleased in an uncoordinated patchwork, rice pests such as brown planthoppers and field rats could migrate effortlessly from harvested terraces to newly sprouted plots next door",
             explanation:
@@ -4536,10 +4536,10 @@ During the late twentieth century, externally designed agricultural modernizatio
             prompt:
               "What did ecological computer simulations confirm in paragraph 3?",
             options: [
-              { id: "a", text: "Centralized state bureaucrats manage mountain canals faster than subaks." },
+              { id: "a", text: "Flooding fields simultaneously worsens brown planthopper outbreaks." },
               { id: "b", text: "Bottom-up water-temple scheduling produces near-optimal harvests comparable to mathematical optimization models." },
-              { id: "c", text: "Subak inscriptions began only in the late twentieth century." },
-              { id: "d", text: "Flooding fields simultaneously worsens brown planthopper outbreaks." },
+              { id: "c", text: "Centralized state bureaucrats manage mountain canals faster than subaks." },
+              { id: "d", text: "Subak inscriptions began only in the late twentieth century." },
             ],
             correctAnswer: "b",
             evidenceQuote:
@@ -4558,12 +4558,12 @@ During the late twentieth century, externally designed agricultural modernizatio
             prompt:
               "The word 'contiguous' in paragraph 3 is closest in meaning to:",
             options: [
-              { id: "a", text: "adjacent and touching in an unbroken block" },
+              { id: "a", text: "chemically treated with pesticides" },
               { id: "b", text: "widely scattered across islands" },
-              { id: "c", text: "chemically treated with pesticides" },
-              { id: "d", text: "abandoned permanently" },
+              { id: "c", text: "abandoned permanently" },
+              { id: "d", text: "adjacent and touching in an unbroken block" },
             ],
-            correctAnswer: "a",
+            correctAnswer: "d",
             evidenceQuote:
               "large contiguous blocks of fields flooded and went fallow together, starving pest populations",
             explanation:
@@ -4581,11 +4581,11 @@ During the late twentieth century, externally designed agricultural modernizatio
               "What resulted when late twentieth-century programs encouraged continuous year-round planting without coordinated fallow periods?",
             options: [
               { id: "a", text: "Downstream harvests doubled permanently without pests." },
-              { id: "b", text: "Severe pest outbreaks and downstream water shortages occurred rapidly." },
-              { id: "c", text: "Farmers abandoned rice cultivation entirely." },
-              { id: "d", text: "Water tunnels stopped carrying mountain rainfall." },
+              { id: "b", text: "Farmers abandoned rice cultivation entirely." },
+              { id: "c", text: "Water tunnels stopped carrying mountain rainfall." },
+              { id: "d", text: "Severe pest outbreaks and downstream water shortages occurred rapidly." },
             ],
-            correctAnswer: "b",
+            correctAnswer: "d",
             evidenceQuote:
               "Within just a few seasons, severe pest explosions and acute downstream water shortages erupted across participating basins.",
             explanation:
@@ -4602,12 +4602,12 @@ During the late twentieth century, externally designed agricultural modernizatio
             prompt:
               "What can be inferred from the final sentence of the passage?",
             options: [
-              { id: "a", text: "Indigenous ecological governance can embed complex systemic wisdom that top-down reforms overlook." },
-              { id: "b", text: "Synthetic fertilizers should replace irrigation tunnels everywhere in Asia." },
-              { id: "c", text: "Subak temples were originally designed by twentieth-century mathematicians." },
+              { id: "a", text: "Synthetic fertilizers should replace irrigation tunnels everywhere in Asia." },
+              { id: "b", text: "Subak temples were originally designed by twentieth-century mathematicians." },
+              { id: "c", text: "Indigenous ecological governance can embed complex systemic wisdom that top-down reforms overlook." },
               { id: "d", text: "Centralized agencies always outperform local farmer cooperatives." },
             ],
-            correctAnswer: "a",
+            correctAnswer: "c",
             evidenceQuote:
               "Only after planners restored authority to water-temple scheduling did rice harvests stabilize, demonstrating the enduring scientific sophistication embedded in indigenous resource institutions.",
             explanation:
@@ -4643,12 +4643,12 @@ Despite these extraordinary ecological and protective services, coastal aquacult
             prompt:
               "How do black mangroves obtain oxygen in waterlogged coastal silt according to paragraph 1?",
             options: [
-              { id: "a", text: "By absorbing oxygen bubbles dissolved inside river mud" },
-              { id: "b", text: "By extending vertical breathing roots called pneumatophores upward into the air" },
-              { id: "c", text: "By shedding their leaves throughout every high tide" },
-              { id: "d", text: "By growing exclusively atop dry concrete seawalls" },
+              { id: "a", text: "By extending vertical breathing roots called pneumatophores upward into the air" },
+              { id: "b", text: "By absorbing oxygen bubbles dissolved inside river mud" },
+              { id: "c", text: "By growing exclusively atop dry concrete seawalls" },
+              { id: "d", text: "By shedding their leaves throughout every high tide" },
             ],
-            correctAnswer: "b",
+            correctAnswer: "a",
             evidenceQuote:
               "black mangroves project vertical breathing roots called pneumatophores upward through waterlogged silt to draw oxygen directly from the air at low tide.",
             explanation:
@@ -4665,12 +4665,12 @@ Despite these extraordinary ecological and protective services, coastal aquacult
             prompt:
               "What key advantage do living mangrove belts have over rigid concrete seawalls as sea levels rise in paragraph 2?",
             options: [
-              { id: "a", text: "Mangroves block one hundred percent of river sediment from reaching coasts." },
-              { id: "b", text: "Mangroves trap sediment around their roots and gradually raise shoreline elevation." },
-              { id: "c", text: "Concrete seawalls absorb more carbon than estuarine peat." },
-              { id: "d", text: "Mangroves never require water or sunlight to expand." },
+              { id: "a", text: "Mangroves never require water or sunlight to expand." },
+              { id: "b", text: "Concrete seawalls absorb more carbon than estuarine peat." },
+              { id: "c", text: "Mangroves trap sediment around their roots and gradually raise shoreline elevation." },
+              { id: "d", text: "Mangroves block one hundred percent of river sediment from reaching coasts." },
             ],
-            correctAnswer: "b",
+            correctAnswer: "c",
             evidenceQuote:
               "thriving mangrove stands continuously trap riverine sediment around their roots, gradually building shoreline elevation upward in pace with moderate sea-level rise.",
             explanation:
@@ -4687,12 +4687,12 @@ Despite these extraordinary ecological and protective services, coastal aquacult
             prompt:
               "Why can mangrove peat store three to five times more carbon per hectare than dry upland rainforests in paragraph 3?",
             options: [
-              { id: "a", text: "Mangrove leaves contain pure volcanic basalt." },
-              { id: "b", text: "Waterlogged, oxygen-poor tidal mud dramatically slows the decay of buried organic matter." },
-              { id: "c", text: "Upland rainforests grow twice as slowly as coastal estuaries." },
-              { id: "d", text: "Port dredging injects carbon dioxide directly beneath mangrove roots." },
+              { id: "a", text: "Upland rainforests grow twice as slowly as coastal estuaries." },
+              { id: "b", text: "Port dredging injects carbon dioxide directly beneath mangrove roots." },
+              { id: "c", text: "Waterlogged, oxygen-poor tidal mud dramatically slows the decay of buried organic matter." },
+              { id: "d", text: "Mangrove leaves contain pure volcanic basalt." },
             ],
-            correctAnswer: "b",
+            correctAnswer: "c",
             evidenceQuote:
               "Because tidal mud stays perpetually saturated and low in oxygen, fallen mangrove leaves and woody roots decay at a tiny fraction of the rate seen in dry inland forests.",
             explanation:
@@ -4710,9 +4710,9 @@ Despite these extraordinary ecological and protective services, coastal aquacult
               "The word 'dissipate' in paragraph 2 is closest in meaning to:",
             options: [
               { id: "a", text: "scatter and weaken" },
-              { id: "b", text: "amplify and double" },
-              { id: "c", text: "freeze and solidify" },
-              { id: "d", text: "measure and record" },
+              { id: "b", text: "measure and record" },
+              { id: "c", text: "amplify and double" },
+              { id: "d", text: "freeze and solidify" },
             ],
             correctAnswer: "a",
             evidenceQuote:
@@ -4732,11 +4732,11 @@ Despite these extraordinary ecological and protective services, coastal aquacult
               "According to paragraph 4, what major human activities reduced tropical mangrove cover during the late twentieth century?",
             options: [
               { id: "a", text: "Community-led rehabilitation and wave-gauge monitoring" },
-              { id: "b", text: "Coastal aquaculture expansion and port dredging" },
-              { id: "c", text: "Highland rice terracing and geothermal piping" },
-              { id: "d", text: "Natural salt filtration by red mangroves" },
+              { id: "b", text: "Highland rice terracing and geothermal piping" },
+              { id: "c", text: "Natural salt filtration by red mangroves" },
+              { id: "d", text: "Coastal aquaculture expansion and port dredging" },
             ],
-            correctAnswer: "b",
+            correctAnswer: "d",
             evidenceQuote:
               "coastal aquaculture expansion and port dredging eliminated vast expanses of tropical mangroves during the late twentieth century.",
             explanation:
@@ -4753,12 +4753,12 @@ Despite these extraordinary ecological and protective services, coastal aquacult
             prompt:
               "Why are several coastal nations now funding mangrove rehabilitation within national flood-defense budgets?",
             options: [
-              { id: "a", text: "Restoring mangrove buffers costs far less than building concrete levees while delivering dual flood and habitat benefits." },
+              { id: "a", text: "Aquaculture ponds produce more blue carbon than peat." },
               { id: "b", text: "Concrete levees have been banned worldwide by maritime courts." },
-              { id: "c", text: "Aquaculture ponds produce more blue carbon than peat." },
-              { id: "d", text: "Mangroves grow overnight without community involvement." },
+              { id: "c", text: "Mangroves grow overnight without community involvement." },
+              { id: "d", text: "Restoring mangrove buffers costs far less than building concrete levees while delivering dual flood and habitat benefits." },
             ],
-            correctAnswer: "a",
+            correctAnswer: "d",
             evidenceQuote:
               "restoring natural mangrove buffers costs a fraction of pouring concrete levees, several coastal nations now integrate community-led mangrove rehabilitation directly into national flood-defense budgets",
             explanation:

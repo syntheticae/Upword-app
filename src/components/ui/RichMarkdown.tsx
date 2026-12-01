@@ -5,6 +5,7 @@ const HEADING_RE = /^(#{1,4})\s+(.+)$/;
 const UL_RE = /^\s*[-•*]\s+(.+)$/;
 const OL_RE = /^\s*(\d+)[.)]\s+(.+)$/;
 const QUOTE_RE = /^\s*>\s?(.*)$/;
+const CONTRAST_ITEM_RE = /^❌\s*([^❌✅\n]+?)\s*(?:->|→|➔)\s*✅\s*(.+)$/;
 
 // Detects IPA characters (e.g. ɪ, ː, ʒ, ɛ, ʊ, ʌ, ə, ɜ, ʃ, θ, ð, ŋ, ɑ, ɔ)
 const IPA_SPECIAL_RE = /[ɪɛæɑɔʊʌəɜːʃʒθðŋˈˌː]/;
@@ -20,12 +21,12 @@ function isValidIpaContent(raw: string): boolean {
 }
 
 function normalizeArrows(input: string): string {
-  return input.replace(/\s*->\s*/g, " → ");
+  return input.replace(/\s*(?:->|➔)\s*/g, " → ");
 }
 
 function splitTableRow(row: string): string[] {
   const trimmed = row.trim().replace(/^\|/, "").replace(/\|$/, "");
-  return trimmed.split("|").map((cell) => cell.trim());
+  return trimmed.split(/(?<!\\)\|/).map((cell) => cell.replace(/\\\|/g, "|").trim());
 }
 
 /**
@@ -83,71 +84,257 @@ function renderPhoneticRuns(segment: string, keyPrefix: string): React.ReactNode
   return nodes;
 }
 
+function scanSingleAsterisk(
+  str: string,
+  pos: number,
+): { tag: "em"; content: string; end: number } | null {
+  let inDouble = false;
+  let k = pos + 1;
+  while (k < str.length && str[k] !== "\n") {
+    if (str[k] === "`") {
+      const closeCode = str.indexOf("`", k + 1);
+      if (closeCode > k && !str.slice(k + 1, closeCode).includes("\n")) {
+        k = closeCode + 1;
+        continue;
+      }
+    }
+    if (str[k] === "*") {
+      let m = 0;
+      while (str[k + m] === "*") m += 1;
+      const prevOk = k > pos + 1 && !/\s/.test(str[k - 1]);
+      const nextOk = k + m < str.length && str[k + m] !== "\n" && !/\s/.test(str[k + m]);
+      if (m === 3 && inDouble && prevOk) {
+        return { tag: "em", content: str.slice(pos + 1, k + 2), end: k + 3 };
+      }
+      if (m === 2) {
+        if (inDouble && prevOk) {
+          inDouble = false;
+        } else if (!inDouble && nextOk) {
+          inDouble = true;
+        }
+      } else if (m === 1 && !inDouble && prevOk) {
+        return { tag: "em", content: str.slice(pos + 1, k), end: k + 1 };
+      }
+      k += m;
+      continue;
+    }
+    k += 1;
+  }
+  return null;
+}
+
+function scanDoubleAsterisk(
+  str: string,
+  pos: number,
+): { tag: "strong"; content: string; end: number } | null {
+  let inSingle = false;
+  let k = pos + 2;
+  while (k < str.length) {
+    if (str[k] === "`") {
+      const closeCode = str.indexOf("`", k + 1);
+      if (closeCode > k && !str.slice(k + 1, closeCode).includes("\n")) {
+        k = closeCode + 1;
+        continue;
+      }
+    }
+    if (str[k] === "*") {
+      let m = 0;
+      while (str[k + m] === "*") m += 1;
+      const prevOk = k > pos + 2 && !/\s/.test(str[k - 1]);
+      const nextOk = k + m < str.length && !/\s/.test(str[k + m]);
+      if (m === 3 && inSingle && prevOk) {
+        return { tag: "strong", content: str.slice(pos + 2, k + 1), end: k + 3 };
+      }
+      if (m === 2 && !inSingle && prevOk) {
+        return { tag: "strong", content: str.slice(pos + 2, k), end: k + 2 };
+      }
+      if (m === 1) {
+        if (inSingle && prevOk) {
+          inSingle = false;
+        } else if (!inSingle && nextOk) {
+          inSingle = true;
+        }
+      }
+      k += m;
+      continue;
+    }
+    k += 1;
+  }
+  return null;
+}
+
+function matchAsteriskSpan(
+  str: string,
+  pos: number,
+  runLen: number,
+): { tag: "em" | "strong" | "strong-em"; content: string; end: number } | null {
+  if (pos + runLen >= str.length || /\s/.test(str[pos + runLen])) {
+    return null;
+  }
+  if (runLen === 1) {
+    return scanSingleAsterisk(str, pos);
+  }
+  if (runLen === 2) {
+    return scanDoubleAsterisk(str, pos);
+  }
+  if (runLen === 3) {
+    let k = pos + 3;
+    while (k < str.length && str[k] !== "\n") {
+      if (str[k] === "`") {
+        const closeCode = str.indexOf("`", k + 1);
+        if (closeCode > k && !str.slice(k + 1, closeCode).includes("\n")) {
+          k = closeCode + 1;
+          continue;
+        }
+      }
+      if (str[k] === "*") {
+        let m = 0;
+        while (str[k + m] === "*") m += 1;
+        const prevOk = k > pos + 3 && !/\s/.test(str[k - 1]);
+        if (m >= 3 && prevOk) {
+          return { tag: "strong-em", content: str.slice(pos + 3, k), end: k + 3 };
+        }
+        if (m === 2 && prevOk) {
+          return scanSingleAsterisk(str, pos);
+        }
+        if (m === 1 && prevOk) {
+          return scanDoubleAsterisk(str, pos);
+        }
+        break;
+      }
+      k += 1;
+    }
+  }
+  return null;
+}
+
+function findClosingTilde(str: string, pos: number): number {
+  let k = pos + 2;
+  while (k + 1 < str.length && str[k] !== "\n") {
+    if (str[k] === "`") {
+      const closeCode = str.indexOf("`", k + 1);
+      if (closeCode > k && !str.slice(k + 1, closeCode).includes("\n")) {
+        k = closeCode + 1;
+        continue;
+      }
+    }
+    if (str[k] === "~" && str[k + 1] === "~" && k > pos + 2 && !/\s/.test(str[k - 1])) {
+      return k;
+    }
+    k += 1;
+  }
+  return -1;
+}
+
 /**
- * Parses inline markdown (`code`, ***bold italic***, **bold**, *italic*)
- * and phonetic IPA chips recursively.
+ * Parses inline markdown (`code`, ***bold-italic***, nested *... **...** ...*,
+ * **bold**, *italic*, ~~strikethrough~~) and phonetic IPA chips recursively.
  */
 export function renderInlineMarkdown(text: string, depth = 0): React.ReactNode {
-  const normalized = normalizeArrows(text);
-  if (depth > 4) return normalized;
+  const normalized = depth === 0 ? normalizeArrows(text) : text;
+  if (depth > 6 || !normalized) return normalized;
 
   const nodes: React.ReactNode[] = [];
-  const tokenRe =
-    /(`[^`]+`|\*\*\*(?=\S)([\s\S]+?)(?<=\S)\*\*\*|\*\*(?=\S)([\s\S]+?)(?<=\S)\*\*|\*(?=\S)([^*\n]+?)(?<=\S)\*)/g;
-
-  let lastIndex = 0;
-  let match: RegExpExecArray | null;
+  let plainStart = 0;
+  let i = 0;
   let keyIdx = 0;
 
-  while ((match = tokenRe.exec(normalized)) !== null) {
-    if (match.index > lastIndex) {
-      const plain = normalized.slice(lastIndex, match.index);
+  const flushPlain = (endIdx: number) => {
+    if (endIdx > plainStart) {
+      const plain = normalized.slice(plainStart, endIdx);
       nodes.push(
         <React.Fragment key={`t-${depth}-${keyIdx++}`}>
           {renderPhoneticRuns(plain, `r-${depth}-${keyIdx}`)}
         </React.Fragment>,
       );
     }
+  };
 
-    const full = match[0];
-    if (full.startsWith("`")) {
-      nodes.push(
-        <code key={`c-${depth}-${keyIdx++}`} className="md-code">
-          {full.slice(1, -1)}
-        </code>,
-      );
-    } else if (match[2] !== undefined) {
-      nodes.push(
-        <strong key={`bi-${depth}-${keyIdx++}`} className="md-strong">
-          <em>{renderInlineMarkdown(match[2], depth + 1)}</em>
-        </strong>,
-      );
-    } else if (match[3] !== undefined) {
-      nodes.push(
-        <strong key={`b-${depth}-${keyIdx++}`} className="md-strong">
-          {renderInlineMarkdown(match[3], depth + 1)}
-        </strong>,
-      );
-    } else if (match[4] !== undefined) {
-      nodes.push(
-        <em key={`i-${depth}-${keyIdx++}`} className="md-em">
-          {renderInlineMarkdown(match[4], depth + 1)}
-        </em>,
-      );
+  while (i < normalized.length) {
+    const ch = normalized[i];
+
+    // 1. Inline code (`...`)
+    if (ch === "`") {
+      const closeCode = normalized.indexOf("`", i + 1);
+      if (closeCode > i + 1 && !normalized.slice(i + 1, closeCode).includes("\n")) {
+        flushPlain(i);
+        nodes.push(
+          <code key={`c-${depth}-${keyIdx++}`} className="md-code">
+            {normalized.slice(i + 1, closeCode)}
+          </code>,
+        );
+        i = closeCode + 1;
+        plainStart = i;
+        continue;
+      }
     }
 
-    lastIndex = match.index + full.length;
+    // 2. Strikethrough (~~...~~)
+    if (
+      ch === "~" &&
+      normalized[i + 1] === "~" &&
+      i + 2 < normalized.length &&
+      normalized[i + 2] !== "~" &&
+      !/\s/.test(normalized[i + 2])
+    ) {
+      const closeTilde = findClosingTilde(normalized, i);
+      if (closeTilde !== -1) {
+        flushPlain(i);
+        nodes.push(
+          <del key={`d-${depth}-${keyIdx++}`} className="opacity-70 line-through">
+            {renderInlineMarkdown(normalized.slice(i + 2, closeTilde), depth + 1)}
+          </del>,
+        );
+        i = closeTilde + 2;
+        plainStart = i;
+        continue;
+      }
+    }
+
+    // 3. Emphasis & Strong (*, **, ***, and nested bold/italic combinations)
+    if (ch === "*") {
+      let runLen = 0;
+      while (normalized[i + runLen] === "*") runLen += 1;
+      if (runLen > 3) {
+        i += runLen;
+        continue;
+      }
+      const matched = matchAsteriskSpan(normalized, i, runLen);
+      if (matched) {
+        flushPlain(i);
+        if (matched.tag === "strong-em") {
+          nodes.push(
+            <strong key={`bi-${depth}-${keyIdx++}`} className="md-strong">
+              <em className="md-em">{renderInlineMarkdown(matched.content, depth + 1)}</em>
+            </strong>,
+          );
+        } else if (matched.tag === "strong") {
+          nodes.push(
+            <strong key={`b-${depth}-${keyIdx++}`} className="md-strong">
+              {renderInlineMarkdown(matched.content, depth + 1)}
+            </strong>,
+          );
+        } else {
+          nodes.push(
+            <em key={`i-${depth}-${keyIdx++}`} className="md-em">
+              {renderInlineMarkdown(matched.content, depth + 1)}
+            </em>,
+          );
+        }
+        i = matched.end;
+        plainStart = i;
+        continue;
+      }
+      i += 1;
+      continue;
+    }
+
+    i += 1;
   }
 
-  if (lastIndex < normalized.length) {
-    const tail = normalized.slice(lastIndex);
-    nodes.push(
-      <React.Fragment key={`tail-${depth}-${keyIdx++}`}>
-        {renderPhoneticRuns(tail, `rt-${depth}-${keyIdx}`)}
-      </React.Fragment>,
-    );
-  }
+  flushPlain(normalized.length);
 
+  if (nodes.length === 0) return normalized;
   return nodes.length === 1 ? nodes[0] : nodes;
 }
 
@@ -159,7 +346,7 @@ interface RichMarkdownProps {
 /**
  * Lightweight zero-dependency Markdown renderer supporting GFM tables,
  * headings, unordered/ordered lists, blockquotes, inline bold/italic/code,
- * and automatic phonetic IPA pill chips.
+ * strikethrough, Wrong-vs-Right contrast pills, and automatic phonetic IPA chips.
  */
 export const RichMarkdown: React.FC<RichMarkdownProps> = ({ text, className }) => {
   if (!text || !text.trim()) return null;
@@ -195,20 +382,30 @@ export const RichMarkdown: React.FC<RichMarkdownProps> = ({ text, className }) =
       }
 
       blocks.push(
-        <div key={`tbl-${blockKey++}`} className="md-table-wrap">
-          <table className="md-table">
+        <div
+          key={`tbl-${blockKey++}`}
+          className="md-table-wrap overflow-x-auto rounded-xl border border-[var(--line)] apple-sub-box"
+        >
+          <table className="md-table w-full text-left border-collapse">
             <thead>
-              <tr>
+              <tr className="border-b border-[var(--line-strong)] bg-[var(--ctrl)]">
                 {headers.map((h, hIdx) => (
-                  <th key={hIdx}>{renderInlineMarkdown(h)}</th>
+                  <th key={hIdx} className="px-3.5 py-2.5 font-bold text-[var(--text-primary)]">
+                    {renderInlineMarkdown(h)}
+                  </th>
                 ))}
               </tr>
             </thead>
-            <tbody>
+            <tbody className="divide-y divide-[var(--line)]">
               {rows.map((row, rIdx) => (
-                <tr key={rIdx}>
+                <tr
+                  key={rIdx}
+                  className="hover:bg-black/[0.02] dark:hover:bg-white/[0.03] transition-colors"
+                >
                   {headers.map((_, cIdx) => (
-                    <td key={cIdx}>{renderInlineMarkdown(row[cIdx] ?? "")}</td>
+                    <td key={cIdx} className="px-3.5 py-2.5 align-top text-[var(--text-secondary)]">
+                      {renderInlineMarkdown(row[cIdx] ?? "")}
+                    </td>
                   ))}
                 </tr>
               ))}
@@ -250,7 +447,7 @@ export const RichMarkdown: React.FC<RichMarkdownProps> = ({ text, className }) =
       continue;
     }
 
-    // 4. Unordered List (- / • / * )
+    // 4. Unordered List (- / • / * ), with semantic Wrong-vs-Right comparison rows
     if (UL_RE.test(line)) {
       const items: string[] = [];
       while (i < lines.length && UL_RE.test(lines[i])) {
@@ -258,11 +455,52 @@ export const RichMarkdown: React.FC<RichMarkdownProps> = ({ text, className }) =
         if (m) items.push(m[1]);
         i += 1;
       }
+      const allContrast = items.length > 0 && items.every((it) => CONTRAST_ITEM_RE.test(it.trim()));
       blocks.push(
-        <ul key={`ul-${blockKey++}`} className="md-list">
-          {items.map((item, idx) => (
-            <li key={idx}>{renderInlineMarkdown(item)}</li>
-          ))}
+        <ul
+          key={`ul-${blockKey++}`}
+          className={allContrast ? "md-list list-none !pl-0 space-y-2" : "md-list"}
+        >
+          {items.map((item, idx) => {
+            const contrastMatch = item.trim().match(CONTRAST_ITEM_RE);
+            if (contrastMatch) {
+              return (
+                <li
+                  key={idx}
+                  data-contrast-row="true"
+                  className="list-none flex flex-wrap items-center gap-2 p-2.5 rounded-xl apple-sub-box border border-[var(--line)]"
+                >
+                  <span
+                    data-contrast-side="wrong"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[var(--ao-error-bg)] border border-[var(--ao-error-border)] text-xs text-[var(--text-secondary)]"
+                  >
+                    <span className="font-bold text-rose-500 text-[10px] uppercase tracking-wider shrink-0">
+                      Salah
+                    </span>
+                    <span className="line-through">
+                      {renderInlineMarkdown(contrastMatch[1].trim())}
+                    </span>
+                  </span>
+                  <span
+                    className="text-xs font-bold text-[var(--text-tertiary)] shrink-0"
+                    aria-hidden="true"
+                  >
+                    →
+                  </span>
+                  <span
+                    data-contrast-side="right"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-xs font-semibold text-[var(--text-primary)]"
+                  >
+                    <span className="font-bold text-emerald-600 dark:text-emerald-400 text-[10px] uppercase tracking-wider shrink-0">
+                      Benar
+                    </span>
+                    <span>{renderInlineMarkdown(contrastMatch[2].trim())}</span>
+                  </span>
+                </li>
+              );
+            }
+            return <li key={idx}>{renderInlineMarkdown(item)}</li>;
+          })}
         </ul>,
       );
       continue;

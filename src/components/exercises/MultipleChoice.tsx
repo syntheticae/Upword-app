@@ -1,6 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { XCircle, Check } from 'lucide-react';
 import { MultipleChoiceExercise } from '@/types/exercise';
+import { renderInlineMarkdown } from '@/components/ui/RichMarkdown';
+import { shuffleLessonExerciseWithSeed } from '../../lib/optionShuffle';
 import { clsx } from 'clsx';
 
 interface Props {
@@ -11,17 +13,24 @@ interface Props {
 export function MultipleChoice({ exercise, onAnswerSelected }: Props) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
+  const [retrySeed, setRetrySeed] = useState<number>(() => Date.now());
 
   useEffect(() => {
     setSelectedId(null);
     setSubmitted(false);
+    setRetrySeed((s) => s + 1);
   }, [exercise.id]);
+
+  const displayedExercise = useMemo(
+    () => shuffleLessonExerciseWithSeed(exercise, retrySeed),
+    [exercise, retrySeed],
+  );
 
   const handleSelect = (id: string) => {
     if (submitted) return;
     setSelectedId(id);
     setSubmitted(true);
-    const isCorrect = id === exercise.correctAnswerId;
+    const isCorrect = id === displayedExercise.correctAnswerId;
     if (onAnswerSelected) {
       onAnswerSelected(isCorrect, id);
     }
@@ -30,11 +39,14 @@ export function MultipleChoice({ exercise, onAnswerSelected }: Props) {
   const handleReset = () => {
     setSelectedId(null);
     setSubmitted(false);
+    setRetrySeed((s) => s + 1);
   };
 
-  const isCorrect = selectedId === exercise.correctAnswerId;
-  const selectedOption = exercise.options.find((o) => o.id === selectedId);
-  const correctOption = exercise.options.find((o) => o.id === exercise.correctAnswerId);
+  const isCorrect = selectedId === displayedExercise.correctAnswerId;
+  const selectedOption = displayedExercise.options.find((o) => o.id === selectedId);
+  const correctOption = displayedExercise.options.find(
+    (o) => o.id === displayedExercise.correctAnswerId,
+  );
 
   return (
     <div className="space-y-6">
@@ -42,32 +54,32 @@ export function MultipleChoice({ exercise, onAnswerSelected }: Props) {
       <div className="space-y-3">
         <div className="flex items-center justify-between gap-2">
           <span className="font-mono text-xs text-[var(--text-tertiary)] uppercase tracking-wider font-bold">
-            Pilihan Ganda · {exercise.points} Pts
+            Pilihan Ganda · {displayedExercise.points} Pts
           </span>
         </div>
 
         <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
-          {exercise.instruction}
+          {renderInlineMarkdown(displayedExercise.instruction)}
         </p>
 
-        {exercise.contextSnippet && (
+        {displayedExercise.contextSnippet && (
           <div className="p-4 rounded-2xl apple-sub-box border-l-4 border-l-[var(--acc)] italic text-sm text-[var(--text-primary)]">
-            "{exercise.contextSnippet}"
+            &ldquo;{renderInlineMarkdown(displayedExercise.contextSnippet)}&rdquo;
           </div>
         )}
 
         <div className="p-5 rounded-2xl apple-sub-box">
           <h3 className="text-base sm:text-lg font-serif font-bold text-[var(--text-primary)] leading-snug">
-            {exercise.question}
+            {renderInlineMarkdown(displayedExercise.question)}
           </h3>
         </div>
       </div>
 
       {/* Options Grid */}
-      <div role="radiogroup" aria-label={exercise.question} className="space-y-2.5">
-        {exercise.options.map((option, oIdx) => {
+      <div role="radiogroup" aria-label={displayedExercise.question} className="space-y-2.5">
+        {displayedExercise.options.map((option, oIdx) => {
           const isSelected = selectedId === option.id;
-          const isThisCorrect = option.id === exercise.correctAnswerId;
+          const isThisCorrect = option.id === displayedExercise.correctAnswerId;
 
           let cardStyle = 'apple-card border-[var(--line)] text-[var(--text-primary)] hover:border-[var(--accent)]/50';
 
@@ -100,7 +112,9 @@ export function MultipleChoice({ exercise, onAnswerSelected }: Props) {
                 <span className="w-6 h-6 rounded-lg apple-sub-box border border-[var(--line)] font-mono text-xs flex items-center justify-center font-bold text-[var(--text-primary)] shrink-0 mt-0.5">
                   {['A', 'B', 'C', 'D'][oIdx] || oIdx + 1}
                 </span>
-                <span className="text-xs sm:text-sm leading-relaxed">{option.text}</span>
+                <span className="text-xs sm:text-sm leading-relaxed">
+                  {renderInlineMarkdown(option.text)}
+                </span>
               </div>
 
               {submitted && isThisCorrect && (
@@ -131,7 +145,7 @@ export function MultipleChoice({ exercise, onAnswerSelected }: Props) {
               {isCorrect ? (
                 <>
                   <Check className="w-4 h-4 gm-accent-text shrink-0" />
-                  <span>Jawaban Tepat! (+{exercise.points} Poin)</span>
+                  <span>Jawaban Tepat! (+{displayedExercise.points} Poin)</span>
                 </>
               ) : (
                 <>
@@ -152,18 +166,24 @@ export function MultipleChoice({ exercise, onAnswerSelected }: Props) {
 
           {!isCorrect && selectedOption?.explanation && (
             <p className="text-xs leading-relaxed text-[var(--text-secondary)] pt-2 border-t border-[var(--line)]">
-              <strong className="text-[var(--text-primary)]">Mengapa "{selectedOption.text}" keliru:</strong>{' '}
-              {selectedOption.explanation}
+              <strong className="text-[var(--text-primary)]">
+                Mengapa &ldquo;{renderInlineMarkdown(selectedOption.text)}&rdquo; keliru:
+              </strong>{' '}
+              {renderInlineMarkdown(selectedOption.explanation)}
             </p>
           )}
 
           <p className="text-xs leading-relaxed text-[var(--text-secondary)] pt-2 border-t border-[var(--line)]">
             <strong className="gm-accent-text">
-              {isCorrect ? 'Pembahasan:' : `Kunci Benar ("${correctOption?.text || ''}"):`}
+              {isCorrect
+                ? 'Pembahasan:'
+                : `Kunci Benar ("${correctOption?.text || ''}"):`}
             </strong>{' '}
-            {correctOption?.explanation ||
-              exercise.grammarTip ||
-              'Kaidah gramatikal sesuai dengan struktur kalimat baku.'}
+            {renderInlineMarkdown(
+              correctOption?.explanation ||
+                displayedExercise.grammarTip ||
+                'Kaidah gramatikal sesuai dengan struktur kalimat baku.',
+            )}
           </p>
         </div>
       )}

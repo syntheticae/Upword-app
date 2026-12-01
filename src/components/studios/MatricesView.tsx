@@ -8,6 +8,7 @@ import {
   HAVE_HAS_HAD_MASTER_DATA,
   XRAY_SENTENCES_DATA,
 } from '@/data/upword-matrices';
+import { renderInlineMarkdown } from '@/components/ui/RichMarkdown';
 import { clsx } from 'clsx';
 
 type MatrixTab = 'tenses' | 'irregular' | 'nouns' | 'punctuation' | 'have-has-had' | 'xray';
@@ -168,7 +169,7 @@ export function MatricesView() {
                   </div>
 
                   <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-                    {t.mentalModelLogic}
+                    {renderInlineMarkdown(t.mentalModelLogic)}
                   </p>
 
                   <div className="p-3.5 rounded-xl bg-[var(--ctrl)] border border-[var(--line)] text-xs space-y-1">
@@ -370,13 +371,15 @@ export function MatricesView() {
                 <h4 className="text-lg font-serif font-bold text-[var(--text-primary)]">
                   {n.singularForm} {n.pluralForm ? `→ ${n.pluralForm}` : ''}
                 </h4>
-                <p className="text-xs text-[var(--text-secondary)] leading-relaxed">{n.ruleExplanation}</p>
+                <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                  {renderInlineMarkdown(n.ruleExplanation)}
+                </p>
                 <div className="p-3 rounded-xl apple-sub-box text-xs font-mono text-[var(--text-primary)]">
                   Contoh: "{n.exampleSentence}"
                 </div>
                 {n.commonPitfall && (
                   <p className="text-[11px] text-rose-700 dark:text-rose-400 font-mono font-medium">
-                    ⚠️ Jebakan Umum: {n.commonPitfall}
+                    ⚠️ Jebakan Umum: {renderInlineMarkdown(n.commonPitfall)}
                   </p>
                 )}
               </div>
@@ -395,12 +398,14 @@ export function MatricesView() {
                 <span className="text-xs font-mono font-semibold text-[var(--text-secondary)]">{p.markName}</span>
               </div>
               <p className="text-xs sm:text-sm text-[var(--text-primary)] leading-relaxed font-medium">
-                {p.primaryRule}
+                {renderInlineMarkdown(p.primaryRule)}
               </p>
               <div className="p-3 rounded-xl apple-sub-box text-xs font-mono text-[var(--text-primary)]">
                 Contoh Baku: "{p.correctExample}"
               </div>
-              <p className="text-[11px] text-[var(--text-tertiary)]">Kaidah: {p.linguisticReason}</p>
+              <p className="text-[11px] text-[var(--text-tertiary)]">
+                Kaidah: {renderInlineMarkdown(p.linguisticReason)}
+              </p>
             </div>
           ))}
         </div>
@@ -415,7 +420,9 @@ export function MatricesView() {
                 {item.role}
               </span>
               <h4 className="text-base font-serif font-bold text-[var(--text-primary)]">{item.title}</h4>
-              <p className="text-xs text-[var(--text-secondary)] leading-relaxed">{item.explanation}</p>
+              <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                {renderInlineMarkdown(item.explanation)}
+              </p>
               <div className="p-3 rounded-xl apple-sub-box text-xs font-mono text-[var(--text-primary)]">
                 "{item.correctExample}"
               </div>
@@ -440,8 +447,13 @@ export function MatricesView() {
                   "{xray.fullSentence}"
                 </p>
                 <p className="text-xs text-[var(--text-secondary)] italic">
-                  Terjemahan: {xray.translation}
+                  Terjemahan: {renderInlineMarkdown(xray.translation)}
                 </p>
+                {xray.architecturalSummary && (
+                  <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                    {renderInlineMarkdown(xray.architecturalSummary)}
+                  </p>
+                )}
               </div>
 
               <div className="space-y-3 pt-2">
@@ -461,7 +473,9 @@ export function MatricesView() {
                         <span className="font-mono font-bold block sm:inline mr-2">[{b.role}]</span>
                         <span className="font-semibold">"{b.text}"</span>
                       </div>
-                      <span className="text-[11px] opacity-90 sm:text-right font-medium">{b.explanation}</span>
+                      <span className="text-[11px] opacity-90 sm:text-right font-medium">
+                        {renderInlineMarkdown(b.explanation)}
+                      </span>
                     </div>
                   ))}
                 </div>

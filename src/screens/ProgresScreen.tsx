@@ -5,7 +5,9 @@ import {
   CURRICULUM_META,
   CURRICULUM_MODULE_COUNT,
   ROADMAP_PHASES,
-  resolveModuleId,
+  TRACK_PREVIEWS,
+  normalizeActiveCompletedLessons,
+  normalizeActiveCompletedTopics,
 } from "../data/curriculumMeta";
 import {
   ASSESSMENT_BATTERIES,
@@ -26,6 +28,8 @@ import type { UserProgress, WritingSubmission } from "../types/user";
 interface ProgresScreenProps {
   attempts: AttemptRecord[];
   profile: ProfileRecord;
+  activeCompletedTopics?: string[];
+  activeCompletedLessons?: string[];
   onOpenRoadmap: () => void;
   onOpenVocabLevelTest?: () => void;
   onOpenMistakeBank: () => void;
@@ -36,6 +40,8 @@ interface ProgresScreenProps {
 export const ProgresScreen: React.FC<ProgresScreenProps> = ({
   attempts,
   profile,
+  activeCompletedTopics,
+  activeCompletedLessons,
   onOpenRoadmap,
   onOpenVocabLevelTest,
   onOpenMistakeBank,
@@ -120,12 +126,26 @@ export const ProgresScreen: React.FC<ProgresScreenProps> = ({
           : 0;
 
     const totalMinutes = days.reduce((s, d) => s + d.mins, 0);
-    const doneSet = new Set(
-      (localProgress?.completedTopics || []).map((id) => resolveModuleId(id)),
-    );
+    const normalizedTopics = localProgress
+      ? normalizeActiveCompletedTopics(localProgress.completedTopics)
+      : normalizeActiveCompletedTopics(activeCompletedTopics);
+    const normalizedLessons = localProgress
+      ? normalizeActiveCompletedLessons(
+          localProgress.completedLessons,
+          localProgress.completedTopics,
+        )
+      : normalizeActiveCompletedLessons(activeCompletedLessons);
+    const doneSet = new Set(normalizedTopics);
     const completedTopicsCount = CURRICULUM_META.filter((m) => doneSet.has(m.id)).length;
-    const modulePct = Math.round(
-      (completedTopicsCount / Math.max(1, CURRICULUM_MODULE_COUNT)) * 100,
+    const modulePct = Math.min(
+      100,
+      Math.round((completedTopicsCount / Math.max(1, CURRICULUM_MODULE_COUNT)) * 100),
+    );
+    const totalTrackLessons = TRACK_PREVIEWS.reduce((sum, t) => sum + t.lessons.length, 0);
+    const completedLessonsCount = normalizedLessons.length;
+    const lessonPct = Math.min(
+      100,
+      Math.round((completedLessonsCount / Math.max(1, totalTrackLessons)) * 100),
     );
 
     const stages = ROADMAP_PHASES.map((phase) => {
@@ -135,7 +155,7 @@ export const ProgresScreen: React.FC<ProgresScreenProps> = ({
         stageName: `Fase ${phase.phaseNumber} · ${phase.title}`,
         done,
         total,
-        pct: Math.round((done / Math.max(1, total)) * 100),
+        pct: Math.min(100, Math.round((done / Math.max(1, total)) * 100)),
       };
     });
 
@@ -146,11 +166,14 @@ export const ProgresScreen: React.FC<ProgresScreenProps> = ({
       totalMinutes,
       completedTopicsCount,
       modulePct,
+      completedLessonsCount,
+      totalTrackLessons,
+      lessonPct,
       stages,
       mockHistory: localProgress?.mockExamResults || [],
       writingHistory: localProgress?.writingSubmissions || [],
     };
-  }, [attempts, localProgress]);
+  }, [attempts, localProgress, activeCompletedTopics, activeCompletedLessons]);
 
   return (
     <section className="screen" aria-label="Progress dan Analitik Belajar">
@@ -169,9 +192,12 @@ export const ProgresScreen: React.FC<ProgresScreenProps> = ({
               <span className="eyebrow" style={{ display: "block" }}>
                 Roadmap Inti (5 Fase CEFR)
               </span>
-              <strong style={{ fontSize: 14 }}>
+              <strong style={{ fontSize: 14, display: "block" }}>
                 {analytics.completedTopicsCount}/{CURRICULUM_MODULE_COUNT} Modul ({analytics.modulePct}%)
               </strong>
+              <span className="mut" style={{ fontSize: 11.5 }}>
+                {analytics.completedLessonsCount}/{analytics.totalTrackLessons} Unit Spesialisasi ({analytics.lessonPct}%)
+              </span>
             </div>
             <button
               type="button"
@@ -354,7 +380,7 @@ export const ProgresScreen: React.FC<ProgresScreenProps> = ({
         {/* Stage Mastery Bars */}
         <div className="sf" style={{ padding: 16 }}>
           <strong style={{ display: "block", fontSize: 15, marginBottom: 12 }}>
-            Penguasaan Kurikulum CEFR A1–C1
+            Penguasaan Kurikulum CEFR A1-C1
           </strong>
           <div style={{ display: "grid", gap: 11 }}>
             {analytics.stages.map((st) => (

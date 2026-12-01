@@ -1,3 +1,4 @@
+import { CURRICULUM_MODULE_COUNT } from "../data/curriculumMeta";
 import type { SmartDailyMission } from "../types";
 import { toLocalISO } from "./dateUtils";
 
@@ -8,7 +9,7 @@ export function defaultDailyMissions(): SmartDailyMission[] {
     {
       id: "m-module",
       title: "Tuntaskan 1 Modul Roadmap",
-      subtitle: "Kurikulum inti 44 modul A1-C1",
+      subtitle: `Kurikulum inti ${CURRICULUM_MODULE_COUNT} modul A1-C1`,
       done: false,
       action: "modules",
     },

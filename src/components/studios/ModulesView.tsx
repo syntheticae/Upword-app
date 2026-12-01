@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   AlertTriangle,
   Award,
@@ -18,6 +18,7 @@ import { resolveModuleId } from "@/data/curriculumMeta";
 import { progressRepository } from "@/services/storage";
 import { completeDailyMissionByAction } from "@/lib/dailyMissions";
 import { recordMistakes } from "@/lib/mistakeBankService";
+import { shuffleQuestionOptionsWithSeed } from "@/lib/optionShuffle";
 import { triggerSelectionHaptic, triggerSuccessHaptic } from "@/lib/haptics";
 import { SheetPortal } from "@/components/SheetPortal";
 import { StudioTopBar } from "@/components/ui/StudioTopBar";
@@ -58,16 +59,28 @@ export function ModulesView({
   const [revealedFixes, setRevealedFixes] = useState<Record<string, boolean>>({});
   const [spottedTokens, setSpottedTokens] = useState<Record<string, string>>({});
   const [quizFinished, setQuizFinished] = useState(false);
+  const [attemptSeed, setAttemptSeed] = useState<number>(() => Date.now());
+
+  const activeTopicIdSet = useMemo(() => new Set(UPWORD_CURRICULUM.map((t) => t.id)), []);
+  const filterActiveCompletedIds = useCallback(
+    (ids: string[] | undefined) =>
+      Array.from(
+        new Set(
+          (ids ?? [])
+            .map((id) => resolveModuleId(id))
+            .filter((id) => activeTopicIdSet.has(id)),
+        ),
+      ),
+    [activeTopicIdSet],
+  );
 
   const setLastViewedTopicId = useAppStore((s) => s.setLastViewedTopicId);
 
   useEffect(() => {
     progressRepository.getProgress().then((p) => {
-      setCompletedTopicIds(
-        Array.from(new Set((p.completedTopics ?? []).map((id) => resolveModuleId(id)))),
-      );
+      setCompletedTopicIds(filterActiveCompletedIds(p.completedTopics));
     });
-  }, []);
+  }, [filterActiveCompletedIds]);
 
   useEffect(() => {
     const resolved = resolveModuleId(initialTopicId);
@@ -85,6 +98,7 @@ export function ModulesView({
     setRevealedFixes({});
     setSpottedTokens({});
     setQuizFinished(false);
+    setAttemptSeed((s) => s + 1);
   }, [selectedTopicId]);
 
   const handleSelectTopic = (topicId: string) => {
@@ -108,6 +122,14 @@ export function ModulesView({
       ? UPWORD_CURRICULUM[currentTopicIndex + 1]
       : null;
 
+  const moduleQuestions = useMemo(
+    () =>
+      (currentTopic.questions ?? []).map((q) =>
+        shuffleQuestionOptionsWithSeed(q, attemptSeed),
+      ),
+    [currentTopic, attemptSeed],
+  );
+
   const isCurrentCompleted = completedTopicIds.includes(currentTopic.id);
   const heroTone =
     STAGE_PALETTE[Math.max(0, (currentTopic.stageNumber || 1) - 1) % STAGE_PALETTE.length];
@@ -116,17 +138,17 @@ export function ModulesView({
     void triggerSelectionHaptic();
     if (isCurrentCompleted) {
       const updated = await progressRepository.unmarkTopicComplete(currentTopic.id);
-      setCompletedTopicIds(updated.completedTopics ?? []);
+      setCompletedTopicIds(filterActiveCompletedIds(updated.completedTopics));
     } else {
       const updated = await progressRepository.markTopicComplete(currentTopic.id);
-      setCompletedTopicIds(updated.completedTopics ?? []);
+      setCompletedTopicIds(filterActiveCompletedIds(updated.completedTopics));
       completeDailyMissionByAction("modules");
     }
   };
 
   const handleAnswerSelect = async (qId: string, choice: string) => {
     if (submittedQuiz[qId]) return;
-    const allQuestions = currentTopic.questions ?? [];
+    const allQuestions = moduleQuestions;
     const targetQ = allQuestions.find((q) => q.id === qId);
     const isRightNow = targetQ ? choice === targetQ.correctAnswer : false;
 
@@ -174,7 +196,7 @@ export function ModulesView({
       }
       if (pct >= 80 && !isCurrentCompleted) {
         const updated = await progressRepository.markTopicComplete(currentTopic.id);
-        setCompletedTopicIds(updated.completedTopics ?? []);
+        setCompletedTopicIds(filterActiveCompletedIds(updated.completedTopics));
         completeDailyMissionByAction("modules");
       }
       onRecordAttempt?.({
@@ -192,6 +214,7 @@ export function ModulesView({
     setUserAnswers({});
     setSubmittedQuiz({});
     setQuizFinished(false);
+    setAttemptSeed((s) => s + 1);
   };
 
   const stageGroups = useMemo(() => {
@@ -205,7 +228,7 @@ export function ModulesView({
   }, []);
 
   const quizScore = useMemo(() => {
-    const questions = currentTopic.questions ?? [];
+    const questions = moduleQuestions;
     if (questions.length === 0) return null;
     const correct = questions.filter((q) => userAnswers[q.id] === q.correctAnswer).length;
     return {
@@ -213,13 +236,13 @@ export function ModulesView({
       total: questions.length,
       pct: Math.round((correct / questions.length) * 100),
     };
-  }, [userAnswers, currentTopic]);
+  }, [userAnswers, moduleQuestions]);
 
   const sections = currentTopic.sections ?? [];
   const safeStepIdx = Math.min(conceptStepIdx, Math.max(0, sections.length - 1));
   const displayedSections = viewAllSteps ? sections : sections.slice(safeStepIdx, safeStepIdx + 1);
   const practiceCount =
-    (currentTopic.questions?.length ?? 0) + (currentTopic.errorCorrectionTasks?.length ?? 0);
+    moduleQuestions.length + (currentTopic.errorCorrectionTasks?.length ?? 0);
 
   const tabItems: Array<{ id: ModuleViewTab; label: string }> = [
     { id: "quick", label: "Belajar" },
@@ -668,9 +691,9 @@ export function ModulesView({
       {/* TAB 3: KUIS & BEDAH KALIMAT */}
       {activeTab === "practice" && (
         <div className="space-y-4">
-          {currentTopic.questions && currentTopic.questions.length > 0 && (
+          {moduleQuestions.length > 0 && (
             <div className="space-y-3.5">
-              {currentTopic.questions.map((q, qIdx) => {
+              {moduleQuestions.map((q, qIdx) => {
                 const selected = userAnswers[q.id];
                 const isAnswered = submittedQuiz[q.id];
                 const isCorrect = selected === q.correctAnswer;

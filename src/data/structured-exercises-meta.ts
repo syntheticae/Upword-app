@@ -1460,6 +1460,8 @@ export const EXERCISE_TOPICS: ExerciseTopicMeta[] = [
   },
 ];
 
+export const STRUCTURED_EXERCISES_META: ExerciseTopicMeta[] = EXERCISE_TOPICS;
+
 export const ASSESSMENT_BATTERIES: AssessmentBatteryMeta[] = [
   {
     id: "assess-foundation-a1-a2",
@@ -1746,7 +1748,7 @@ export interface RemedialRecommendation {
 }
 
 const TOPIC_KEYWORD_HINTS: Array<{ topicId: string; keywords: string[] }> = [
-  { topicId: "ex-zero-pronouns-tobe", keywords: ["to be", "pronoun", "nominal", "alphabet"] },
+  { topicId: "ex-zero-pronouns-tobe", keywords: ["to be", "pronoun", "nominal"] },
   { topicId: "ex-zero-aux-do-have", keywords: ["do/does", "did", "auxiliary", "have/has"] },
   { topicId: "ex-zero-5w1h-word-order", keywords: ["5w1h", "word order", "question", "kalimat tanya"] },
   { topicId: "ex-pos-noun-countability", keywords: ["noun", "countable", "uncountable", "nomina", "plural", "article"] },

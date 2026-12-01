@@ -10,6 +10,8 @@ export interface UpwordQuizDraft {
   flagged: number[];
   startedAt: number;
   timeLeftSeconds: number | null;
+  attemptSeed?: number;
+  questionIds?: string[];
   savedAt: number;
 }
 

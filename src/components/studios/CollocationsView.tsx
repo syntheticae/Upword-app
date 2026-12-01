@@ -16,6 +16,7 @@ import {
 } from '@/data/upword-collocations';
 import { recordMistakes } from '@/lib/mistakeBankService';
 import { SheetPortal } from '@/components/SheetPortal';
+import { renderInlineMarkdown } from '@/components/ui/RichMarkdown';
 import { clsx } from 'clsx';
 
 export function CollocationsView() {
@@ -205,7 +206,7 @@ export function CollocationsView() {
               "{activeCol.exampleSentence}"
             </p>
             <p className="text-[var(--text-secondary)] leading-relaxed pt-2 border-t border-[var(--line)]">
-              <strong>Kaidah Leksikal:</strong> {activeCol.literalIndonesianWarning}
+              <strong>Kaidah Leksikal:</strong> {renderInlineMarkdown(activeCol.literalIndonesianWarning)}
             </p>
             {nextItem && (
               <div className="flex justify-end pt-2 border-t border-[var(--line)]">
@@ -423,7 +424,9 @@ export function CollocationsView() {
           <strong className="text-[var(--text-primary)] font-mono text-[10px] uppercase block">
             Mengapa Terdengar Aneh Bagi Native Speaker?
           </strong>
-          <p className="text-[var(--text-secondary)] leading-relaxed">{activeTrap.linguisticExplanation}</p>
+          <p className="text-[var(--text-secondary)] leading-relaxed">
+            {renderInlineMarkdown(activeTrap.linguisticExplanation)}
+          </p>
         </div>
 
         <div className="p-3.5 rounded-2xl apple-sub-box text-xs space-y-1">
@@ -494,7 +497,9 @@ export function CollocationsView() {
             <span className="font-mono text-[10px] uppercase font-semibold text-[var(--text-primary)] block">
               Penjelasan Nalar Diksi:
             </span>
-            <p className="text-[var(--text-secondary)] leading-relaxed">{activeTrap.drillExplanation}</p>
+            <p className="text-[var(--text-secondary)] leading-relaxed">
+              {renderInlineMarkdown(activeTrap.drillExplanation)}
+            </p>
             {nextTrap && (
               <div className="flex justify-end pt-2 border-t border-[var(--line)]">
                 <button
@@ -622,7 +627,7 @@ export function CollocationsView() {
                             : 'bg-[var(--ctrl)] text-[var(--text-primary)] border border-[var(--line)]',
                         )}
                       >
-                        {col.literalIndonesianWarning}
+                        {renderInlineMarkdown(col.literalIndonesianWarning)}
                       </div>
                     </button>
                   </div>
@@ -671,7 +676,9 @@ export function CollocationsView() {
                 <span className="font-mono text-[10px] text-[var(--text-tertiary)] uppercase block font-semibold">
                   Definisi &amp; Contoh Baku:
                 </span>
-                <p className="text-[12px] text-[var(--text-secondary)] leading-relaxed">{opv.formalDefinition}</p>
+                <p className="text-[12px] text-[var(--text-secondary)] leading-relaxed">
+                  {renderInlineMarkdown(opv.formalDefinition)}
+                </p>
                 <p className="font-serif text-[12px] text-[var(--text-primary)] italic pt-1 border-t border-[var(--line)]">
                   "{opv.exampleSentence}"
                 </p>
@@ -679,7 +686,7 @@ export function CollocationsView() {
 
               {opv.antonymOrPair && (
                 <div className="text-[11px] font-mono text-[var(--text-tertiary)]">
-                  <strong>Pasangan / Antonim:</strong> {opv.antonymOrPair}
+                  <strong>Pasangan / Antonim:</strong> {renderInlineMarkdown(opv.antonymOrPair)}
                 </div>
               )}
             </div>
@@ -805,7 +812,7 @@ export function CollocationsView() {
                     <span className="font-mono text-xs font-bold text-[var(--text-primary)] block">
                       {cw.wordA} ({cw.posA})
                     </span>
-                    <p className="text-[var(--text-secondary)]">{cw.definitionA}</p>
+                    <p className="text-[var(--text-secondary)]">{renderInlineMarkdown(cw.definitionA)}</p>
                     <p className="font-serif text-[12px] text-[var(--text-primary)] italic pt-2 border-t border-[var(--line)]">
                       "{cw.exampleA}"
                     </p>
@@ -815,7 +822,7 @@ export function CollocationsView() {
                     <span className="font-mono text-xs font-bold text-[var(--text-primary)] block">
                       {cw.wordB} ({cw.posB})
                     </span>
-                    <p className="text-[var(--text-secondary)]">{cw.definitionB}</p>
+                    <p className="text-[var(--text-secondary)]">{renderInlineMarkdown(cw.definitionB)}</p>
                     <p className="font-serif text-[12px] text-[var(--text-primary)] italic pt-2 border-t border-[var(--line)]">
                       "{cw.exampleB}"
                     </p>
@@ -823,7 +830,7 @@ export function CollocationsView() {
                 </div>
 
                 <div className="p-4 rounded-2xl bg-[var(--ctrl)] border border-[var(--line)] text-xs font-mono text-[var(--text-primary)]">
-                  <strong>Trik Memori Diagnostik:</strong> {cw.diagnosticTrick}
+                  <strong>Trik Memori Diagnostik:</strong> {renderInlineMarkdown(cw.diagnosticTrick)}
                 </div>
 
                 <div className="p-5 rounded-2xl apple-sub-box space-y-3">

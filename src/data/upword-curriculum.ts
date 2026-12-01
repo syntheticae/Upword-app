@@ -87,1012 +87,14 @@ export interface LearningTopic {
 
 export const UPWORD_CURRICULUM: LearningTopic[] = [
   {
-    "id": "modul-00a-alphabet-phonetics",
-    "stageNumber": 1,
-    "stageName": "Fase 1: Foundation (CEFR A1)",
-    "categoryKey": "Word Classes",
-    "moduleNumber": 1,
-    "title": "Sistem 26 Alfabet & Ejaan Dasar Bahasa Inggris",
-    "subtitle": "Menguasai nama 26 huruf A-Z, pengelompokan bunyi ejaan, huruf yang sering tertukar, dan cara mengeja nama/email",
-    "levelBadge": "Fase 1 (A1) · Modul 01",
-    "estimatedMinutes": 15,
-    "prerequisite": "Mulai dari Nol",
-    "mentalModelIntro": "Langkah pertama sebelum membaca dan berbicara bahasa Inggris adalah menguasai sistem 26 huruf alfabet serta cara mengejanya dengan benar. Banyak penutur Indonesia mengira alfabet bahasa Inggris sudah mudah karena memakai huruf Latin yang sama, padahal bunyi nama huruf seperti A, E, I, G, J, dan R sangat sering tertukar saat mengeja nama, alamat email, atau kode penerbangan.\n\nPada modul pembuka ini, fokus kita murni pada sistem huruf dan ejaan (orthography): mengenal 26 huruf A hingga Z melalui kelompok bunyi yang mudah diingat, menghindari pasangan huruf yang sering keliru, mempraktikkan cara mengeja lisan secara profesional, dan memahami perbedaan ejaan dasar antara British dan American English. Pembahasan bunyi vokal panjang-pendek dan konsonan fonetik akan dipelajari secara terpisah pada Modul 02 agar setiap fondasi benar-benar terstruktur.",
-    "coreConceptSummary": "Alfabet bahasa Inggris terdiri atas 26 huruf Latin (5 huruf vokal tertulis A, E, I, O, U dan 21 huruf konsonan). Cara tercepat menghafal pelafalan nama hurufnya adalah mengelompokkannya berdasarkan bunyi rima akhir: kelompok /eɪ/ (A, H, J, K), kelompok /iː/ (B, C, D, E, G, P, T, V, Z-US), kelompok /ɛ/ (F, L, M, N, S, X, Z-UK), kelompok /aɪ/ (I, Y), kelompok /uː/ (Q, U, W), serta huruf mandiri O (/oʊ/) dan R (/ɑːr/).\n\nIngat bahwa nama huruf saat mengeja tidak selalu sama dengan bunyi huruf di dalam kata karena bahasa Inggris bukan bahasa fonemis satu-ke-satu. Keterampilan mengeja secara jelas (menggunakan kata double, capital, dot, at, hyphen) adalah keterampilan komunikasi nyata pertama yang langsung terpakai di lingkungan studi dan kerja internasional.",
-    "decisionTree": [
-      {
-        "step": "Langkah 1: Membedakan Nama Huruf A, E, dan I saat Mengeja",
-        "question": "Huruf vokal mana yang sedang Anda eja secara lisan?",
-        "branches": [
-          {
-            "condition": "Huruf A",
-            "outcome": "Ucapkan /eɪ/ (seperti bunyi 'ei')",
-            "rule": "Contoh: 'A' pada nama 'Adi' dieja /eɪ/ - /diː/ - /aɪ/."
-          },
-          {
-            "condition": "Huruf E",
-            "outcome": "Ucapkan /iː/ (seperti bunyi 'i' panjang)",
-            "rule": "Contoh: 'E' pada 'Email' dieja /iː/."
-          },
-          {
-            "condition": "Huruf I",
-            "outcome": "Ucapkan /aɪ/ (seperti bunyi 'ai')",
-            "rule": "Contoh: 'I' pada 'Indonesia' dieja /aɪ/."
-          }
-        ]
-      },
-      {
-        "step": "Langkah 2: Mengeja Huruf Kembar atau Simbol Email",
-        "question": "Apakah terdapat dua huruf identik berurutan atau tanda baca dalam ejaan?",
-        "branches": [
-          {
-            "condition": "Dua huruf identik berurutan (misalnya LL pada 'Bill' atau SS pada 'address')",
-            "outcome": "Gunakan kata 'double' sebelum nama hurufnya",
-            "rule": "Contoh: B - I - double L, A - double D - R - E - double S."
-          },
-          {
-            "condition": "Alamat email atau kode akun",
-            "outcome": "Sebutkan simbolnya secara eksplisit: dot (.), at (@), underscore (_), hyphen (-)",
-            "rule": "Contoh: budi.santoso@mail.com -> B-U-D-I dot S-A-N-T-O-S-O at mail dot com."
-          }
-        ]
-      }
-    ],
-    "registerLadder": {
-      "informal": "Wait, how do you spell that?",
-      "standard": "Could you please spell your surname for me?",
-      "academicHigh": "Could you kindly confirm the exact orthographic spelling of the author's surname?",
-      "analysis": "Meminta klarifikasi ejaan dengan sopan mencegah kesalahan penulisan nama, alamat email, maupun referensi sumber."
-    },
-    "canDoChecklist": [
-      "Mampu melafalkan ke-26 huruf alfabet bahasa Inggris dari A sampai Z dengan akurat.",
-      "Tidak lagi menukar nama huruf A (/eɪ/), E (/iː/), I (/aɪ/), serta G (/dʒiː/) dan J (/dʒeɪ/).",
-      "Mampu mengeja nama lengkap, alamat email, dan nomor kode dengan istilah double, capital, dot, dan at.",
-      "Memahami perbedaan dasar pelafalan huruf Z serta ejaan umum British vs American English."
-    ],
-    "pocketAxioms": [
-      "Kelompok Rima Alfabet: A-H-J-K berujung /eɪ/, B-C-D-E-G-P-T-V berujung /iː/, F-L-M-N-S-X berawal /ɛ/.",
-      "Pasangan Rawan Tertukar: E dibaca /iː/ (bukan /e/), I dibaca /aɪ/ (bukan /i/), G dibaca /dʒiː/ dan J dibaca /dʒeɪ/.",
-      "Aturan Ejaan Praktis: Sebut 'double' untuk dua huruf kembar dan 'capital' untuk huruf kapital."
-    ],
-    "sections": [
-      {
-        "stepNumber": "01",
-        "title": "Peta 26 Huruf Berdasarkan 7 Kelompok Rima Bunyi",
-        "explanation": "Daripada menghafal 26 huruf secara terpisah, penutur asli dan pengajar internasional (seperti metode Oxford English File) mengelompokkan alfabet ke dalam 7 keluarga bunyi. Cara ini jauh lebih cepat melekat di ingatan karena huruf-huruf dalam satu kelompok berbagi bunyi vokal akhir yang sama.",
-        "formula": "/eɪ/: A H J K | /iː/: B C D E G P T V (Z-US) | /ɛ/: F L M N S X (Z-UK) | /aɪ/: I Y | /uː/: Q U W | /oʊ/: O | /ɑːr/: R",
-        "examples": [
-          {
-            "sentence": "The English alphabet consists of twenty-six letters from A to Z.",
-            "translation": "Alfabet bahasa Inggris terdiri atas dua puluh enam huruf dari A sampai Z.",
-            "note": "Kelompokkan huruf berdasarkan rima agar pelafalan konsisten sejak hari pertama."
-          },
-          {
-            "sentence": "A, H, J, and K all share the same ending sound /eɪ/.",
-            "translation": "Huruf A, H, J, dan K seluruhnya berbagi bunyi akhir /eɪ/ yang sama.",
-            "note": "Perhatikan bahwa huruf H dilafalkan /eɪtʃ/, bukan 'ha'."
-          }
-        ],
-        "commonPitfall": "Melafalkan huruf H sebagai 'ha' atau R sebagai 'er' dengan getaran lidah kuat seperti dalam bahasa Indonesia."
-      },
-      {
-        "stepNumber": "02",
-        "title": "Lima Pasangan Huruf yang Paling Sering Tertukar Penutur Indonesia",
-        "explanation": "Karena sistem ejaan bahasa Indonesia sangat fonetis (huruf A selalu berbunyi /a/, E berbunyi /e/, I berbunyi /i/), telinga dan lidah pemula sering salah menukar pasangan berikut saat mendiktekan atau menangkap ejaan: A vs E vs I, G vs J, C vs S, V vs W, dan Y vs J.",
-        "formula": "A=/eɪ/ · E=/iː/ · I=/aɪ/ | G=/dʒiː/ vs J=/dʒeɪ/ | V=/viː/ vs W=/ˈdʌb.əl.juː/",
-        "examples": [
-          {
-            "sentence": "My name is Gita, spelled G - I - T - A.",
-            "translation": "Nama saya Gita, dieja G - I - T - A.",
-            "note": "G dibaca /dʒiː/, I dibaca /aɪ/, T dibaca /tiː/, A dibaca /eɪ/."
-          },
-          {
-            "sentence": "J is pronounced /dʒeɪ/, while G is pronounced /dʒiː/.",
-            "translation": "Huruf J dilafalkan /dʒeɪ/, sedangkan G dilafalkan /dʒiː/.",
-            "note": "Ingat rima: J berada di kelompok A-H-J-K, sedangkan G berada di kelompok B-C-D-E-G."
-          }
-        ],
-        "contrastiveAnalysis": {
-          "incorrectSentence": "Spelling 'RINA' aloud as /er/ - /iː/ - /en/ - /a/.",
-          "correctSentence": "Spelling 'RINA' aloud as /ɑːr/ - /aɪ/ - /ɛn/ - /eɪ/.",
-          "linguisticReason": "Jika Anda menyebut /iː/ untuk huruf I, lawan bicara penutur Inggris akan menulis huruf E ('RENA'), bukan I ('RINA')."
-        }
-      },
-      {
-        "stepNumber": "03",
-        "title": "Keterampilan Mengeja Nama, Email & Kode (Spelling Aloud)",
-        "explanation": "Dalam ujian IELTS Listening Section 1, check-in hotel, registrasi kampus, maupun panggilan kerja, Anda hampir pasti diminta mengeja atau menyimak ejaan nama dan alamat email. Gunakan penanda ejaan standar agar ucapan Anda terdengar jelas dan profesional.",
-        "formula": "Capital (huruf besar) | Double (2 huruf sama) | Dot (.) | At (@) | Hyphen (-) | Underscore (_)",
-        "examples": [
-          {
-            "sentence": "My surname is Pratama: capital P - R - A - T - A - M - A.",
-            "translation": "Nama belakang saya Pratama: huruf besar P - R - A - T - A - M - A.",
-            "note": "Menyebutkan 'capital' memperjelas penggunaan huruf kapital pada awal nama atau kode."
-          },
-          {
-            "sentence": "You can reach me at rina_putri at campus dot edu.",
-            "translation": "Anda dapat menghubungi saya di rina_putri@campus.edu.",
-            "note": "Gunakan jeda singkat antar segmen agar pendengar sempat mencatat dengan tepat."
-          }
-        ],
-        "commonPitfall": "Menyebut tanda titik pada email sebagai 'point' alih-alih 'dot'. Dalam alamat web dan email, tanda titik selalu disebut 'dot'."
-      },
-      {
-        "stepNumber": "04",
-        "title": "Ortografi Dasar: Huruf Vokal Tertulis vs Konsonan & US vs UK Spelling",
-        "explanation": "Secara tertulis (ortografi), 26 huruf dibagi menjadi 5 huruf vokal (A, E, I, O, U), 20 konsonan, dan huruf Y yang kadang berperan seperti vokal (misalnya pada kata 'sky' atau 'happy'). Selain itu, kenali sejak awal perbedaan ejaan yang sah antara British English (UK) dan American English (US) agar tidak bingung saat membaca kamus.",
-        "formula": "Z: /zɛd/ (UK) vs /ziː/ (US) | colour/color | centre/center | organise/organize",
-        "examples": [
-          {
-            "sentence": "In British English, the final letter Z is pronounced /zɛd/, whereas American English uses /ziː/.",
-            "translation": "Dalam bahasa Inggris Britania, huruf terakhir Z dilafalkan /zɛd/, sedangkan Inggris Amerika memakai /ziː/.",
-            "note": "Kedua ragam sama-sama diterima di IELTS dan TOEFL selama dipakai secara konsisten."
-          },
-          {
-            "sentence": "The word 'colour' follows British spelling, while 'color' follows American spelling.",
-            "translation": "Kata 'colour' mengikuti ejaan Britania, sedangkan 'color' mengikuti ejaan Amerika.",
-            "note": "Pilih satu konvensi ejaan dan pertahankan konsistensinya dalam satu tulisan."
-          }
-        ],
-        "commonPitfall": "Mencampur ejaan British dan American dalam satu paragraf esai (misalnya menulis 'colour' lalu 'organize' dan 'center' sekaligus)."
-      }
-    ],
-    "examBridge": {
-      "ieltsApplication": "Pada IELTS Listening Part 1, 2 hingga 3 soal hampir selalu menguji ketepatan menangkap ejaan nama orang, nama jalan, kode pos, dan alamat email yang didiktekan cepat.",
-      "toeflApplication": "Pada TOEFL Reading & Writing, konsistensi ejaan dasar (spelling accuracy) menjaga kejelasan makna dan mencegah penalti kesalahan ortografi.",
-      "scoringImpact": "Menyelamatkan poin mudah pada soal pengisian formulir Listening serta membangun kebiasaan ejaan yang rapi sejak level A1."
-    },
-    "goldenRules": [
-      "Hafalkan 7 kelompok rima alfabet agar bunyi A (/eɪ/), E (/iː/), I (/aɪ/), G (/dʒiː/), dan J (/dʒeɪ/) tidak pernah tertukar.",
-      "Saat mengeja alamat email, gunakan 'dot' untuk titik, 'at' untuk @, 'hyphen' untuk tanda hubung, dan 'double' untuk huruf kembar.",
-      "Konsisten memilih satu standar ejaan (British atau American) ketika menulis esai atau laporan."
-    ],
-    "questions": [
-      {
-        "id": "q-m00a-1",
-        "category": "Word Classes",
-        "difficulty": "Dasar",
-        "question": "Manakah kelompok huruf yang seluruhnya memiliki bunyi rima akhir /eɪ/ saat dieja?",
-        "options": [
-          "A, H, J, K",
-          "A, E, I, O",
-          "B, C, D, G",
-          "F, L, M, N"
-        ],
-        "correctAnswer": "A, H, J, K",
-        "explanation": "Huruf A (/eɪ/), H (/eɪtʃ/), J (/dʒeɪ/), dan K (/keɪ/) sama-sama mengandung diftong /eɪ/.",
-        "ruleReference": "Modul 01: 7 Kelompok Rima Alfabet"
-      },
-      {
-        "id": "q-m00a-2",
-        "category": "Word Classes",
-        "difficulty": "Dasar",
-        "question": "Jika lawan bicara mengeja nama belakangnya sebagai '/dʒiː/ - /eɪ/ - /ɛn/ - /aɪ/', nama apakah yang seharusnya Anda tulis?",
-        "options": [
-          "GANI",
-          "JANI",
-          "GENI",
-          "JANE"
-        ],
-        "correctAnswer": "GANI",
-        "explanation": "/dʒiː/ = G, /eɪ/ = A, /ɛn/ = N, dan /aɪ/ = I, sehingga susunannya adalah GANI.",
-        "ruleReference": "Modul 01: Membedakan A/E/I dan G/J"
-      },
-      {
-        "id": "q-m00a-3",
-        "category": "Word Classes",
-        "difficulty": "Dasar",
-        "question": "Bagaimana cara paling lazim dan profesional mengeja alamat email 'ali.hasan@mail.com' dalam bahasa Inggris?",
-        "options": [
-          "ali dot hasan at mail dot com",
-          "ali point hasan add mail point com",
-          "ali fullstop hasan in mail fullstop com",
-          "ali period hasan on mail period com"
-        ],
-        "correctAnswer": "ali dot hasan at mail dot com",
-        "explanation": "Dalam pembacaan alamat email dan domain web, simbol '.' dibaca 'dot' dan simbol '@' dibaca 'at'.",
-        "ruleReference": "Modul 01: Spelling Aloud untuk Email"
-      },
-      {
-        "id": "q-m00a-4",
-        "category": "Word Classes",
-        "difficulty": "Menengah",
-        "question": "Ketika mengeja kata 'ADDRESS' secara lisan, bentuk mana yang paling natural bagi penutur bahasa Inggris?",
-        "options": [
-          "A - double D - R - E - double S",
-          "A - two D - R - E - two S",
-          "A - twin D - R - E - twin S",
-          "A - pair D - R - E - pair S"
-        ],
-        "correctAnswer": "A - double D - R - E - double S",
-        "explanation": "Untuk dua huruf identik yang berurutan dalam ejaan lisan, standar internasional menggunakan kata 'double'.",
-        "ruleReference": "Modul 01: Aturan 'Double' untuk Huruf Kembar"
-      },
-      {
-        "id": "q-m00a-5",
-        "category": "Word Classes",
-        "difficulty": "Menengah",
-        "question": "Bagaimana perbedaan pelafalan huruf 'Z' antara British English dan American English?",
-        "options": [
-          "British: /zɛd/ | American: /ziː/",
-          "British: /ziː/ | American: /zɛd/",
-          "British: /sɛd/ | American: /siː/",
-          "Keduanya selalu melafalkan /zɛt/"
-        ],
-        "correctAnswer": "British: /zɛd/ | American: /ziː/",
-        "explanation": "British English melafalkan Z sebagai /zɛd/ (sekelompok rima dengan F-L-M-N-S-X), sedangkan American English melafalkannya /ziː/.",
-        "ruleReference": "Modul 01: Variasi British vs American English"
-      },
-      {
-        "id": "q-m00a-6",
-        "category": "Word Classes",
-        "difficulty": "Menengah",
-        "question": "Dalam IELTS Listening, narator mengeja kode booking 'W - 7 - E - I'. Huruf ketiga dan keempat yang disebut narator masing-masing berbunyi:",
-        "options": [
-          "/iː/ lalu /aɪ/",
-          "/eɪ/ lalu /iː/",
-          "/aɪ/ lalu /eɪ/",
-          "/ɛ/ lalu /ɪ/"
-        ],
-        "correctAnswer": "/iː/ lalu /aɪ/",
-        "explanation": "Huruf E dibaca /iː/ dan huruf I dibaca /aɪ/. Membedakan keduanya sangat krusial pada soal pengisian kode.",
-        "ruleReference": "Modul 01: Pasangan Vokal Rawan Tertukar"
-      }
-    ],
-    "errorCorrectionTasks": [
-      {
-        "id": "ec-m00a-1",
-        "flawedSentence": "My email is rina point puteri at campus point org.",
-        "flawLocation": "point ... point",
-        "correctedSentence": "My email is rina dot puteri at campus dot org.",
-        "linguisticExplanation": "Simbol titik pada alamat email dan situs web dibaca 'dot', bukan 'point' ('point' dipakai untuk angka desimal seperti 3.5)."
-      },
-      {
-        "id": "ec-m00a-2",
-        "flawedSentence": "The centre of the program emphasizes the colour and behavior of the organization.",
-        "flawLocation": "centre/colour (UK) dicampur behavior/organization (US)",
-        "correctedSentence": "The center of the program emphasizes the color and behavior of the organization.",
-        "linguisticExplanation": "Pilih satu standar ejaan secara konsisten dalam satu teks (seluruhnya American English atau seluruhnya British English)."
-      }
-    ]
-  },
-  {
-    "id": "modul-01b-core-pronunciation-id",
-    "stageNumber": 1,
-    "stageName": "Fase 1: Foundation (CEFR A1)",
-    "categoryKey": "Word Classes",
-    "moduleNumber": 2,
-    "title": "Bunyi Inti & Pelafalan Khusus Penutur Indonesia",
-    "subtitle": "Membedakan vokal pendek vs panjang, konsonan yang tidak ada di Bahasa Indonesia (/θ, ð, f, v, ʃ/), Magic E, dan Silent Letters",
-    "levelBadge": "Fase 1 (A1) · Modul 02",
-    "estimatedMinutes": 20,
-    "prerequisite": "Modul 01 (Sistem 26 Alfabet & Ejaan Dasar Bahasa Inggris)",
-    "mentalModelIntro": "Setelah mengenal ke-26 huruf alfabet dan ejaannya pada Modul 01, langkah penting berikutnya adalah melatih bunyi ucapan nyata (fonem) bahasa Inggris. Bahasa Indonesia memiliki sistem 5 vokal yang stabil, sedangkan bahasa Inggris memiliki sekitar 44 fonem (20 bunyi vokal dan 24 konsonan). Perbedaan inilah yang menyebabkan penutur Indonesia sering menyamakan kata seperti 'ship' dan 'sheep', atau melafalkan 'think' menjadi 'tink'.\n\nModul ini dirancang khusus berdasarkan riset fonologi L1 Bahasa Indonesia. Kita fokus pada empat area berdaya ungkit tertinggi agar ucapan Anda langsung jelas dipahami penutur internasional: kontras vokal pendek vs panjang, pola Magic E, konsonan yang asing bagi lidah Indonesia (/θ, ð, f, v, ʃ, tʃ/), serta huruf bisu (silent letters) yang paling sering muncul sehari-hari.",
-    "coreConceptSummary": "Kejelasan pelafalan (intelligibility) pada level pemula tidak menuntut aksen tertentu, melainkan ketepatan membedakan bunyi yang mengubah arti kata (minimal pairs). Perbedaan utama vokal terletak pada panjang dan ketegangan otot lidah: /ɪ/ (sit, ship) lebih singkat dan rileks dibanding /iː/ (seat, sheep), sementara /æ/ (cat, bad) membuka rahang lebih lebar dibanding /ʌ/ (cut, bud).\n\nPada konsonan, perhatikan posisi ujung lidah di antara gigi untuk /θ/ (think) dan /ð/ (this), getaran pita suara pada /v/ (very) dibanding /f/ (ferry), serta penghapusan bunyi pada silent letters seperti K pada KN- (know, knife), W pada WR- (write, wrong), dan B pada -MB (climb, thumb).",
-    "decisionTree": [
-      {
-        "step": "Langkah 1: Menentukan Vokal Pendek vs Panjang (CVC vs CVCe)",
-        "question": "Apakah kata satu suku kata diakhiri konsonan tertutup (CVC) atau memiliki huruf E bisu di akhir (CVCe)?",
-        "branches": [
-          {
-            "condition": "Pola CVC tertutup (hat, bit, hop, cut)",
-            "outcome": "Lafalkan dengan Short Vowel (singkat dan rileks)",
-            "rule": "Contoh: hat /hæt/, bit /bɪt/, hop /hɒp/, cut /kʌt/."
-          },
-          {
-            "condition": "Pola CVCe dengan Magic E (hate, bite, hope, cute)",
-            "outcome": "Lafalkan dengan Long Vowel (panjang, menyerupai nama hurufnya)",
-            "rule": "Contoh: hate /heɪt/, bite /baɪt/, hope /hoʊp/, cute /kjuːt/."
-          }
-        ]
-      },
-      {
-        "step": "Langkah 2: Membedakan Bunyi TH Bersuara vs Tanpa Suara",
-        "question": "Apakah pita suara di tenggorokan bergetar saat ujung lidah menyentuh tepi gigi atas?",
-        "branches": [
-          {
-            "condition": "Tanpa getaran, hanya hembusan udara (/θ/)",
-            "outcome": "Gunakan untuk kata konten umum: think, thank, three, health, both",
-            "rule": "Jangan ganti dengan /t/ ('tink') atau /s/ ('sink')."
-          },
-          {
-            "condition": "Bergetar lembut (/ð/)",
-            "outcome": "Gunakan untuk kata fungsi dan penunjuk: this, that, the, they, brother",
-            "rule": "Jangan ganti dengan /d/ keras ('dis', 'dat')."
-          }
-        ]
-      }
-    ],
-    "registerLadder": {
-      "informal": "Did you say ship or sheep?",
-      "standard": "Could you repeat that word slowly so I catch the vowel sound?",
-      "academicHigh": "Accurate articulation of phonemic contrasts ensures intelligibility across international academic contexts.",
-      "analysis": "Pelafalan yang jelas membedakan makna kata sejak awal sehingga percakapan mengalir tanpa salah paham."
-    },
-    "canDoChecklist": [
-      "Mampu membedakan dan melafalkan minimal pairs vokal pendek vs panjang (ship/sheep, live/leave, cat/cut).",
-      "Mampu menerapkan kaidah Magic E saat membaca kosakata dasar baru.",
-      "Mampu melafalkan konsonan /θ/ (think), /ð/ (this), /v/ (very), /ʃ/ (ship), dan /tʃ/ (chair) tanpa substitusi bunyi lokal.",
-      "Mengenali dan tidak melafalkan silent letters umum pada pola KN-, WR-, -MB, dan -LK."
-    ],
-    "pocketAxioms": [
-      "Kontras Vokal Mengubah Arti: /ɪ/ singkat (ship, live) vs /iː/ panjang (sheep, leave); /æ/ lebar (cat) vs /ʌ/ netral (cut).",
-      "Aturan Magic E: Huruf E bisu di akhir kata menarik vokal sebelumnya menjadi bunyi panjang (not -> note).",
-      "Silent Letters Utama: Abaikan K pada KN- (knife), W pada WR- (write), B pada -MB (climb), dan L pada -LK (walk)."
-    ],
-    "sections": [
-      {
-        "stepNumber": "01",
-        "title": "Vokal Pendek vs Panjang & Pasangan Minimal (Minimal Pairs)",
-        "explanation": "Penutur Indonesia cenderung memukul rata semua bunyi 'i' dan 'a'. Padahal dalam bahasa Inggris, durasi dan posisi lidah mengubah arti kata secara total. Latih tiga kontras utama terlebih dahulu: /ɪ/ vs /iː/ (sit vs seat), /æ/ vs /ʌ/ (cat vs cut), dan /ʊ/ vs /uː/ (full vs fool).",
-        "formula": "/ɪ/ singkat vs /iː/ panjang | /æ/ rahang lebar vs /ʌ/ netral | /ʊ/ rileks vs /uː/ membulat",
-        "examples": [
-          {
-            "sentence": "Please leave the key where you live.",
-            "translation": "Tolong tinggalkan kuncinya di tempat tinggalmu.",
-            "note": "Leave memakai vokal panjang /liːv/, sedangkan live memakai vokal pendek /lɪv/."
-          },
-          {
-            "sentence": "The cat cut its paw on a glass cup.",
-            "translation": "Kucing itu melukai cakarnya pada gelas kaca.",
-            "note": "Cat memakai /æ/ dengan mulut agak terbuka, sedangkan cut memakai /ʌ/ yang singkat."
-          }
-        ],
-        "contrastiveAnalysis": {
-          "incorrectSentence": "I saw a huge sheep sailing across the harbor.",
-          "correctSentence": "I saw a huge ship sailing across the harbor.",
-          "linguisticReason": "Sheep (/ʃiːp/) berarti domba, sedangkan kapal adalah ship (/ʃɪp/). Memanjangkan vokal secara keliru mengubah makna kalimat."
-        }
-      },
-      {
-        "stepNumber": "02",
-        "title": "Pola Magic E (CVC vs CVCe) untuk Membaca Kata Baru",
-        "explanation": "Salah satu pola paling konsisten dalam pembacaan bahasa Inggris adalah huruf E bisu di ujung kata satu suku kata. Huruf E ini tidak dibunyikan, melainkan bertugas mengubah vokal pendek sebelumnya menjadi vokal panjang yang bunyinya sama dengan nama hurufnya di alfabet.",
-        "formula": "CVC (Short): cap, pin, not, cub -> CVCe (Long): cape, pine, note, cube",
-        "examples": [
-          {
-            "sentence": "Take a short note and do not forget the date.",
-            "translation": "Buatlah catatan singkat dan jangan lupa tanggalnya.",
-            "note": "Note (/noʊt/) memiliki vokal panjang karena Magic E, sedangkan not (/nɒt/) bervokal pendek."
-          },
-          {
-            "sentence": "The plan changed after we boarded the plane.",
-            "translation": "Rencana berubah setelah kami naik pesawat.",
-            "note": "Plan (/plæn/) vs plane (/pleɪn/) dibedakan langsung oleh huruf E di akhir kata."
-          }
-        ],
-        "commonPitfall": "Ikut menyuarakan huruf E di akhir kata atau membaca keduanya dengan vokal pendek yang sama."
-      },
-      {
-        "stepNumber": "03",
-        "title": "Konsonan Kritis bagi Penutur Indonesia (/θ, ð, f, v, ʃ, tʃ/)",
-        "explanation": "Bahasa Indonesia baku tidak memiliki pasangan fonem /θ/ dan /ð/ (digraf TH), serta sering menyamakan /f/ dan /v/ menjadi /p/ atau /f/ saja. Perhatikan pula perbedaan /ʃ/ (desis halus 'ship') dan /tʃ/ (letup tegas 'chip').",
-        "formula": "TH: /θ/ (think) vs /ð/ (this) | F/V: /f/ (fan) vs /v/ (van) | SH/CH: /ʃ/ (sheep) vs /tʃ/ (cheap)",
-        "examples": [
-          {
-            "sentence": "This Thursday, thirty visitors will visit the village.",
-            "translation": "Kamis ini, tiga puluh pengunjung akan mengunjungi desa itu.",
-            "note": "Rasakan getaran lembut bibir bawah-gigi atas untuk /v/ pada visitors, visit, dan village."
-          },
-          {
-            "sentence": "She chose a cheap shirt at the shop.",
-            "translation": "Dia memilih kemeja murah di toko itu.",
-            "note": "Bedakan /ʃ/ pada she, shirt, shop dengan /tʃ/ pada chose dan cheap."
-          }
-        ],
-        "commonPitfall": "Mengganti /v/ dengan /p/ atau /f/ ('ferry good' untuk 'very good') serta membaca 'three' menjadi 'tree'."
-      },
-      {
-        "stepNumber": "04",
-        "title": "Huruf Bisu yang Paling Umum (Silent Letters)",
-        "explanation": "Ejaan bahasa Inggris menyimpan sejarah fonetik berabad-abad sehingga sejumlah huruf tertulis tidak lagi diucapkan. Hafalkan empat pola paling produktif: KN- di awal kata, WR- di awal kata, -MB di akhir kata, dan L sebelum K/M.",
-        "formula": "KN- (know, knife) | WR- (write, wrong) | -MB (climb, thumb) | -LK/-LM (walk, calm)",
-        "examples": [
-          {
-            "sentence": "He knows how to write with his right hand.",
-            "translation": "Dia tahu cara menulis dengan tangan kanannya.",
-            "note": "Huruf K pada knows (/noʊz/) dan huruf W pada write (/raɪt/) tidak dibunyikan sama sekali."
-          },
-          {
-            "sentence": "Please walk calmly and do not doubt your answer.",
-            "translation": "Berjalanlah dengan tenang dan jangan ragukan jawabanmu.",
-            "note": "Huruf L pada walk/calmly serta huruf B pada doubt (/daʊt/) bersifat bisu."
-          }
-        ],
-        "commonPitfall": "Membaca huruf K pada 'know' (/knoʊ/), huruf L pada 'walk' (/wɔːlk/), atau huruf B pada 'debt' (/dɛbt/)."
-      }
-    ],
-    "examBridge": {
-      "ieltsApplication": "Kriteria Pronunciation menyumbang 25% nilai IELTS Speaking; kejelasan vokal pendek-panjang dan konsonan inti (/θ, ð, v/) langsung menaikkan skor keterpahaman dari Band 5.5 ke 6.5+.",
-      "toeflApplication": "Pada TOEFL Speaking 2026 (Listen and Repeat) dan Listening, kepekaan terhadap minimal pairs mencegah salah dengar dan salah ulang kata kunci.",
-      "scoringImpact": "Meningkatkan keterpahaman (intelligibility) sekaligus kepercayaan diri saat berbicara di forum internasional."
-    },
-    "goldenRules": [
-      "Bedakan durasi vokal pendek vs panjang pada minimal pairs (ship/sheep, live/leave, sit/seat).",
-      "Gunakan posisi ujung lidah di tepi gigi untuk /θ/ (think) dan /ð/ (this), serta getarkan bibir bawah-gigi atas untuk /v/.",
-      "Jangan bunyikan silent letters pada pola KN- (knife), WR- (write), -MB (climb), dan kata umum seperti doubt/walk/calm."
-    ],
-    "questions": [
-      {
-        "id": "q-m01b-1",
-        "category": "Word Classes",
-        "difficulty": "Dasar",
-        "question": "Kata manakah yang memiliki vokal panjang (Long Vowel) karena pola Magic E?",
-        "options": [
-          "hope",
-          "hop",
-          "not",
-          "cut"
-        ],
-        "correctAnswer": "hope",
-        "explanation": "Hope mengikuti pola CVCe (berakhir huruf E bisu) sehingga bervokal panjang /hoʊp/, sedangkan hop, not, dan cut bervokal pendek.",
-        "ruleReference": "Modul 02: Pola Magic E"
-      },
-      {
-        "id": "q-m01b-2",
-        "category": "Word Classes",
-        "difficulty": "Dasar",
-        "question": "Pasangan kata manakah yang merupakan minimal pair antara vokal pendek /ɪ/ dan vokal panjang /iː/?",
-        "options": [
-          "live dan leave",
-          "cat dan dog",
-          "pen dan book",
-          "walk dan talk"
-        ],
-        "correctAnswer": "live dan leave",
-        "explanation": "Live (/lɪv/) menggunakan vokal pendek /ɪ/, sedangkan leave (/liːv/) menggunakan vokal panjang /iː/.",
-        "ruleReference": "Modul 02: Minimal Pairs Vokal"
-      },
-      {
-        "id": "q-m01b-3",
-        "category": "Word Classes",
-        "difficulty": "Dasar",
-        "question": "Kata manakah yang menggunakan bunyi TH bersuara (/ð/, pita suara bergetar)?",
-        "options": [
-          "they",
-          "think",
-          "three",
-          "thank"
-        ],
-        "correctAnswer": "they",
-        "explanation": "They (/ðeɪ/) memakai /ð/ bersuara, sedangkan think, three, dan thank memakai /θ/ tanpa getaran pita suara.",
-        "ruleReference": "Modul 02: Konsonan TH (/θ/ vs /ð/)"
-      },
-      {
-        "id": "q-m01b-4",
-        "category": "Word Classes",
-        "difficulty": "Menengah",
-        "question": "Manakah pelafalan baku yang tepat untuk kata 'knife' dan 'write'?",
-        "options": [
-          "/naɪf/ dan /raɪt/",
-          "/knaɪf/ dan /wraɪt/",
-          "/kniːf/ dan /wriːt/",
-          "/naɪv/ dan /rɪt/"
-        ],
-        "correctAnswer": "/naɪf/ dan /raɪt/",
-        "explanation": "Huruf K sebelum N (knife) dan huruf W sebelum R (write) merupakan silent letters yang tidak dilafalkan.",
-        "ruleReference": "Modul 02: Silent Letters KN- & WR-"
-      },
-      {
-        "id": "q-m01b-5",
-        "category": "Word Classes",
-        "difficulty": "Menengah",
-        "question": "Kata manakah yang mengandung huruf B bisu (silent B)?",
-        "options": [
-          "doubt",
-          "table",
-          "habit",
-          "public"
-        ],
-        "correctAnswer": "doubt",
-        "explanation": "Pada kata 'doubt' (/daʊt/) dan 'debt' (/dɛt/), huruf B sebelum T bersifat bisu (sama seperti pola -MB pada climb/thumb).",
-        "ruleReference": "Modul 02: Silent Letters"
-      },
-      {
-        "id": "q-m01b-6",
-        "category": "Word Classes",
-        "difficulty": "Menengah",
-        "question": "Perbedaan bunyi awal antara 'sheep' dan 'cheap' terletak pada pasangan konsonan:",
-        "options": [
-          "/ʃ/ vs /tʃ/",
-          "/s/ vs /z/",
-          "/f/ vs /v/",
-          "/θ/ vs /ð/"
-        ],
-        "correctAnswer": "/ʃ/ vs /tʃ/",
-        "explanation": "Sheep dimulai bunyi desis /ʃ/, sedangkan cheap dimulai bunyi letup-desis /tʃ/.",
-        "ruleReference": "Modul 02: Konsonan SH vs CH"
-      }
-    ],
-    "errorCorrectionTasks": [
-      {
-        "id": "ec-m01b-1",
-        "flawedSentence": "Pelafalan keliru: 'I want to buy a cheap sheep' diucapkan sama persis (/tʃiːp tʃiːp/).",
-        "flawLocation": "sheep diucapkan /tʃiːp/",
-        "correctedSentence": "Pelafalan baku: cheap /tʃiːp/ (murah) vs sheep /ʃiːp/ (domba).",
-        "linguisticExplanation": "Bedakan awalan CH (/tʃ/ dengan sentuhan letup) dari SH (/ʃ/ berupa desis mengalir tanpa letup)."
-      },
-      {
-        "id": "ec-m01b-2",
-        "flawedSentence": "Pelafalan keliru: 'He climbed the hill without doubt' dengan membunyikan huruf B pada climbed dan doubt.",
-        "flawLocation": "huruf B pada climbed dan doubt",
-        "correctedSentence": "Pelafalan baku: climbed /klaɪmd/ dan doubt /daʊt/ (tanpa bunyi /b/).",
-        "linguisticExplanation": "Huruf B pada akhiran -MB (climb) dan sebelum T (doubt/debt) adalah silent letter."
-      }
-    ]
-  },
-  {
-    "id": "modul-00c-greetings-social-expressions",
-    "stageNumber": 1,
-    "stageName": "Fase 1: Foundation (CEFR A1)",
-    "categoryKey": "Word Classes",
-    "moduleNumber": 3,
-    "title": "Salam Sapaan, Perkenalan Diri & Ungkapan Sosial Keseharian",
-    "subtitle": "Register formal vs kasual, memperkenalkan identitas, etika kesopanan, dan perpisahan",
-    "levelBadge": "Fase 1 (A1) · Modul 03",
-    "estimatedMinutes": 20,
-    "prerequisite": "Modul 02 (Bunyi Inti & Pelafalan Khusus Penutur Indonesia)",
-    "mentalModelIntro": "Bahasa pada hakikatnya adalah jembatan relasi antarmanusia. Sebelum kita membahas analisis rumit atau teori akademis, hal pertama yang diucapkan kepada orang lain adalah sapaan hangat dan perkenalan diri. Penutur asli bahasa Inggris sangat memperhatikan kesopanan linguistik (linguistic politeness), sebuah cara bertutur yang menghargai ruang dan kenyamanan lawan bicara.\n\nDi modul ini, kamu akan mempelajari bagaimana memilih salam sapaan yang tepat sesuai waktu dan suasana, cara memperkenalkan diri secara profesional maupun santai, serta menguasai ungkapan kesopanan esensial seperti please, thank you, excuse me, dan sorry yang membuat komunikasimu dihargai di mana pun kamu berada.",
-    "coreConceptSummary": "Salam sapaan dalam bahasa Inggris terikat pada dimensi waktu: Good morning (pagi hingga siang), Good afternoon (siang hingga sore pukul 18.00), dan Good evening (sapaan bertemu di malam hari). Ingat bahwa 'Good night' BUKAN sapaan saat bertemu, melainkan ungkapan perpisahan saat hendak tidur atau pulang di larut malam.\n\nUntuk memperkenalkan diri, gunakan formula: Salam + Nama (My name is... / I am...) + Asal (I am from...) + Profesi (I am a student / I work as...). Lengkapi percakapan dengan kata-kata ajaib kesopanan: 'Excuse me' untuk permisi atau menarik perhatian sopan, 'Please' saat meminta sesuatu, 'Thank you' untuk apresiasi, dan 'You are welcome' untuk membalas terima kasih.",
-    "decisionTree": [
-      {
-        "step": "Langkah 1: Menentukan Sapaan Waktu Malam Hari",
-        "question": "Apakah kamu baru saja bertemu/menyapa seseorang di malam hari atau hendak berpamitan pergi tidur?",
-        "branches": [
-          {
-            "condition": "Baru Bertemu / Menyapa di Malam Hari (misalnya pukul 19.00)",
-            "outcome": "Gunakan 'Good evening'",
-            "rule": "Contoh: Good evening, ladies and gentlemen. Welcome to our seminar."
-          },
-          {
-            "condition": "Berpamitan Pulang / Hendak Tidur di Larut Malam",
-            "outcome": "Gunakan 'Good night'",
-            "rule": "Contoh: It was a wonderful dinner. Good night, see you tomorrow!"
-          }
-        ]
-      },
-      {
-        "step": "Langkah 2: Meminta Bantuan atau Menarik Perhatian Orang Asing",
-        "question": "Apakah kamu ingin bertanya kepada seseorang yang belum kamu kenal di tempat umum?",
-        "branches": [
-          {
-            "condition": "Membuka Percakapan Secara Sopan",
-            "outcome": "Awali dengan 'Excuse me' diikuti pertanyaan dengan 'please'",
-            "rule": "Contoh: Excuse me, could you please tell me where the station is?"
-          }
-        ]
-      }
-    ],
-    "registerLadder": {
-      "informal": "Hey, I'm Leo. Nice to meet ya!",
-      "standard": "Hello, my name is Leonard. It is a pleasure to meet you.",
-      "academicHigh": "Good morning, esteemed colleagues. Allow me to introduce myself; my name is Leonard Vance.",
-      "analysis": "Penguasaan tingkatan sapaan menunjukkan kepekaan sosial pembelajar dalam beradaptasi di lingkungan profesional internasional."
-    },
-    "canDoChecklist": [
-      "Mampu memilih sapaan yang tepat berdasarkan waktu (Good morning/afternoon/evening).",
-      "Tidak pernah keliru menggunakan Good night sebagai salam pembuka saat bertemu orang.",
-      "Mampu memperkenalkan nama, asal negara/kota, dan pekerjaan dalam kalimat bahasa Inggris yang runtut.",
-      "Menggunakan please, thank you, excuse me, dan you are welcome secara spontan dan tepat situasi."
-    ],
-    "pocketAxioms": [
-      "Prinsip Salam Malam: Good evening untuk menyapa saat tiba; Good night untuk berpamitan tidur.",
-      "Prinsip Kesopanan: Sertakan kata please saat meminta tolong agar tidak terdengar seperti perintah kasar.",
-      "Prinsip Perkenalan: Tanggapi Nice to meet you dengan Nice to meet you too."
-    ],
-    "sections": [
-      {
-        "stepNumber": "01",
-        "title": "Hierarki Salam Sapaan Berdasarkan Waktu & Formalitas",
-        "explanation": "Penutur asli bahasa Inggris menyapa lawan bicaranya berdasarkan jam dalam sehari. Salam formal baku meliputi Good morning (hingga pukul 12.00 siang), Good afternoon (pukul 12.00 hingga 18.00 sore), dan Good evening (pukul 18.00 hingga malam). Untuk situasi santai bersama teman sebaya, sapaan kasual seperti Hello, Hi, atau Hey sangat lazim digunakan.",
-        "formula": "Pagi: Good morning | Siang-Sore: Good afternoon | Malam: Good evening | Kasual: Hello / Hi",
-        "examples": [
-          {
-            "sentence": "Good morning, Dr. Vance. I hope you are having a productive day.",
-            "translation": "Selamat pagi, Dr. Vance. Saya harap hari Anda produktif.",
-            "note": "Sapaan formal yang sangat lazim di lingkungan universitas dan kantor."
-          },
-          {
-            "sentence": "Hi Sarah, how are you doing today?",
-            "translation": "Hai Sarah, bagaimana kabarmu hari ini?",
-            "note": "Sapaan kasual ramah untuk rekan sebaya."
-          }
-        ],
-        "commonPitfall": "Mengucapkan Good night saat baru tiba di sebuah acara makan malam. Ingat, Good night adalah salam perpisahan tidur, bukan salam sapaan."
-      },
-      {
-        "stepNumber": "02",
-        "title": "Formula Memperkenalkan Diri (Nama, Asal, Profesi & Status)",
-        "explanation": "Saat memperkenalkan diri, ada struktur runtut yang membuat informasi tersampaikan dengan jelas: mulailah dari sapaan, sebutkan nama lengkap atau panggilan, sebutkan asal kota atau negara, dan jelaskan peran atau profesi saat ini. Akhiri dengan ungkapan keramahan seperti Nice to meet you.",
-        "formula": "Greeting + [My name is...] + [I am from...] + [I am a / I work as...] + [Nice to meet you!]",
-        "examples": [
-          {
-            "sentence": "Hello, my name is Alex. I am from Jakarta, Indonesia, and I work as a graphic designer.",
-            "translation": "Halo, nama saya Alex. Saya berasal dari Jakarta, Indonesia, dan saya bekerja sebagai desainer grafis.",
-            "note": "Format perkenalan lengkap yang padat dan informatif."
-          },
-          {
-            "sentence": "It is a pleasure to meet you, Professor. My name is Maya.",
-            "translation": "Senang bertemu dengan Anda, Profesor. Nama saya Maya.",
-            "note": "It is a pleasure to meet you adalah padanan formal dari Nice to meet you."
-          }
-        ],
-        "contrastiveAnalysis": {
-          "incorrectSentence": "My name is Alex. Nice to meet you., Response: Nice to meet you.",
-          "correctSentence": "My name is Alex. Nice to meet you., Response: Nice to meet you too.",
-          "linguisticReason": "Saat membalas salam keramahan Nice to meet you, penutur bahasa Inggris wajib menambahkan kata too di akhir kalimat (Nice to meet you too)."
-        }
-      },
-      {
-        "stepNumber": "03",
-        "title": "Ungkapan Kesopanan Wajib (Please, Thank You, Excuse Me, Sorry)",
-        "explanation": "Empat pilar kesopanan bahasa Inggris adalah kata-kata kecil yang memiliki dampak besar: Please mengubah kalimat imperatif menjadi permohonan santun. Thank you mengapresiasi bantuan orang lain. Excuse me digunakan untuk menarik perhatian secara sopan atau saat hendak lewat. I am sorry menyatakan penyesalan atas ketidaknyamanan yang terjadi.",
-        "formula": "Permohonan: Please... / ...please | Apresiasi: Thank you -> You are welcome | Permisi: Excuse me",
-        "examples": [
-          {
-            "sentence": "Could you please pass the salt, thank you very much.",
-            "translation": "Bisakah Anda tolong memberikan garam itu, terima kasih banyak.",
-            "note": "Penggunaan please dan thank you membuat permohonan terdengar sangat santun."
-          },
-          {
-            "sentence": "Excuse me, is this seat taken?, No, it is free. Please sit down.",
-            "translation": "Permisi, apakah kursi ini ada yang menempati?, Tidak, kursi ini kosong. Silakan duduk.",
-            "note": "Excuse me digunakan untuk membuka interaksi dengan sopan kepada orang yang tidak dikenal."
-          }
-        ],
-        "commonPitfall": "Membalas Thank you dengan mengulang kata Thank you. Gunakan jawaban baku: You are welcome atau Don't mention it."
-      },
-      {
-        "stepNumber": "04",
-        "title": "Menutup Percakapan & Ungkapan Perpisahan (Farewells)",
-        "explanation": "Menutup percakapan dengan baik sama pentingnya dengan membukanya. Jangan tiba-tiba menghentikan pembicaraan. Gunakan ungkapan perpisahan yang lazim seperti Goodbye, See you later, Have a great day, atau Good night bila hari sudah larut.",
-        "formula": "Perpisahan: Goodbye / Bye | Janji Bertemu: See you tomorrow / See you soon | Harapan: Have a nice day!",
-        "examples": [
-          {
-            "sentence": "Thank you for your valuable time, sir. Have a wonderful afternoon!, Goodbye!",
-            "translation": "Terima kasih atas waktu berharga Anda, Pak. Semoga siang Anda menyenangkan!, Selamat tinggal!",
-            "note": "Penutup percakapan profesional yang berwibawa."
-          },
-          {
-            "sentence": "It was great talking to you. See you next week!",
-            "translation": "Senang sekali bisa berbincang denganmu. Sampai jumpa minggu depan!",
-            "note": "Ungkapan perpisahan hangat untuk rekan kerja atau sahabat."
-          }
-        ]
-      }
-    ],
-    "examBridge": {
-      "ieltsApplication": "IELTS Speaking Part 1 diawali dengan sapaan dan perkenalan identitas dasar; pembukaan yang tenang dan fasih langsung memberi impresi positif kepada penguji.",
-      "toeflApplication": "TOEFL Speaking Task 2 menyimulasikan percakapan mahasiswa di area kampus yang penuh dengan sapaan dan ungkapan kesopanan natural.",
-      "scoringImpact": "Meningkatkan kelancaran interaksional (fluency and coherence) sejak detik pertama ujian lisan."
-    },
-    "goldenRules": [
-      "Gunakan Good evening untuk menyapa di malam hari; Good night HANYA untuk berpamitan tidur.",
-      "Selalu sertakan please saat meminta sesuatu dan balas thank you dengan you are welcome.",
-      "Gunakan Excuse me untuk meminta izin lewat atau menarik perhatian orang yang belum dikenal."
-    ],
-    "questions": [
-      {
-        "id": "q-m00c-1",
-        "category": "Word Classes",
-        "difficulty": "Dasar",
-        "question": "Kamu tiba di sebuah seminar internasional pada pukul 19.30 malam. Sapaan pembuka manakah yang tepat?",
-        "options": [
-          "Good night!",
-          "Good evening!",
-          "Good sleep!",
-          "Good midnight!"
-        ],
-        "correctAnswer": "Good evening!",
-        "explanation": "Good evening adalah sapaan resmi saat bertemu orang di malam hari. Good night hanya digunakan saat berpamitan pulang atau hendak tidur.",
-        "ruleReference": "Modul 0C: Evening vs Night Greetings"
-      },
-      {
-        "id": "q-m00c-2",
-        "category": "Word Classes",
-        "difficulty": "Dasar",
-        "question": "Seseorang berkata kepadamu: \"Nice to meet you!\" Jawaban balasan yang paling tepat dan sopan adalah:",
-        "options": [
-          "Nice to meet you too!",
-          "You are welcome.",
-          "Never mind.",
-          "Excuse me."
-        ],
-        "correctAnswer": "Nice to meet you too!",
-        "explanation": "Jawaban baku untuk membalas \"Nice to meet you\" adalah dengan mengulang kalimat tersebut dan menambahkan kata \"too\" di akhir -> \"Nice to meet you too!\"",
-        "ruleReference": "Modul 0C: Responding to Social Greetings"
-      },
-      {
-        "id": "q-m00c-3",
-        "category": "Word Classes",
-        "difficulty": "Menengah",
-        "question": "Kamu ingin menanyakan letak toilet kepada seorang petugas bandara. Kalimat pembuka manakah yang paling sopan?",
-        "options": [
-          "Where is the toilet now?",
-          "Excuse me, could you please tell me where the restroom is?",
-          "Hey you, show me the toilet!",
-          "I want toilet immediately."
-        ],
-        "correctAnswer": "Excuse me, could you please tell me where the restroom is?",
-        "explanation": "Mengawali dengan \"Excuse me\" dan menyertakan kata \"please\" adalah standar kesopanan internasional saat meminta informasi dari orang yang belum dikenal.",
-        "ruleReference": "Modul 0C: Politeness in Information Inquiries"
-      },
-      {
-        "id": "q-m00c-4",
-        "category": "Word Classes",
-        "difficulty": "Menengah",
-        "question": "Bagaimanakah respons yang tepat dan lazim saat seseorang mengucapkan \"Thank you very much for your help\"?",
-        "options": [
-          "You are welcome.",
-          "Please.",
-          "Yes, of course I am.",
-          "Thank you too much."
-        ],
-        "correctAnswer": "You are welcome.",
-        "explanation": "Respons baku untuk ucapan terima kasih (Thank you) adalah \"You are welcome\" atau bentuk santai \"Don't mention it\" / \"No problem\".",
-        "ruleReference": "Modul 0C: Responses to Gratitude"
-      }
-    ],
-    "errorCorrectionTasks": [
-      {
-        "id": "ec-m00c-1",
-        "flawedSentence": "Good night, ladies and gentlemen! Welcome to our annual conference tonight.",
-        "flawLocation": "Good night",
-        "correctedSentence": "Good evening, ladies and gentlemen! Welcome to our annual conference tonight.",
-        "linguisticExplanation": "Good night adalah salam perpisahan saat hendak tidur atau berpamitan pulang. Untuk membuka pidato atau menyapa audiens di malam hari, wajib menggunakan Good evening."
-      },
-      {
-        "id": "ec-m00c-2",
-        "flawedSentence": "Excuse me, you must to help me carry this box.",
-        "flawLocation": "you must to help me",
-        "correctedSentence": "Excuse me, could you please help me carry this box?",
-        "linguisticExplanation": "Menggunakan kata must terdengar seperti perintah yang memaksa dan tidak sopan. Gunakan frasa permohonan santun dengan could you please."
-      }
-    ]
-  },
-  {
-    "id": "modul-00b-numbers-colors-time",
-    "stageNumber": 1,
-    "stageName": "Fase 1: Foundation (CEFR A1)",
-    "categoryKey": "Word Classes",
-    "moduleNumber": 4,
-    "title": "Angka, Waktu, Warna & Penempatan Kata Sifat (Adjective + Noun)",
-    "subtitle": "Kardinal vs ordinal, menyatakan jam dan tanggal, warna, serta kaidah posisi sifat terbalik",
-    "levelBadge": "Fase 1 (A1) · Modul 04",
-    "estimatedMinutes": 20,
-    "prerequisite": "Modul 03 (Salam Sapaan, Perkenalan Diri & Ungkapan Sosial Keseharian)",
-    "mentalModelIntro": "Setiap hari kita berinteraksi dengan kuantitas, waktu, dan sifat fisik benda: berapa jumlahnya, kapan jadwalnya, dan bagaimana wujudnya. Dalam bahasa Inggris, menyampaikan hal-hal konkret ini memiliki kaidah sintaksis yang sangat khas dan berlawanan dengan bahasa Indonesia.\n\nDi modul ini, kamu akan menguasai dua sistem angka: Cardinal Numbers untuk menghitung jumlah dan Ordinal Numbers untuk menyatakan urutan atau tanggal. Kamu juga akan membedah salah satu perbedaan terbesar antara bahasa Inggris dan Indonesia: aturan posisi kata sifat (Adjective Placement) yang selalu mendahului kata bendanya, serta belajar membaca waktu dan tanggal secara akurat.",
-    "coreConceptSummary": "Angka dalam bahasa Inggris terbagi dua: Cardinal Numbers (one, two, three...) untuk menyatakan kuantitas, dan Ordinal Numbers (first, second, third, fourth...) untuk menyatakan urutan peringkat, lantai gedung, dan tanggal.\n\nKaidah sintaksis paling mendasar pada frasa benda adalah Pre-nominal Adjective Placement: kata sifat (warna, ukuran, kualitas) SELALU diletakkan sebelum kata benda inti. Katakan 'a blue pen' (bukan 'a pen blue'), 'a big house' (bukan 'a house big'). Untuk menyatakan waktu, gunakan preposisi AT untuk jam spesifik, ON untuk hari dan tanggal, serta IN untuk bulan dan tahun.",
-    "decisionTree": [
-      {
-        "step": "Langkah 1: Menentukan Jenis Angka yang Dibutuhkan",
-        "question": "Apakah kamu menyatakan kuantitas jumlah benda atau urutan posisi/tanggal?",
-        "branches": [
-          {
-            "condition": "Kuantitas Jumlah Benda (ada 3 buku, 10 siswa)",
-            "outcome": "Gunakan Cardinal Numbers (one, two, three, ten)",
-            "rule": "Contoh: I have three books. There are ten students."
-          },
-          {
-            "condition": "Urutan Posisi / Peringkat / Tanggal Kalender (juara 1, tanggal 5)",
-            "outcome": "Gunakan Ordinal Numbers (first, second, fifth, twenty-first)",
-            "rule": "Contoh: She won the first prize. My birthday is on May fifth."
-          }
-        ]
-      },
-      {
-        "step": "Langkah 2: Menyusun Frasa Kata Sifat dan Kata Benda",
-        "question": "Di manakah posisi kata sifat (warna, ukuran, sifat) terhadap kata benda?",
-        "branches": [
-          {
-            "condition": "Bahasa Inggris Baku",
-            "outcome": "Letakkan kata sifat PERSIS sebelum kata benda",
-            "rule": "Contoh: a red car, an expensive watch, a cold morning."
-          }
-        ]
-      }
-    ],
-    "registerLadder": {
-      "informal": "Meet me around five ish, wearing that dark shirt.",
-      "standard": "Please meet me at five o'clock. I will be wearing a dark blue shirt.",
-      "academicHigh": "The experimental cohort comprised forty-five participants evaluated over a three-week interval.",
-      "analysis": "Ketepatan menyebut angka dan mendeskripsikan atribut benda adalah keterampilan kunci dalam penulisan saintifik maupun komunikasi harian."
-    },
-    "canDoChecklist": [
-      "Mampu menghitung 1 sampai 100 dan membedakan pelafalan -teen vs -ty (contoh: 13 thirteen vs 30 thirty).",
-      "Mampu menyebutkan tanggal lahir dan urutan menggunakan angka ordinal (first, second, third, dll).",
-      "Tidak pernah lagi menyusun frasa sifat terbalik seperti car red (selalu red car).",
-      "Mampu membaca jam dan menyebutkan hari serta bulan dengan preposisi yang tepat (at 7:00, on Monday, in July)."
-    ],
-    "pocketAxioms": [
-      "Prinsip Posisi Sifat: Kata sifat SELALU berada di depan kata benda (Adjective + Noun).",
-      "Prinsip Penekanan Belasan vs Puluhan: Belasan ditekan di akhir (thirTEEN), puluhan ditekan di awal (THIRty).",
-      "Prinsip Tanggal Kalender: Gunakan angka ordinal untuk tanggal dan awali dengan preposisi ON."
-    ],
-    "sections": [
-      {
-        "stepNumber": "01",
-        "title": "Angka Kardinal 1-100 & Pembedaan Tekanan Kata (-teen vs -ty)",
-        "explanation": "Angka kardinal digunakan murni untuk menghitung banyaknya benda. Perhatikan kesalahan umum pelafalan antara angka belasan yang berakhiran -teen dan angka puluhan yang berakhiran -ty. Pada angka belasan, tekanan suara jatuh di suku kata terakhir (-TEEN). Pada angka puluhan, tekanan suara jatuh di suku kata depan.",
-        "formula": "Cardinal Numbers: 1 (one), 2 (two), 3 (three) ... 13 (thirTEEN) vs 30 (THIRty)",
-        "examples": [
-          {
-            "sentence": "There are fifteen students in the small classroom.",
-            "translation": "Ada lima belas siswa di dalam ruang kelas kecil itu.",
-            "note": "fifTEEN bertekanan di belakang untuk membedakannya dari FIFty (50)."
-          },
-          {
-            "sentence": "The project requires fifty hours of intensive fieldwork.",
-            "translation": "Proyek tersebut membutuhkan lima puluh jam kerja lapangan yang intensif.",
-            "note": "FIFty bertekanan di suku kata pertama."
-          }
-        ],
-        "commonPitfall": "Salah mendengar antara 14 (fourteen) dan 40 (forty) saat bertransaksi atau mendengarkan rekaman audio karena tidak memperhatikan posisi tekanan kata."
-      },
-      {
-        "stepNumber": "02",
-        "title": "Angka Ordinal (1st-31st) untuk Urutan, Peringkat & Tanggal",
-        "explanation": "Angka ordinal menunjukkan posisi urutan atau peringkat dalam sebuah deretan, serta digunakan secara wajib saat menyebut tanggal kalender. Tiga angka pertama memiliki bentuk tak beraturan: 1st (first), 2nd (second), dan 3rd (third). Mulai angka 4 dan seterusnya, sebagian besar dibentuk dengan menambahkan akhiran -th.",
-        "formula": "1st (first) | 2nd (second) | 3rd (third) | 4th-20th (-th) | 21st (twenty-first)",
-        "examples": [
-          {
-            "sentence": "Our office is located on the third floor of the building.",
-            "translation": "Kantor kami berlokasi di lantai tiga gedung tersebut.",
-            "note": "Gunakan ordinal third floor untuk menyatakan lantai urutan ke-3."
-          },
-          {
-            "sentence": "The international symposium begins on the twenty-first of August.",
-            "translation": "Simposium internasional tersebut dimulai pada tanggal dua puluh satu Agustus.",
-            "note": "Tanggal selalu menggunakan angka ordinal (twenty-first, bukan twenty-one)."
-          }
-        ],
-        "contrastiveAnalysis": {
-          "incorrectSentence": "My birthday is on July twenty-one.",
-          "correctSentence": "My birthday is on July twenty-first.",
-          "linguisticReason": "Tanggal penanggalan dalam bahasa Inggris wajib dinyatakan dengan angka ordinal (twenty-first), bukan angka kardinal (twenty-one)."
-        }
-      },
-      {
-        "stepNumber": "03",
-        "title": "Warna & Kaidah Baku Penempatan Kata Sifat (Pre-nominal Adjective)",
-        "explanation": "Dalam bahasa Indonesia, kita biasa meletakkan kata sifat setelah kata benda: mobil (benda) merah (sifat). Namun sintaksis bahasa Inggris memiliki kaidah baku yang berkebalikan: kata sifat wajib diletakkan di depan kata benda yang diterangkannya. Hal ini berlaku untuk seluruh kata sifat warna, ukuran, bentuk, dan kualitas.",
-        "formula": "Determiner (a / an / the / my) + Adjective (sifat/warna) + Noun (kata benda)",
-        "examples": [
-          {
-            "sentence": "She carries a heavy leather bag to work every morning.",
-            "translation": "Dia membawa sebuah tas kulit yang berat ke tempat kerja setiap pagi.",
-            "note": "heavy (sifat) dan leather (bahan) diletakkan sebelum bag (benda)."
-          },
-          {
-            "sentence": "The researcher analyzed the bright green leaves under the microscope.",
-            "translation": "Peneliti tersebut menganalisis daun hijau cerah itu di bawah mikroskop.",
-            "note": "bright green (warna) mendahului leaves (benda)."
-          }
-        ],
-        "contrastiveAnalysis": {
-          "incorrectSentence": "I bought a car red with seats comfortable.",
-          "correctSentence": "I bought a red car with comfortable seats.",
-          "linguisticReason": "Kata sifat red dan comfortable dilarang mengekor di belakang kata benda; keduanya wajib ditaruh di depan benda yang diterangkan."
-        }
-      },
-      {
-        "stepNumber": "04",
-        "title": "Membaca Jam, Hari, Bulan & Dimensi Waktu Keseharian",
-        "explanation": "Menyatakan dimensi waktu membutuhkan kejelasan jam dan preposisi yang tepat. Untuk membaca jam, cara paling mudah dan modern adalah sistem digital langsung (contoh: 7:15 dibaca seven fifteen, 7:30 dibaca seven thirty). Kuasai juga preposisi waktu esensial: gunakan AT untuk jam, ON untuk hari dan tanggal, serta IN untuk bulan, tahun, dan musim.",
-        "formula": "At + [Jam Spesifik] | On + [Hari / Tanggal] | In + [Bulan / Tahun]",
-        "examples": [
-          {
-            "sentence": "The lecture begins at nine o'clock on Monday morning.",
-            "translation": "Kuliah dimulai pada pukul sembilan tepat pada Senin pagi.",
-            "note": "at nine o'clock (jam) dan on Monday (hari)."
-          },
-          {
-            "sentence": "The new semester will start in September.",
-            "translation": "Semester baru akan dimulai pada bulan September.",
-            "note": "in September (bulan tanpa tanggal spesifik)."
-          }
-        ],
-        "commonPitfall": "Tertukar menggunakan in untuk hari (misalnya in Monday ❌ alih-alih on Monday ✔)."
-      }
-    ],
-    "examBridge": {
-      "ieltsApplication": "Pada IELTS Listening Section 1, mencatat angka telepon, harga, jam, dan tanggal adalah tipe soal paling sering muncul yang menentukan skor band awal.",
-      "toeflApplication": "TOEFL Listening menuntut kecepatan menangkap rincian angka dan penanggalan sejarah dalam kuliah akademis.",
-      "scoringImpact": "Mencegah kehilangan poin mudah pada tes listening akibat salah mencatat angka belasan vs puluhan."
-    },
-    "goldenRules": [
-      "Kata sifat selalu mendahului kata benda (a clean room, bukan a room clean).",
-      "Gunakan angka ordinal (1st, 2nd, 3rd) untuk tanggal lahir, lantai, dan peringkat.",
-      "Gunakan preposisi AT untuk jam, ON untuk hari dan tanggal, IN untuk bulan dan tahun."
-    ],
-    "questions": [
-      {
-        "id": "q-m00b-1",
-        "category": "Word Classes",
-        "difficulty": "Dasar",
-        "question": "Pilihlah susunan frasa kata sifat dan kata benda yang benar dalam bahasa Inggris:",
-        "options": [
-          "house white",
-          "white house",
-          "a house white",
-          "the house white"
-        ],
-        "correctAnswer": "white house",
-        "explanation": "Dalam sintaksis bahasa Inggris, kata sifat (white) selalu diletakkan sebelum kata benda inti (house) -> white house.",
-        "ruleReference": "Modul 0B: Pre-nominal Adjective Placement"
-      },
-      {
-        "id": "q-m00b-2",
-        "category": "Word Classes",
-        "difficulty": "Dasar",
-        "question": "Angka ordinal yang tepat untuk menyatakan tanggal 21 adalah:",
-        "options": [
-          "twenty-one",
-          "twenty-one th",
-          "twenty-first",
-          "twenty-oneth"
-        ],
-        "correctAnswer": "twenty-first",
-        "explanation": "Angka 21 dalam bentuk ordinal adalah twenty-first (disingkat 21st). Angka 1, 2, 3 pada posisi satuan selalu menjadi first, second, third.",
-        "ruleReference": "Modul 0B: Ordinal Numbers for Dates"
-      },
-      {
-        "id": "q-m00b-3",
-        "category": "Word Classes",
-        "difficulty": "Menengah",
-        "question": "Preposisi waktu yang tepat untuk melengkapi kalimat \"The meeting is scheduled _____ 2:30 PM _____ Friday.\" adalah:",
-        "options": [
-          "on / at",
-          "at / on",
-          "in / on",
-          "at / in"
-        ],
-        "correctAnswer": "at / on",
-        "explanation": "Gunakan preposisi \"at\" untuk jam spesifik (at 2:30 PM) dan preposisi \"on\" untuk hari dalam seminggu (on Friday).",
-        "ruleReference": "Modul 0B: Prepositions of Time (at/on/in)"
-      },
-      {
-        "id": "q-m00b-4",
-        "category": "Word Classes",
-        "difficulty": "Menengah",
-        "question": "Manakah penekanan suku kata (syllable stress) yang benar untuk membedakan angka 13 dan 30?",
-        "options": [
-          "thirTEEN (tekanan di akhir) vs THIRty (tekanan di awal)",
-          "THIRteen (tekanan di awal) vs thirTY (tekanan di akhir)",
-          "Keduanya memiliki tekanan suara persis sama",
-          "Tekanan suara bebas dan tidak mempengaruhi makna"
-        ],
-        "correctAnswer": "thirTEEN (tekanan di akhir) vs THIRty (tekanan di awal)",
-        "explanation": "Angka belasan (-teen) mendapat tekanan kuat di suku kata terakhir, sedangkan angka puluhan (-ty) mendapat tekanan kuat di suku kata depan.",
-        "ruleReference": "Modul 0B: Stress Differentiation on -teen vs -ty"
-      }
-    ],
-    "errorCorrectionTasks": [
-      {
-        "id": "ec-m00b-1",
-        "flawedSentence": "He drives a car black to the university campus every day.",
-        "flawLocation": "a car black",
-        "correctedSentence": "He drives a black car to the university campus every day.",
-        "linguisticExplanation": "Kata sifat warna (black) wajib mendahului kata benda (car) -> a black car."
-      },
-      {
-        "id": "ec-m00b-2",
-        "flawedSentence": "The conference will take place in Monday at July.",
-        "flawLocation": "in Monday at July",
-        "correctedSentence": "The conference will take place on Monday in July.",
-        "linguisticExplanation": "Hari menggunakan preposisi on (on Monday), sedangkan bulan tanpa tanggal spesifik menggunakan preposisi in (in July)."
-      }
-    ]
-  },
-  {
     "id": "modul-01-subject-pronouns",
     "stageNumber": 1,
     "stageName": "Fase 1: Foundation (CEFR A1)",
     "categoryKey": "Word Classes",
-    "moduleNumber": 5,
+    "moduleNumber": 1,
     "title": "Subjek Inti & Sistem Pronoun: I, You, They, We, He, She, It",
     "subtitle": "Mengenali aktor pembicaraan, pembagian orang ke-1/2/3, dan kasus Subject vs Object",
-    "levelBadge": "Fase 1 (A1) · Modul 05",
+    "levelBadge": "Fase 1 (A1) · Modul 01",
     "estimatedMinutes": 20,
     "mentalModelIntro": "Dalam bahasa Indonesia, kita terbiasa berucap santai seperti \"Kemarin hujan lebat\" tanpa menyebutkan pelakunya. Namun, bahasa Inggris mewajibkan hadirnya subjek di setiap kalimat. Ketika tidak ada pelaku nyata di alam fisik, mereka menciptakan Dummy Subject (subjek semu) seperti \"It\" untuk cuaca (\"It is raining\") dan \"There\" untuk keberadaan (\"There are three reasons\") agar struktur kalimat tetap berdiri kokoh.\n\nDi modul ini, kamu akan memahami perpindahan peran kata ganti (pronoun) dari pelaku di depan kata kerja (Nominative Case: I, He, She) menjadi penerima aksi di belakang kata kerja atau preposisi (Accusative Case: me, him, her). Kita juga akan membedah etika subjek gabungan seperti \"Dr. Vance and I\" serta menjaga kejelasan kata benda yang dirujuk (anteseden) agar tulisanmu selalu jernih dan berwibawa.",
     "coreConceptSummary": "Bahasa Inggris adalah Non-pro-drop language, artinya bahasa yang mewajibkan subjek hadir secara eksplisit di setiap kalimat. Jika tidak ada pelaku biologis nyata, posisi subjek diisi oleh Dummy Subject (subjek semu seperti \"It\" dan \"There\"). Bentuk kata ganti orang (pronoun) juga wajib menyesuaikan posisinya: gunakan Nominative Case (I, You, They, We, He, She, It) untuk pelaku aksi di depan kata kerja, dan Accusative Case (me, you, them, us, him, her, it) untuk penerima aksi setelah kata kerja atau kata depan (preposisi).\n\nSaat menyusun subjek majemuk (Compound Subject), tempatkan orang lain sebelum dirimu sendiri (\"Dr. Vance and I\", bukan \"Me and Dr. Vance\"). Pastikan pula setiap kata ganti memiliki Anteseden (kata benda asal rujukan) yang jelas dan selaras dalam jumlah maupun jenisnya agar pembaca tidak bingung.",
@@ -1242,10 +244,10 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Dasar",
         "question": "_____ and Dr. Aris analyzed the epidemiological data before submitting the report.",
         "options": [
-          "She",
           "Her",
-          "Hers",
-          "Herself"
+          "She",
+          "Herself",
+          "Hers"
         ],
         "correctAnswer": "She",
         "explanation": "Posisi sebelum kata kerja \"analyzed\" adalah posisi Subjek majemuk, sehingga membutuhkan Subject Pronoun \"She\".",
@@ -1257,10 +259,10 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Menengah",
         "question": "The committee distributed the finalized research guidelines to Dr. Vance and _____.",
         "options": [
+          "mine",
           "I",
           "me",
-          "myself",
-          "mine"
+          "myself"
         ],
         "correctAnswer": "me",
         "explanation": "Setelah preposisi \"to\", seluruh kata ganti yang menyusul harus berstatus Object Pronoun (\"to Dr. Vance and me\").",
@@ -1273,9 +275,9 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "question": "Between you and _____, the proposed environmental policy requires substantial restructuring.",
         "options": [
           "I",
-          "me",
+          "we",
           "he",
-          "we"
+          "me"
         ],
         "correctAnswer": "me",
         "explanation": "\"Between\" adalah preposisi. Preposisi mewajibkan Object Pronoun (\"Between you and me\", bukan \"Between you and I\").",
@@ -1298,17 +300,17 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "linguisticExplanation": "Bahasa Inggris adalah bahasa non-pro-drop. Kalimat wajib diawali dummy subject \"It\" (It is crucial...)."
       }
     ],
-    "prerequisite": "Modul 04 (Angka, Waktu, Warna & Penempatan Kata Sifat (Adjective + Noun))"
+    "prerequisite": "Fondasi Awal Kalimat Inti (Tanpa Prasyarat)"
   },
   {
     "id": "modul-02-to-be-foundations",
     "stageNumber": 1,
     "stageName": "Fase 1: Foundation (CEFR A1)",
     "categoryKey": "Sentence Architecture",
-    "moduleNumber": 6,
+    "moduleNumber": 2,
     "title": "Kata Kerja To Be (Am, Is, Are, Was, Were) & Kalimat Nominal vs Verbal",
     "subtitle": "Membangun kalimat nominal pertama (identitas, sifat, lokasi) dan memisahkannya dari kalimat verbal aktif",
-    "levelBadge": "Fase 1 (A1) · Modul 06",
+    "levelBadge": "Fase 1 (A1) · Modul 02",
     "estimatedMinutes": 25,
     "mentalModelIntro": "Bayangkan sakelar listrik yang menyambungkan arus agar lampu menyala. Dalam bahasa Inggris, To Be adalah sakelar tersebut. Bahasa Indonesia bisa langsung menyandingkan subjek dan kata sifat: \"Dia pintar\" atau \"Kopi ini panas\". Namun bahasa Inggris menganggap kalimat tanpa kata kerja sebagai kalimat buntung (Sentence Fragment). Di sinilah To Be hadir sebagai Copula (kata kerja penghubung) yang bertindak seperti tanda sama dengan (=) untuk merekatkan subjek dengan sifat atau identitasnya.\n\nDi modul ini, kita akan melepaskan Zero Copula Trap, yaitu kebiasaan keliru menghilangkan To Be karena terbiasa dengan pola bahasa Indonesia. Kamu akan memetakan perubahan bentuk To Be di masa kini (am, is, are) dan masa lampau (was, were), serta memahami perannya sebagai kata kerja bantu (auxiliary) untuk menyatakan aksi yang sedang berlangsung maupun membentuk kalimat pasif.",
     "coreConceptSummary": "To Be berfungsi sebagai Copula (kata kerja penghubung) yang merekatkan subjek dengan Subject Complement (pelengkap subjek berupa kata sifat, kata benda profesi, atau lokasi) tanpa menyatakan tindakan fisik. To Be memiliki 8 bentuk infleksi morfologis (perubahan wujud kata): be, am, is, are (masa kini), was, were (masa lampau), serta being dan been.\n\nSelain menjadi penghubung kalimat nominal, To Be juga bertindak sebagai Auxiliary Verb (kata kerja bantu) bersama kata kerja -ing untuk aksi yang sedang berlangsung, dan bersama kata kerja bentuk ketiga (V3) untuk kalimat pasif. Ingat hukum pemisahannya: jika kalimat sudah memiliki kata kerja aksi murni, To Be dilarang hadir (katakan \"She agrees\", bukan \"She is agree\").",
@@ -1452,9 +454,9 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Dasar",
         "question": "The statistical conclusions _____ consistent with previous empirical findings.",
         "options": [
-          "is",
           "are",
           "be",
+          "is",
           "being"
         ],
         "correctAnswer": "are",
@@ -1468,9 +470,9 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "question": "Many scholars in the department _____ with the proposed ethical framework.",
         "options": [
           "are agree",
-          "agree",
           "is agreeing",
-          "are agreed"
+          "are agreed",
+          "agree"
         ],
         "correctAnswer": "agree",
         "explanation": "\"Agree\" adalah kata kerja statif/verbal. Kalimat verbal murni tidak memerlukan To Be \"are\". Jawaban benar adalah \"agree\".",
@@ -1482,10 +484,10 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Lanjutan",
         "question": "Neither the lead investigator nor his assistants _____ present during the initial equipment calibration.",
         "options": [
+          "are",
           "was",
           "were",
-          "is",
-          "are"
+          "is"
         ],
         "correctAnswer": "were",
         "explanation": "Pada korelasi \"Neither... nor...\", To Be lampau menyesuaikan subjek terdekat yaitu \"his assistants\" (jamak) -> \"were\".",
@@ -1511,17 +513,17 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "linguisticExplanation": "\"Understand\" adalah kata kerja mental. Dilarang menyematkan To Be \"is\" di depan kata kerja dasar."
       }
     ],
-    "prerequisite": "Modul 05 (Subjek Inti & Sistem Pronoun)"
+    "prerequisite": "Modul 01 (Subjek Inti & Sistem Pronoun: I, You, They, We, He, She, It)"
   },
   {
     "id": "modul-05-subject-verb-agreement-fundamental",
     "stageNumber": 1,
     "stageName": "Fase 1: Foundation (CEFR A1)",
     "categoryKey": "Sentence Architecture",
-    "moduleNumber": 7,
+    "moduleNumber": 3,
     "title": "Simple Present & Kesesuaian Subjek-Predikat Dasar (-s/-es)",
     "subtitle": "Menyelaraskan subjek tunggal vs jamak, aturan ejaan akhiran -s/-es, dan pola kebiasaan harian Simple Present",
-    "levelBadge": "Fase 1 (A1) · Modul 07",
+    "levelBadge": "Fase 1 (A1) · Modul 03",
     "estimatedMinutes": 25,
     "mentalModelIntro": "Bayangkan sebuah orkestra simfoni di mana setiap alat musik harus memainkan tangga nada kunci yang sama agar terdengar selaras. Bahasa Indonesia memperlakukan kata kerja dengan santai: \"Dia membaca\" dan \"Mereka membaca\". Namun, bahasa Inggris menuntut harmoni nada mutlak antara pelaku dan aksinya melalui Subject-Verb Agreement. Menambahkan akhiran -s/-es pada kata kerja tunggal di masa kini adalah cara mengunci keharmonisan tersebut.\n\nDi modul ini, kita akan melatih kejelian intuisimu menembus The Proximity Trap (Kesalahan umum Proksimitas), yaitu kecenderungan keliru menyelaraskan kata kerja dengan kata benda terdekat di dalam frasa sisipan penjelas, alih-alih berfokus pada Head Noun (kata benda inti) di awal kalimat. Kamu juga akan menguasai perilaku kata ganti tak tentu (Indefinite Pronouns) seperti everyone yang selalu berstatus tunggal.",
     "coreConceptSummary": "Subject-Verb Agreement adalah aturan keselarasan mutlak antara jumlah subjek dan bentuk kata kerjanya: subjek tunggal orang ketiga di masa kini (He, She, It, atau satu benda) wajib menggunakan kata kerja berakhiran -s/-es (\"The student analyzes\"), sedangkan subjek jamak (They, We) dan subjek I/You menggunakan kata kerja dasar tanpa -s (\"The students analyze\").\n\nWaspadalah terhadap The Proximity Trap (Kesalahan umum Proksimitas), yaitu kesalahan menyelaraskan kata kerja dengan kata benda terdekat di dalam frasa sisipan (seperti along with, as well as, atau frasa preposisi), padahal subjek sejatinya adalah Head Noun (kata benda inti di awal kalimat). Kata ganti tak tentu seperti everyone, each, dan nobody selalu dianggap tunggal dan wajib mengambil kata kerja berakhiran -s.",
@@ -1659,14 +661,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Dasar",
         "question": "The principal investigator meticulously _____ all raw telemetry before publication.",
         "options": [
-          "verify",
-          "verifies",
           "verifying",
-          "verification"
+          "verify",
+          "verification",
+          "verifies"
         ],
         "correctAnswer": "verifies",
         "explanation": "Subjek \"The principal investigator\" adalah tunggal orang ketiga, sehingga kata kerjanya membutuhkan akhiran -ies -> \"verifies\".",
-        "ruleReference": "Modul 05: Third-Person Singular -ies Orthography"
+        "ruleReference": "Modul 03: Third-Person Singular -ies Orthography"
       },
       {
         "id": "q-m05-2",
@@ -1674,14 +676,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Menengah",
         "question": "Each of the participating laboratories _____ a standardized calibration protocol.",
         "options": [
-          "utilize",
           "utilizes",
-          "utilizing",
-          "have utilized"
+          "utilize",
+          "have utilized",
+          "utilizing"
         ],
         "correctAnswer": "utilizes",
         "explanation": "Subjek intinya adalah \"Each\" (tunggal), bukan \"laboratories\" (objek preposisi \"of\"). Maka kata kerja wajib tunggal -> \"utilizes\".",
-        "ruleReference": "Modul 05: Indefinite Pronoun Agreement (Each)"
+        "ruleReference": "Modul 03: Indefinite Pronoun Agreement (Each)"
       },
       {
         "id": "q-m05-3",
@@ -1689,14 +691,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Lanjutan",
         "question": "The implementation of stringent environmental regulations _____ carbon emissions significantly.",
         "options": [
-          "reduce",
+          "have reduced",
           "reduces",
-          "reducing",
-          "have reduced"
+          "reduce",
+          "reducing"
         ],
         "correctAnswer": "reduces",
         "explanation": "Subjek sejati adalah \"The implementation\" (tunggal), bukan \"regulations\". Maka verb wajib berakhiran -s -> \"reduces\".",
-        "ruleReference": "Modul 05: Intervening Prepositional Phrase Agreement"
+        "ruleReference": "Modul 03: Intervening Prepositional Phrase Agreement"
       }
     ],
     "errorCorrectionTasks": [
@@ -1716,17 +718,17 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "linguisticExplanation": "Subjek sejati adalah \"The quality\" (tunggal), bukan \"reagents\". Kata kerja harus diselaraskan menjadi \"determines\"."
       }
     ],
-    "prerequisite": "Modul 06 (Kata Kerja To Be (Am, Is, Are, Was, Were) & Kalimat Nominal vs Verbal)"
+    "prerequisite": "Modul 02 (Kata Kerja To Be (Am, Is, Are, Was, Were) & Kalimat Nominal vs Verbal)"
   },
   {
     "id": "modul-04-do-does-did-operator",
     "stageNumber": 1,
     "stageName": "Fase 1: Foundation (CEFR A1)",
     "categoryKey": "Word Classes",
-    "moduleNumber": 8,
+    "moduleNumber": 4,
     "title": "Fondasi Auxiliary Operator: DO, DOES, DID (Negasi, Tanya, dan Emfasis)",
     "subtitle": "Mekanisme kata kerja bantu pembentuk kalimat negatif, interogatif, penekanan, dan kaidah baku Bare Infinitive",
-    "levelBadge": "Fase 1 (A1) · Modul 08",
+    "levelBadge": "Fase 1 (A1) · Modul 04",
     "estimatedMinutes": 20,
     "mentalModelIntro": "Bayangkan seorang aktor laga utama yang membutuhkan peran pengganti (stunt double) untuk melakukan adegan berbahaya. Dalam bahasa Inggris, kata kerja aksi biasa seperti write atau analyze tidak bisa membuat kalimat tanya atau menempelkan kata \"not\" seorang diri. Di sinilah trio DO, DOES, dan DID hadir sebagai operator penyelamat melalui mekanisme Do-Support untuk memikul beban teknis tersebut.\n\nBegitu sang operator mengambil alih beban tenses, kata kerja utama kembali beristirahat dalam bentuk Bare Infinitive (kata kerja dasar murni tanpa imbuhan). Di modul ini, kamu akan melatih intuisi bebas dari kesalahan penandaan ganda (Double Marking) serta memanfaatkan Emphatic DO untuk memberikan penekanan retoris yang bertenaga saat mempertegas data risetmu.",
     "coreConceptSummary": "Do-Support adalah mekanisme penyisipan kata bantu DO, DOES, atau DID ketika sebuah kalimat tidak memiliki kata kerja bantu lain untuk menampung partikel negasi \"not\" atau melakukan pembalikan posisi kalimat tanya. Saat operator ini hadir, kata kerja utama wajib berbentuk Bare Infinitive (kata kerja dasar polos tanpa akhiran -s, -es, atau -ed).\n\nHindari kesalahan Double Marking (memberi tanda tenses dua kali seperti \"does not requires ❌\"). Selain itu, DO/DOES/DID dapat disisipkan secara sengaja ke dalam kalimat positif sebagai Emphatic DO untuk memberi penekanan argumentatif yang kuat (\"The tests did corroborate the findings\").",
@@ -1870,10 +872,10 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Dasar",
         "question": "The preliminary simulation did not _____ the catastrophic structural failure.",
         "options": [
-          "predicted",
-          "predicts",
+          "predicting",
           "predict",
-          "predicting"
+          "predicted",
+          "predicts"
         ],
         "correctAnswer": "predict",
         "explanation": "Setelah operator lampau \"did not\", kata kerja wajib berbentuk dasar murni (Bare Infinitive) -> \"predict\".",
@@ -1885,8 +887,8 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Menengah",
         "question": "Why _____ the statistical model fail to account for seasonal economic volatility?",
         "options": [
-          "do",
           "does",
+          "do",
           "is",
           "has"
         ],
@@ -1900,10 +902,10 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Lanjutan",
         "question": "Although the initial hypothesis was contested, subsequent laboratory tests _____ corroborate the findings.",
         "options": [
-          "did",
           "do",
-          "are",
-          "were"
+          "were",
+          "did",
+          "are"
         ],
         "correctAnswer": "did",
         "explanation": "Konteks kalimat adalah masa lampau (\"was contested\"), sehingga penekanan emfatik menggunakan operator lampau \"did corroborate\".",
@@ -1927,19 +929,19 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "linguisticExplanation": "Setelah operator \"does not\", kata kerja wajib kembali ke bentuk Bare Infinitive \"resolve\" tanpa akhiran -s."
       }
     ],
-    "prerequisite": "Modul 07 (Simple Present & Kesesuaian Subjek-Predikat Dasar (-s/-es))"
+    "prerequisite": "Modul 03 (Simple Present & Kesesuaian Subjek-Predikat Dasar (-s/-es))"
   },
   {
     "id": "modul-00d-5w1h-basic-questions",
     "stageNumber": 1,
     "stageName": "Fase 1: Foundation (CEFR A1)",
     "categoryKey": "Sentence Architecture",
-    "moduleNumber": 9,
+    "moduleNumber": 5,
     "title": "Kata Tanya Inti (5W1H) & Struktur Pertanyaan Dasar",
     "subtitle": "Menggali informasi dengan What, Who, Where, When, Why, How dan pola Yes/No questions",
-    "levelBadge": "Fase 1 (A1) · Modul 09",
+    "levelBadge": "Fase 1 (A1) · Modul 05",
     "estimatedMinutes": 20,
-    "prerequisite": "Modul 08 (Fondasi Auxiliary Operator)",
+    "prerequisite": "Modul 04 (Fondasi Auxiliary Operator: DO, DOES, DID (Negasi, Tanya, dan Emfasis))",
     "mentalModelIntro": "Belajar berbicara bahasa Inggris tidak lengkap jika kita hanya bisa menjawab; kita juga harus mampu bertanya. Kemampuan mengajukan pertanyaan adalah kunci aktif dalam menggali informasi, memecahkan masalah, dan menjalin dialog yang bermakna.\n\nDi modul ini, kita akan membedah taksonomi 6 kata tanya inti (5W1H): What untuk objek atau informasi, Who untuk pelaku manusia, Where untuk lokasi, When untuk waktu, Why untuk alasan, dan How untuk cara atau kondisi. Kamu juga akan menguasai cara membalik urutan kata untuk membentuk pertanyaan sederhana dengan kata kerja to be, serta menjawabnya dengan pola jawaban singkat (short answers) yang percaya diri.",
     "coreConceptSummary": "Pertanyaan bahasa Inggris terbagi atas dua kelompok besar: Information Questions (WH-Questions) yang menuntut jawaban berupa data informasi lengkap, dan Yes/No Questions yang menuntut konfirmasi ya atau tidak.\n\nDalam membentuk pertanyaan dasar dengan kata kerja to be, bahasa Inggris menerapkan Inversion (pembalikan): posisi kata kerja bantu to be (am, is, are) dipindahkan ke depan mendahului subjek. Formula dasar WH-Questions adalah: Question Word + To Be + Subject + Complement. Sedangkan Yes/No Questions dibentuk dengan: To Be + Subject + Complement.",
     "decisionTree": [
@@ -2101,14 +1103,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Dasar",
         "question": "Kata tanya manakah yang tepat untuk melengkapi: \"_____ is your favourite English lecturer?\"",
         "options": [
-          "Where",
           "Who",
-          "When",
-          "Why"
+          "Where",
+          "Why",
+          "When"
         ],
         "correctAnswer": "Who",
         "explanation": "Pertanyaan ini menanyakan sosok orang (dosen favorit), sehingga kata tanya yang wajib digunakan adalah Who.",
-        "ruleReference": "Modul 0D: Question Word Who for Persons"
+        "ruleReference": "Modul 05: Question Word Who for Persons"
       },
       {
         "id": "q-m00d-2",
@@ -2116,14 +1118,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Dasar",
         "question": "Pilihlah susunan kalimat tanya yang benar secara gramatikal bahasa Inggris:",
         "options": [
-          "Where your office is located?",
-          "Where is your office located?",
           "Where your office located is?",
-          "Is where your office located?"
+          "Is where your office located?",
+          "Where your office is located?",
+          "Where is your office located?"
         ],
         "correctAnswer": "Where is your office located?",
         "explanation": "Struktur pertanyaan baku adalah Question Word (Where) + Auxiliary to be (is) + Subject (your office) + Complement (located)?",
-        "ruleReference": "Modul 0D: WH-Question Inversion Structure"
+        "ruleReference": "Modul 05: WH-Question Inversion Structure"
       },
       {
         "id": "q-m00d-3",
@@ -2131,14 +1133,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Menengah",
         "question": "Seseorang bertanya: \"Are you and your colleague ready for the trial?\" Jawaban singkat yang benar adalah:",
         "options": [
-          "Yes, we are.",
           "Yes, I am.",
-          "Yes, they are.",
-          "Yes, you are."
+          "Yes, you are.",
+          "Yes, we are.",
+          "Yes, they are."
         ],
         "correctAnswer": "Yes, we are.",
         "explanation": "Subjek \"you and your colleague\" merujuk pada pihak jamak kami/kita, sehingga dijawab dengan pronoun \"we\" -> \"Yes, we are.\"",
-        "ruleReference": "Modul 0D: Short Answer Subject Concord"
+        "ruleReference": "Modul 05: Short Answer Subject Concord"
       },
       {
         "id": "q-m00d-4",
@@ -2146,14 +1148,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Menengah",
         "question": "Bagaimanakah pola intonasi suara yang lazim pada kalimat tanya berawalan kata WH (seperti \"What is your name?\")?",
         "options": [
+          "Intonasi berbisik",
           "Intonasi menurun di akhir kalimat (Falling Intonation)",
           "Intonasi melengking naik tajam di akhir kalimat",
-          "Intonasi datar tanpa dinamika sama sekali",
-          "Intonasi berbisik"
+          "Intonasi datar tanpa dinamika sama sekali"
         ],
         "correctAnswer": "Intonasi menurun di akhir kalimat (Falling Intonation)",
         "explanation": "Secara fonetik, pertanyaan terbuka berawalan kata tanya WH (What, Where, When, dll) menggunakan pola intonasi menurun (Falling Intonation) di akhir kalimat.",
-        "ruleReference": "Modul 0D: Intonation Patterns in Questions"
+        "ruleReference": "Modul 05: Intonation Patterns in Questions"
       }
     ],
     "errorCorrectionTasks": [
@@ -2174,14 +1176,477 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
     ]
   },
   {
+    "id": "modul-00b-numbers-colors-time",
+    "stageNumber": 1,
+    "stageName": "Fase 1: Foundation (CEFR A1)",
+    "categoryKey": "Word Classes",
+    "moduleNumber": 6,
+    "title": "Angka, Waktu, Warna & Penempatan Kata Sifat (Adjective + Noun)",
+    "subtitle": "Kardinal vs ordinal, menyatakan jam dan tanggal, warna, serta kaidah posisi sifat terbalik",
+    "levelBadge": "Fase 1 (A1) · Modul 06",
+    "estimatedMinutes": 20,
+    "prerequisite": "Modul 05 (Kata Tanya Inti (5W1H) & Struktur Pertanyaan Dasar)",
+    "mentalModelIntro": "Setiap hari kita berinteraksi dengan kuantitas, waktu, dan sifat fisik benda: berapa jumlahnya, kapan jadwalnya, dan bagaimana wujudnya. Dalam bahasa Inggris, menyampaikan hal-hal konkret ini memiliki kaidah sintaksis yang sangat khas dan berlawanan dengan bahasa Indonesia.\n\nDi modul ini, kamu akan menguasai dua sistem angka: Cardinal Numbers untuk menghitung jumlah dan Ordinal Numbers untuk menyatakan urutan atau tanggal. Kamu juga akan membedah salah satu perbedaan terbesar antara bahasa Inggris dan Indonesia: aturan posisi kata sifat (Adjective Placement) yang selalu mendahului kata bendanya, serta belajar membaca waktu dan tanggal secara akurat.",
+    "coreConceptSummary": "Angka dalam bahasa Inggris terbagi dua: Cardinal Numbers (one, two, three...) untuk menyatakan kuantitas, dan Ordinal Numbers (first, second, third, fourth...) untuk menyatakan urutan peringkat, lantai gedung, dan tanggal.\n\nKaidah sintaksis paling mendasar pada frasa benda adalah Pre-nominal Adjective Placement: kata sifat (warna, ukuran, kualitas) SELALU diletakkan sebelum kata benda inti. Katakan 'a blue pen' (bukan 'a pen blue'), 'a big house' (bukan 'a house big'). Untuk menyatakan waktu, gunakan preposisi AT untuk jam spesifik, ON untuk hari dan tanggal, serta IN untuk bulan dan tahun.",
+    "decisionTree": [
+      {
+        "step": "Langkah 1: Menentukan Jenis Angka yang Dibutuhkan",
+        "question": "Apakah kamu menyatakan kuantitas jumlah benda atau urutan posisi/tanggal?",
+        "branches": [
+          {
+            "condition": "Kuantitas Jumlah Benda (ada 3 buku, 10 siswa)",
+            "outcome": "Gunakan Cardinal Numbers (one, two, three, ten)",
+            "rule": "Contoh: I have three books. There are ten students."
+          },
+          {
+            "condition": "Urutan Posisi / Peringkat / Tanggal Kalender (juara 1, tanggal 5)",
+            "outcome": "Gunakan Ordinal Numbers (first, second, fifth, twenty-first)",
+            "rule": "Contoh: She won the first prize. My birthday is on May fifth."
+          }
+        ]
+      },
+      {
+        "step": "Langkah 2: Menyusun Frasa Kata Sifat dan Kata Benda",
+        "question": "Di manakah posisi kata sifat (warna, ukuran, sifat) terhadap kata benda?",
+        "branches": [
+          {
+            "condition": "Bahasa Inggris Baku",
+            "outcome": "Letakkan kata sifat PERSIS sebelum kata benda",
+            "rule": "Contoh: a red car, an expensive watch, a cold morning."
+          }
+        ]
+      }
+    ],
+    "registerLadder": {
+      "informal": "Meet me around five ish, wearing that dark shirt.",
+      "standard": "Please meet me at five o'clock. I will be wearing a dark blue shirt.",
+      "academicHigh": "The experimental cohort comprised forty-five participants evaluated over a three-week interval.",
+      "analysis": "Ketepatan menyebut angka dan mendeskripsikan atribut benda adalah keterampilan kunci dalam penulisan saintifik maupun komunikasi harian."
+    },
+    "canDoChecklist": [
+      "Mampu menghitung 1 sampai 100 dan membedakan pelafalan -teen vs -ty (contoh: 13 thirteen vs 30 thirty).",
+      "Mampu menyebutkan tanggal lahir dan urutan menggunakan angka ordinal (first, second, third, dll).",
+      "Tidak pernah lagi menyusun frasa sifat terbalik seperti car red (selalu red car).",
+      "Mampu membaca jam dan menyebutkan hari serta bulan dengan preposisi yang tepat (at 7:00, on Monday, in July)."
+    ],
+    "pocketAxioms": [
+      "Prinsip Posisi Sifat: Kata sifat SELALU berada di depan kata benda (Adjective + Noun).",
+      "Prinsip Penekanan Belasan vs Puluhan: Belasan ditekan di akhir (thirTEEN), puluhan ditekan di awal (THIRty).",
+      "Prinsip Tanggal Kalender: Gunakan angka ordinal untuk tanggal dan awali dengan preposisi ON."
+    ],
+    "sections": [
+      {
+        "stepNumber": "01",
+        "title": "Angka Kardinal 1-100 & Pembedaan Tekanan Kata (-teen vs -ty)",
+        "explanation": "Angka kardinal digunakan murni untuk menghitung banyaknya benda. Perhatikan kesalahan umum pelafalan antara angka belasan yang berakhiran -teen dan angka puluhan yang berakhiran -ty. Pada angka belasan, tekanan suara jatuh di suku kata terakhir (-TEEN). Pada angka puluhan, tekanan suara jatuh di suku kata depan.",
+        "formula": "Cardinal Numbers: 1 (one), 2 (two), 3 (three) ... 13 (thirTEEN) vs 30 (THIRty)",
+        "examples": [
+          {
+            "sentence": "There are fifteen students in the small classroom.",
+            "translation": "Ada lima belas siswa di dalam ruang kelas kecil itu.",
+            "note": "fifTEEN bertekanan di belakang untuk membedakannya dari FIFty (50)."
+          },
+          {
+            "sentence": "The project requires fifty hours of intensive fieldwork.",
+            "translation": "Proyek tersebut membutuhkan lima puluh jam kerja lapangan yang intensif.",
+            "note": "FIFty bertekanan di suku kata pertama."
+          }
+        ],
+        "commonPitfall": "Salah mendengar antara 14 (fourteen) dan 40 (forty) saat bertransaksi atau mendengarkan rekaman audio karena tidak memperhatikan posisi tekanan kata."
+      },
+      {
+        "stepNumber": "02",
+        "title": "Angka Ordinal (1st-31st) untuk Urutan, Peringkat & Tanggal",
+        "explanation": "Angka ordinal menunjukkan posisi urutan atau peringkat dalam sebuah deretan, serta digunakan secara wajib saat menyebut tanggal kalender. Tiga angka pertama memiliki bentuk tak beraturan: 1st (first), 2nd (second), dan 3rd (third). Mulai angka 4 dan seterusnya, sebagian besar dibentuk dengan menambahkan akhiran -th.",
+        "formula": "1st (first) | 2nd (second) | 3rd (third) | 4th-20th (-th) | 21st (twenty-first)",
+        "examples": [
+          {
+            "sentence": "Our office is located on the third floor of the building.",
+            "translation": "Kantor kami berlokasi di lantai tiga gedung tersebut.",
+            "note": "Gunakan ordinal third floor untuk menyatakan lantai urutan ke-3."
+          },
+          {
+            "sentence": "The international symposium begins on the twenty-first of August.",
+            "translation": "Simposium internasional tersebut dimulai pada tanggal dua puluh satu Agustus.",
+            "note": "Tanggal selalu menggunakan angka ordinal (twenty-first, bukan twenty-one)."
+          }
+        ],
+        "contrastiveAnalysis": {
+          "incorrectSentence": "My birthday is on July twenty-one.",
+          "correctSentence": "My birthday is on July twenty-first.",
+          "linguisticReason": "Tanggal penanggalan dalam bahasa Inggris wajib dinyatakan dengan angka ordinal (twenty-first), bukan angka kardinal (twenty-one)."
+        }
+      },
+      {
+        "stepNumber": "03",
+        "title": "Warna & Kaidah Baku Penempatan Kata Sifat (Pre-nominal Adjective)",
+        "explanation": "Dalam bahasa Indonesia, kita biasa meletakkan kata sifat setelah kata benda: mobil (benda) merah (sifat). Namun sintaksis bahasa Inggris memiliki kaidah baku yang berkebalikan: kata sifat wajib diletakkan di depan kata benda yang diterangkannya. Hal ini berlaku untuk seluruh kata sifat warna, ukuran, bentuk, dan kualitas.",
+        "formula": "Determiner (a / an / the / my) + Adjective (sifat/warna) + Noun (kata benda)",
+        "examples": [
+          {
+            "sentence": "She carries a heavy leather bag to work every morning.",
+            "translation": "Dia membawa sebuah tas kulit yang berat ke tempat kerja setiap pagi.",
+            "note": "heavy (sifat) dan leather (bahan) diletakkan sebelum bag (benda)."
+          },
+          {
+            "sentence": "The researcher analyzed the bright green leaves under the microscope.",
+            "translation": "Peneliti tersebut menganalisis daun hijau cerah itu di bawah mikroskop.",
+            "note": "bright green (warna) mendahului leaves (benda)."
+          }
+        ],
+        "contrastiveAnalysis": {
+          "incorrectSentence": "I bought a car red with seats comfortable.",
+          "correctSentence": "I bought a red car with comfortable seats.",
+          "linguisticReason": "Kata sifat red dan comfortable dilarang mengekor di belakang kata benda; keduanya wajib ditaruh di depan benda yang diterangkan."
+        }
+      },
+      {
+        "stepNumber": "04",
+        "title": "Membaca Jam, Hari, Bulan & Dimensi Waktu Keseharian",
+        "explanation": "Menyatakan dimensi waktu membutuhkan kejelasan jam dan preposisi yang tepat. Untuk membaca jam, cara paling mudah dan modern adalah sistem digital langsung (contoh: 7:15 dibaca seven fifteen, 7:30 dibaca seven thirty). Kuasai juga preposisi waktu esensial: gunakan AT untuk jam, ON untuk hari dan tanggal, serta IN untuk bulan, tahun, dan musim.",
+        "formula": "At + [Jam Spesifik] | On + [Hari / Tanggal] | In + [Bulan / Tahun]",
+        "examples": [
+          {
+            "sentence": "The lecture begins at nine o'clock on Monday morning.",
+            "translation": "Kuliah dimulai pada pukul sembilan tepat pada Senin pagi.",
+            "note": "at nine o'clock (jam) dan on Monday (hari)."
+          },
+          {
+            "sentence": "The new semester will start in September.",
+            "translation": "Semester baru akan dimulai pada bulan September.",
+            "note": "in September (bulan tanpa tanggal spesifik)."
+          }
+        ],
+        "commonPitfall": "Tertukar menggunakan in untuk hari (misalnya in Monday ❌ alih-alih on Monday ✔)."
+      }
+    ],
+    "examBridge": {
+      "ieltsApplication": "Pada IELTS Listening Section 1, mencatat angka telepon, harga, jam, dan tanggal adalah tipe soal paling sering muncul yang menentukan skor band awal.",
+      "toeflApplication": "TOEFL Listening menuntut kecepatan menangkap rincian angka dan penanggalan sejarah dalam kuliah akademis.",
+      "scoringImpact": "Mencegah kehilangan poin mudah pada tes listening akibat salah mencatat angka belasan vs puluhan."
+    },
+    "goldenRules": [
+      "Kata sifat selalu mendahului kata benda (a clean room, bukan a room clean).",
+      "Gunakan angka ordinal (1st, 2nd, 3rd) untuk tanggal lahir, lantai, dan peringkat.",
+      "Gunakan preposisi AT untuk jam, ON untuk hari dan tanggal, IN untuk bulan dan tahun."
+    ],
+    "questions": [
+      {
+        "id": "q-m00b-1",
+        "category": "Word Classes",
+        "difficulty": "Dasar",
+        "question": "Pilihlah susunan frasa kata sifat dan kata benda yang benar dalam bahasa Inggris:",
+        "options": [
+          "house white",
+          "the house white",
+          "white house",
+          "a house white"
+        ],
+        "correctAnswer": "white house",
+        "explanation": "Dalam sintaksis bahasa Inggris, kata sifat (white) selalu diletakkan sebelum kata benda inti (house) -> white house.",
+        "ruleReference": "Modul 06: Pre-nominal Adjective Placement"
+      },
+      {
+        "id": "q-m00b-2",
+        "category": "Word Classes",
+        "difficulty": "Dasar",
+        "question": "Angka ordinal yang tepat untuk menyatakan tanggal 21 adalah:",
+        "options": [
+          "twenty-one",
+          "twenty-one th",
+          "twenty-oneth",
+          "twenty-first"
+        ],
+        "correctAnswer": "twenty-first",
+        "explanation": "Angka 21 dalam bentuk ordinal adalah twenty-first (disingkat 21st). Angka 1, 2, 3 pada posisi satuan selalu menjadi first, second, third.",
+        "ruleReference": "Modul 06: Ordinal Numbers for Dates"
+      },
+      {
+        "id": "q-m00b-3",
+        "category": "Word Classes",
+        "difficulty": "Menengah",
+        "question": "Preposisi waktu yang tepat untuk melengkapi kalimat \"The meeting is scheduled _____ 2:30 PM _____ Friday.\" adalah:",
+        "options": [
+          "at / in",
+          "at / on",
+          "in / on",
+          "on / at"
+        ],
+        "correctAnswer": "at / on",
+        "explanation": "Gunakan preposisi \"at\" untuk jam spesifik (at 2:30 PM) dan preposisi \"on\" untuk hari dalam seminggu (on Friday).",
+        "ruleReference": "Modul 06: Prepositions of Time (at/on/in)"
+      },
+      {
+        "id": "q-m00b-4",
+        "category": "Word Classes",
+        "difficulty": "Menengah",
+        "question": "Manakah penekanan suku kata (syllable stress) yang benar untuk membedakan angka 13 dan 30?",
+        "options": [
+          "thirTEEN (tekanan di akhir) vs THIRty (tekanan di awal)",
+          "THIRteen (tekanan di awal) vs thirTY (tekanan di akhir)",
+          "Keduanya memiliki tekanan suara persis sama",
+          "Tekanan suara bebas dan tidak mempengaruhi makna"
+        ],
+        "correctAnswer": "thirTEEN (tekanan di akhir) vs THIRty (tekanan di awal)",
+        "explanation": "Angka belasan (-teen) mendapat tekanan kuat di suku kata terakhir, sedangkan angka puluhan (-ty) mendapat tekanan kuat di suku kata depan.",
+        "ruleReference": "Modul 06: Stress Differentiation on -teen vs -ty"
+      }
+    ],
+    "errorCorrectionTasks": [
+      {
+        "id": "ec-m00b-1",
+        "flawedSentence": "He drives a car black to the university campus every day.",
+        "flawLocation": "a car black",
+        "correctedSentence": "He drives a black car to the university campus every day.",
+        "linguisticExplanation": "Kata sifat warna (black) wajib mendahului kata benda (car) -> a black car."
+      },
+      {
+        "id": "ec-m00b-2",
+        "flawedSentence": "The conference will take place in Monday at July.",
+        "flawLocation": "in Monday at July",
+        "correctedSentence": "The conference will take place on Monday in July.",
+        "linguisticExplanation": "Hari menggunakan preposisi on (on Monday), sedangkan bulan tanpa tanggal spesifik menggunakan preposisi in (in July)."
+      }
+    ]
+  },
+  {
+    "id": "modul-00c-greetings-social-expressions",
+    "stageNumber": 1,
+    "stageName": "Fase 1: Foundation (CEFR A1)",
+    "categoryKey": "Word Classes",
+    "moduleNumber": 7,
+    "title": "Salam Sapaan, Perkenalan Diri & Ungkapan Sosial Keseharian",
+    "subtitle": "Register formal vs kasual, memperkenalkan identitas, etika kesopanan, dan perpisahan",
+    "levelBadge": "Fase 1 (A1) · Modul 07",
+    "estimatedMinutes": 20,
+    "prerequisite": "Modul 06 (Angka, Waktu, Warna & Penempatan Kata Sifat (Adjective + Noun))",
+    "mentalModelIntro": "Bahasa pada hakikatnya adalah jembatan relasi antarmanusia. Sebelum kita membahas analisis rumit atau teori akademis, hal pertama yang diucapkan kepada orang lain adalah sapaan hangat dan perkenalan diri. Penutur asli bahasa Inggris sangat memperhatikan kesopanan linguistik (linguistic politeness), sebuah cara bertutur yang menghargai ruang dan kenyamanan lawan bicara.\n\nDi modul ini, kamu akan mempelajari bagaimana memilih salam sapaan yang tepat sesuai waktu dan suasana, cara memperkenalkan diri secara profesional maupun santai, serta menguasai ungkapan kesopanan esensial seperti please, thank you, excuse me, dan sorry yang membuat komunikasimu dihargai di mana pun kamu berada.",
+    "coreConceptSummary": "Salam sapaan dalam bahasa Inggris terikat pada dimensi waktu: Good morning (pagi hingga siang), Good afternoon (siang hingga sore pukul 18.00), dan Good evening (sapaan bertemu di malam hari). Ingat bahwa 'Good night' BUKAN sapaan saat bertemu, melainkan ungkapan perpisahan saat hendak tidur atau pulang di larut malam.\n\nUntuk memperkenalkan diri, gunakan formula: Salam + Nama (My name is... / I am...) + Asal (I am from...) + Profesi (I am a student / I work as...). Lengkapi percakapan dengan kata-kata ajaib kesopanan: 'Excuse me' untuk permisi atau menarik perhatian sopan, 'Please' saat meminta sesuatu, 'Thank you' untuk apresiasi, dan 'You are welcome' untuk membalas terima kasih.",
+    "decisionTree": [
+      {
+        "step": "Langkah 1: Menentukan Sapaan Waktu Malam Hari",
+        "question": "Apakah kamu baru saja bertemu/menyapa seseorang di malam hari atau hendak berpamitan pergi tidur?",
+        "branches": [
+          {
+            "condition": "Baru Bertemu / Menyapa di Malam Hari (misalnya pukul 19.00)",
+            "outcome": "Gunakan 'Good evening'",
+            "rule": "Contoh: Good evening, ladies and gentlemen. Welcome to our seminar."
+          },
+          {
+            "condition": "Berpamitan Pulang / Hendak Tidur di Larut Malam",
+            "outcome": "Gunakan 'Good night'",
+            "rule": "Contoh: It was a wonderful dinner. Good night, see you tomorrow!"
+          }
+        ]
+      },
+      {
+        "step": "Langkah 2: Meminta Bantuan atau Menarik Perhatian Orang Asing",
+        "question": "Apakah kamu ingin bertanya kepada seseorang yang belum kamu kenal di tempat umum?",
+        "branches": [
+          {
+            "condition": "Membuka Percakapan Secara Sopan",
+            "outcome": "Awali dengan 'Excuse me' diikuti pertanyaan dengan 'please'",
+            "rule": "Contoh: Excuse me, could you please tell me where the station is?"
+          }
+        ]
+      }
+    ],
+    "registerLadder": {
+      "informal": "Hey, I'm Leo. Nice to meet ya!",
+      "standard": "Hello, my name is Leonard. It is a pleasure to meet you.",
+      "academicHigh": "Good morning, esteemed colleagues. Allow me to introduce myself; my name is Leonard Vance.",
+      "analysis": "Penguasaan tingkatan sapaan menunjukkan kepekaan sosial pembelajar dalam beradaptasi di lingkungan profesional internasional."
+    },
+    "canDoChecklist": [
+      "Mampu memilih sapaan yang tepat berdasarkan waktu (Good morning/afternoon/evening).",
+      "Tidak pernah keliru menggunakan Good night sebagai salam pembuka saat bertemu orang.",
+      "Mampu memperkenalkan nama, asal negara/kota, dan pekerjaan dalam kalimat bahasa Inggris yang runtut.",
+      "Menggunakan please, thank you, excuse me, dan you are welcome secara spontan dan tepat situasi."
+    ],
+    "pocketAxioms": [
+      "Prinsip Salam Malam: Good evening untuk menyapa saat tiba; Good night untuk berpamitan tidur.",
+      "Prinsip Kesopanan: Sertakan kata please saat meminta tolong agar tidak terdengar seperti perintah kasar.",
+      "Prinsip Perkenalan: Tanggapi Nice to meet you dengan Nice to meet you too."
+    ],
+    "sections": [
+      {
+        "stepNumber": "01",
+        "title": "Hierarki Salam Sapaan Berdasarkan Waktu & Formalitas",
+        "explanation": "Penutur asli bahasa Inggris menyapa lawan bicaranya berdasarkan jam dalam sehari. Salam formal baku meliputi Good morning (hingga pukul 12.00 siang), Good afternoon (pukul 12.00 hingga 18.00 sore), dan Good evening (pukul 18.00 hingga malam). Untuk situasi santai bersama teman sebaya, sapaan kasual seperti Hello, Hi, atau Hey sangat lazim digunakan.",
+        "formula": "Pagi: Good morning | Siang-Sore: Good afternoon | Malam: Good evening | Kasual: Hello / Hi",
+        "examples": [
+          {
+            "sentence": "Good morning, Dr. Vance. I hope you are having a productive day.",
+            "translation": "Selamat pagi, Dr. Vance. Saya harap hari Anda produktif.",
+            "note": "Sapaan formal yang sangat lazim di lingkungan universitas dan kantor."
+          },
+          {
+            "sentence": "Hi Sarah, how are you doing today?",
+            "translation": "Hai Sarah, bagaimana kabarmu hari ini?",
+            "note": "Sapaan kasual ramah untuk rekan sebaya."
+          }
+        ],
+        "commonPitfall": "Mengucapkan Good night saat baru tiba di sebuah acara makan malam. Ingat, Good night adalah salam perpisahan tidur, bukan salam sapaan."
+      },
+      {
+        "stepNumber": "02",
+        "title": "Formula Memperkenalkan Diri (Nama, Asal, Profesi & Status)",
+        "explanation": "Saat memperkenalkan diri, ada struktur runtut yang membuat informasi tersampaikan dengan jelas: mulailah dari sapaan, sebutkan nama lengkap atau panggilan, sebutkan asal kota atau negara, dan jelaskan peran atau profesi saat ini. Akhiri dengan ungkapan keramahan seperti Nice to meet you.",
+        "formula": "Greeting + [My name is...] + [I am from...] + [I am a / I work as...] + [Nice to meet you!]",
+        "examples": [
+          {
+            "sentence": "Hello, my name is Alex. I am from Jakarta, Indonesia, and I work as a graphic designer.",
+            "translation": "Halo, nama saya Alex. Saya berasal dari Jakarta, Indonesia, dan saya bekerja sebagai desainer grafis.",
+            "note": "Format perkenalan lengkap yang padat dan informatif."
+          },
+          {
+            "sentence": "It is a pleasure to meet you, Professor. My name is Maya.",
+            "translation": "Senang bertemu dengan Anda, Profesor. Nama saya Maya.",
+            "note": "It is a pleasure to meet you adalah padanan formal dari Nice to meet you."
+          }
+        ],
+        "contrastiveAnalysis": {
+          "incorrectSentence": "My name is Alex. Nice to meet you., Response: Nice to meet you.",
+          "correctSentence": "My name is Alex. Nice to meet you., Response: Nice to meet you too.",
+          "linguisticReason": "Saat membalas salam keramahan Nice to meet you, penutur bahasa Inggris wajib menambahkan kata too di akhir kalimat (Nice to meet you too)."
+        }
+      },
+      {
+        "stepNumber": "03",
+        "title": "Ungkapan Kesopanan Wajib (Please, Thank You, Excuse Me, Sorry)",
+        "explanation": "Empat pilar kesopanan bahasa Inggris adalah kata-kata kecil yang memiliki dampak besar: Please mengubah kalimat imperatif menjadi permohonan santun. Thank you mengapresiasi bantuan orang lain. Excuse me digunakan untuk menarik perhatian secara sopan atau saat hendak lewat. I am sorry menyatakan penyesalan atas ketidaknyamanan yang terjadi.",
+        "formula": "Permohonan: Please... / ...please | Apresiasi: Thank you -> You are welcome | Permisi: Excuse me",
+        "examples": [
+          {
+            "sentence": "Could you please pass the salt, thank you very much.",
+            "translation": "Bisakah Anda tolong memberikan garam itu, terima kasih banyak.",
+            "note": "Penggunaan please dan thank you membuat permohonan terdengar sangat santun."
+          },
+          {
+            "sentence": "Excuse me, is this seat taken?, No, it is free. Please sit down.",
+            "translation": "Permisi, apakah kursi ini ada yang menempati?, Tidak, kursi ini kosong. Silakan duduk.",
+            "note": "Excuse me digunakan untuk membuka interaksi dengan sopan kepada orang yang tidak dikenal."
+          }
+        ],
+        "commonPitfall": "Membalas Thank you dengan mengulang kata Thank you. Gunakan jawaban baku: You are welcome atau Don't mention it."
+      },
+      {
+        "stepNumber": "04",
+        "title": "Menutup Percakapan & Ungkapan Perpisahan (Farewells)",
+        "explanation": "Menutup percakapan dengan baik sama pentingnya dengan membukanya. Jangan tiba-tiba menghentikan pembicaraan. Gunakan ungkapan perpisahan yang lazim seperti Goodbye, See you later, Have a great day, atau Good night bila hari sudah larut.",
+        "formula": "Perpisahan: Goodbye / Bye | Janji Bertemu: See you tomorrow / See you soon | Harapan: Have a nice day!",
+        "examples": [
+          {
+            "sentence": "Thank you for your valuable time, sir. Have a wonderful afternoon!, Goodbye!",
+            "translation": "Terima kasih atas waktu berharga Anda, Pak. Semoga siang Anda menyenangkan!, Selamat tinggal!",
+            "note": "Penutup percakapan profesional yang berwibawa."
+          },
+          {
+            "sentence": "It was great talking to you. See you next week!",
+            "translation": "Senang sekali bisa berbincang denganmu. Sampai jumpa minggu depan!",
+            "note": "Ungkapan perpisahan hangat untuk rekan kerja atau sahabat."
+          }
+        ]
+      }
+    ],
+    "examBridge": {
+      "ieltsApplication": "IELTS Speaking Part 1 diawali dengan sapaan dan perkenalan identitas dasar; pembukaan yang tenang dan fasih langsung memberi impresi positif kepada penguji.",
+      "toeflApplication": "TOEFL iBT 2026 Speaking (Take an Interview) serta dialog pendek Listen and Choose a Response menguji ketepatan respons sapaan, kesopanan pragmatis, dan kelancaran interaksional alami.",
+      "scoringImpact": "Meningkatkan kelancaran interaksional (fluency and coherence) sejak detik pertama ujian lisan."
+    },
+    "goldenRules": [
+      "Gunakan Good evening untuk menyapa di malam hari; Good night HANYA untuk berpamitan tidur.",
+      "Selalu sertakan please saat meminta sesuatu dan balas thank you dengan you are welcome.",
+      "Gunakan Excuse me untuk meminta izin lewat atau menarik perhatian orang yang belum dikenal."
+    ],
+    "questions": [
+      {
+        "id": "q-m00c-1",
+        "category": "Word Classes",
+        "difficulty": "Dasar",
+        "question": "Kamu tiba di sebuah seminar internasional pada pukul 19.30 malam. Sapaan pembuka manakah yang tepat?",
+        "options": [
+          "Good sleep!",
+          "Good evening!",
+          "Good night!",
+          "Good midnight!"
+        ],
+        "correctAnswer": "Good evening!",
+        "explanation": "Good evening adalah sapaan resmi saat bertemu orang di malam hari. Good night hanya digunakan saat berpamitan pulang atau hendak tidur.",
+        "ruleReference": "Modul 07: Evening vs Night Greetings"
+      },
+      {
+        "id": "q-m00c-2",
+        "category": "Word Classes",
+        "difficulty": "Dasar",
+        "question": "Seseorang berkata kepadamu: \"Nice to meet you!\" Jawaban balasan yang paling tepat dan sopan adalah:",
+        "options": [
+          "Excuse me.",
+          "Never mind.",
+          "Nice to meet you too!",
+          "You are welcome."
+        ],
+        "correctAnswer": "Nice to meet you too!",
+        "explanation": "Jawaban baku untuk membalas \"Nice to meet you\" adalah dengan mengulang kalimat tersebut dan menambahkan kata \"too\" di akhir -> \"Nice to meet you too!\"",
+        "ruleReference": "Modul 07: Responding to Social Greetings"
+      },
+      {
+        "id": "q-m00c-3",
+        "category": "Word Classes",
+        "difficulty": "Menengah",
+        "question": "Kamu ingin menanyakan letak toilet kepada seorang petugas bandara. Kalimat pembuka manakah yang paling sopan?",
+        "options": [
+          "Where is the toilet now?",
+          "I want toilet immediately.",
+          "Hey you, show me the toilet!",
+          "Excuse me, could you please tell me where the restroom is?"
+        ],
+        "correctAnswer": "Excuse me, could you please tell me where the restroom is?",
+        "explanation": "Mengawali dengan \"Excuse me\" dan menyertakan kata \"please\" adalah standar kesopanan internasional saat meminta informasi dari orang yang belum dikenal.",
+        "ruleReference": "Modul 07: Politeness in Information Inquiries"
+      },
+      {
+        "id": "q-m00c-4",
+        "category": "Word Classes",
+        "difficulty": "Menengah",
+        "question": "Bagaimanakah respons yang tepat dan lazim saat seseorang mengucapkan \"Thank you very much for your help\"?",
+        "options": [
+          "You are welcome.",
+          "Thank you too much.",
+          "Please.",
+          "Yes, of course I am."
+        ],
+        "correctAnswer": "You are welcome.",
+        "explanation": "Respons baku untuk ucapan terima kasih (Thank you) adalah \"You are welcome\" atau bentuk santai \"Don't mention it\" / \"No problem\".",
+        "ruleReference": "Modul 07: Responses to Gratitude"
+      }
+    ],
+    "errorCorrectionTasks": [
+      {
+        "id": "ec-m00c-1",
+        "flawedSentence": "Good night, ladies and gentlemen! Welcome to our annual conference tonight.",
+        "flawLocation": "Good night",
+        "correctedSentence": "Good evening, ladies and gentlemen! Welcome to our annual conference tonight.",
+        "linguisticExplanation": "Good night adalah salam perpisahan saat hendak tidur atau berpamitan pulang. Untuk membuka pidato atau menyapa audiens di malam hari, wajib menggunakan Good evening."
+      },
+      {
+        "id": "ec-m00c-2",
+        "flawedSentence": "Excuse me, you must to help me carry this box.",
+        "flawLocation": "you must to help me",
+        "correctedSentence": "Excuse me, could you please help me carry this box?",
+        "linguisticExplanation": "Menggunakan kata must terdengar seperti perintah yang memaksa dan tidak sopan. Gunakan frasa permohonan santun dengan could you please."
+      }
+    ]
+  },
+  {
     "id": "modul-06-noun-types",
     "stageNumber": 2,
     "stageName": "Fase 2: Elementary (CEFR A2)",
     "categoryKey": "Word Classes",
-    "moduleNumber": 10,
+    "moduleNumber": 8,
     "title": "Arsitektur Noun: Proper, Common, Concrete, Abstract, dan Collective Nouns",
     "subtitle": "Mengenali entitas pembicaraan dan klasifikasi substantif dari konsep paling dasar",
-    "levelBadge": "Fase 2 (A2) · Modul 10",
+    "levelBadge": "Fase 2 (A2) · Modul 08",
     "estimatedMinutes": 25,
     "mentalModelIntro": "Bayangkan kamu sedang memasuki perpustakaan raksasa tempat seluruh pengetahuan diklasifikasikan ke dalam ruang-ruang khusus: arsip nama tokoh unik, aula benda generik, ruang organisasi kelompok, dan galeri konsep abstrak nirwujud. Dalam bahasa Inggris, sistem kata benda (Noun) bekerja persis seperti perpustakaan tersebut untuk melabeli realitas dengan tertib.\n\nDi modul ini, kita akan membedah empat kategori nomina: Proper Nouns (nama diri berhuruf kapital), Common Nouns (benda umum), Collective Nouns (kelompok satu kesatuan), dan Abstract Nouns (konsep abstrak). Kamu juga akan menguasai kaidah Modifying Noun, yaitu aturan baku bahwa kata benda penjelas di depan istilah majemuk wajib selalu berbentuk tunggal (\"student dormitories\", bukan \"students dormitories\").",
     "coreConceptSummary": "Kata benda terbagi atas 4 kategori: Proper Nouns (nama entitas spesifik berhuruf kapital), Common Nouns (objek generik yang membutuhkan penentu jika tunggal), Collective Nouns (kelompok individu yang dalam American English diperlakukan tunggal: \"The committee has decided\"), dan Abstract Nouns (konsep nirwujud pembentuk wacana ilmiah).\n\nNomina abstrak dibentuk melalui sufiks derivasional seperti -tion, -ment, -ity, dan -ence dalam proses Nominalization (nominalisasi). Pada istilah majemuk (Noun Compound), kata benda pertama berfungsi sebagai Modifying Noun dan WAJIB berbentuk tunggal (\"toothbrush\", bukan \"teethbrush\").",
@@ -2284,7 +1749,7 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         ],
         "correctAnswer": "The jury are divided in their individual opinions regarding the forensic evidence.",
         "explanation": "Dalam British English (dan diakui dalam standar akademik internasional), collective noun seperti \"jury\", \"team\", atau \"committee\" dapat menggunakan verba dan pronoun jamak (\"are divided in their opinions\") ketika menyoroti tindakan terpisah dari masing-masing anggota kelompok.",
-        "ruleReference": "Modul 06: Collective Noun Concord Nuances"
+        "ruleReference": "Modul 08: Collective Noun Concord Nuances"
       },
       {
         "id": "q-m06-1",
@@ -2292,14 +1757,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Dasar",
         "question": "Which of the following words is an Abstract Noun?",
         "options": [
+          "Professor",
           "Microscope",
           "Laboratory",
-          "Resilience",
-          "Professor"
+          "Resilience"
         ],
         "correctAnswer": "Resilience",
         "explanation": "\"Resilience\" (ketangguhan) adalah konsep abstrak mental yang tidak berwujud fisik.",
-        "ruleReference": "Modul 06: Abstract Nouns"
+        "ruleReference": "Modul 08: Abstract Nouns"
       },
       {
         "id": "q-m06-2",
@@ -2307,14 +1772,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Menengah",
         "question": "The research committee _____ reached a unanimous decision regarding the grant.",
         "options": [
+          "having",
           "has",
-          "have",
           "are",
-          "having"
+          "have"
         ],
         "correctAnswer": "has",
         "explanation": "\"The research committee\" adalah Collective Noun yang bertindak sebagai satu kesatuan unit tunggal -> \"has\".",
-        "ruleReference": "Modul 06: Collective Noun Agreement"
+        "ruleReference": "Modul 08: Collective Noun Agreement"
       }
     ],
     "errorCorrectionTasks": [
@@ -2336,17 +1801,17 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "linguisticExplanation": "\"Information\" adalah abstract/uncountable noun murni yang tidak pernah memiliki bentuk jamak \"informations\"."
       }
     ],
-    "prerequisite": "Modul 09 (Kata Tanya Inti (5W1H) & Struktur Pertanyaan Dasar)"
+    "prerequisite": "Modul 07 (Salam Sapaan, Perkenalan Diri & Ungkapan Sosial Keseharian)"
   },
   {
     "id": "modul-07-countable-uncountable",
     "stageNumber": 2,
     "stageName": "Fase 2: Elementary (CEFR A2)",
     "categoryKey": "Word Classes",
-    "moduleNumber": 11,
+    "moduleNumber": 9,
     "title": "Countable vs Uncountable Nouns & Partitive Expressions",
     "subtitle": "Penanganan substansi massa, konsep abstrak, dan takaran hitung partitif",
-    "levelBadge": "Fase 2 (A2) · Modul 11",
+    "levelBadge": "Fase 2 (A2) · Modul 09",
     "estimatedMinutes": 25,
     "mentalModelIntro": "Bayangkan memegang beberapa butir kelereng di tangan kiri dan menuangkan air ke mangkuk dengan tangan kanan. Matamu langsung mengenali kelereng sebagai benda-benda terpisah yang bisa dihitung satu per satu (Countable Nouns), sedangkan air adalah massa yang menyatu tanpa sekat (Uncountable Nouns). Perbedaan persepsi visual inilah yang mendasari pembagian kata benda dalam bahasa Inggris.\n\nDi modul ini, kita akan menguasai daftar sepuluh nomina tak terhitung mutlak yang paling sering menimbulkan kekeliruan penutur Indonesia (seperti information, equipment, research, advice). Kamu akan menguasai Partitive Structure (struktur partitif), yaitu teknik meminjam wadah hitung seperti \"piece of\" atau \"item of\" untuk menakar kata benda massa secara presisi.",
     "coreConceptSummary": "Countable Nouns merujuk pada unit diskrit yang sah diawali angka langsung dan memiliki bentuk jamak -s (\"two samples\"). Sebaliknya, Uncountable Nouns merujuk pada substansi massa atau konsep abstrak yang tidak boleh diawali angka langsung, dilarang dipasangi artikel a/an, tidak pernah berakhiran -s, dan selalu mengikat kata kerja tunggal (\"Research requires diligence\").\n\nUntuk menghitung nomina massa, gunakan Partitive Structure (wadah hitung + of + kata benda massa, misal \"two pieces of equipment\", bukan \"two equipments ❌\"). Waspadai pula Dual-Class Nouns (seperti experience) yang bisa berstatus tak terhitung saat bermakna umum dan menjadi terhitung saat merujuk pada peristiwa spesifik.",
@@ -2446,14 +1911,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Lanjutan",
         "question": "Identify the sentence that correctly avoids the common uncountability error in academic writing:",
         "options": [
-          "The researcher gathered numerous qualitative and quantitative evidences.",
-          "The researcher gathered numerous pieces of qualitative and quantitative evidence.",
           "An important research was published in the medical journal yesterday.",
+          "The researcher gathered numerous pieces of qualitative and quantitative evidence.",
+          "The researcher gathered numerous qualitative and quantitative evidences.",
           "Every informations provided by the respondents were discarded."
         ],
         "correctAnswer": "The researcher gathered numerous pieces of qualitative and quantitative evidence.",
         "explanation": "\"Evidence\", \"research\", dan \"information\" adalah Uncountable Nouns mutlak dalam bahasa Inggris. Kata-kata tersebut tidak boleh ditambah akhiran -s atau didahului artikel \"a/an\" maupun quantifier \"every/numerous\" secara langsung. Untuk membilang, gunakan partitif seperti \"pieces of evidence\".",
-        "ruleReference": "Modul 07: Uncountable Noun Partitives"
+        "ruleReference": "Modul 09: Uncountable Noun Partitives"
       },
       {
         "id": "q-m07-1",
@@ -2461,14 +1926,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Dasar",
         "question": "The environmental agency collected a vast _____ of empirical evidence.",
         "options": [
-          "number",
-          "amount",
           "few",
-          "many"
+          "many",
+          "number",
+          "amount"
         ],
         "correctAnswer": "amount",
         "explanation": "\"Evidence\" adalah uncountable noun, sehingga penentu kuantitas yang tepat adalah \"amount\" (bukan \"number\").",
-        "ruleReference": "Modul 07: Uncountable Quantifiers"
+        "ruleReference": "Modul 09: Uncountable Quantifiers"
       },
       {
         "id": "q-m07-2",
@@ -2477,13 +1942,13 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "question": "The laboratory purchased three new pieces of _____ for the biochemical department.",
         "options": [
           "equipments",
+          "machineries",
           "equipment",
-          "an equipment",
-          "machineries"
+          "an equipment"
         ],
         "correctAnswer": "equipment",
         "explanation": "Setelah frasa partitif \"pieces of\", kata benda uncountable tetap berbentuk dasar tunggal \"equipment\".",
-        "ruleReference": "Modul 07: Partitive Expressions"
+        "ruleReference": "Modul 09: Partitive Expressions"
       }
     ],
     "errorCorrectionTasks": [
@@ -2505,17 +1970,17 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "linguisticExplanation": "\"Evidence\" tidak pernah memiliki bentuk jamak \"evidences\". Gunakan \"pieces of evidence\"."
       }
     ],
-    "prerequisite": "Modul 10 (Arsitektur Noun)"
+    "prerequisite": "Modul 08 (Arsitektur Noun: Proper, Common, Concrete, Abstract, dan Collective Nouns)"
   },
   {
     "id": "modul-08-articles-system",
     "stageNumber": 2,
     "stageName": "Fase 2: Elementary (CEFR A2)",
     "categoryKey": "Word Classes",
-    "moduleNumber": 12,
+    "moduleNumber": 10,
     "title": "The Article System: A, An, The vs Zero Article",
     "subtitle": "Presisi definit vs indefinit, aturan fonetik pengucapan, dan konsep universal",
-    "levelBadge": "Fase 2 (A2) · Modul 12",
+    "levelBadge": "Fase 2 (A2) · Modul 10",
     "estimatedMinutes": 25,
     "mentalModelIntro": "Bayangkan memandu seorang rekan di ruangan berkabut menggunakan lampu senter berfokus tajam. Saat ingin menunjuk sembarang benda baru, kamu menyalakan pendar luas (A/An). Saat ingin mengunci target spesifik yang sudah kalian ketahui bersama, kamu menyempitkan sorotnya menjadi sinar laser (The). Dan saat membicarakan kebenaran umum di alam semesta, kamu mematikan lampu senter tersebut (Zero Article).\n\nDi modul ini, kita akan meluruskan aturan fonetik di balik pemilihan A vs An berdasarkan bunyi ucapan nyata (bukan huruf ejaan), memetakan prinsip Shared Knowledge (pengetahuan bersama) pada artikel The, serta menguasai konvensi geografis baku kapan harus menyematkan artikel dan kapan membiarkannya polos.",
     "coreConceptSummary": "Pemilihan artikel tak tentu A vs An ditentukan murni oleh bunyi fonetik pertama kata: gunakan A untuk bunyi konsonan termasuk /j/ (\"a university\", \"a unique perspective\"), dan gunakan An untuk bunyi vokal murni (\"an hour\", \"an honest opinion\").\n\nArtikel definit The digunakan saat identitas benda sudah dipahami bersama oleh penulis dan pembaca (Shared Knowledge) lewat penyebutan sebelumnya atau keunikan mutlak (\"the sun\"). Hindari The saat membuat pernyataan umum tentang konsep abstrak atau kata benda jamak (Zero Article: \"Education is vital\", bukan \"The education ❌\"). Gunakan The untuk kepulauan jamak, samudra, dan negara serikat (\"The United States\"), namun biarkan gunung tunggal dan benua berdiri tanpa artikel (\"Mount Everest\", \"Asia\").",
@@ -2615,14 +2080,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Lanjutan",
         "question": "Choose the sentence with flawless academic article usage:",
         "options": [
+          "The technologies in general has transformed modern education.",
           "The technology has transformed modern education dramatically.",
           "Technology has transformed modern education dramatically.",
-          "A technology has transformed the modern educations dramatically.",
-          "The technologies in general has transformed modern education."
+          "A technology has transformed the modern educations dramatically."
         ],
         "correctAnswer": "Technology has transformed modern education dramatically.",
         "explanation": "Ketika membicarakan konsep abstrak atau bidang secara umum (generalisasi), kita menggunakan Zero Article (tanpa \"the\"). Penggunaan \"The technology\" hanya tepat jika merujuk pada teknologi spesifik yang telah didefinisikan sebelumnya (misal: \"The technology developed by NASA\").",
-        "ruleReference": "Modul 08: Zero Article in Generalizations"
+        "ruleReference": "Modul 10: Zero Article in Generalizations"
       },
       {
         "id": "q-m08-1",
@@ -2632,12 +2097,12 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "options": [
           "a",
           "an",
-          "the",
-          "Ø"
+          "Ø",
+          "the"
         ],
         "correctAnswer": "a",
         "explanation": "Kata \"unified\" diawali bunyi konsonan glide /juːˈnaɪfɪd/, sehingga memerlukan artikel \"a\" (bukan \"an\").",
-        "ruleReference": "Modul 08: Phonetic Article Selection"
+        "ruleReference": "Modul 10: Phonetic Article Selection"
       },
       {
         "id": "q-m08-2",
@@ -2646,13 +2111,13 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "question": "_____ knowledge obtained from clinical trials must be disseminated transparently.",
         "options": [
           "A",
+          "Ø (Zero article)",
           "An",
-          "The",
-          "Ø (Zero article)"
+          "The"
         ],
         "correctAnswer": "The",
         "explanation": "Kata \"knowledge\" di sini dispesifikasikan oleh frasa penjelas \"obtained from clinical trials\", sehingga berstatus definit -> \"The knowledge\".",
-        "ruleReference": "Modul 08: Definite Article Specification"
+        "ruleReference": "Modul 10: Definite Article Specification"
       },
       {
         "id": "q-m08-3b",
@@ -2660,14 +2125,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Lanjutan",
         "question": "Scientists believe that _____ black hole at the centre of our galaxy contains _____ immense gravitational force.",
         "options": [
-          "the / an",
           "a / the",
-          "the / the",
-          "a / an"
+          "the / an",
+          "a / an",
+          "the / the"
         ],
         "correctAnswer": "the / an",
         "explanation": "\"the black hole\" merujuk pada satu lubang hitam spesifik yang sudah dikenal (Shared Knowledge). \"an immense\" karena \"immense\" dimulai dengan bunyi vokal, sehingga menggunakan artikel tak tentu \"an\".",
-        "ruleReference": "Modul 08: Definite vs Indefinite Articles"
+        "ruleReference": "Modul 10: Definite vs Indefinite Articles"
       }
     ],
     "errorCorrectionTasks": [
@@ -2696,17 +2161,17 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "linguisticExplanation": "Pemilihan artikel A vs An ditentukan oleh BUNYI fonetik pertama kata berikutnya. \"Unanimous\" diucapkan /juːˈnænɪməs/ yang dimulai dengan bunyi konsonan /j/, sehingga menggunakan artikel \"a\", bukan \"an\"."
       }
     ],
-    "prerequisite": "Modul 11 (Countable vs Uncountable Nouns & Partitive Expressions)"
+    "prerequisite": "Modul 09 (Countable vs Uncountable Nouns & Partitive Expressions)"
   },
   {
     "id": "modul-10-quantifiers-distributives",
     "stageNumber": 2,
     "stageName": "Fase 2: Elementary (CEFR A2)",
     "categoryKey": "Word Classes",
-    "moduleNumber": 13,
+    "moduleNumber": 11,
     "title": "Demonstratives, Quantifiers & Distributives",
     "subtitle": "Kesesuaian kuantitas: Much vs Many, Few vs Little, Each vs Every vs All",
-    "levelBadge": "Fase 2 (A2) · Modul 13",
+    "levelBadge": "Fase 2 (A2) · Modul 11",
     "estimatedMinutes": 25,
     "mentalModelIntro": "Bagaimana cara bahasa mendefinisikan batas hak milik dan membagi porsi jumlah benda? Bahasa Inggris mempertemukan kehangatan intim dari Saxon Genitive (lencana apostrof 's) untuk makhluk hidup dan waktu, dengan keanggunan formal dari Norman Genitive (frasa preposisi of) untuk benda mati dan struktur hierarki.\n\nDi modul ini, kamu akan membedah aturan apostrof kepemilikan tunggal dan jamak, membedakan kepemilikan bersama (Joint Possession) dari kepemilikan terpisah (Separate Possession), serta menavigasi kuantifier distributif (Each, Every, Either, Neither) yang mengunci keselarasan kalimat dalam bentuk tunggal.",
     "coreConceptSummary": "Saxon Genitive (akhiran 's atau s') digunakan untuk makhluk hidup, organisasi manusia, dan ukuran waktu (\"the researcher's finding\", \"two weeks' delay\"). Norman Genitive (frasa of) digunakan untuk benda mati, konsep abstrak, atau frasa pemilik yang panjang (\"the degradation of the marine ecosystem\").\n\nPada kepemilikan bersama (Joint Possession), tanda 's cukup disematkan pada nama terakhir (\"Watson and Crick's discovery\"). Pada kepemilikan terpisah (Separate Possession), sematkan 's pada setiap nama (\"Harvard's and Oxford's criteria\"). Kuantifier distributif seperti Each, Every, Either, dan Neither selalu mengunci kata kerja dalam keselarasan tunggal (\"Neither of the methods is reliable\").",
@@ -2806,14 +2271,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Lanjutan",
         "question": "Which sentence correctly demonstrates the formal agreement rule for \"Either of\" and \"Neither of\"?",
         "options": [
-          "Neither of the proposed hypotheses is supported by the empirical data.",
           "Neither of the proposed hypotheses are supported by the empirical data.",
+          "Neither of the two solutions have been tested in real-world scenarios.",
           "Either of the candidates are qualified to lead the department.",
-          "Neither of the two solutions have been tested in real-world scenarios."
+          "Neither of the proposed hypotheses is supported by the empirical data."
         ],
         "correctAnswer": "Neither of the proposed hypotheses is supported by the empirical data.",
         "explanation": "Dalam tata bahasa formal dan tes internasional (IELTS/TOEFL), frasa \"Neither of [plural noun]\" dan \"Either of [plural noun]\" bermakna distributif (\"tidak satu pun dari keduanya\") sehingga menuntut kata kerja tunggal (is, has, was).",
-        "ruleReference": "Modul 10: Distributive Quantifier Subject-Verb Concord"
+        "ruleReference": "Modul 11: Distributive Quantifier Subject-Verb Concord"
       },
       {
         "id": "q-m10-1",
@@ -2821,14 +2286,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Dasar",
         "question": "Despite the harsh winter, _____ students attended the voluntary tutorial session.",
         "options": [
-          "a little",
           "a few",
+          "every",
           "much",
-          "every"
+          "a little"
         ],
         "correctAnswer": "a few",
         "explanation": "\"Students\" adalah countable plural, dan kalimat menyatakan ada beberapa yang hadir -> \"a few\".",
-        "ruleReference": "Modul 10: Countable Quantifiers"
+        "ruleReference": "Modul 11: Countable Quantifiers"
       },
       {
         "id": "q-m10-2",
@@ -2837,13 +2302,13 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "question": "Every member of the faculty committee _____ required to submit an annual disclosure.",
         "options": [
           "are",
+          "have been",
           "is",
-          "were",
-          "have been"
+          "were"
         ],
         "correctAnswer": "is",
         "explanation": "\"Every member\" bersifat distributif tunggal, sehingga membutuhkan kata kerja tunggal \"is\".",
-        "ruleReference": "Modul 10: Distributive Every Agreement"
+        "ruleReference": "Modul 11: Distributive Every Agreement"
       },
       {
         "id": "q-m10-3b",
@@ -2853,12 +2318,12 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "options": [
           "Few participants completed the survey, suggesting the methodology was effective.",
           "A few participants completed the survey, which was enough to validate the hypothesis.",
-          "Few participants is a positive indicator of high data quality.",
-          "A few data were collected from the respondents yesterday."
+          "A few data were collected from the respondents yesterday.",
+          "Few participants is a positive indicator of high data quality."
         ],
         "correctAnswer": "A few participants completed the survey, which was enough to validate the hypothesis.",
         "explanation": "\"A few\" bermakna positif (beberapa, cukup), sedangkan \"few\" bermakna negatif (hampir tidak ada). Konteks validasi hipotesis mengandung nuansa positif, sehingga \"a few\" tepat.",
-        "ruleReference": "Modul 10: Few vs A Few Semantic Distinction"
+        "ruleReference": "Modul 11: Few vs A Few Semantic Distinction"
       }
     ],
     "errorCorrectionTasks": [
@@ -2885,17 +2350,17 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "linguisticExplanation": "\"Fewer\" digunakan untuk Countable Nouns. \"Less\" untuk Uncountable Nouns. \"Students\" adalah countable noun, sehingga harus menggunakan \"fewer\"."
       }
     ],
-    "prerequisite": "Modul 12 (The Article System)"
+    "prerequisite": "Modul 10 (The Article System: A, An, The vs Zero Article)"
   },
   {
     "id": "modul-09-pronoun-declension-advanced",
     "stageNumber": 2,
     "stageName": "Fase 2: Elementary (CEFR A2)",
     "categoryKey": "Word Classes",
-    "moduleNumber": 14,
+    "moduleNumber": 12,
     "title": "Pronoun Declension Lanjutan (Possessive, Reflexive, Reciprocal, Relative)",
     "subtitle": "Pembedaan its vs it's, possessive adjectives vs pronouns, dan rujukan relatif who vs whom",
-    "levelBadge": "Fase 2 (A2) · Modul 14",
+    "levelBadge": "Fase 2 (A2) · Modul 12",
     "estimatedMinutes": 25,
     "mentalModelIntro": "Bayangkan perlombaan lari estafet beregu di mana para pelari memindahkan tongkat estafet dari satu tangan ke tangan berikutnya secara mulus. Dalam tulisan yang baik, sistem kata ganti (Pronouns) bekerja persis seperti tongkat estafet tersebut: menggantikan nama benda atau subjek secara lincah tanpa kehilangan kejelasan makna.\n\nDi modul ini, kamu akan menguasai batas tegas antara penentu kepemilikan yang wajib menempel pada kata benda (Possessive Determiners: my, your, their) dan kata ganti kepemilikan mandiri (Independent Pronouns: mine, yours, theirs). Kita juga akan meluruskan pemakaian Reflexive Pronouns (-self/-selves) serta memusnahkan kerancuan abadi antara ITS dan IT'S.",
     "coreConceptSummary": "Possessive Determiners (my, your, his, her, its, our, their) bertindak sebagai modifikator kata benda dan wajib didampingi nomina (\"my research\"). Sebaliknya, Independent Possessive Pronouns (mine, yours, his, hers, ours, theirs) berdiri mandiri menggantikan seluruh frasa kata benda untuk mencegah repetisi (\"The project is ours\").\n\nReflexive Pronouns (myself, itself, themselves) bertindak sebagai cermin saat subjek dan objek adalah entitas yang sama (\"The system recalibrates itself\") atau sebagai penegas intensif (\"The director herself approved it\"). Ingat perbedaan mutlaknya: ITS (tanpa apostrof) adalah penanda kepemilikan benda/hewan tunggal (\"its features\"), sedangkan IT'S (berapostrof) adalah singkatan dari \"it is\" atau \"it has\".",
@@ -3000,14 +2465,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Lanjutan",
         "question": "Select the sentence where the reciprocal pronoun is used with grammatical precision:",
         "options": [
-          "The two competing laboratories shared their data with each other.",
-          "The two competing laboratories shared their data with one another.",
           "All five research teams cooperated with each other seamlessly.",
-          "Both participants blamed one another for the experiment failure."
+          "The two competing laboratories shared their data with one another.",
+          "Both participants blamed one another for the experiment failure.",
+          "The two competing laboratories shared their data with each other."
         ],
         "correctAnswer": "The two competing laboratories shared their data with each other.",
         "explanation": "Dalam aturan preskriptif tradisional yang dihargai dalam tes formal, \"each other\" digunakan tepat untuk dua entitas (\"two laboratories\"), sedangkan \"one another\" digunakan untuk tiga entitas atau lebih.",
-        "ruleReference": "Modul 09: Reciprocal Pronouns (Each Other vs One Another)"
+        "ruleReference": "Modul 12: Reciprocal Pronouns (Each Other vs One Another)"
       },
       {
         "id": "q-m09-1",
@@ -3015,14 +2480,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Dasar",
         "question": "The pharmaceutical corporation increased _____ research and development budget by fifteen percent.",
         "options": [
-          "it's",
           "its",
-          "their",
-          "theirs"
+          "theirs",
+          "it's",
+          "their"
         ],
         "correctAnswer": "its",
         "explanation": "\"The pharmaceutical corporation\" adalah entitas tunggal, sehingga kata ganti kepemilikannya adalah \"its\" (tanpa apostrof).",
-        "ruleReference": "Modul 09: Possessive Determiner Its"
+        "ruleReference": "Modul 12: Possessive Determiner Its"
       },
       {
         "id": "q-m09-2",
@@ -3032,12 +2497,12 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "options": [
           "who",
           "whom",
-          "which",
-          "whose"
+          "whose",
+          "which"
         ],
         "correctAnswer": "whom",
         "explanation": "Setelah preposisi \"of\", pronoun rujukan manusia wajib menggunakan bentuk objek \"whom\" -> \"several of whom\".",
-        "ruleReference": "Modul 09: Relative Pronoun Whom after Preposition"
+        "ruleReference": "Modul 12: Relative Pronoun Whom after Preposition"
       },
       {
         "id": "q-m09-3b",
@@ -3046,13 +2511,13 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "question": "The board of directors allocated the entire research budget to Dr. Chen and _____ for the clinical trials.",
         "options": [
           "I",
+          "mine",
           "me",
-          "myself",
-          "mine"
+          "myself"
         ],
         "correctAnswer": "me",
         "explanation": "Setelah preposisi \"to\", seluruh kata ganti yang mengikutinya harus berstatus Accusative (Object Pronoun). \"to Dr. Chen and me\" adalah bentuk baku.",
-        "ruleReference": "Modul 09: Accusative Pronoun after Preposition"
+        "ruleReference": "Modul 12: Accusative Pronoun after Preposition"
       }
     ],
     "errorCorrectionTasks": [
@@ -3079,17 +2544,17 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "linguisticExplanation": "Setelah preposisi \"to\", seluruh frasa harus menggunakan Object Pronoun. \"My colleague and I\" harus menjadi \"my colleague and me\" karena keduanya berada dalam posisi objek preposisi \"to\"."
       }
     ],
-    "prerequisite": "Modul 13 (Demonstratives, Quantifiers & Distributives)"
+    "prerequisite": "Modul 11 (Demonstratives, Quantifiers & Distributives)"
   },
   {
     "id": "modul-20-prepositions-hierarchy",
     "stageNumber": 2,
     "stageName": "Fase 2: Elementary (CEFR A2)",
     "categoryKey": "Word Classes",
-    "moduleNumber": 15,
+    "moduleNumber": 13,
     "title": "Prepositions: Hierarki Waktu, Ruang, dan Gerak (In, On, At & Movement)",
     "subtitle": "Piramida koordinat waktu-tempat dari spesifik ke luas, serta preposisi arah",
-    "levelBadge": "Fase 2 (A2) · Modul 15",
+    "levelBadge": "Fase 2 (A2) · Modul 13",
     "estimatedMinutes": 25,
     "mentalModelIntro": "Bayangkan seorang penyunting film ulung yang memotong adegan panjang dan merangkainya menjadi montase visual yang padat, dinamis, dan memukau. Dalam tata bahasa Inggris tingkat lanjut, Participles adalah instrumen terbaikmu untuk memangkas kalimat majemuk yang gemuk menjadi frasa penjelas yang ramping dan bertenaga.\n\nDi modul ini, kamu akan mereduksi klausa aktif menggunakan Present Participle (-ing), mereduksi klausa pasif menggunakan Past Participle (V3), merangkai urutan waktu tuntas lewat Perfect Participle (Having + V3), serta mengeliminasi total kesalahan Dangling Modifier.",
     "coreConceptSummary": "Participles merampingkan anak kalimat menjadi frasa modifikator: gunakan Present Participle (-ing) untuk mereduksi klausa aktif (\"the satellite orbiting Earth\"), dan gunakan Past Participle (V3) untuk mereduksi klausa pasif (\"the data collected by sensors\").\n\nPerfect Participle (Having + V3 / Having been + V3) digunakan di awal kalimat untuk menegaskan bahwa aksi pertama tuntas sebelum aksi kedua dimulai (\"Having finalized the data, the team published the report\"). Hindari Dangling Modifier (modifikator menggantung tanpa tuan): subjek setelah tanda koma wajib menjadi pelaku sejati dari frasa partisipel pembuka (\"Having analyzed the samples, the pathologists identified the disease ✔️\", bukan \"...the disease was identified ❌\").",
@@ -3179,14 +2644,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Lanjutan",
         "question": "Identify the sentence that correctly uses \"between\" versus among:",
         "options": [
-          "A bilateral free-trade pact was negotiated between the three independent sovereign states.",
+          "There is strong consensus between the entire student body.",
           "A multilateral pact was negotiated among the three independent sovereign states.",
-          "The inheritance was equally divided between the ten family members.",
-          "There is strong consensus between the entire student body."
+          "A bilateral free-trade pact was negotiated between the three independent sovereign states.",
+          "The inheritance was equally divided between the ten family members."
         ],
         "correctAnswer": "A multilateral pact was negotiated among the three independent sovereign states.",
         "explanation": "\"Among\" digunakan ketika merujuk pada tiga pihak atau lebih sebagai kelompok kolektif tanpa hubungan bilateral terpisah satu per satu.",
-        "ruleReference": "Modul 20: Between vs Among Relational Dynamics"
+        "ruleReference": "Modul 13: Between vs Among Relational Dynamics"
       },
       {
         "id": "q-m20-2",
@@ -3194,14 +2659,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Menengah",
         "question": "Choose the sentence with correct spatial preposition usage for media and transportation:",
         "options": [
-          "The scholar read the editorial in the newspaper while traveling on the train.",
+          "The scholar read the editorial in the website while traveling by the foot.",
           "The scholar read the editorial on the newspaper while traveling in the train.",
           "The scholar read the editorial at the newspaper while traveling on the taxi.",
-          "The scholar read the editorial in the website while traveling by the foot."
+          "The scholar read the editorial in the newspaper while traveling on the train."
         ],
         "correctAnswer": "The scholar read the editorial in the newspaper while traveling on the train.",
         "explanation": "Media cetak 2D berhalaman (newspaper, book, journal) menggunakan preposisi in. Transportasi umum berkapasitas besar di mana penumpang dapat berdiri/berjalan (train, bus, plane, ship) menggunakan preposisi on.",
-        "ruleReference": "Modul 20: Prepositions of Medium and Transit"
+        "ruleReference": "Modul 13: Prepositions of Medium and Transit"
       },
       {
         "id": "q-m20-1",
@@ -3209,14 +2674,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Dasar",
         "question": "The global climate accord was ratified _____ Paris _____ 2015.",
         "options": [
-          "in / in",
+          "on / in",
           "at / in",
-          "in / at",
-          "on / in"
+          "in / in",
+          "in / at"
         ],
         "correctAnswer": "in / in",
         "explanation": "Kota (Paris) menggunakan \"in\" dan tahun (2015) menggunakan \"in\" -> \"in Paris in 2015\".",
-        "ruleReference": "Modul 20: Prepositions of Place and Time"
+        "ruleReference": "Modul 13: Prepositions of Place and Time"
       },
       {
         "id": "q-m20-2b",
@@ -3226,12 +2691,12 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "options": [
           "in / in / of",
           "at / in / of",
-          "in / at / in",
-          "at / on / of"
+          "at / on / of",
+          "in / at / in"
         ],
         "correctAnswer": "in / in / of",
         "explanation": "Hierarki preposisi: \"in Vienna\" (kota besar), \"in the last week\" (periode waktu seminggu), \"of November\" (bulan sebagai bagian dari sesuatu). Pola \"in the last week of November\" adalah kolokasi baku.",
-        "ruleReference": "Modul 20: Preposition Time-Place Hierarchy"
+        "ruleReference": "Modul 13: Preposition Time-Place Hierarchy"
       },
       {
         "id": "q-m20-3b",
@@ -3240,13 +2705,13 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "question": "Which sentence uses the correct preposition of MOVEMENT (direction)?",
         "options": [
           "The expedition team climbed at the summit after three grueling days.",
-          "The data packet was transferred into the backup server successfully.",
+          "The graduate student went to home after the seminar concluded.",
           "The researcher moved toward the whiteboard to illustrate the model.",
-          "The graduate student went to home after the seminar concluded."
+          "The data packet was transferred into the backup server successfully."
         ],
         "correctAnswer": "The researcher moved toward the whiteboard to illustrate the model.",
         "explanation": "\"Toward\" adalah preposisi arah/gerak yang tepat untuk menggambarkan gerakan mendekati sesuatu. \"Climbed at\" dan \"went to home\" adalah kesalahan preposisi umum.",
-        "ruleReference": "Modul 20: Directional Prepositions (toward, into, onto)"
+        "ruleReference": "Modul 13: Directional Prepositions (toward, into, onto)"
       }
     ],
     "errorCorrectionTasks": [
@@ -3273,17 +2738,17 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "linguisticExplanation": "Preposisi waktu: \"in March\" (bulan) dan \"in the first week\" (periode seminggu). \"On\" digunakan untuk hari spesifik dan tanggal saja."
       }
     ],
-    "prerequisite": "Modul 14 (Pronoun Declension Lanjutan (Possessive, Reflexive, Reciprocal, Relative))"
+    "prerequisite": "Modul 12 (Pronoun Declension Lanjutan (Possessive, Reflexive, Reciprocal, Relative))"
   },
   {
     "id": "modul-26-present-dimensions",
     "stageNumber": 2,
     "stageName": "Fase 2: Elementary (CEFR A2)",
     "categoryKey": "Tenses Logic",
-    "moduleNumber": 16,
+    "moduleNumber": 14,
     "title": "Present Dimensions: Simple, Continuous, Perfect, dan Perfect Continuous",
     "subtitle": "Fakta abadi, tren kontemporer, akumulasi pengalaman, dan durasi berkelanjutan",
-    "levelBadge": "Fase 2 (A2) · Modul 16",
+    "levelBadge": "Fase 2 (A2) · Modul 14",
     "estimatedMinutes": 30,
     "mentalModelIntro": "Bayangkan berada dalam ruang sidang etik atau meja diplomasi di mana seorang pemimpin melontarkan instruksi tegas atau ketetapan krusial. Inilah wilayah Subjunctive Mood: situasi ketika kita membicarakan dunia bukan sebagaimana adanya, melainkan sebagaimana dunia itu didesak atau diharapkan terjadi.\n\nDi modul ini, kamu akan menguasai Mandative Subjunctive yang menanggalkan imbuhan menjadi Bare Infinitive setelah kata desakan, menyelami Were-Subjunctive dalam perumpamaan pengandaian, mengoperasikan mesin mundur waktu pada ungkapan WISH, hingga memahami urgensi idiomatis It is high time that.",
     "coreConceptSummary": "Mandative Subjunctive menonaktifkan fakta realitas setelah verba desakan (demand, suggest, insist) atau adjektiva esensial (crucial, essential that), mewajibkan kata kerja dalam that-clause berbentuk Bare Infinitive polos tanpa akhiran -s, -ed, atau modal (\"insists that the researcher publish data\").\n\nWere-Subjunctive mewajibkan bentuk were untuk semua subjek dalam perumpamaan pengandaian (as if, as though). Konstruksi WISH menerapkan Tense Backshift (mundur waktu): mundur ke Past Simple untuk harapan masa kini (\"wish I knew\"), mundur ke Past Perfect untuk penyesalan masa lalu (\"wish I had studied\"), dan gunakan would untuk mengubah perilaku orang lain. Idiom \"It is high time that...\" mewajibkan verba bentuk lampau (V2) untuk menandai urgensi tindakan yang tertunda.",
@@ -3372,14 +2837,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Lanjutan",
         "question": "Which sentence correctly demonstrates the \"Timeless Academic Present\" (Literary/Scientific Present)?",
         "options": [
-          "In his groundbreaking 1905 paper, Einstein posits that the speed of light is constant in all inertial frames.",
           "In his groundbreaking 1905 paper, Einstein was positing that the speed of light was constant.",
-          "In his groundbreaking 1905 paper, Einstein has posited that the speed of light had been constant.",
-          "In his groundbreaking 1905 paper, Einstein is posited that the speed of light is constant."
+          "In his groundbreaking 1905 paper, Einstein posits that the speed of light is constant in all inertial frames.",
+          "In his groundbreaking 1905 paper, Einstein is posited that the speed of light is constant.",
+          "In his groundbreaking 1905 paper, Einstein has posited that the speed of light had been constant."
         ],
         "correctAnswer": "In his groundbreaking 1905 paper, Einstein posits that the speed of light is constant in all inertial frames.",
         "explanation": "Dalam penulisan esai akademik dan sitasi ilmiah (IELTS Task 2 & TOEFL Writing), teori atau klaim literatur yang masih berlaku hingga kini disitasi menggunakan Simple Present Tense (posits, argues, demonstrates).",
-        "ruleReference": "Modul 26: The Academic / Literary Present"
+        "ruleReference": "Modul 14: The Academic / Literary Present"
       },
       {
         "id": "q-m26-2",
@@ -3388,13 +2853,13 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "question": "Choose the sentence that correctly uses the Present Perfect Continuous to emphasize duration and visible current evidence:",
         "options": [
           "The engineering department has been developing this aerospace turbine for five consecutive years.",
-          "The engineering department is developing this aerospace turbine since five years.",
           "The engineering department has developed this aerospace turbine since five years ago continuously.",
-          "The engineering department had been developing this aerospace turbine for five years now."
+          "The engineering department had been developing this aerospace turbine for five years now.",
+          "The engineering department is developing this aerospace turbine since five years."
         ],
         "correctAnswer": "The engineering department has been developing this aerospace turbine for five consecutive years.",
         "explanation": "Present Perfect Continuous (has/have been + V-ing) digunakan untuk menekankan kontinuitas durasi aksi yang dimulai di masa lampau dan masih terus berlangsung hingga saat ini.",
-        "ruleReference": "Modul 26: Present Perfect Continuous Aspect"
+        "ruleReference": "Modul 14: Present Perfect Continuous Aspect"
       },
       {
         "id": "q-m26-1",
@@ -3402,14 +2867,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Dasar",
         "question": "Epidemiologists _____ the efficacy of the new therapeutic agent for over six months.",
         "options": [
-          "are evaluating",
-          "have been evaluating",
           "evaluated",
-          "evaluate"
+          "evaluate",
+          "have been evaluating",
+          "are evaluating"
         ],
         "correctAnswer": "have been evaluating",
         "explanation": "Frasa durasi \"for over six months\" yang masih berlangsung hingga kini menuntut Present Perfect Continuous -> \"have been evaluating\".",
-        "ruleReference": "Modul 26: Present Perfect Continuous for Duration"
+        "ruleReference": "Modul 14: Present Perfect Continuous for Duration"
       },
       {
         "id": "q-m26-2b",
@@ -3417,14 +2882,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Menengah",
         "question": "The professor _____ her latest research paper for the past six months and hopes to submit it next week.",
         "options": [
-          "has been writing",
           "wrote",
+          "had written",
           "is writing",
-          "had written"
+          "has been writing"
         ],
         "correctAnswer": "has been writing",
         "explanation": "\"For the past six months\" adalah signal word Present Perfect Continuous, yang menyatakan aksi yang dimulai di masa lalu dan masih berlanjut hingga sekarang.",
-        "ruleReference": "Modul 26: Present Perfect Continuous with Duration Signal"
+        "ruleReference": "Modul 14: Present Perfect Continuous with Duration Signal"
       },
       {
         "id": "q-m26-3b",
@@ -3432,14 +2897,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Lanjutan",
         "question": "Choose the correct tense for generalizable scientific fact: \"Water _____ at 100 degrees Celsius at sea level.\"",
         "options": [
-          "boiled",
-          "is boiling",
           "boils",
-          "has boiled"
+          "has boiled",
+          "is boiling",
+          "boiled"
         ],
         "correctAnswer": "boils",
         "explanation": "Untuk fakta ilmiah yang bersifat universal dan abadi (Timeless Scientific Truth), bahasa Inggris menggunakan Simple Present, bahkan jika fakta tersebut ditemukan di masa lalu.",
-        "ruleReference": "Modul 26: Simple Present for Universal Scientific Truths"
+        "ruleReference": "Modul 14: Simple Present for Universal Scientific Truths"
       }
     ],
     "errorCorrectionTasks": [
@@ -3468,17 +2933,17 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "linguisticExplanation": "\"Since last year\" adalah signal word Present Perfect. Relative clause harus menggunakan Present Perfect: \"which has been introduced since last year\"."
       }
     ],
-    "prerequisite": "Modul 15 (Prepositions)"
+    "prerequisite": "Modul 13 (Prepositions: Hierarki Waktu, Ruang, dan Gerak (In, On, At & Movement))"
   },
   {
     "id": "modul-27-past-dimensions",
     "stageNumber": 2,
     "stageName": "Fase 2: Elementary (CEFR A2)",
     "categoryKey": "Tenses Logic",
-    "moduleNumber": 17,
+    "moduleNumber": 15,
     "title": "Past Dimensions: Simple Past, Past Continuous, Past Perfect, dan Past Perfect Continuous",
     "subtitle": "Kronologi peristiwa lampau, interupsi latar belakang, dan aksi terdahulu",
-    "levelBadge": "Fase 2 (A2) · Modul 17",
+    "levelBadge": "Fase 2 (A2) · Modul 15",
     "estimatedMinutes": 30,
     "mentalModelIntro": "Dalam bahasa Indonesia, kita cukup menaikkan intonasi di akhir kalimat berita untuk bertanya. Namun dalam bahasa Inggris, melontarkan pertanyaan adalah operasi sintaksis yang presisi: kata kerja bantu wajib melompat mendahului subjek agar pendengar seketika tahu kamu sedang membuka penyelidikan.\n\nDi modul ini, kamu akan menguasai inversi kalimat tanya langsung dengan Do-Support, merapikan struktur pertanyaan terselubung (Embedded Questions) dalam rumusan masalah akademik, memainkan Question Tags berpolaritas magnetik, serta menyingkap rahasia Subject Questions tanpa Do-Support.",
     "coreConceptSummary": "Direct Questions (pertanyaan langsung) mewajibkan inversi dengan memajukan Auxiliary Verb mendahului subjek (\"Has the sample arrived?\"), atau memanggil Do-Support jika tidak ada kata bantu bawaan (\"Did the team discover an anomaly?\"). Namun, Subject Questions (Who/What sebagai subjek penanya) hindari diinversi dan tidak memakai do-support (\"Who discovered the anomaly?\").\n\nEmbedded Questions (pertanyaan terselubung dalam klausa lain) wajib mengembalikan urutan kata menjadi format deklaratif normal Subjek + Kata Kerja tanpa do-support (\"The study investigates how the pathogen enters cells\"). Question Tags bekerja seperti magnet berpolaritas terbalik: kalimat positif menuntut ekor tag negatif (\"The data is conclusive, isn't it?\"), dan sebaliknya.",
@@ -3562,14 +3027,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Lanjutan",
         "question": "Which sentence correctly employs \"used to\" versus \"would\" for past states versus repeated past actions?",
         "options": [
-          "The historic university town used to have a flourishing textile trade in the nineteenth century.",
-          "The historic university town would have a flourishing textile trade in the nineteenth century.",
           "The historic university town was used to have a flourishing textile trade.",
-          "The historic university town used to having a flourishing textile trade."
+          "The historic university town used to having a flourishing textile trade.",
+          "The historic university town would have a flourishing textile trade in the nineteenth century.",
+          "The historic university town used to have a flourishing textile trade in the nineteenth century."
         ],
         "correctAnswer": "The historic university town used to have a flourishing textile trade in the nineteenth century.",
         "explanation": "Untuk menyatakan stative conditions (kondisi/keadaan statis di masa lampau seperti kepemilikan/eksistensi), kita HANYA boleh menggunakan used to (BUKAN would). Would hanya digunakan untuk repeated dynamic actions (kebiasaan berulang).",
-        "ruleReference": "Modul 27: Used to vs Would in Historical Registers"
+        "ruleReference": "Modul 15: Used to vs Would in Historical Registers"
       },
       {
         "id": "q-m27-2",
@@ -3577,14 +3042,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Menengah",
         "question": "Identify the sentence that correctly uses the Past Perfect to establish chronological priority between two past events:",
         "options": [
-          "By the time the emergency response team arrived, the fire had consumed the warehouse archives.",
-          "By the time the emergency response team had arrived, the fire consumed the warehouse archives.",
           "By the time the emergency response team arrived, the fire has consumed the warehouse archives.",
-          "When the emergency response team was arriving, the fire already consumed the warehouse archives."
+          "When the emergency response team was arriving, the fire already consumed the warehouse archives.",
+          "By the time the emergency response team had arrived, the fire consumed the warehouse archives.",
+          "By the time the emergency response team arrived, the fire had consumed the warehouse archives."
         ],
         "correctAnswer": "By the time the emergency response team arrived, the fire had consumed the warehouse archives.",
         "explanation": "Peristiwa yang terjadi lebih dulu di masa lampau (kebakaran melalap arsip) wajib menggunakan Past Perfect (had consumed), sedangkan peristiwa masa lampau yang menyusul (tim damkar tiba) menggunakan Simple Past (arrived).",
-        "ruleReference": "Modul 27: Past Perfect Temporal Sequencing"
+        "ruleReference": "Modul 15: Past Perfect Temporal Sequencing"
       },
       {
         "id": "q-m27-1",
@@ -3592,14 +3057,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Menengah",
         "question": "By the time the peer review committee convened, the lead researcher _____ a revised manuscript.",
         "options": [
-          "already submitted",
           "had already submitted",
           "has already submitted",
-          "was submitting"
+          "was submitting",
+          "already submitted"
         ],
         "correctAnswer": "had already submitted",
         "explanation": "Peristiwa pengiriman naskah selesai SEBELUM komite berkumpul di masa lalu (Past Perfect) -> \"had already submitted\".",
-        "ruleReference": "Modul 27: Past Perfect Chronology"
+        "ruleReference": "Modul 15: Past Perfect Chronology"
       },
       {
         "id": "q-m27-2b",
@@ -3607,14 +3072,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Menengah",
         "question": "When the inspector arrived at the pharmaceutical plant, the quality control team _____ the final batch of vaccines.",
         "options": [
-          "tested",
-          "was testing",
+          "has been testing",
           "had tested",
-          "has been testing"
+          "was testing",
+          "tested"
         ],
         "correctAnswer": "was testing",
         "explanation": "Past Continuous (\"was testing\") digunakan untuk aksi latar belakang yang sedang berlangsung ketika aksi lain (Past Simple \"arrived\") terjadi sebagai interupsi.",
-        "ruleReference": "Modul 27: Past Continuous as Background Action"
+        "ruleReference": "Modul 15: Past Continuous as Background Action"
       },
       {
         "id": "q-m27-3b",
@@ -3622,14 +3087,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Lanjutan",
         "question": "By the time the grant funding was withdrawn, the research team _____ for over two years on the climate model.",
         "options": [
-          "worked",
           "has been working",
           "had been working",
-          "was working"
+          "was working",
+          "worked"
         ],
         "correctAnswer": "had been working",
         "explanation": "Past Perfect Continuous (\"had been working\") menekankan durasi aksi yang berlangsung sebelum titik referensi di masa lampau. Signal: \"for over two years\" + past reference point.",
-        "ruleReference": "Modul 27: Past Perfect Continuous for Duration Before Past Event"
+        "ruleReference": "Modul 15: Past Perfect Continuous for Duration Before Past Event"
       }
     ],
     "errorCorrectionTasks": [
@@ -3656,17 +3121,17 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "linguisticExplanation": "\"By the time + Simple Past\" membutuhkan Past Perfect di klausa lainnya. Kepergian peneliti (had left) terjadi SEBELUM hasil diterbitkan (were published)."
       }
     ],
-    "prerequisite": "Modul 16 (Present Dimensions)"
+    "prerequisite": "Modul 14 (Present Dimensions: Simple, Continuous, Perfect, dan Perfect Continuous)"
   },
   {
     "id": "modul-28-future-dimensions",
     "stageNumber": 2,
     "stageName": "Fase 2: Elementary (CEFR A2)",
     "categoryKey": "Tenses Logic",
-    "moduleNumber": 18,
+    "moduleNumber": 16,
     "title": "Future Dimensions: Will, Be Going To, Future Continuous, dan Future Perfect",
     "subtitle": "Prediksi teoretis, rencana konkret, proyeksi proses, dan target tuntas batas waktu",
-    "levelBadge": "Fase 2 (A2) · Modul 18",
+    "levelBadge": "Fase 2 (A2) · Modul 16",
     "estimatedMinutes": 25,
     "mentalModelIntro": "Bayangkan menyalin kutipan wawancara seorang pakar dan menyampaikannya kembali ke laporanmu hari ini. Dalam bahasa Inggris, menceritakan kembali ucapan masa lalu menuntut penyesuaian perspektif ruang dan waktu secara menyeluruh melalui prinsip Reported Speech.\n\nDi modul ini, kamu akan melatih intuisi memundurkan tenses (Tense Backshift), mengenali pengecualian hukum alam abadi yang tidak boleh dimundurkan waktunya, menggeser penanda ruang dan waktu (deiksis), serta mengganti kata said yang monoton dengan Academic Reporting Verbs bernuansa tajam.",
     "coreConceptSummary": "Reported Speech menerapkan Tense Backshift (mundur tenses satu tingkat) ketika kata kerja pengantar berada dalam bentuk lampau seperti said atau reported: Present Simple bergeser ke Past Simple, Present Perfect ke Past Perfect, dan will menjadi would. Penanda deiksis waktu dan tempat ikut bergeser (now menjadi then, here menjadi there, today menjadi that day).\n\nPengecualian mutlak: jika proposisi yang dilaporkan merupakan kebenaran ilmiah abadi atau hukum alam universal, tenses tetap dipertahankan dalam Present Tense (\"Newton proved that gravity attracts mass\"). Tingkatkan register tulisan dengan mengganti said memakai Academic Reporting Verbs kritis seperti contend, hypothesize, assert, dan demonstrate.",
@@ -3745,14 +3210,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Lanjutan",
         "question": "Which sentence correctly follows the future time clause rule (subordinate clause after \"as soon as\", \"when\", \"until\")?",
         "options": [
-          "The clinical trial will proceed as soon as the regulatory authority grants ethical clearance.",
+          "The clinical trial will have proceeded as soon as the regulatory authority shall grant clearance.",
           "The clinical trial will proceed as soon as the regulatory authority will grant ethical clearance.",
-          "The clinical trial proceeds as soon as the regulatory authority will have granted ethical clearance.",
-          "The clinical trial will have proceeded as soon as the regulatory authority shall grant clearance."
+          "The clinical trial will proceed as soon as the regulatory authority grants ethical clearance.",
+          "The clinical trial proceeds as soon as the regulatory authority will have granted ethical clearance."
         ],
         "correctAnswer": "The clinical trial will proceed as soon as the regulatory authority grants ethical clearance.",
         "explanation": "Dalam anak kalimat keterangan waktu masa depan (Future Time Clause setelah when, as soon as, before, until), verba TIDAK boleh menggunakan will, melainkan wajib menggunakan Simple Present (grants).",
-        "ruleReference": "Modul 28: Future Time Clauses and Present Indicative Rule"
+        "ruleReference": "Modul 16: Future Time Clauses and Present Indicative Rule"
       },
       {
         "id": "q-m28-2",
@@ -3760,14 +3225,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Menengah",
         "question": "Choose the sentence that correctly applies the Future Perfect tense for a future milestone:",
         "options": [
+          "By the end of this decade, artificial intelligence will be transformed medical diagnostic procedures.",
           "By the end of this decade, artificial intelligence will have transformed medical diagnostic procedures.",
           "By the end of this decade, artificial intelligence will transform medical diagnostic procedures.",
-          "By the end of this decade, artificial intelligence is going to have transform medical diagnostic procedures.",
-          "By the end of this decade, artificial intelligence will be transformed medical diagnostic procedures."
+          "By the end of this decade, artificial intelligence is going to have transform medical diagnostic procedures."
         ],
         "correctAnswer": "By the end of this decade, artificial intelligence will have transformed medical diagnostic procedures.",
         "explanation": "Frasa penanda batas waktu masa depan \"By + [future time]\" menuntut penggunaan Future Perfect (will have + V3) untuk menunjukkan bahwa aksi tersebut akan telah tuntas sebelum batas waktu tersebut tercapai.",
-        "ruleReference": "Modul 28: Future Perfect Milestone Constructions"
+        "ruleReference": "Modul 16: Future Perfect Milestone Constructions"
       },
       {
         "id": "q-m28-1",
@@ -3775,14 +3240,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Menengah",
         "question": "By the end of the fiscal decade, renewable energy sources _____ fossil fuels in total output.",
         "options": [
-          "will surpass",
           "will have surpassed",
-          "surpassed",
-          "have surpassed"
+          "will surpass",
+          "have surpassed",
+          "surpassed"
         ],
         "correctAnswer": "will have surpassed",
         "explanation": "Penanda waktu \"By the end of the fiscal decade\" menuntut Future Perfect -> \"will have surpassed\".",
-        "ruleReference": "Modul 28: Future Perfect with By-Time Marker"
+        "ruleReference": "Modul 16: Future Perfect with By-Time Marker"
       },
       {
         "id": "q-m28-2b",
@@ -3790,14 +3255,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Menengah",
         "question": "By 2030, scientists predict that renewable energy _____ the primary source of electricity globally.",
         "options": [
-          "will become",
+          "is becoming",
           "will have become",
-          "becomes",
-          "is becoming"
+          "will become",
+          "becomes"
         ],
         "correctAnswer": "will have become",
         "explanation": "Future Perfect (\"will have become\") digunakan untuk menyatakan peristiwa yang akan SELESAI sebelum titik waktu tertentu di masa depan (\"By 2030\"). Signal: \"by + future time reference\".",
-        "ruleReference": "Modul 28: Future Perfect with By + Future Time"
+        "ruleReference": "Modul 16: Future Perfect with By + Future Time"
       },
       {
         "id": "q-m28-3b",
@@ -3805,14 +3270,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Lanjutan",
         "question": "Which sentence correctly uses \"be going to\" to express a PLANNED INTENTION with visible evidence?",
         "options": [
+          "Look at those dark clouds, it would rain.",
           "Look at those dark clouds, it will rain.",
-          "Look at those dark clouds, it is going to rain.",
           "Look at those dark clouds, it rains.",
-          "Look at those dark clouds, it would rain."
+          "Look at those dark clouds, it is going to rain."
         ],
         "correctAnswer": "Look at those dark clouds, it is going to rain.",
         "explanation": "\"Be going to\" digunakan untuk prediksi berdasarkan bukti nyata yang dapat diamati (\"Look at those dark clouds\"). \"Will\" lebih tepat untuk prediksi tanpa bukti langsung.",
-        "ruleReference": "Modul 28: Be Going To for Evidence-Based Prediction"
+        "ruleReference": "Modul 16: Be Going To for Evidence-Based Prediction"
       }
     ],
     "errorCorrectionTasks": [
@@ -3839,17 +3304,17 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "linguisticExplanation": "\"Is about to + Verb\" lebih tepat untuk peristiwa yang akan terjadi dalam hitungan menit (imminent future). \"Be going to\" lebih cocok untuk rencana yang sudah diatur sebelumnya."
       }
     ],
-    "prerequisite": "Modul 17 (Past Dimensions)"
+    "prerequisite": "Modul 15 (Past Dimensions: Simple Past, Past Continuous, Past Perfect, dan Past Perfect Continuous)"
   },
   {
     "id": "modul-03-have-has-had-mastery",
     "stageNumber": 3,
     "stageName": "Fase 3: Intermediate (CEFR B1)",
     "categoryKey": "Word Classes",
-    "moduleNumber": 19,
+    "moduleNumber": 17,
     "title": "Peran Ganda Have, Has, Had: Kepemilikan, Perfect Aspect & Keharusan",
     "subtitle": "Membedakan Have sebagai kata kerja utama (milik), auxiliary Perfect (have + V3), dan modalitas (have to)",
-    "levelBadge": "Fase 3 (B1) · Modul 19",
+    "levelBadge": "Fase 3 (B1) · Modul 17",
     "estimatedMinutes": 25,
     "mentalModelIntro": "Dalam bahasa Indonesia, kata \"punya\" dan \"sudah\" berada di dua ruangan terpisah. Namun dalam bahasa Inggris, keluarga kata HAVE (have, has, had) menyatukan konsep kepemilikan benda dan penyelesaian waktu dalam satu tata bahasa yang elegan. Memahami HAVE berarti membuka kunci bagaimana penutur asli mengelola hak milik, urutan waktu peristiwa, dan pembagian tugas dalam kalimat.\n\nDi modul ini, kamu akan membedakan kapan HAVE bertindak sebagai kata kerja utama (Main Verb) bermakna kepemilikan yang dilarang memakai akhiran -ing, dan kapan ia bertransformasi menjadi kata kerja bantu (Auxiliary Verb) pembentuk aspek perfek (Perfect Aspect). Kita juga akan menjelajahi struktur kausatif (Causative), yaitu seni mendelegasikan pekerjaan kepada pihak lain secara formal.",
     "coreConceptSummary": "HAVE memiliki peran ganda: saat berdiri sendiri bersama kata benda, ia adalah Main Verb (kata kerja utama) bermakna kepemilikan statif yang tidak boleh memakai bentuk -ing dan wajib memakai bantuan Do-support saat dinegasikan (\"I do not have a car\", bukan \"I haven't a car\"). Saat disandingkan dengan kata kerja bentuk ketiga (V3), HAVE beralih menjadi Auxiliary Verb (kata kerja bantu) pembentuk Perfect Aspect untuk menjembatani masa lalu dengan masa kini (have/has + V3) atau masa lampau yang lebih awal (had + V3).\n\nDalam laras formal, HAVE juga digunakan dalam Causative Construction (struktur kausatif) untuk menyatakan pendelegasian tindakan kepada pihak lain (\"had the students summarize the paper\" atau bentuk pasif \"had the dataset verified\").",
@@ -3992,14 +3457,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Dasar",
         "question": "The research committee _____ already approved the new biological safety protocols.",
         "options": [
-          "have",
-          "has",
           "having",
-          "is"
+          "have",
+          "is",
+          "has"
         ],
         "correctAnswer": "has",
         "explanation": "Subjek \"The research committee\" bertindak sebagai entitas kolektif tunggal dalam konteks formal ini -> \"has approved\".",
-        "ruleReference": "Modul 03: Singular Subject with Has"
+        "ruleReference": "Modul 17: Singular Subject with Has"
       },
       {
         "id": "q-m03-2",
@@ -4007,14 +3472,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Menengah",
         "question": "By the time the audit commenced, the accountants _____ all discrepancies in the ledger.",
         "options": [
-          "have resolved",
           "had resolved",
-          "has resolved",
-          "resolving"
+          "have resolved",
+          "resolving",
+          "has resolved"
         ],
         "correctAnswer": "had resolved",
         "explanation": "Peristiwa penyelesaian terjadi SEBELUM audit dimulai di masa lampau (Past Perfect) -> \"had resolved\".",
-        "ruleReference": "Modul 03: Past Perfect Had + V3"
+        "ruleReference": "Modul 17: Past Perfect Had + V3"
       },
       {
         "id": "q-m03-3",
@@ -4023,13 +3488,13 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "question": "Neither the laboratory director nor the field technicians _____ access to the encrypted database.",
         "options": [
           "has",
-          "have",
           "having",
+          "have",
           "is having"
         ],
         "correctAnswer": "have",
         "explanation": "Pada subjek korelasi \"Neither... nor...\", kata kerja mengikuti subjek terdekat yaitu \"the field technicians\" (jamak) -> \"have\".",
-        "ruleReference": "Modul 03: Correlative Subject Agreement with Have"
+        "ruleReference": "Modul 17: Correlative Subject Agreement with Have"
       }
     ],
     "errorCorrectionTasks": [
@@ -4051,17 +3516,17 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "linguisticExplanation": "\"The clinical team\" adalah subjek kolektif tunggal, sehingga harus dipasangkan dengan \"has discovered\"."
       }
     ],
-    "prerequisite": "Modul 18 (Future Dimensions)"
+    "prerequisite": "Modul 16 (Future Dimensions: Will, Be Going To, Future Continuous, dan Future Perfect)"
   },
   {
     "id": "modul-11-core-verb-types",
     "stageNumber": 3,
     "stageName": "Fase 3: Intermediate (CEFR B1)",
     "categoryKey": "Word Classes",
-    "moduleNumber": 20,
+    "moduleNumber": 18,
     "title": "Core Verb Types: Transitive, Intransitive, dan Ergative Verbs",
     "subtitle": "Memahami predikat berobjek, predikat tanpa objek, dan kata kerja dua arah",
-    "levelBadge": "Fase 3 (B1) · Modul 20",
+    "levelBadge": "Fase 3 (B1) · Modul 18",
     "estimatedMinutes": 25,
     "mentalModelIntro": "Bayangkan sebuah pertandingan tenis. Pukulan smes membutuhkan bola sebagai sasaran langsung agar permainan berlanjut. Namun, senyuman atau lompatan kegirangan si pemain energinya selesai pada tubuhnya sendiri tanpa menyentuh apa pun. Dalam bahasa Inggris, energi kata kerja bekerja persis seperti hukum ini.\n\nDi modul ini, kamu akan menelusuri Valensi Verba (daya tampung objek kata kerja). Kamu akan memahami mengapa verba transitif menuntut sasaran langsung (Direct Object), verba ditransitif sanggup merangkul dua objek lewat operasi Dative Shift, verba ergatif bisa membalik sudut pandang secara mandiri, dan mengapa kata kerja tanpa objek penderita tidak boleh hukumnya dipasifkan.",
     "coreConceptSummary": "Transitive Verbs (verba transitif) membutuhkan Direct Object (objek langsung) agar maknanya tuntas (\"published the paper\"). Sebaliknya, Intransitive Verbs (verba intransitif) aksinya selesai pada subjek tanpa memerlukan objek penderita (\"the reaction occurred\").\n\nDitransitive Verbs mengambil dua objek (Indirect Object penerima dan Direct Object benda) yang posisinya bisa diputar lewat Dative Shift menggunakan preposisi to/for (\"granted a fund to the lab\"). Ergative Verbs bisa bertindak aktif transitif (\"increased the heat\") maupun intransitif saat objek otomatis naik menjadi subjek (\"the heat increased\"). Larangan mutlak: verba intransitif murni hindari dipasifkan (hindari \"was occurred ❌\" atau \"was happened ❌\").",
@@ -4155,14 +3620,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Lanjutan",
         "question": "Identify the sentence containing an Ergative Verb (a verb that can be both transitive and intransitive with the object becoming the subject):",
         "options": [
-          "The global temperature increased by 1.5 degrees Celsius over the decade.",
           "The scientist devoured the technical documentation eagerly.",
+          "The supervisor handed the confidential memorandum directly to the dean.",
           "The laboratory technician slept soundly after the night shift.",
-          "The supervisor handed the confidential memorandum directly to the dean."
+          "The global temperature increased by 1.5 degrees Celsius over the decade."
         ],
         "correctAnswer": "The global temperature increased by 1.5 degrees Celsius over the decade.",
         "explanation": "\"Increase\" adalah verba ergatif: kita bisa mengatakan \"The emissions increased the temperature\" (transitive/causative) atau \"The temperature increased\" (intransitive/ergative tanpa perlu bentuk pasif).",
-        "ruleReference": "Modul 11: Ergative and Labile Verbs in Academic Prose"
+        "ruleReference": "Modul 18: Ergative and Labile Verbs in Academic Prose"
       },
       {
         "id": "q-m11-1",
@@ -4170,14 +3635,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Dasar",
         "question": "Solar energy costs have _____ significantly over the past decade.",
         "options": [
-          "fallen",
+          "been dropped down",
           "dropped down",
-          "been fallen",
-          "been dropped down"
+          "fallen",
+          "been fallen"
         ],
         "correctAnswer": "fallen",
         "explanation": "\"Fall\" adalah intransitive verb aktif, sehingga tidak boleh dipasifkan -> \"have fallen\".",
-        "ruleReference": "Modul 11: Intransitive Verbs"
+        "ruleReference": "Modul 18: Intransitive Verbs"
       },
       {
         "id": "q-m11-2",
@@ -4185,14 +3650,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Menengah",
         "question": "The central bank decided to _____ interest rates to curb inflation.",
         "options": [
-          "rise",
+          "rose",
           "raise",
           "arise",
-          "rose"
+          "rise"
         ],
         "correctAnswer": "raise",
         "explanation": "Memerlukan kata kerja transitif yang mengambil objek langsung \"interest rates\" -> \"raise\".",
-        "ruleReference": "Modul 11: Raise vs Rise Transitivity"
+        "ruleReference": "Modul 18: Raise vs Rise Transitivity"
       },
       {
         "id": "q-m11-3b",
@@ -4201,13 +3666,13 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "question": "The new laboratory equipment _____ efficiently, making it the preferred choice for delicate biomedical procedures.",
         "options": [
           "functions",
-          "function",
           "is functioning",
+          "function",
           "are functioning"
         ],
         "correctAnswer": "functions",
         "explanation": "\"Equipment\" adalah uncountable noun tunggal. Dalam Simple Present yang menyatakan karakteristik umum alat, digunakan verb tunggal \"functions\".",
-        "ruleReference": "Modul 11: Stative Characteristic Verb Agreement"
+        "ruleReference": "Modul 18: Stative Characteristic Verb Agreement"
       }
     ],
     "errorCorrectionTasks": [
@@ -4236,17 +3701,17 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "linguisticExplanation": "\"Rising\" (dari \"rise\") berarti meningkat sendiri. \"Raising\" (dari \"raise\") berarti menaikkan sesuatu secara aktif. Biaya naik sendiri, sehingga yang tepat adalah \"rising costs\"."
       }
     ],
-    "prerequisite": "Modul 19 (Peran Ganda Have, Has, Had)"
+    "prerequisite": "Modul 17 (Peran Ganda Have, Has, Had: Kepemilikan, Perfect Aspect & Keharusan)"
   },
   {
     "id": "modul-12-stative-vs-dynamic-verbs",
     "stageNumber": 3,
     "stageName": "Fase 3: Intermediate (CEFR B1)",
     "categoryKey": "Word Classes",
-    "moduleNumber": 21,
+    "moduleNumber": 19,
     "title": "Stative Verbs vs Dynamic Verbs: Kognisi, Emosi, Persepsi & Kepemilikan",
     "subtitle": "Memahami mengapa kata kerja kondisi permanen menolak bentuk continuous (-ing)",
-    "levelBadge": "Fase 3 (B1) · Modul 21",
+    "levelBadge": "Fase 3 (B1) · Modul 19",
     "estimatedMinutes": 25,
     "mentalModelIntro": "Bayangkan pohon purba yang mencatat pergantian musim dari dalam serat kayunya sendiri. Kata kerja tidak beraturan (Irregular Verbs) bekerja dengan prinsip alami yang sama. Alih-alih menempelkan akhiran standar -ed, kata kerja kuat ini menandai masa lampau lewat pergeseran vokal internal yang berirama (Ablaut Pattern seperti sing-sang-sung).\n\nDi modul ini, kita akan memetakan ratusan kata kerja tak beraturan ke dalam 4 keluarga pola morfologis yang simetris (AAA, ABB, ABA, ABC). Kamu juga akan menguasai pembeda sejati pada pasangan kata rancu yang sering mengecoh: lie vs lay serta rise vs raise berdasarkan ada tidaknya objek sasaran.",
     "coreConceptSummary": "Irregular Verbs (Strong Verbs) menandai perubahan tenses melalui pergeseran bunyi vokal internal (Ablaut Pattern). Morfologinya terbagi ke dalam 4 pola: AAA tanpa perubahan (cost-cost-cost), ABB dengan bentuk lampau dan partisipel kembar (buy-bought-bought), ABA yang kembali ke bentuk awal (run-ran-run), dan ABC dengan tiga wujud berbeda (write-wrote-written).\n\nBeberapa bentuk lampau kuno berakhiran -en bertindak sebagai Partisipel Adjektiva murni (\"a sunken ship\"), kontras dengan verba aktif ber-tenses (\"the ship has sunk\"). Untuk pasangan kata rancu: gunakan lie (berbaring) dan rise (naik sendiri) untuk aksi intransitif tanpa objek, serta gunakan lay (meletakkan) dan raise (menaikkan) untuk aksi transitif berobjek langsung.",
@@ -4345,14 +3810,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Lanjutan",
         "question": "Choose the sentence that correctly adheres to stative perception verb rules:",
         "options": [
+          "The chemist is smelling like eucalyptus after the spill.",
           "The newly formulated disinfectant smells distinctly of eucalyptus.",
           "The newly formulated disinfectant is smelling distinctly of eucalyptus.",
-          "The chemist is smelling like eucalyptus after the spill.",
           "The disinfectant was smelling badly during synthesis."
         ],
         "correctAnswer": "The newly formulated disinfectant smells distinctly of eucalyptus.",
         "explanation": "Verba persepsi sensorik (smell, taste, sound, look) saat menerangkan karakteristik intrinsik objek berstatus Stative Linking Verb dan wajib menggunakan Simple Tense + Adjective/Prepositional phrase.",
-        "ruleReference": "Modul 12: Sensory Stative Verbs"
+        "ruleReference": "Modul 19: Sensory Stative Verbs"
       },
       {
         "id": "q-m12-2",
@@ -4361,13 +3826,13 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "question": "Which of the following stative verbs is used correctly in continuous form due to a shift to dynamic meaning?",
         "options": [
           "The lead investigator is having severe doubts about the statistical validity.",
-          "The lead investigator is having three post-doctoral degrees.",
           "The laboratory sample is containing excessive amounts of lead.",
-          "This compound is seeming completely inert under room temperature."
+          "This compound is seeming completely inert under room temperature.",
+          "The lead investigator is having three post-doctoral degrees."
         ],
         "correctAnswer": "The lead investigator is having severe doubts about the statistical validity.",
         "explanation": "\"Have\" saat berarti kepemilikan fisik statis (possession) tidak boleh continuous (is having degrees ❌). Namun saat berarti \"mengalami\" (experiencing) keraguan/masalah, \"have\" beralih fungsi menjadi dynamic action sehingga continuous diperbolehkan (is having doubts ✔).",
-        "ruleReference": "Modul 12: Polysemous Stative-Dynamic Shifts"
+        "ruleReference": "Modul 19: Polysemous Stative-Dynamic Shifts"
       },
       {
         "id": "q-m12-1",
@@ -4375,14 +3840,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Dasar",
         "question": "The pharmaceutical dossier _____ all relevant clinical trial documentation.",
         "options": [
-          "is containing",
-          "contains",
+          "is contain",
           "containing",
-          "is contain"
+          "contains",
+          "is containing"
         ],
         "correctAnswer": "contains",
         "explanation": "\"Contain\" adalah stative verb kepemilikan/relasi yang wajib berbentuk simple -> \"contains\".",
-        "ruleReference": "Modul 12: Stative Verbs"
+        "ruleReference": "Modul 19: Stative Verbs"
       },
       {
         "id": "q-m12-2b",
@@ -4390,14 +3855,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Menengah",
         "question": "Select the sentence where \"look\" is used as a LINKING VERB (not an action verb):",
         "options": [
+          "The supervisor looked through all submissions carefully.",
           "The students look at the projection screen during the lecture.",
           "The new research proposal looks promising to the faculty board.",
-          "The supervisor looked through all submissions carefully.",
           "They are looking for a qualified research assistant."
         ],
         "correctAnswer": "The new research proposal looks promising to the faculty board.",
         "explanation": "Dalam pilihan ini, \"looks\" menghubungkan subjek \"proposal\" dengan adjektiva \"promising\" (Subject Complement), sehingga berfungsi sebagai linking verb. Pilihan lain menggunakan \"look/looked/looking\" sebagai kata kerja aksi dengan arah pandang.",
-        "ruleReference": "Modul 12: Linking vs Action Verb Distinction"
+        "ruleReference": "Modul 19: Linking vs Action Verb Distinction"
       },
       {
         "id": "q-m12-3b",
@@ -4405,14 +3870,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Lanjutan",
         "question": "Which sentence contains an INCORRECTLY used stative verb in the progressive form?",
         "options": [
-          "The technician is calibrating the centrifuge for the experiment.",
-          "The scientist is knowing the answer to this hypothesis.",
           "The committee is currently evaluating the submitted proposals.",
-          "The software is processing large volumes of genomic data."
+          "The technician is calibrating the centrifuge for the experiment.",
+          "The software is processing large volumes of genomic data.",
+          "The scientist is knowing the answer to this hypothesis."
         ],
         "correctAnswer": "The scientist is knowing the answer to this hypothesis.",
         "explanation": "\"Know\" adalah stative verb (verba statif kognitif) yang menggambarkan kondisi mental, sehingga tidak boleh digunakan dalam bentuk progresif \"-ing\". Bentuk yang benar adalah \"The scientist knows the answer\".",
-        "ruleReference": "Modul 12: Stative Verbs Cannot Use Progressive Form"
+        "ruleReference": "Modul 19: Stative Verbs Cannot Use Progressive Form"
       }
     ],
     "errorCorrectionTasks": [
@@ -4439,17 +3904,17 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "linguisticExplanation": "\"Taste\" sebagai linking verb yang mendeskripsikan kualitas subjek adalah stative verb. Stative verbs tidak boleh digunakan dalam bentuk progresif. Gunakan Simple Present \"tastes\"."
       }
     ],
-    "prerequisite": "Modul 20 (Core Verb Types)"
+    "prerequisite": "Modul 18 (Core Verb Types: Transitive, Intransitive, dan Ergative Verbs)"
   },
   {
     "id": "modul-13-linking-verbs",
     "stageNumber": 3,
     "stageName": "Fase 3: Intermediate (CEFR B1)",
     "categoryKey": "Word Classes",
-    "moduleNumber": 22,
+    "moduleNumber": 20,
     "title": "Linking Verbs & Subject Complements (Be, Seem, Appear, Remain, Become)",
     "subtitle": "Menghubungkan atribut sifat ke subjek serta batasan penggunaan adverb",
-    "levelBadge": "Fase 3 (B1) · Modul 22",
+    "levelBadge": "Fase 3 (B1) · Modul 20",
     "estimatedMinutes": 20,
     "mentalModelIntro": "Bayangkan memutar kenop volume atau memasang filter warna pada lensa kamera. Fakta peristiwanya tetap sama, namun filter yang kamu pasang sanggup mengubah kalimat menjadi izin santai, kemungkinan tipis, atau keharusan mutlak. Inilah fungsi Modal Auxiliaries (can, must, should, might) sebagai instrumen pengatur sikap dan derajat kepastian kalimat.\n\nDi modul ini, kamu akan membedakan Modalitas Deontik (aturan sosial dan kewajiban) dari Modalitas Epistemik (penalaran logis berbasis bukti). Kamu juga akan menguasai formula Past Modals (Modal + HAVE + V3) untuk deduksi masa lalu serta memanfaatkan Semi-Modals untuk teknik Academic Hedging yang elegan.",
     "coreConceptSummary": "Modal Auxiliaries bersifat invarian (tidak pernah berakhiran -s, menolak to-infinitive, dan selalu diikuti Bare Infinitive). Modals menjalankan dua fungsi: Modalitas Deontik untuk aturan dan kewajiban (\"You must wear goggles\"), serta Modalitas Epistemik untuk mengukur kepastian bukti dari spekulatif hingga mutlak (\"might be\" < \"should be\" < \"must be\").\n\nUntuk deduksi masa lalu, gunakan Past Modals (Modal + HAVE + V3: \"They must have known\"). Semi-Modals (have to, be able to) digunakan sebagai pengisi celah bentuk tenses yang tidak dimiliki modal murni (\"will be able to\"). Penguasaan modalitas adalah fondasi teknik Academic Hedging untuk melunakkan klaim ilmiah secara objektif.",
@@ -4533,14 +3998,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Lanjutan",
         "question": "Which of the following sentences uses \"prove\" as a Linking Copula rather than a Transitive Verb?",
         "options": [
-          "The preliminary hypothesis proved completely false upon closer inspection.",
-          "The defense attorney proved the innocence of his client beyond reasonable doubt.",
+          "The team must prove their competency before receiving the grant.",
           "The mathematician proved the theorem using mathematical induction.",
-          "The team must prove their competency before receiving the grant."
+          "The defense attorney proved the innocence of his client beyond reasonable doubt.",
+          "The preliminary hypothesis proved completely false upon closer inspection."
         ],
         "correctAnswer": "The preliminary hypothesis proved completely false upon closer inspection.",
         "explanation": "Dalam \"The hypothesis proved false\", proved bertindak sebagai Copular Linking Verb (bersinonim dengan turned out to be), menghubungkan subjek dengan adjective complement \"false\".",
-        "ruleReference": "Modul 13: Copular Verbs with Dual Functions"
+        "ruleReference": "Modul 20: Copular Verbs with Dual Functions"
       },
       {
         "id": "q-m13-2",
@@ -4555,7 +4020,7 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         ],
         "correctAnswer": "The participant remained silent throughout the interview session.",
         "explanation": "\"Remain\" di sini adalah Linking Verb yang menghubungkan subjek (\"The participant\") dengan keadaan dirinya, sehingga membutuhkan Adjective (silent), bukan Adverb (silently).",
-        "ruleReference": "Modul 13: Linking Verbs and Predicate Adjectives"
+        "ruleReference": "Modul 20: Linking Verbs and Predicate Adjectives"
       },
       {
         "id": "q-m13-1",
@@ -4563,14 +4028,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Dasar",
         "question": "Despite the economic volatility, market indicators remain _____.",
         "options": [
-          "stable",
-          "stably",
           "stability",
-          "stabilize"
+          "stabilize",
+          "stable",
+          "stably"
         ],
         "correctAnswer": "stable",
         "explanation": "Setelah linking verb \"remain\", kata yang menyusul harus berupa Adjective \"stable\".",
-        "ruleReference": "Modul 13: Linking Verbs with Adjectives"
+        "ruleReference": "Modul 20: Linking Verbs with Adjectives"
       },
       {
         "id": "q-m13-2b",
@@ -4578,14 +4043,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Menengah",
         "question": "After the chemical reaction, the solution _____ a distinctly acrid, pungent odour.",
         "options": [
+          "smelled like",
           "smells",
-          "is smelling",
           "smell",
-          "smelled like"
+          "is smelling"
         ],
         "correctAnswer": "smells",
         "explanation": "\"Smell\" sebagai linking verb (indra) menyatakan sifat atau kondisi subjek yang statis, sehingga menggunakan Simple Present \"smells\" dan diikuti adjektiva, bukan adverbia.",
-        "ruleReference": "Modul 13: Sensory Linking Verbs"
+        "ruleReference": "Modul 20: Sensory Linking Verbs"
       },
       {
         "id": "q-m13-3b",
@@ -4593,14 +4058,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Lanjutan",
         "question": "Identify the sentence where \"grow\" functions as a LINKING VERB indicating change of state:",
         "options": [
-          "Farmers grow organic vegetables in the highland region.",
-          "The research team grew considerably over the past academic year.",
           "The student grew frustrated with the complexity of quantum mechanics.",
-          "Plants grow faster under controlled temperature conditions."
+          "Farmers grow organic vegetables in the highland region.",
+          "Plants grow faster under controlled temperature conditions.",
+          "The research team grew considerably over the past academic year."
         ],
         "correctAnswer": "The student grew frustrated with the complexity of quantum mechanics.",
         "explanation": "Dalam kalimat ini, \"grew\" menghubungkan subjek \"The student\" dengan adjektiva \"frustrated\" dan menunjukkan perubahan kondisi (change-of-state linking verb). Pilihan lain menggunakan \"grow\" sebagai kata kerja aksi intransitif.",
-        "ruleReference": "Modul 13: Change-of-State Linking Verbs (become, grow, turn)"
+        "ruleReference": "Modul 20: Change-of-State Linking Verbs (become, grow, turn)"
       }
     ],
     "errorCorrectionTasks": [
@@ -4627,19 +4092,19 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "linguisticExplanation": "\"Turned\" adalah linking verb. Subject Complement harus berupa ADJEKTIVA (\"acidic\"), bukan adverbia (\"acidly\")."
       }
     ],
-    "prerequisite": "Modul 21 (Stative Verbs vs Dynamic Verbs)"
+    "prerequisite": "Modul 19 (Stative Verbs vs Dynamic Verbs: Kognisi, Emosi, Persepsi & Kepemilikan)"
   },
   {
     "id": "modul-b1-gerunds-infinitives",
     "stageNumber": 3,
     "stageName": "Fase 3: Intermediate (CEFR B1)",
     "categoryKey": "Word Classes",
-    "moduleNumber": 23,
+    "moduleNumber": 21,
     "title": "Gerunds (V-ing) vs To-Infinitives (To + V1): Pola Kata Kerja & Makna",
     "subtitle": "Menentukan kapan kata kerja diikuti V-ing atau To-V1, gerund sebagai subjek dan setelah preposisi, serta pasangan yang berubah makna",
-    "levelBadge": "Fase 3 (B1) · Modul 23",
+    "levelBadge": "Fase 3 (B1) · Modul 21",
     "estimatedMinutes": 22,
-    "prerequisite": "Modul 22 (Linking Verbs & Subject Complements (Be, Seem, Appear, Remain, Become))",
+    "prerequisite": "Modul 20 (Linking Verbs & Subject Complements (Be, Seem, Appear, Remain, Become))",
     "mentalModelIntro": "Dalam bahasa Indonesia, menyambung dua kata kerja terasa sangat mudah: kita cukup menulis 'Saya menikmati berenang' atau 'Saya ingin pergi' tanpa mengubah bentuk kata kerja kedua. Dalam bahasa Inggris, ketika dua kata kerja bertemu, kata kerja pertama menentukan bentuk kata kerja kedua: apakah harus berubah menjadi Gerund (V-ing) atau To-Infinitive (to + V1).\n\nSalah memilih pasangan ini adalah salah satu kesalahan yang paling sering terdeteksi pada level B1 hingga IELTS Band 6.5 (misalnya menulis 'I enjoy to read' atau 'I look forward to hear'). Modul ini memetakan logika makna di balik Gerund (pengalaman nyata atau aktivitas yang berlangsung) vs To-Infinitive (tujuan atau rencana ke depan), beserta aturan tetap setelah preposisi dan kata kerja yang maknanya berubah drastis.",
     "coreConceptSummary": "Gerund adalah kata kerja berakhiran -ing yang berfungsi sebagai kata benda (Noun): dapat menempati posisi subjek ('Reading improves focus'), objek kata kerja tertentu ('enjoy, avoid, finish, suggest, mind, consider'), dan wajib dipakai tepat setelah preposisi ('interested in learning', 'look forward to meeting').\n\nTo-Infinitive (to + V1) umumnya mengikuti kata kerja berorientasi niat, keputusan, atau rencana masa depan ('decide, plan, want, hope, promise, refuse, manage'), muncul setelah kata sifat ('easy to understand'), dan menyatakan tujuan ('to save time'). Lima kata kerja kunci (remember, forget, stop, try, regret) dapat diikuti keduanya namun menghasilkan makna yang berlainan.",
     "decisionTree": [
@@ -4796,14 +4261,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Dasar",
         "question": "We are genuinely looking forward to ______ your final proposal next Monday.",
         "options": [
-          "receiving",
-          "receive",
           "received",
-          "be receive"
+          "receiving",
+          "be receive",
+          "receive"
         ],
         "correctAnswer": "receiving",
         "explanation": "Frasa 'look forward to' berakhir dengan preposisi 'to', sehingga wajib diikuti Gerund (V-ing): 'receiving'.",
-        "ruleReference": "Modul 23: Preposisi + Gerund"
+        "ruleReference": "Modul 21: Preposisi + Gerund"
       },
       {
         "id": "q-mb1g-2",
@@ -4811,14 +4276,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Dasar",
         "question": "The supervisor suggested ______ the survey questions before distributing them.",
         "options": [
-          "simplifying",
-          "to simplify",
           "simplify",
+          "to simplify",
+          "simplifying",
           "simplified"
         ],
         "correctAnswer": "simplifying",
         "explanation": "Kata kerja 'suggest' diikuti langsung oleh Gerund (V-ing) atau klausa 'that', tidak pernah diikuti 'to + V1'.",
-        "ruleReference": "Modul 23: Kata Kerja Pemicu Gerund"
+        "ruleReference": "Modul 21: Kata Kerja Pemicu Gerund"
       },
       {
         "id": "q-mb1g-3",
@@ -4826,14 +4291,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Menengah",
         "question": "On the way to the airport, he stopped ______ a bottle of water at the kiosk.",
         "options": [
-          "to buy",
           "buying",
           "bought",
-          "buy"
+          "buy",
+          "to buy"
         ],
         "correctAnswer": "to buy",
         "explanation": "'Stop + to-V1' berarti berhenti melakukan aktivitas sebelumnya (berjalan/mengemudi) dengan tujuan membeli air.",
-        "ruleReference": "Modul 23: Stop + V-ing vs Stop + To-V1"
+        "ruleReference": "Modul 21: Stop + V-ing vs Stop + To-V1"
       },
       {
         "id": "q-mb1g-4",
@@ -4841,14 +4306,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Menengah",
         "question": "______ a consistent daily reading habit significantly improves academic comprehension.",
         "options": [
+          "To built",
           "Building",
           "Build",
-          "To built",
           "Built"
         ],
         "correctAnswer": "Building",
         "explanation": "Ketika aktivitas menjadi subjek kalimat, gunakan Gerund ('Building...'), dengan predikat tunggal 'improves'.",
-        "ruleReference": "Modul 23: Gerund sebagai Subjek"
+        "ruleReference": "Modul 21: Gerund sebagai Subjek"
       },
       {
         "id": "q-mb1g-5",
@@ -4856,14 +4321,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Menengah",
         "question": "I clearly remember ______ the front door before we left for Bandung.",
         "options": [
-          "locking",
+          "locked",
           "to lock",
-          "lock",
-          "locked"
+          "locking",
+          "lock"
         ],
         "correctAnswer": "locking",
         "explanation": "'Remember + V-ing' menyatakan ingatan akan tindakan yang sudah terjadi di masa lampau.",
-        "ruleReference": "Modul 23: Remember + V-ing vs To-V1"
+        "ruleReference": "Modul 21: Remember + V-ing vs To-V1"
       },
       {
         "id": "q-mb1g-6",
@@ -4878,7 +4343,7 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         ],
         "correctAnswer": "to reduce",
         "explanation": "Untuk menyatakan tujuan tindakan, gunakan Infinitive of Purpose ('to reduce' atau 'in order to reduce'), bukan 'for reduce'.",
-        "ruleReference": "Modul 23: Infinitive of Purpose"
+        "ruleReference": "Modul 21: Infinitive of Purpose"
       }
     ],
     "errorCorrectionTasks": [
@@ -4903,10 +4368,10 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
     "stageNumber": 3,
     "stageName": "Fase 3: Intermediate (CEFR B1)",
     "categoryKey": "Word Classes",
-    "moduleNumber": 24,
+    "moduleNumber": 22,
     "title": "Modal Auxiliaries: Primary vs Modals (Can, Could, Must, Should, May, Might)",
     "subtitle": "Mekanisme kata kerja bantu modalitas, derajat kepastian, dan kaidah baku Bare Infinitive",
-    "levelBadge": "Fase 3 (B1) · Modul 24",
+    "levelBadge": "Fase 3 (B1) · Modul 22",
     "estimatedMinutes": 25,
     "mentalModelIntro": "Bayangkan perbedaan antara rekaman video yang menangkap orang berlari dan lukisan potret yang menangkap ekspresi tenang seorang tokoh. Dalam bahasa Inggris, ada garis batas tegas antara Dynamic Verbs (aksi fisik yang berproses) dan Stative Verbs (status kondisi batin atau kepemilikan yang menetap).\n\nDi modul ini, kamu akan memahami mengapa kata kerja statif dilarang menggunakan bentuk continuous (-ing). Kita juga akan membedah kata kerja berkepribadian ganda (Dual-Meaning Verbs) seperti think dan have yang bisa berganti makna saat berubah wujud dinamis, serta menguasai verba sensoris saat bertindak sebagai cermin sifat versus aksi fisik.",
     "coreConceptSummary": "Stative Verbs (verba keadaan) merekam status pikiran (know, believe), emosi (love, prefer), kepemilikan (belong, possess), dan persepsi sensoris (smell, seem). Karena mewakili kondisi utuh, verba statif murni dilarang menggunakan bentuk Continuous (-ing: katakan \"I understand\", bukan \"I am understanding ❌\").\n\nDual-Meaning Verbs bisa berstatus statif saat menyatakan opini/kepemilikan (\"I think you are right\"; \"She has a car\"), namun menjadi dinamis dan sah memakai -ing saat merujuk pada proses mental aktif atau aktivitas nyata (\"I am thinking about the plan\"; \"She is having lunch\"). Verba sensoris (sound, taste) bertindak sebagai Linking Verb berpasangan dengan kata sifat (\"sounds plausible\"), namun menjadi aksi dinamis berpasangan dengan kata keterangan saat subjek melakukan tindakan fisik (\"tasted the soup carefully\").",
@@ -5001,13 +4466,13 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "question": "Choose the sentence that correctly distinguishes between \"needn't have done\" and didn't need to do:",
         "options": [
           "We needn't have printed the 100-page dossier because digital copies were already distributed beforehand.",
-          "We didn't need to print the dossier, so we printed all 100 pages anyway.",
           "We needn't print the dossier yesterday as it was optional.",
-          "We must not have printed the dossier since the client requested it."
+          "We must not have printed the dossier since the client requested it.",
+          "We didn't need to print the dossier, so we printed all 100 pages anyway."
         ],
         "correctAnswer": "We needn't have printed the 100-page dossier because digital copies were already distributed beforehand.",
         "explanation": "\"Needn't have V3\" berarti aksi tersebut sudah terlanjur dilakukan padahal sebenarnya tidak diperlukan. Sebaliknya, \"didn't need to do\" berarti tidak perlu dilakukan dan biasanya tidak jadi dilakukan.",
-        "ruleReference": "Modul 14: Nuanced Past Necessity Modals"
+        "ruleReference": "Modul 22: Nuanced Past Necessity Modals"
       },
       {
         "id": "q-m14-2",
@@ -5015,14 +4480,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Menengah",
         "question": "Which sentence correctly expresses logical deduction / high certainty in the past?",
         "options": [
-          "The security cameras must have recorded the unauthorized entry last night.",
           "The security cameras should record the unauthorized entry last night.",
           "The security cameras can have recorded the unauthorized entry last night.",
-          "The security cameras had to have record the unauthorized entry last night."
+          "The security cameras had to have record the unauthorized entry last night.",
+          "The security cameras must have recorded the unauthorized entry last night."
         ],
         "correctAnswer": "The security cameras must have recorded the unauthorized entry last night.",
         "explanation": "Untuk menyatakan kesimpulan logis yang sangat diyakini di masa lampau (high certainty deduction), formulanya adalah Must + have + Past Participle (V3).",
-        "ruleReference": "Modul 14: Past Modals of Epistemic Deduction"
+        "ruleReference": "Modul 22: Past Modals of Epistemic Deduction"
       },
       {
         "id": "q-m14-1",
@@ -5031,13 +4496,13 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "question": "All lab personnel must _____ protective eyewear in the cleanroom.",
         "options": [
           "wear",
+          "to wear",
           "wears",
-          "wearing",
-          "to wear"
+          "wearing"
         ],
         "correctAnswer": "wear",
         "explanation": "Setelah modal verb \"must\", kata kerja wajib berbentuk Bare Infinitive \"wear\".",
-        "ruleReference": "Modul 14: Modal Bare Infinitive"
+        "ruleReference": "Modul 22: Modal Bare Infinitive"
       },
       {
         "id": "q-m14-2b",
@@ -5045,14 +4510,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Menengah",
         "question": "The conference organizers _____ the keynote speaker to use simpler vocabulary for the general audience.",
         "options": [
-          "asked",
-          "suggested",
           "recommended",
-          "proposed"
+          "asked",
+          "proposed",
+          "suggested"
         ],
         "correctAnswer": "asked",
         "explanation": "\"Ask\" dapat diikuti langsung oleh objek + to-infinitive (asked the speaker to use). Kata \"suggested\", \"recommended\", dan \"proposed\" tidak menggunakan to-infinitive secara langsung setelah objek.",
-        "ruleReference": "Modul 14: Verb Complementation Patterns"
+        "ruleReference": "Modul 22: Verb Complementation Patterns"
       },
       {
         "id": "q-m14-3b",
@@ -5060,14 +4525,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Lanjutan",
         "question": "Researchers _____ have discovered a new exoplanet in the habitable zone, though confirmation is pending.",
         "options": [
-          "might",
-          "must",
+          "will",
           "shall",
-          "will"
+          "might",
+          "must"
         ],
         "correctAnswer": "might",
         "explanation": "\"Might\" mengekspresikan kemungkinan yang tidak pasti (epistemic modality of uncertainty). Konteks \"though confirmation is pending\" mengindikasikan ketidakpastian, sehingga \"might have discovered\" adalah pilihan tepat.",
-        "ruleReference": "Modul 14: Epistemic Modals of Possibility"
+        "ruleReference": "Modul 22: Epistemic Modals of Possibility"
       }
     ],
     "errorCorrectionTasks": [
@@ -5094,17 +4559,17 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "linguisticExplanation": "Modal verbs SELALU diikuti Bare Infinitive tanpa \"to\". \"Must to submit\" adalah kesalahan struktural, gunakan langsung \"must submit\"."
       }
     ],
-    "prerequisite": "Modul 23 (Gerunds (V-ing) vs To-Infinitives (To + V1))"
+    "prerequisite": "Modul 21 (Gerunds (V-ing) vs To-Infinitives (To + V1): Pola Kata Kerja & Makna)"
   },
   {
     "id": "modul-15-semi-modals-phrasals",
     "stageNumber": 3,
     "stageName": "Fase 3: Intermediate (CEFR B1)",
     "categoryKey": "Word Classes",
-    "moduleNumber": 25,
+    "moduleNumber": 23,
     "title": "Semi-Modals & Phrasal Modals: Ought to, Had better, Be able to, Used to vs Be used to",
     "subtitle": "Konstruksi modal berfrasa, peringatan urgensi, dan pembedaan Used to vs Be used to",
-    "levelBadge": "Fase 3 (B1) · Modul 25",
+    "levelBadge": "Fase 3 (B1) · Modul 23",
     "estimatedMinutes": 25,
     "mentalModelIntro": "Bayangkan kamu sedang menata interior sebuah galeri mewah di mana setiap perabot memiliki tempat alami yang harmonis. Begitu pula saat merangkai kata penjelas dalam bahasa Inggris: susunan kata sifat diatur oleh hierarki persepsi yang rapi, dan kata keterangan memiliki tata letak khusus agar tidak merusak keutuhan kalimat.\n\nDi modul ini, kamu akan menguasai formula OSASCOMP untuk mengurutkan kata sifat secara alami, membedakan adjektiva bertingkat dari adjektiva ekstrem mutlak, serta menempatkan kata keterangan tanpa memutus hubungan intim antara predikat dan objek langsungnya.",
     "coreConceptSummary": "Urutan kata sifat di depan kata benda mengikuti hierarki OSASCOMP: Opinion (opini), Size (ukuran), Age (usia), Shape (bentuk), Color (warna), Origin (asal), Material (bahan), dan Purpose (tujuan), misalnya \"an innovative large modern spherical metallic sampling apparatus\".\n\nGradable Adjectives (kata sifat bertingkat seperti hot, important) bisa dipasangkan dengan very/extremely. Sebaliknya, Non-Gradable / Extreme Adjectives (kata sifat ekstrem mutlak seperti essential, freezing, unique) tidak boleh dipasangkan dengan very dan wajib menggunakan penguat mutlak seperti absolutely/completely. Adverbs of Manner dilarang memotong kata kerja transitif dan objeknya (\"analyzed the data carefully\", bukan \"analyzed carefully the data ❌\"). Waspadai Flat Adverbs (fast, hard, late) yang bentuknya identik dengan kata sifat tanpa akhiran -ly.",
@@ -5188,14 +4653,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Lanjutan",
         "question": "Select the sentence containing an intransitive inseparable three-part phrasal verb:",
         "options": [
-          "The team finally came up against formidable institutional bureaucracy.",
-          "The technician looked up the technical error in the manual.",
           "The manager gave the company secret away inadvertently.",
-          "The researchers put the critical safety goggles on."
+          "The technician looked up the technical error in the manual.",
+          "The researchers put the critical safety goggles on.",
+          "The team finally came up against formidable institutional bureaucracy."
         ],
         "correctAnswer": "The team finally came up against formidable institutional bureaucracy.",
         "explanation": "\"Come up against\" adalah three-part phrasal verb (Verb + Adverb + Preposition) yang bersifat inseparable (tidak bisa disisipkan di tengah).",
-        "ruleReference": "Modul 15: Three-part Multi-word Verbs"
+        "ruleReference": "Modul 23: Three-part Multi-word Verbs"
       },
       {
         "id": "q-m15-2",
@@ -5203,14 +4668,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Menengah",
         "question": "Which separable phrasal verb sentence violates English pronoun placement rules?",
         "options": [
-          "The committee turned down it without further review.",
-          "The committee turned it down without further review.",
           "The committee turned down the proposal without further review.",
-          "The committee turned the proposal down without further review."
+          "The committee turned the proposal down without further review.",
+          "The committee turned down it without further review.",
+          "The committee turned it down without further review."
         ],
         "correctAnswer": "The committee turned down it without further review.",
         "explanation": "Pada Transitive Separable Phrasal Verbs, jika objek berupa Pronoun (it, them, him, her), objek WAJIB diletakkan di tengah antara verba dan partikel (turned it down ✔️, BUKAN turned down it ❌).",
-        "ruleReference": "Modul 15: Phrasal Verb Object Infix Rule"
+        "ruleReference": "Modul 23: Phrasal Verb Object Infix Rule"
       },
       {
         "id": "q-m15-1",
@@ -5220,12 +4685,12 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "options": [
           "analyze",
           "analyzing",
-          "analyzed",
-          "analysis"
+          "analysis",
+          "analyzed"
         ],
         "correctAnswer": "analyzing",
         "explanation": "Setelah \"is used to\" (terbiasa), kata kerja wajib berbentuk Gerund (-ing) -> \"analyzing\".",
-        "ruleReference": "Modul 15: Be Used To + Gerund"
+        "ruleReference": "Modul 23: Be Used To + Gerund"
       },
       {
         "id": "q-m15-2b",
@@ -5233,14 +4698,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Menengah",
         "question": "The government _____ stricter environmental regulations to combat rising carbon emission levels.",
         "options": [
-          "is supposed to implement",
           "is supposed implementing",
           "supposes to implement",
-          "supposed implement"
+          "supposed implement",
+          "is supposed to implement"
         ],
         "correctAnswer": "is supposed to implement",
         "explanation": "\"Be supposed to\" adalah semi-modal yang mengekspresikan ekspektasi atau obligasi eksternal. Strukturnya selalu: \"be supposed to + Bare Infinitive\".",
-        "ruleReference": "Modul 15: Semi-Modal: Be Supposed To"
+        "ruleReference": "Modul 23: Semi-Modal: Be Supposed To"
       },
       {
         "id": "q-m15-3b",
@@ -5249,13 +4714,13 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "question": "All laboratory staff _____ complete mandatory biosafety training before accessing the high-containment facility.",
         "options": [
           "are to",
-          "are about to",
           "used to",
+          "are about to",
           "ought"
         ],
         "correctAnswer": "are to",
         "explanation": "\"Be to + infinitive\" digunakan untuk menyatakan instruksi formal, jadwal resmi, atau peraturan yang sudah ditetapkan, sangat umum dalam konteks regulasi dan pemberitahuan resmi.",
-        "ruleReference": "Modul 15: Semi-Modal: Be To (Formal Instruction/Schedule)"
+        "ruleReference": "Modul 23: Semi-Modal: Be To (Formal Instruction/Schedule)"
       }
     ],
     "errorCorrectionTasks": [
@@ -5282,17 +4747,17 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "linguisticExplanation": "\"Be used to\" (terbiasa dengan sesuatu) selalu diikuti Gerund (-ing form) atau Noun, BUKAN Base Infinitive. \"Are used to working\" = terbiasa bekerja."
       }
     ],
-    "prerequisite": "Modul 24 (Modal Auxiliaries)"
+    "prerequisite": "Modul 22 (Modal Auxiliaries: Primary vs Modals (Can, Could, Must, Should, May, Might))"
   },
   {
     "id": "modul-16-royal-order-adjectives",
     "stageNumber": 3,
     "stageName": "Fase 3: Intermediate (CEFR B1)",
     "categoryKey": "Word Classes",
-    "moduleNumber": 26,
+    "moduleNumber": 24,
     "title": "Adjectives & The Royal Order of Adjectives (OSASCOMP)",
     "subtitle": "Urutan baku susunan kata sifat majemuk penutur asli",
-    "levelBadge": "Fase 3 (B1) · Modul 26",
+    "levelBadge": "Fase 3 (B1) · Modul 24",
     "estimatedMinutes": 20,
     "mentalModelIntro": "Bayangkan peta satelit digital di ponselmu: saat menampilkan benua, pandanganmu berada pada wilayah luas bervolume (IN); saat memperbesar ke jalan raya, kamu melihat bidang permukaan (ON); dan saat mengetuk pin penanda gedung, kamu mengunci titik koordinat presisi (AT). Tiga lapis perspektif inilah yang menjadi nyawa trio preposisi utama.\n\nDi modul ini, kita akan membedah logika spasial (ruang) dan temporal (waktu) dari IN, ON, dan AT, mengenali perubahan bentuk ke preposisi gerak dinamis seperti into dan onto, serta membuang kebiasaan salah menyelipkan preposisi berlebih pada kata kerja transitif.",
     "coreConceptSummary": "Gunakan IN untuk ruang bervolume dan rentang waktu luas (in the lab, in 2026); gunakan ON untuk bidang permukaan dan hari/tanggal (on the table, on Monday); dan gunakan AT untuk titik koordinat spesifik serta jam (at the entrance, at 9:00 AM).\n\nSaat melintasi batas ruang secara dinamis, gunakan into (masuk ke dalam) atau onto (mendarat ke atas). Kuasai Dependent Prepositions (kolokasi baku seperti rely on, consist of, superior to). Hindari Redundant Prepositions (preposisi berlebih pada verba transitif: katakan \"discuss the topic\", bukan \"discuss about ❌\"; \"emphasize the point\", bukan \"emphasize on ❌\").",
@@ -5376,14 +4841,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Lanjutan",
         "question": "Which phrase demonstrates the correct placement of a purpose/qualifier adjective relative to material and origin?",
         "options": [
-          "A sleek Italian leather running shoe",
-          "A running sleek Italian leather shoe",
           "An Italian sleek leather running shoe",
-          "A leather sleek Italian running shoe"
+          "A sleek Italian leather running shoe",
+          "A leather sleek Italian running shoe",
+          "A running sleek Italian leather shoe"
         ],
         "correctAnswer": "A sleek Italian leather running shoe",
         "explanation": "Opinion (sleek) ➔ Origin (Italian) ➔ Material (leather) ➔ Purpose/Qualifier (running) + Noun (shoe). Purpose selalu menempel persis sebelum Head Noun.",
-        "ruleReference": "Modul 16: Purpose Adjective Position"
+        "ruleReference": "Modul 24: Purpose Adjective Position"
       },
       {
         "id": "q-m16-2",
@@ -5391,14 +4856,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Menengah",
         "question": "Apply the Royal Order of Adjectives (OSASCOMP) to arrange the descriptors correctly:",
         "options": [
-          "The museum acquired a valuable antique Japanese ceramic vase.",
           "The museum acquired an antique valuable ceramic Japanese vase.",
+          "The museum acquired a ceramic antique valuable Japanese vase.",
           "The museum acquired a Japanese valuable antique ceramic vase.",
-          "The museum acquired a ceramic antique valuable Japanese vase."
+          "The museum acquired a valuable antique Japanese ceramic vase."
         ],
         "correctAnswer": "The museum acquired a valuable antique Japanese ceramic vase.",
         "explanation": "Urutan OSASCOMP: Opinion (valuable) ➔ Age (antique) ➔ Origin (Japanese) ➔ Material (ceramic) + Noun (vase).",
-        "ruleReference": "Modul 16: OSASCOMP Canonical Hierarchy"
+        "ruleReference": "Modul 24: OSASCOMP Canonical Hierarchy"
       },
       {
         "id": "q-m16-1",
@@ -5406,14 +4871,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Menengah",
         "question": "The laboratory purchased a _____ scanning electron microscope.",
         "options": [
-          "new sophisticated Japanese",
           "sophisticated new Japanese",
+          "new sophisticated Japanese",
           "Japanese new sophisticated",
           "sophisticated Japanese new"
         ],
         "correctAnswer": "sophisticated new Japanese",
         "explanation": "Sesuai OSASCOMP: Opinion (sophisticated) -> Age (new) -> Origin (Japanese).",
-        "ruleReference": "Modul 16: OSASCOMP Order"
+        "ruleReference": "Modul 24: OSASCOMP Order"
       },
       {
         "id": "q-m16-2b",
@@ -5422,13 +4887,13 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "question": "Which sequence of adjectives follows the Royal Order correctly for \"a/an _____ vase\"?",
         "options": [
           "Chinese beautiful antique tall",
+          "antique beautiful tall Chinese",
           "beautiful tall antique Chinese",
-          "tall beautiful Chinese antique",
-          "antique beautiful tall Chinese"
+          "tall beautiful Chinese antique"
         ],
         "correctAnswer": "beautiful tall antique Chinese",
         "explanation": "Royal Order of Adjectives: Opinion (beautiful) → Size (tall) → Age (antique) → Origin (Chinese). Maka urutan yang benar adalah \"a beautiful tall antique Chinese vase\".",
-        "ruleReference": "Modul 16: Royal Order of Adjectives"
+        "ruleReference": "Modul 24: Royal Order of Adjectives"
       },
       {
         "id": "q-m16-3b",
@@ -5436,14 +4901,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Lanjutan",
         "question": "The forensic team recovered a _____ briefcase from the crime scene.",
         "options": [
-          "black small old leather Italian",
+          "leather small Italian old black",
           "small old black Italian leather",
-          "Italian old small leather black",
-          "leather small Italian old black"
+          "black small old leather Italian",
+          "Italian old small leather black"
         ],
         "correctAnswer": "small old black Italian leather",
         "explanation": "Royal Order: Size (small) → Age (old) → Color (black) → Origin (Italian) → Material (leather). Urutan yang benar adalah \"a small old black Italian leather briefcase\".",
-        "ruleReference": "Modul 16: OSASCOMP Adjective Order"
+        "ruleReference": "Modul 24: OSASCOMP Adjective Order"
       }
     ],
     "errorCorrectionTasks": [
@@ -5470,17 +4935,17 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "linguisticExplanation": "Royal Order of Adjectives: Size (large) → Age (old) → Color (white). Menempatkan color sebelum size atau age melanggar urutan OSASCOMP yang sudah baku."
       }
     ],
-    "prerequisite": "Modul 25 (Semi-Modals & Phrasal Modals)"
+    "prerequisite": "Modul 23 (Semi-Modals & Phrasal Modals: Ought to, Had better, Be able to, Used to vs Be used to)"
   },
   {
     "id": "modul-17-participle-adjectives",
     "stageNumber": 3,
     "stageName": "Fase 3: Intermediate (CEFR B1)",
     "categoryKey": "Word Classes",
-    "moduleNumber": 27,
+    "moduleNumber": 25,
     "title": "Participle Adjectives: -ed vs -ing (Perasaan vs Karakteristik)",
     "subtitle": "Membedakan kondisi internal yang dialami subjek dengan sifat penyebab dari luar",
-    "levelBadge": "Fase 3 (B1) · Modul 27",
+    "levelBadge": "Fase 3 (B1) · Modul 25",
     "estimatedMinutes": 20,
     "mentalModelIntro": "Bayangkan merancang jembatan antarpulau: ada jembatan kabel baja kokoh yang menghubungkan dua daratan mandiri setara, ada jembatan anakan yang menggantung pada pilar induk, dan ada rambu suar penunjuk arah. Dalam kalimat, peranti penghubung bekerja persis seperti infrastruktur tersebut.\n\nDi modul ini, kamu akan memetakan tiga kasta konektor: konjungsi koordinatif FANBOYS, konjungsi subordinatif, dan kata keterangan transisi (Conjunctive Adverbs). Kamu juga akan membentengi tulisanmu dari Comma Splice dan Double Conjunction Trap.",
     "coreConceptSummary": "Konjungsi Koordinatif FANBOYS (For, And, Nor, But, Or, Yet, So) menghubungkan dua klausa independen mandiri dengan didahului tanda koma. Konjungsi Subordinatif (although, because, unless) menurunkan klausa menjadi anak kalimat (Dependent Clause) yang wajib dipisah koma hanya jika berada di awal kalimat.\n\nConjunctive Adverbs (however, therefore, consequently) adalah transisi logika yang menuntut tanda titik koma (;) sebelum transisi dan koma (,) setelahnya demi mencegah Comma Splice (kesalahan menggabungkan dua kalimat mandiri hanya dengan koma). Hindari Double Conjunction Trap (penumpukan dua kata sambung sekaligus: pilih salah satu antara \"Although [A], [B]\" atau \"[A], but [B]\").",
@@ -5560,13 +5025,13 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "question": "Identify the sentence with an incorrectly formed participle compound adjective:",
         "options": [
           "The policy resulted in a wide-spreaded economic consequence across the region.",
-          "The policy resulted in a widespread economic consequence across the region.",
           "The university constructed a state-of-the-art, purpose-built laboratory.",
+          "The policy resulted in a widespread economic consequence across the region.",
           "The report highlighted several forward-thinking strategies."
         ],
         "correctAnswer": "The policy resulted in a wide-spreaded economic consequence across the region.",
         "explanation": "\"Spread\" adalah irregular verb dengan bentuk V3 yang tetap \"spread\" (bukan spreaded ❌). Bentuk compound adjective yang benar adalah \"widespread\" atau \"wide-spread\".",
-        "ruleReference": "Modul 17: Irregular Participle Compounds"
+        "ruleReference": "Modul 25: Irregular Participle Compounds"
       },
       {
         "id": "q-m17-2",
@@ -5581,7 +5046,7 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         ],
         "correctAnswer": "The exhausting symposium left all participating delegates completely exhausted.",
         "explanation": "-ing participle (exhausting) mendeskripsikan sifat simposium yang menguras energi (penyebab). -ed participle (exhausted) mendeskripsikan kondisi emosi/fisik delegasi yang terkuras energinya (penerima efek). Participating adalah active present participle.",
-        "ruleReference": "Modul 17: Active vs Passive Participle Adjectives"
+        "ruleReference": "Modul 25: Active vs Passive Participle Adjectives"
       },
       {
         "id": "q-m17-1",
@@ -5590,13 +5055,13 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "question": "The committee members were deeply _____ by the unprecedented trial outcomes.",
         "options": [
           "impressing",
-          "impressed",
           "impression",
+          "impressed",
           "impressive"
         ],
         "correctAnswer": "impressed",
         "explanation": "Para anggota komite adalah pihak yang merasakan kekaguman (receiver of emotion) -> \"impressed\".",
-        "ruleReference": "Modul 17: Participle Adjectives -ed"
+        "ruleReference": "Modul 25: Participle Adjectives -ed"
       },
       {
         "id": "q-m17-2b",
@@ -5605,13 +5070,13 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "question": "The audience was completely _____ by the complexity of the quantum physics lecture.",
         "options": [
           "confusing",
-          "confused",
+          "confuse",
           "confusion",
-          "confuse"
+          "confused"
         ],
         "correctAnswer": "confused",
         "explanation": "\"Confused\" (-ed participle adjective) mendeskripsikan kondisi internal/perasaan yang dialami oleh subjek (the audience). Sebaliknya, \"confusing\" (-ing) digunakan untuk sesuatu yang MENYEBABKAN kebingungan.",
-        "ruleReference": "Modul 17: -ed vs -ing Participle Adjectives (Internal State)"
+        "ruleReference": "Modul 25: -ed vs -ing Participle Adjectives (Internal State)"
       },
       {
         "id": "q-m17-3b",
@@ -5620,13 +5085,13 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "question": "Which sentence correctly uses BOTH -ed and -ing participle adjectives?",
         "options": [
           "The fascinating researcher was fascinated by the results of her own study.",
+          "The fascinated audience listened to the fascinating lecture on neuroscience.",
           "The fascinated researcher presented fascinating new findings to the board.",
-          "The fascinating findings made the researcher feel fascinated and curious.",
-          "The fascinated audience listened to the fascinating lecture on neuroscience."
+          "The fascinating findings made the researcher feel fascinated and curious."
         ],
         "correctAnswer": "The fascinated audience listened to the fascinating lecture on neuroscience.",
         "explanation": "\"Fascinated\" (keadaan yang dirasakan audiens) dan \"fascinating\" (karakteristik yang dimiliki ceramah yang menyebabkan kekaguman) keduanya digunakan secara tepat sesuai fungsinya masing-masing.",
-        "ruleReference": "Modul 17: Participle Adjective Disambiguation"
+        "ruleReference": "Modul 25: Participle Adjective Disambiguation"
       }
     ],
     "errorCorrectionTasks": [
@@ -5653,17 +5118,17 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "linguisticExplanation": "\"Boring\" mendeskripsikan SUMBER yang menyebabkan kebosanan (karakteristik ceramah). \"Bored\" mendeskripsikan kondisi INTERNAL seseorang. Ceramah tidak bisa \"merasa bored\"."
       }
     ],
-    "prerequisite": "Modul 26 (Adjectives & The Royal Order of Adjectives (OSASCOMP))"
+    "prerequisite": "Modul 24 (Adjectives & The Royal Order of Adjectives (OSASCOMP))"
   },
   {
     "id": "modul-18-comparative-superlative",
     "stageNumber": 3,
     "stageName": "Fase 3: Intermediate (CEFR B1)",
     "categoryKey": "Word Classes",
-    "moduleNumber": 28,
+    "moduleNumber": 26,
     "title": "Comparative & Superlative Degrees & Proportional Structures",
     "subtitle": "Komparasi presisi, larangan double comparative, dan pola \"The more... the more...\"",
-    "levelBadge": "Fase 3 (B1) · Modul 28",
+    "levelBadge": "Fase 3 (B1) · Modul 26",
     "estimatedMinutes": 25,
     "mentalModelIntro": "Bayangkan sebuah album foto kenangan dan sebuah brosur rencana perjalanan masa depan. Album foto merekam peristiwa nyata dan pengalaman yang telah terjadi secara faktual. Sebaliknya, brosur perjalanan memuat niat, komitmen, dan potensi yang menunggu diwujudkan. Pertentangan inilah yang membedakan Gerund (-ing) dari To-Infinitive.\n\nDi modul ini, kamu akan memahami mengapa kata kerja berorientasi pengalaman mengambil Gerund sedangkan kata kerja berorientasi tujuan mengambil To-Infinitive. Kita juga akan menyingkap verba bermakna ganda seperti stop dan remember, serta melucuti partikel to menjadi Bare Infinitive setelah verba persepsi dan kausatif.",
     "coreConceptSummary": "Gerund (-ing) berakar pada fakta nyata, pengalaman, atau proses yang sedang berlangsung (wajib setelah verba seperti enjoy, avoid, suggest, admit). To-Infinitive (to + V1) memproyeksikan niat, rencana, atau tujuan masa depan (wajib setelah verba seperti decide, hope, plan, refuse).\n\nDual-Meaning Verbs mengubah makna secara drastis berdasarkan bentuk komplemennya: \"stop smoking\" (menghentikan kebiasaan) vs \"stop to smoke\" (berhenti sejenak demi merokok); \"remember doing\" (mengingat memori) vs \"remember to do\" (ingat menjalankan tugas). Verba kausatif (make, let) dan persepsi sensoris (see, hear) melucuti partikel to menjadi Bare Infinitive polos (\"The regulation made the firm disclose data\").",
@@ -5759,7 +5224,7 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         ],
         "correctAnswer": "The tuition fee at private universities is significantly higher than that of public institutions.",
         "explanation": "Membandingkan tuition fee (biaya) dengan institutions (lembaga) adalah kesalahan Illogical Comparison. Wajib menggunakan kata ganti penunjuk \"that of\" untuk merujuk kembali ke \"the tuition fee\".",
-        "ruleReference": "Modul 18: Illogical Comparison and Pronoun Substitution"
+        "ruleReference": "Modul 26: Illogical Comparison and Pronoun Substitution"
       },
       {
         "id": "q-m18-2",
@@ -5767,14 +5232,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Menengah",
         "question": "Which sentence correctly demonstrates the double comparative / proportional correlation pattern?",
         "options": [
-          "The more rigorous the experimental design is, the more reliable the resulting data becomes.",
-          "The more rigorous the experimental design, more reliable the resulting data becomes.",
+          "The most rigorous the experimental design is, the most reliable the data becomes.",
           "More rigorous the experimental design, the more reliable the data.",
-          "The most rigorous the experimental design is, the most reliable the data becomes."
+          "The more rigorous the experimental design is, the more reliable the resulting data becomes.",
+          "The more rigorous the experimental design, more reliable the resulting data becomes."
         ],
         "correctAnswer": "The more rigorous the experimental design is, the more reliable the resulting data becomes.",
         "explanation": "Pola perbandingan korelatif (Proportional Comparative) wajib menggunakan struktur paralel: The + Comparative ..., the + Comparative ....",
-        "ruleReference": "Modul 18: Parallel Proportional Comparatives"
+        "ruleReference": "Modul 26: Parallel Proportional Comparatives"
       },
       {
         "id": "q-m18-1",
@@ -5783,13 +5248,13 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "question": "_____ the dataset, the more accurate the neural network predictions become.",
         "options": [
           "Larger",
-          "The larger",
+          "As large as",
           "The most large",
-          "As large as"
+          "The larger"
         ],
         "correctAnswer": "The larger",
         "explanation": "Struktur perbandingan proporsional paralel menuntut pola \"The + comparative\" di kedua sisi -> \"The larger\".",
-        "ruleReference": "Modul 18: Proportional Comparative Structure"
+        "ruleReference": "Modul 26: Proportional Comparative Structure"
       },
       {
         "id": "q-m18-2b",
@@ -5797,14 +5262,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Menengah",
         "question": "_____ the researchers analyzed the data, _____ patterns they discovered.",
         "options": [
-          "The more / the more complex",
           "More / more complex",
-          "The more / more complex",
-          "More / the more complex"
+          "The more / the more complex",
+          "More / the more complex",
+          "The more / more complex"
         ],
         "correctAnswer": "The more / the more complex",
         "explanation": "Pola komparasi proporsional \"The more... the more...\" digunakan untuk menyatakan bahwa dua hal berubah secara bersamaan. Kedua klausa harus diawali \"the + comparative form\".",
-        "ruleReference": "Modul 18: Proportional Comparative Structure"
+        "ruleReference": "Modul 26: Proportional Comparative Structure"
       },
       {
         "id": "q-m18-3b",
@@ -5812,14 +5277,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Lanjutan",
         "question": "Select the sentence that correctly uses a comparative without the prohibited double comparative error:",
         "options": [
+          "The analysis was the most comprehensive and the most detailed ever conducted.",
           "The experiment produced more better results than anticipated.",
-          "The new drug proved far more effective than the previous formulation.",
           "This approach is more simpler and more faster to implement.",
-          "The analysis was the most comprehensive and the most detailed ever conducted."
+          "The new drug proved far more effective than the previous formulation."
         ],
         "correctAnswer": "The new drug proved far more effective than the previous formulation.",
         "explanation": "\"Far more effective\" menggunakan intensifier \"far\" dengan comparative \"more effective\", sepenuhnya benar. Pilihan lain mengandung Double Comparative error: \"more better\" dan \"more simpler/faster\" adalah kesalahan utama.",
-        "ruleReference": "Modul 18: Double Comparative Prohibition"
+        "ruleReference": "Modul 26: Double Comparative Prohibition"
       }
     ],
     "errorCorrectionTasks": [
@@ -5846,17 +5311,17 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "linguisticExplanation": "\"Superior\" sudah mengandung makna komparatif. Menambahkan \"more\" menghasilkan Double Comparative Error. Gunakan \"superior to\" tanpa \"more\"."
       }
     ],
-    "prerequisite": "Modul 27 (Participle Adjectives)"
+    "prerequisite": "Modul 25 (Participle Adjectives: -ed vs -ing (Perasaan vs Karakteristik))"
   },
   {
     "id": "modul-19-adverbs-placement",
     "stageNumber": 3,
     "stageName": "Fase 3: Intermediate (CEFR B1)",
     "categoryKey": "Word Classes",
-    "moduleNumber": 29,
+    "moduleNumber": 27,
     "title": "Adverbs & Adverbial Placement (Manner, Frequency, Degree & Sentence Adverbs)",
     "subtitle": "Posisi penempatan kata keterangan dan larangan memisahkan Verb dari Direct Object",
-    "levelBadge": "Fase 3 (B1) · Modul 29",
+    "levelBadge": "Fase 3 (B1) · Modul 27",
     "estimatedMinutes": 25,
     "mentalModelIntro": "Bayangkan reaksi kimia ketika dua unsur sederhana menyatu menghasilkan senyawa baru dengan sifat unik. Inilah Phrasal Verbs: pertemuan kata kerja dasar dengan partikel adverbial yang melahirkan satu arti kiasan baru yang utuh (seperti give up yang berarti menyerah).\n\nDi modul ini, kamu akan menguasai hukum posisi objek pada verba yang bisa dipisah (Separable), aturan mengurung kata ganti di tengah, serta verba tiga bagian yang tidak bisa dipisahkan. Kita juga akan melatih teknik menaikkan register bahasa ke padanan kata tunggal Latin dalam penulisan akademik.",
     "coreConceptSummary": "Phrasal Verbs menggabungkan kata kerja dengan partikel untuk membentuk makna idiomatis baru. Pada Separable Transitive Verbs (turn on, back up), objek benda bebas diletakkan di tengah atau belakang partikel, namun jika objeknya berupa Pronoun (it, them), ia WAJIB dikurung di tengah (\"turn it off ✔️\", bukan \"turn off it ❌\").\n\nInseparable Verbs (look into) dan Three-Part Verbs (come up with, look forward to) diikat paten dan tidak boleh dipisahkan oleh objek apa pun. Dalam register akademik formal, transformasikan phrasal verbs kasual menjadi kata kerja tunggal Latin yang anggun: ubah look into menjadi investigate, bring about menjadi generate, dan carry out menjadi conduct.",
@@ -5950,14 +5415,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Lanjutan",
         "question": "Which sentence correctly avoids the split infinitive error in ultra-formal academic style?",
         "options": [
-          "The university decided to examine the allegations thoroughly.",
-          "The university decided to thoroughly examine the allegations.",
           "The university decided thoroughly to examine the allegations quickly.",
+          "The university decided to thoroughly examine the allegations.",
+          "The university decided to examine the allegations thoroughly.",
           "The university decided to examine thoroughly not the allegations."
         ],
         "correctAnswer": "The university decided to examine the allegations thoroughly.",
         "explanation": "Meskipun split infinitive (to thoroughly examine) umum dalam percakapan modern, dalam gaya penulisan akademik yang sangat presisi, adverb of manner ditempatkan setelah objek (to examine the allegations thoroughly).",
-        "ruleReference": "Modul 19: Split Infinitive Nuances in Academic Registers"
+        "ruleReference": "Modul 27: Split Infinitive Nuances in Academic Registers"
       },
       {
         "id": "q-m19-2",
@@ -5965,14 +5430,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Menengah",
         "question": "Where should the frequency adverb \"seldom\" be positioned in a sentence with an auxiliary verb?",
         "options": [
-          "The meteorological department has seldom recorded such elevated rainfall figures.",
+          "Seldom the meteorological department has recorded such elevated rainfall figures.",
           "The meteorological department seldom has recorded such elevated rainfall figures.",
           "The meteorological department has recorded seldom such elevated rainfall figures.",
-          "Seldom the meteorological department has recorded such elevated rainfall figures."
+          "The meteorological department has seldom recorded such elevated rainfall figures."
         ],
         "correctAnswer": "The meteorological department has seldom recorded such elevated rainfall figures.",
         "explanation": "Posisi baku adverbs of frequency (seldom, always, never, often) adalah di antara Auxiliary Verb (has) dan Main Verb (recorded): Subject + Aux + Adverb + Main Verb.",
-        "ruleReference": "Modul 19: Mid-Position Adverbs in Complex Verb Phrases"
+        "ruleReference": "Modul 27: Mid-Position Adverbs in Complex Verb Phrases"
       },
       {
         "id": "q-m19-1",
@@ -5980,14 +5445,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Dasar",
         "question": "The research team _____ the anomalous data before releasing the press statement.",
         "options": [
-          "thoroughly examined",
+          "thoroughly examine",
           "examined thoroughly the",
-          "examined the thoroughly",
-          "thoroughly examine"
+          "thoroughly examined",
+          "examined the thoroughly"
         ],
         "correctAnswer": "thoroughly examined",
         "explanation": "Adverb \"thoroughly\" ditempatkan sebelum kata kerja \"examined\" agar tidak memisahkan kata kerja dari objeknya.",
-        "ruleReference": "Modul 19: Adverb Placement before Verb"
+        "ruleReference": "Modul 27: Adverb Placement before Verb"
       },
       {
         "id": "q-m19-2b",
@@ -5995,14 +5460,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Menengah",
         "question": "The laboratory technician _____ positioned the specimen slide on the microscope stage.",
         "options": [
-          "careful",
-          "careless",
+          "more careful",
           "carefully",
-          "more careful"
+          "careless",
+          "careful"
         ],
         "correctAnswer": "carefully",
         "explanation": "Adverbia cara (manner adverb) \"carefully\" memodifikasi kata kerja \"positioned\". Adjektiva \"careful\" tidak dapat memodifikasi kata kerja, hanya adverbia yang dapat melakukan hal ini.",
-        "ruleReference": "Modul 19: Manner Adverbs Modify Verbs"
+        "ruleReference": "Modul 27: Manner Adverbs Modify Verbs"
       },
       {
         "id": "q-m19-3b",
@@ -6010,14 +5475,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Lanjutan",
         "question": "Which sentence correctly places a frequency adverb WITHOUT splitting a verb from its direct object?",
         "options": [
-          "The researchers submit always their reports on time.",
           "The researchers always submit their reports on time.",
           "Always the researchers submit their reports on time.",
-          "The researchers submit their reports always on time."
+          "The researchers submit their reports always on time.",
+          "The researchers submit always their reports on time."
         ],
         "correctAnswer": "The researchers always submit their reports on time.",
         "explanation": "Adverbia frekuensi (always, never, often) ditempatkan SEBELUM main verb (submit). Menempatkan \"always\" di antara verb dan objek langsung (\"submit always their reports\") melanggar aturan penempatan adverbia.",
-        "ruleReference": "Modul 19: Frequency Adverb Mid-Position Rule"
+        "ruleReference": "Modul 27: Frequency Adverb Mid-Position Rule"
       }
     ],
     "errorCorrectionTasks": [
@@ -6046,287 +5511,17 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "linguisticExplanation": "Adjektiva \"careful\" tidak dapat memodifikasi kata kerja. Yang diperlukan adalah adverbia \"carefully\". Adverbia cara ditempatkan setelah objek langsung."
       }
     ],
-    "prerequisite": "Modul 28 (Comparative & Superlative Degrees & Proportional Structures)"
-  },
-  {
-    "id": "modul-b1-stress-connected-speech",
-    "stageNumber": 3,
-    "stageName": "Fase 3: Intermediate (CEFR B1)",
-    "categoryKey": "Sentence Architecture",
-    "moduleNumber": 30,
-    "title": "Pelafalan B1: Word Stress, Akhiran -ed/-s, Weak Forms & Connected Speech",
-    "subtitle": "Menguasai penekanan suku kata, pelafalan baku akhiran -ed dan -s, bunyi schwa (/ə/), serta ritme bahasa Inggris yang natural",
-    "levelBadge": "Fase 3 (B1) · Modul 30",
-    "estimatedMinutes": 20,
-    "prerequisite": "Modul 29 (Adverbs & Adverbial Placement (Manner, Frequency, Degree & Sentence Adverbs))",
-    "mentalModelIntro": "Pada level A1 kita sudah melatih kejelasan bunyi huruf dan fonem dasar. Namun ketika masuk ke level B1-B2, banyak pembelajar mengeluh: 'Kenapa saya paham kosakatanya kalau dibaca, tetapi saat penutur asli bicara cepat di podcast atau IELTS Listening, saya tidak menangkapnya?' Jawabannya terletak pada fitur suprasegmental: tekanan kata (word stress), bunyi lemah (weak forms), dan sambungan bunyi antar kata (connected speech).\n\nBahasa Indonesia adalah bahasa syllable-timed (setiap suku kata diberi durasi dan penekanan yang hampir sama rata), sedangkan bahasa Inggris adalah bahasa stress-timed (hanya suku kata penting yang ditekan panjang dan keras, sementara kata bantu dipendekkan dengan bunyi schwa /ə/). Modul ini menjembatani kesenjangan ritme tersebut sekaligus membereskan kesalahan klasik pada akhiran -ed dan -s.",
-    "coreConceptSummary": "Empat pilar kelancaran pelafalan menengah adalah: (1) Word Stress yang tepat, termasuk pasangan Noun vs Verb dua suku kata ('RE-cord' nomina vs 're-CORD' verba); (2) Tiga cara melafalkan akhiran -ed (/t/, /d/, /ɪd/) agar tidak selalu dibaca '-ed' tambahan suku kata; (3) Tiga cara melafalkan akhiran -s/-es (/s/, /z/, /ɪz/); serta (4) Weak Forms (/ə/ pada kata fungsi seperti to, for, of, can, was) dan Linking (menyambung konsonan akhir ke vokal awal kata berikutnya).",
-    "decisionTree": [
-      {
-        "step": "Langkah 1: Menentukan Bunyi Akhiran Regular Past (-ed)",
-        "question": "Apa bunyi konsonan/vokal terakhir kata kerja dasar sebelum ditambah -ed?",
-        "branches": [
-          {
-            "condition": "Berakhir bunyi /t/ atau /d/ (want, need, decide, start)",
-            "outcome": "Tambahkan satu suku kata baru /ɪd/",
-            "rule": "Contoh: wanted /ˈwɒn.tɪd/, needed /ˈniː.dɪd/."
-          },
-          {
-            "condition": "Berakhir bunyi tanpa getaran /p, k, f, s, ʃ, tʃ/ (work, watch, laugh, stop)",
-            "outcome": "Lafalkan -ed sebagai /t/ singkat tanpa menambah suku kata",
-            "rule": "Contoh: worked /wɜːrkt/, watched /wɒtʃt/ (bukan 'wor-ked')."
-          },
-          {
-            "condition": "Berakhir bunyi bergetar lainnya atau vokal (play, clean, live, call)",
-            "outcome": "Lafalkan -ed sebagai /d/ lembut tanpa menambah suku kata",
-            "rule": "Contoh: played /pleɪd/, cleaned /kliːnd/."
-          }
-        ]
-      },
-      {
-        "step": "Langkah 2: Membedakan Tekanan Kata Benda vs Kata Kerja Dua Suku Kata",
-        "question": "Apakah kata dua suku kata (record, present, permit, export, increase) dipakai sebagai Noun atau Verb?",
-        "branches": [
-          {
-            "condition": "Dipakai sebagai Noun (atau Adjective)",
-            "outcome": "Tekan suku kata PERTAMA",
-            "rule": "Contoh: a RE-cord, a PRE-sent, an IN-crease."
-          },
-          {
-            "condition": "Dipakai sebagai Verb (kata kerja)",
-            "outcome": "Tekan suku kata KEDUA",
-            "rule": "Contoh: to re-CORD, to pre-SENT, to in-CREASE."
-          }
-        ]
-      }
-    ],
-    "registerLadder": {
-      "informal": "Didja check it out?",
-      "standard": "Did you check it out? (dɪdʒu tʃek ɪt aʊt)",
-      "academicHigh": "The speaker emphasized the key findings through deliberate pausing and clear nuclear stress.",
-      "analysis": "Memahami connected speech melatih telinga untuk Listening sekaligus menjaga ritme alami saat berbicara tanpa terdengar kaku per suku kata."
-    },
-    "canDoChecklist": [
-      "Mampu melafalkan akhiran -ed (/t/, /d/, /ɪd/) tanpa salah menambah suku kata pada kata seperti 'worked' atau 'helped'.",
-      "Mampu membedakan tekanan kata benda vs kata kerja dua suku kata (REcord vs reCORD, PREsent vs preSENT).",
-      "Mengenali bunyi schwa (/ə/) pada suku kata tidak bertekanan dan weak forms kata bantu saat menyimak audio cepat.",
-      "Mampu menyambungkan konsonan akhir ke vokal awal kata berikutnya (linking) agar ucapan lebih mengalir."
-    ],
-    "pocketAxioms": [
-      "Aturan -ed: Hanya kata berakhiran bunyi /t/ atau /d/ (wanted, decided) yang boleh menambah suku kata /ɪd/.",
-      "Tekanan Noun vs Verb: Kata dua suku kata (record, permit, export, progress) menekan suku kata 1 untuk Noun dan suku kata 2 untuk Verb.",
-      "Ritme Stress-Timed: Tekan kata bermakna (Noun, Verb, Adj, Adv), ringankan kata fungsi (a, to, of, for, was) dengan schwa /ə/."
-    ],
-    "sections": [
-      {
-        "stepNumber": "01",
-        "title": "Pelafalan Baku Akhiran -ed (/t/, /d/, /ɪd/)",
-        "explanation": "Kesalahan pelafalan paling umum pada level A2-B1 adalah membaca semua akhiran -ed sebagai suku kata tambahan ('wor-ked', 'stopt-ed', 'plai-yed'). Padahal akhiran -ed hanya menjadi suku kata ekstra /ɪd/ jika kata dasarnya berakhir bunyi /t/ atau /d/.",
-        "formula": "Akhir /t, d/ -> /ɪd/ (wanted) | Akhir unvoiced -> /t/ (worked) | Akhir voiced/vokal -> /d/ (played)",
-        "examples": [
-          {
-            "sentence": "She worked late, finished the draft, and decided to rest.",
-            "translation": "Dia bekerja hingga larut, menyelesaikan drafnya, dan memutuskan untuk beristirahat.",
-            "note": "Worked (/wɜːrkt/) dan finished (/ˈfɪn.ɪʃt/) berujung /t/, sedangkan decided (/dɪˈsaɪ.dɪd/) berujung /ɪd/."
-          },
-          {
-            "sentence": "They planned the route and arrived before noon.",
-            "translation": "Mereka merencanakan rutenya dan tiba sebelum tengah hari.",
-            "note": "Planned (/plænd/) dan arrived (/əˈraɪvd/) berakhir bunyi /d/ lembut tanpa tambahan suku kata."
-          }
-        ],
-        "contrastiveAnalysis": {
-          "incorrectSentence": "Melafalkan 'developed' sebagai 4 suku kata (/dɪ-vɛ-lə-pɪd/).",
-          "correctSentence": "Melafalkan 'developed' sebagai 3 suku kata (/dɪˈvɛl.əpt/).",
-          "linguisticReason": "Kata 'develop' berakhir bunyi /p/ (tanpa suara), sehingga akhiran -ed melebur menjadi bunyi /t/ langsung."
-        }
-      },
-      {
-        "stepNumber": "02",
-        "title": "Word Stress & Pergeseran Tekanan Noun vs Verb",
-        "explanation": "Dalam bahasa Inggris, salah menempatkan tekanan suku kata lebih sering membuat pendengar bingung daripada salah satu konsonan. Perhatikan bahwa banyak pasangan kata akademik dua suku kata membedakan kelas katanya semata-mata lewat posisi tekanan (stress).",
-        "formula": "NOUN: PRE-sent, RE-cord, EX-port, PRO-gress | VERB: pre-SENT, re-CORD, ex-PORT, pro-GRESS",
-        "examples": [
-          {
-            "sentence": "The team will pre-SENT their findings on the PRE-sent economy.",
-            "translation": "Tim itu akan mempresentasikan temuan mereka tentang ekonomi saat ini.",
-            "note": "Verb menekan suku kata ke-2 (pre-SENT), sedangkan Adjective/Noun menekan suku kata ke-1 (PRE-sent)."
-          },
-          {
-            "sentence": "Indonesia continues to ex-PORT commodities while total EX-ports grow.",
-            "translation": "Indonesia terus mengekspor komoditas sementara total ekspor meningkat.",
-            "note": "Sufiks -tion dan -ic selalu menarik tekanan tepat satu suku kata sebelumnya (edu-CA-tion, eco-NO-mic)."
-          }
-        ],
-        "commonPitfall": "Memberi tekanan datar yang sama rata pada seluruh suku kata kata panjang seperti 'comfortable' (3 suku kata: /ˈkʌmf.tə.bəl/, bukan 4 suku kata datar)."
-      },
-      {
-        "stepNumber": "03",
-        "title": "Schwa (/ə/) & Weak Forms pada Kata Fungsi",
-        "explanation": "Bunyi vokal yang paling sering muncul dalam bahasa Inggris bukanlah /a/ atau /i/, melainkan Schwa (/ə/): bunyi netral yang sangat singkat dan rileks (seperti huruf 'e' pada kata Indonesia 'kelas'). Kata-kata penghubung seperti to, for, of, and, can, was hampir selalu direduksi ke schwa dalam percakapan normal.",
-        "formula": "to -> /tə/ | for -> /fər/ | of -> /əv/ | can -> /kən/ | a cup of tea -> /ə kʌp əv tiː/",
-        "examples": [
-          {
-            "sentence": "I went to the library for a couple of hours.",
-            "translation": "Saya pergi ke perpustakaan selama beberapa jam.",
-            "note": "Kata yang ditekan kuat: WENT, LI-brary, COU-ple, HOU-rs; sisanya mengalir cepat dengan /ə/."
-          },
-          {
-            "sentence": "She can (/kən/) finish the task, whereas he can't (/kænt/ atau /kɑːnt/).",
-            "translation": "Dia bisa menyelesaikan tugas itu, sedangkan pria itu tidak bisa.",
-            "note": "Membedakan 'can' (lemah /kən/) dari 'can't' (tegas bertekanan) sangat penting dalam Listening."
-          }
-        ],
-        "commonPitfall": "Melafalkan kata 'to', 'for', dan 'of' dengan tekanan penuh dan keras sehingga kalimat terdengar patah-patah seperti robot."
-      },
-      {
-        "stepNumber": "04",
-        "title": "Connected Speech: Consonant-to-Vowel Linking",
-        "explanation": "Penutur asli tidak berhenti di setiap spasi antar kata. Ketika satu kata berakhir dengan konsonan dan kata berikutnya diawali vokal, bunyi konsonan tersebut otomatis menyambung ke awal kata berikutnya (C+V Linking). Inilah sebabnya 'check it out' terdengar seperti 'che-ki-tout'.",
-        "formula": "Konsonan Akhir + Vokal Awal -> Menyambung Halus (an apple -> a-napple | turn off -> tur-noff)",
-        "examples": [
-          {
-            "sentence": "Please turn off the light and pick up an umbrella.",
-            "translation": "Tolong matikan lampu dan ambil sebuah payung.",
-            "note": "Turn off (/tɜːr-nɒf/), pick up (/pɪ-kʌp/), an umbrella (/ə-nʌm-brel-ə/) mengalir tanpa jeda terputus."
-          },
-          {
-            "sentence": "First of all, let us look at an example.",
-            "translation": "Pertama-tama, mari kita lihat sebuah contoh.",
-            "note": "Frasa penanda wacana seperti 'first of all' dan 'look at' terdengar menyatu di kuliah TOEFL dan IELTS."
-          }
-        ],
-        "commonPitfall": "Menganggap penutur asli 'berbicara terlalu cepat', padahal kuncinya adalah mengenali sambungan C+V linking dan weak forms."
-      }
-    ],
-    "examBridge": {
-      "ieltsApplication": "Rubrik IELTS Speaking Band 7.0+ mensyaratkan 'uses a range of pronunciation features with mixed/effective control', yaitu word stress, sentence stress, dan ritme yang alami.",
-      "toeflApplication": "TOEFL Listening 2026 penuh dengan weak forms dan connected speech pada pengumuman kampus dan diskusi dosen; memahaminya menaikkan akurasi tangkap ide utama.",
-      "scoringImpact": "Mentransformasi ucapan dari kaku per-kata menjadi ritmis, lancar, dan jauh lebih mudah mengikuti audio berkecepatan normal."
-    },
-    "goldenRules": [
-      "Jangan tambahkan suku kata /ɪd/ pada akhiran -ed kecuali kata dasarnya berakhir bunyi /t/ atau /d/ (wanted, needed).",
-      "Tekan suku kata pertama untuk Noun dan suku kata kedua untuk Verb pada pasangan dua suku kata (REcord vs reCORD).",
-      "Ringankan kata fungsi (to, for, of, can) dengan bunyi schwa /ə/ dan sambungkan konsonan akhir ke vokal awal kata berikutnya."
-    ],
-    "questions": [
-      {
-        "id": "q-mb1s-1",
-        "category": "Sentence Architecture",
-        "difficulty": "Dasar",
-        "question": "Pada kata kerja lampau manakah akhiran -ed dilafalkan sebagai suku kata tambahan /ɪd/?",
-        "options": [
-          "decided",
-          "worked",
-          "played",
-          "washed"
-        ],
-        "correctAnswer": "decided",
-        "explanation": "Kata 'decide' berakhir dengan bunyi /d/, sehingga akhiran -ed dilafalkan sebagai suku kata tambahan /ɪd/ (/dɪˈsaɪ.dɪd/).",
-        "ruleReference": "Modul 30: Aturan Akhiran -ed"
-      },
-      {
-        "id": "q-mb1s-2",
-        "category": "Sentence Architecture",
-        "difficulty": "Dasar",
-        "question": "Manakah pelafalan akhiran -ed yang benar untuk kata 'helped' dan 'watched'?",
-        "options": [
-          "Berakhir bunyi /t/ tanpa tambahan suku kata",
-          "Berakhir bunyi /ɪd/ dengan 1 suku kata ekstra",
-          "Berakhir bunyi /d/ panjang",
-          "Akhiran -ed tidak dibunyikan sama sekali"
-        ],
-        "correctAnswer": "Berakhir bunyi /t/ tanpa tambahan suku kata",
-        "explanation": "Help (/p/) dan watch (/tʃ/) berakhir bunyi tanpa getaran (unvoiced), sehingga -ed melebur menjadi bunyi /t/ (/hɛlpt/, /wɒtʃt/).",
-        "ruleReference": "Modul 30: Pelafalan -ed (/t/)"
-      },
-      {
-        "id": "q-mb1s-3",
-        "category": "Sentence Architecture",
-        "difficulty": "Menengah",
-        "question": "Pada kalimat 'The institute will record a new record today', letak tekanan suku kata yang tepat adalah:",
-        "options": [
-          "re-CORD (verb) lalu RE-cord (noun)",
-          "RE-cord (verb) lalu re-CORD (noun)",
-          "Keduanya menekan suku kata pertama",
-          "Keduanya menekan suku kata kedua"
-        ],
-        "correctAnswer": "re-CORD (verb) lalu RE-cord (noun)",
-        "explanation": "Untuk pasangan dua suku kata seperti record/present/export, kata kerja menekan suku kata kedua sedangkan kata benda menekan suku kata pertama.",
-        "ruleReference": "Modul 30: Pergeseran Word Stress Noun vs Verb"
-      },
-      {
-        "id": "q-mb1s-4",
-        "category": "Sentence Architecture",
-        "difficulty": "Menengah",
-        "question": "Di manakah posisi tekanan utama (primary stress) pada kata berakhiran -tion seperti 'presentation' dan 'application'?",
-        "options": [
-          "Tepat satu suku kata sebelum -tion (presen-TA-tion)",
-          "Pada suku kata terakhir (-TION)",
-          "Selalu pada suku kata pertama",
-          "Tidak memiliki tekanan khusus"
-        ],
-        "correctAnswer": "Tepat satu suku kata sebelum -tion (presen-TA-tion)",
-        "explanation": "Kata berakhiran -tion, -sion, dan -ic secara konsisten menempatkan tekanan utama tepat satu suku kata sebelum akhiran tersebut.",
-        "ruleReference": "Modul 30: Pola Word Stress Akademik"
-      },
-      {
-        "id": "q-mb1s-5",
-        "category": "Sentence Architecture",
-        "difficulty": "Menengah",
-        "question": "Mengapa frasa 'turn it off' sering terdengar seperti 'tur-ni-toff' dalam percakapan cepat?",
-        "options": [
-          "Terjadi Consonant-to-Vowel Linking antar kata",
-          "Penutur asli menghilangkan semua konsonan",
-          "Karena kata 'it' diucapkan dengan tekanan penuh",
-          "Karena pengaruh tata bahasa tidak baku"
-        ],
-        "correctAnswer": "Terjadi Consonant-to-Vowel Linking antar kata",
-        "explanation": "Konsonan akhir /n/ pada 'turn' menyambung ke vokal /ɪ/ pada 'it', dan /t/ menyambung ke /ɒ/ pada 'off'.",
-        "ruleReference": "Modul 30: Connected Speech (Linking)"
-      },
-      {
-        "id": "q-mb1s-6",
-        "category": "Sentence Architecture",
-        "difficulty": "Lanjutan",
-        "question": "Dalam kalimat afirmatif normal 'We can finish it today', mengapa 'can' sering terdengar sangat ringan /kən/?",
-        "options": [
-          "Karena kata bantu modal positif memakai weak form (schwa /ə/) saat tidak diberi penekanan khusus",
-          "Karena kata 'can' selalu bersifat silent letter",
-          "Karena bentuk negatif dan positif punya bunyi sama persis",
-          "Karena bahasa Inggris bersifat syllable-timed"
-        ],
-        "correctAnswer": "Karena kata bantu modal positif memakai weak form (schwa /ə/) saat tidak diberi penekanan khusus",
-        "explanation": "Dalam ritme stress-timed, kata fungsi seperti 'can' direduksi ke /kən/, sementara kata konten seperti 'finish' dan 'today' mendapat tekanan utama.",
-        "ruleReference": "Modul 30: Schwa & Weak Forms"
-      }
-    ],
-    "errorCorrectionTasks": [
-      {
-        "id": "ec-mb1s-1",
-        "flawedSentence": "Pelafalan keliru: 'They worked and lived in Jakarta' diucapkan 'wor-ked' dan 'li-ved' (2 suku kata masing-masing).",
-        "flawLocation": "penambahan suku kata -ed",
-        "correctedSentence": "Pelafalan baku: worked /wɜːrkt/ (1 suku kata) dan lived /lɪvd/ (1 suku kata).",
-        "linguisticExplanation": "Work berakhir /k/ (-> /t/) dan live berakhir /v/ (-> /d/); keduanya tidak berakhir /t/ atau /d/ sehingga tidak boleh menambah suku kata."
-      },
-      {
-        "id": "ec-mb1s-2",
-        "flawedSentence": "Pelafalan keliru: 'There was a sharp in-CREASE in global exports' (menekan suku kata kedua pada Noun).",
-        "flawLocation": "in-CREASE sebagai Noun",
-        "correctedSentence": "Pelafalan baku: 'There was a sharp IN-crease in global EX-ports.'",
-        "linguisticExplanation": "Karena 'increase' dan 'exports' di sini berfungsi sebagai kata benda (didahului 'a sharp' dan 'global'), tekanan jatuh pada suku kata pertama."
-      }
-    ]
+    "prerequisite": "Modul 26 (Comparative & Superlative Degrees & Proportional Structures)"
   },
   {
     "id": "modul-22-clause-anatomy",
     "stageNumber": 4,
     "stageName": "Fase 4: Upper-Intermediate (CEFR B2)",
     "categoryKey": "Sentence Architecture",
-    "moduleNumber": 31,
+    "moduleNumber": 28,
     "title": "Anatomy of a Clause: Subject, Finite Verb, Complements, and Adjuncts",
     "subtitle": "Membedah rangka konstituen kalimat dan membedakan Finite vs Non-finite Verb",
-    "levelBadge": "Fase 4 (B2) · Modul 31",
+    "levelBadge": "Fase 4 (B2) · Modul 28",
     "estimatedMinutes": 30,
     "mentalModelIntro": "Bayangkan sebuah papan catur dengan sumbu horizontal dan vertikal yang rapi. Sistem waktu bahasa Inggris bukanlah tumpukan rumus hafalan yang rumit, melainkan matriks dua dimensi yang logis: perpotongan antara tiga titik Garis Waktu (Time: Past, Present, Future) dengan empat Lensa Aspek (Aspect: Simple, Continuous, Perfect, Perfect Continuous).\n\nDi modul ini, kita akan memprogram ulang pemahaman spasio-temporalmu. Kamu akan menguasai hukum harmonisasi Sequence of Tenses dalam kalimat majemuk bertingkat, serta membedakan tiga cara penutur asli memandang masa depan secara presisi.",
     "coreConceptSummary": "Garis Waktu (Time: Past, Present, Future) menjawab kapan peristiwa berada, sedangkan Lensa Aspek (Aspect) menyajikan wujud internal tindakan: Simple untuk fakta permanen/tuntas, Continuous untuk proses sementara, Perfect untuk jembatan hasil antartitik waktu, dan Perfect Continuous untuk durasi akumulatif yang terus mengalir.\n\nBerdasarkan aturan Sequence of Tenses, jika induk kalimat berada dalam bentuk lampau, klausa bawahan wajib ikut mundur ke masa lalu (\"discovered that the polymer broke down\"), kecuali saat menyatakan fakta ilmiah universal. Tiga modalitas masa depan: will (keputusan spontan/prediksi), be going to (rencana berdasar bukti fisik), dan Present Continuous (agenda resmi yang terkunci jadwalnya).",
@@ -6421,13 +5616,13 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "question": "Identify the sentence containing an Adverbial Clause of Concession:",
         "options": [
           "Even though the sample size was limited, the statistical findings achieved significance.",
-          "The researcher who designed the questionnaire received an academic award.",
           "The committee discovered that the laboratory logs had been falsified.",
+          "The researcher who designed the questionnaire received an academic award.",
           "Where the tectonic plates converge, severe volcanic activity occurs regularly."
         ],
         "correctAnswer": "Even though the sample size was limited, the statistical findings achieved significance.",
         "explanation": "\"Even though the sample size was limited\" adalah Adverbial Clause of Concession (konsesi/pertentangan) yang diawali oleh subordinating conjunction Even though.",
-        "ruleReference": "Modul 22: Subordinate Clause Taxonomy"
+        "ruleReference": "Modul 28: Subordinate Clause Taxonomy"
       },
       {
         "id": "q-m22-2",
@@ -6435,14 +5630,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Menengah",
         "question": "Which of the following examples is a grammatically complete Independent Clause?",
         "options": [
+          "Because the statistical models had not been calibrated properly.",
           "Although the experimental results contradicted standard statistical models.",
           "The experimental results contradicted standard statistical models.",
-          "Because the statistical models had not been calibrated properly.",
           "Which contradicted standard statistical models across all parameters."
         ],
         "correctAnswer": "The experimental results contradicted standard statistical models.",
         "explanation": "Independent Clause wajib memiliki Subject (\"The experimental results\") + Finite Verb (\"contradicted\") dan mampu berdiri sendiri sebagai kalimat lengkap tanpa subordinator pemotong makna seperti Although, Because, atau Which.",
-        "ruleReference": "Modul 22: Independent vs Dependent Clause Criteria"
+        "ruleReference": "Modul 28: Independent vs Dependent Clause Criteria"
       },
       {
         "id": "q-m22-1",
@@ -6450,14 +5645,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Dasar",
         "question": "Which of the following contains a valid Finite Verb?",
         "options": [
-          "The research team conducting the survey.",
-          "The research team conducted the survey.",
           "The research team to conduct the survey.",
-          "The research team for conducting the survey."
+          "The research team conducting the survey.",
+          "The research team for conducting the survey.",
+          "The research team conducted the survey."
         ],
         "correctAnswer": "The research team conducted the survey.",
         "explanation": "\"Conducted\" adalah Finite Verb bentuk Simple Past yang sah sebagai predikat klausa.",
-        "ruleReference": "Modul 22: Finite Verb Identification"
+        "ruleReference": "Modul 28: Finite Verb Identification"
       },
       {
         "id": "q-m22-2b",
@@ -6467,12 +5662,12 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "options": [
           "[QUICKLY] is the Direct Object",
           "[QUICKLY] is a Manner Adjunct modifying the verb",
-          "[QUICKLY] is a Subject Complement",
-          "[QUICKLY] is an Indirect Object"
+          "[QUICKLY] is an Indirect Object",
+          "[QUICKLY] is a Subject Complement"
         ],
         "correctAnswer": "[QUICKLY] is a Manner Adjunct modifying the verb",
         "explanation": "\"Quickly\" adalah adverbia cara (manner adverb) yang berfungsi sebagai Adjunct, elemen opsional yang menerangkan cara aksi dilakukan.",
-        "ruleReference": "Modul 22: Adjuncts in Clause Structure"
+        "ruleReference": "Modul 28: Adjuncts in Clause Structure"
       },
       {
         "id": "q-m22-3b",
@@ -6480,14 +5675,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Lanjutan",
         "question": "Which sentence contains a NON-FINITE verb clause that correctly functions as a Subject?",
         "options": [
+          "Experiments ran successfully during the third testing phase.",
           "Running experiments repeatedly is essential for scientific validity.",
           "The team ran experiments repeatedly in the controlled environment.",
-          "Experiments ran successfully during the third testing phase.",
           "Scientists are running new experiments to validate the hypothesis."
         ],
         "correctAnswer": "Running experiments repeatedly is essential for scientific validity.",
         "explanation": "\"Running experiments repeatedly\" adalah gerund phrase (non-finite verb clause) yang berfungsi sebagai Subject kalimat. Finite verb-nya adalah \"is essential\".",
-        "ruleReference": "Modul 22: Non-Finite Verb Clauses as Subjects"
+        "ruleReference": "Modul 28: Non-Finite Verb Clauses as Subjects"
       }
     ],
     "errorCorrectionTasks": [
@@ -6514,17 +5709,17 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "linguisticExplanation": "Dangling Modifier: frasa infinitif \"To apply for the research grant\" harus merujuk ke subjek kalimat utama. Subjek yang logis adalah \"the applicant\", bukan \"academic qualifications\"."
       }
     ],
-    "prerequisite": "Modul 30 (Pelafalan B1)"
+    "prerequisite": "Modul 27 (Adverbs & Adverbial Placement (Manner, Frequency, Degree & Sentence Adverbs))"
   },
   {
     "id": "modul-23-five-sentence-patterns",
     "stageNumber": 4,
     "stageName": "Fase 4: Upper-Intermediate (CEFR B2)",
     "categoryKey": "Sentence Architecture",
-    "moduleNumber": 32,
+    "moduleNumber": 29,
     "title": "The 5 Fundamental Sentence Patterns (S-V, S-V-O, S-V-C, S-V-IO-DO, S-V-O-OC)",
     "subtitle": "Arsitektur rangka dasar kalimat bahasa Inggris dari sederhana ke kompleks",
-    "levelBadge": "Fase 4 (B2) · Modul 32",
+    "levelBadge": "Fase 4 (B2) · Modul 29",
     "estimatedMinutes": 25,
     "mentalModelIntro": "Dalam bahasa Indonesia, kita cukup menempelkan kata \"sudah\" untuk semua hal yang telah lewat. Namun dalam bahasa Inggris, Aspek Perfek bukan sekadar penanda masa lalu, melainkan jembatan waktu yang menghubungkan peristiwa lampau dengan dampaknya yang masih bergema detik ini.\n\nDi modul ini, kamu akan membedah jembatan Present Perfect, menguasai ketukan penanda waktu seperti since (titik awal) dan for (total durasi), menavigasi lorong Past Perfect (had + V3) sebagai mesin waktu masa lalu, serta menangkap tetesan proses dalam Present Perfect Continuous.",
     "coreConceptSummary": "Present Perfect (have/has + V3) menghubungkan aksi masa lalu dengan realitas saat ini saat hasil atau pengalamannya menjadi fokus utama. Gunakan since untuk titik mula waktu (\"since 2018\") dan for untuk rentang durasi (\"for five years\"). Sisipkan already untuk aksi yang rampung lebih awal dan yet untuk kalimat negatif/tanya yang dinantikan.\n\nPast Perfect (had + V3) bertindak sebagai \"past-of-the-past\" untuk memperjelas aksi mana yang terjadi lebih dulu di antara dua peristiwa masa lalu. Present Perfect Continuous (have/has been + V-ing) menekankan proses panjang yang dimulai di masa lalu dan masih berlangsung saat ini atau baru saja berhenti dengan bukti fisik yang nyata.",
@@ -6608,14 +5803,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Lanjutan",
         "question": "Which of the following sentences exhibits the SVOO (Ditransitive) pattern?",
         "options": [
-          "The faculty awarded the outstanding graduate a prestigious research fellowship.",
-          "The faculty considered the outstanding graduate extremely talented.",
           "The faculty elected the outstanding graduate department representative.",
-          "The faculty grew increasingly concerned about graduate employment rates."
+          "The faculty grew increasingly concerned about graduate employment rates.",
+          "The faculty considered the outstanding graduate extremely talented.",
+          "The faculty awarded the outstanding graduate a prestigious research fellowship."
         ],
         "correctAnswer": "The faculty awarded the outstanding graduate a prestigious research fellowship.",
         "explanation": "Subject: \"The faculty\", Verb: \"awarded\", Indirect Object (Receiver): \"the outstanding graduate\", Direct Object (Entity): \"a prestigious research fellowship\".",
-        "ruleReference": "Modul 23: SVOO Ditransitive Ergonomics"
+        "ruleReference": "Modul 29: SVOO Ditransitive Ergonomics"
       },
       {
         "id": "q-m23-2",
@@ -6624,13 +5819,13 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "question": "Classify the structural pattern of the following sentence: \"The board appointed Dr. Sarah chief scientific officer.\"",
         "options": [
           "SVOC (Subject + Verb + Object + Object Complement)",
-          "SVOO (Subject + Verb + Indirect Object + Direct Object)",
+          "SVC (Subject + Verb + Subject Complement)",
           "SVO (Subject + Verb + Object)",
-          "SVC (Subject + Verb + Subject Complement)"
+          "SVOO (Subject + Verb + Indirect Object + Direct Object)"
         ],
         "correctAnswer": "SVOC (Subject + Verb + Object + Object Complement)",
         "explanation": "Subject: \"The board\", Verb: \"appointed\", Direct Object: \"Dr. Sarah\", Object Complement: \"chief scientific officer\" (menerangkan jabatan/identitas baru dari direct object).",
-        "ruleReference": "Modul 23: SVOC Structural Pattern"
+        "ruleReference": "Modul 29: SVOC Structural Pattern"
       },
       {
         "id": "q-m23-1",
@@ -6639,13 +5834,13 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "question": "Identify the sentence pattern: \"The committee appointed Dr. Elena Vance principal investigator.\"",
         "options": [
           "S-V-O",
+          "S-V-O-OC",
           "S-V-C",
-          "S-V-IO-DO",
-          "S-V-O-OC"
+          "S-V-IO-DO"
         ],
         "correctAnswer": "S-V-O-OC",
         "explanation": "Subjek = The committee; Verb = appointed; Object = Dr. Elena Vance; Object Complement = principal investigator.",
-        "ruleReference": "Modul 23: S-V-O-OC Sentence Pattern"
+        "ruleReference": "Modul 29: S-V-O-OC Sentence Pattern"
       },
       {
         "id": "q-m23-2b",
@@ -6653,14 +5848,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Menengah",
         "question": "The provost appointed Dr. Lee _____ head of the newly established biomedical research centre.",
         "options": [
-          "as",
-          "for",
+          "like",
           "to be",
-          "like"
+          "as",
+          "for"
         ],
         "correctAnswer": "as",
         "explanation": "Pola S-V-O-OC: \"appointed Dr. Lee\" (O) + \"as head\" (OC). Preposisi \"as\" adalah penanda yang benar untuk Object Complement yang menunjukkan peran atau status.",
-        "ruleReference": "Modul 23: S-V-O-OC Pattern with Object Complement"
+        "ruleReference": "Modul 29: S-V-O-OC Pattern with Object Complement"
       },
       {
         "id": "q-m23-3b",
@@ -6668,14 +5863,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Lanjutan",
         "question": "Which sentence exemplifies the S-V-IO-DO (Ditransitive) pattern with BOTH indirect and direct objects?",
         "options": [
-          "The committee awarded the grant.",
-          "The committee awarded the researcher the prestigious international grant.",
           "The committee awarded the grant to the winning research team.",
-          "The research team was awarded by the committee."
+          "The committee awarded the researcher the prestigious international grant.",
+          "The research team was awarded by the committee.",
+          "The committee awarded the grant."
         ],
         "correctAnswer": "The committee awarded the researcher the prestigious international grant.",
         "explanation": "Pola Ditransitive: S (The committee) + V (awarded) + IO (the researcher) + DO (the prestigious international grant). IO menerima keuntungan dari tindakan, DO adalah benda yang dipindahkan.",
-        "ruleReference": "Modul 23: Ditransitive S-V-IO-DO Pattern"
+        "ruleReference": "Modul 29: Ditransitive S-V-IO-DO Pattern"
       }
     ],
     "errorCorrectionTasks": [
@@ -6702,17 +5897,17 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "linguisticExplanation": "Dengan kata kerja \"name\" dalam pola S-V-O-OC, Object Complement ditempatkan LANGSUNG setelah objek tanpa kata \"as\". Kata \"leading\" juga redundan dengan \"principal\"."
       }
     ],
-    "prerequisite": "Modul 31 (Anatomy of a Clause)"
+    "prerequisite": "Modul 28 (Anatomy of a Clause: Subject, Finite Verb, Complements, and Adjuncts)"
   },
   {
     "id": "modul-24-subject-verb-agreement-advanced",
     "stageNumber": 4,
     "stageName": "Fase 4: Upper-Intermediate (CEFR B2)",
     "categoryKey": "Sentence Architecture",
-    "moduleNumber": 33,
+    "moduleNumber": 30,
     "title": "Subject-Verb Agreement Lanjutan (Intervening Phrases & Proximity)",
     "subtitle": "Menyelaraskan jumlah subjek dan menembus frasa sisipan panjang",
-    "levelBadge": "Fase 4 (B2) · Modul 33",
+    "levelBadge": "Fase 4 (B2) · Modul 30",
     "estimatedMinutes": 25,
     "mentalModelIntro": "Bayangkan mengarahkan kamera film di laboratorium sains: alih-alih menyorot wajah penelitinya, sorotan utama harus jatuh pada senyawa kimia yang bereaksi atau data empiris yang ditemukan. Inilah esensi Kalimat Pasif (Passive Voice): mempromosikan objek penderita menjadi bintang utama kalimat.\n\nDi modul ini, kamu akan menguasai adaptasi rumus To Be + V3 di segala dimensi tenses dan modal, membedah struktur Impersonal Passive khas jurnal ilmiah internasional, serta mengetahui kapan waktu paling tepat memilih pasif dibanding aktif.",
     "coreConceptSummary": "Kalimat Pasif (Passive Voice) mempromosikan objek penderita menjadi subjek gramatikal utama kalimat dengan rumus To Be (sesuai tenses aktif aslinya) + Past Participle / V3 (\"is analyzed\", \"is being evaluated\", \"has been verified\", \"must be submitted\").\n\nImpersonal Passive digunakan dalam wacana akademik untuk menyajikan konsensus ilmiah secara objektif tanpa terkesan subjektif, baik lewat pola dummy it (\"It is widely believed that...\") maupun dengan menaikkan subjeknya (\"The economy is projected to grow...\"). Gunakan pasif saat pelaku tidak diketahui, tidak relevan, atau saat memaparkan metodologi penelitian.",
@@ -6801,14 +5996,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Lanjutan",
         "question": "Which sentence correctly adheres to the \"One of the [plural noun] who [verb]\" relative clause agreement rule?",
         "options": [
-          "She is one of the scholars who have pioneered quantum computing research.",
-          "She is one of the scholars who has pioneered quantum computing research.",
           "She is the only one of the scholars who have received the Nobel prize.",
-          "He is one of those employees that always arrives late."
+          "She is one of the scholars who have pioneered quantum computing research.",
+          "He is one of those employees that always arrives late.",
+          "She is one of the scholars who has pioneered quantum computing research."
         ],
         "correctAnswer": "She is one of the scholars who have pioneered quantum computing research.",
         "explanation": "Dalam pola \"one of the [plural noun] who...\", antecedent dari relative pronoun \"who\" adalah plural noun (\"scholars\"), sehingga verbanya wajib jamak (\"have pioneered\"). Sebaliknya, jika ada kata \"the only one of...\", antecedent-nya adalah singular \"one\" sehingga verbanya tunggal.",
-        "ruleReference": "Modul 24: Relative Clause Antecedent Concord Nuances"
+        "ruleReference": "Modul 30: Relative Clause Antecedent Concord Nuances"
       },
       {
         "id": "q-m24-2",
@@ -6816,14 +6011,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Menengah",
         "question": "Select the sentence with correct Subject-Verb Agreement involving intervening parenthetical phrases:",
         "options": [
-          "The principal investigator, along with five post-doctoral researchers, has published the monograph.",
-          "The principal investigator, along with five post-doctoral researchers, have published the monograph.",
           "The principal investigator, together with his team, are conducting the field trials.",
-          "The principal investigator, as well as the lab assistants, were present at the conference."
+          "The principal investigator, as well as the lab assistants, were present at the conference.",
+          "The principal investigator, along with five post-doctoral researchers, have published the monograph.",
+          "The principal investigator, along with five post-doctoral researchers, has published the monograph."
         ],
         "correctAnswer": "The principal investigator, along with five post-doctoral researchers, has published the monograph.",
         "explanation": "Frasa sisipan seperti \"along with\", \"as well as\", dan \"together with\" adalah preposisi parentetikal dan BUKAN konjungsi penambah subjek. Subjek sejati tetaplah \"The principal investigator\" (tunggal), sehingga verba yang tepat adalah has published.",
-        "ruleReference": "Modul 24: Intervening Parenthetical Phrases and Concord"
+        "ruleReference": "Modul 30: Intervening Parenthetical Phrases and Concord"
       },
       {
         "id": "q-m24-1",
@@ -6832,13 +6027,13 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "question": "The lead epidemiologist, along with three laboratory technicians, _____ publishing the groundbreaking report.",
         "options": [
           "is",
+          "have been",
           "are",
-          "were",
-          "have been"
+          "were"
         ],
         "correctAnswer": "is",
         "explanation": "Frasa \"along with...\" adalah frasa sisipan. Subjek intinya tunggal (\"The lead epidemiologist\"), sehingga kata kerja yang benar adalah \"is\".",
-        "ruleReference": "Modul 24: Intervening Additive Phrases Agreement"
+        "ruleReference": "Modul 30: Intervening Additive Phrases Agreement"
       },
       {
         "id": "q-m24-2b",
@@ -6846,14 +6041,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Menengah",
         "question": "The committee, along with all departmental heads, _____ approved the revised budget proposal.",
         "options": [
-          "have",
           "has",
+          "have",
           "having",
           "are"
         ],
         "correctAnswer": "has",
         "explanation": "Frasa sisipan \"along with all departmental heads\" bukan bagian dari subjek gramatikal. Subjek sejati tetap \"The committee\" (tunggal). Frasa dengan \"along with / together with\" tidak mengubah number agreement.",
-        "ruleReference": "Modul 24: Parenthetical Phrase Does Not Affect Agreement"
+        "ruleReference": "Modul 30: Parenthetical Phrase Does Not Affect Agreement"
       },
       {
         "id": "q-m24-3b",
@@ -6861,14 +6056,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Lanjutan",
         "question": "Not only the doctoral students but also the supervising professor _____ required to submit an ethical clearance form.",
         "options": [
-          "are",
-          "is",
           "were",
-          "have been"
+          "have been",
+          "is",
+          "are"
         ],
         "correctAnswer": "is",
         "explanation": "Pada korelasi \"Not only... but also...\", verb agreement mengikuti subjek yang paling dekat (Proximity Rule). Subjek terdekat adalah \"the supervising professor\" (tunggal).",
-        "ruleReference": "Modul 24: Not Only...But Also Proximity Agreement"
+        "ruleReference": "Modul 30: Not Only...But Also Proximity Agreement"
       }
     ],
     "errorCorrectionTasks": [
@@ -6895,17 +6090,17 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "linguisticExplanation": "\"The number of\" selalu dianggap subjek tunggal, sehingga membutuhkan verba tunggal \"has\". Bandingkan: \"A number of students\" membutuhkan verba jamak."
       }
     ],
-    "prerequisite": "Modul 32 (The 5 Fundamental Sentence Patterns (S-V, S-V-O, S-V-C, S-V-IO-DO, S-V-O-OC))"
+    "prerequisite": "Modul 29 (The 5 Fundamental Sentence Patterns (S-V, S-V-O, S-V-C, S-V-IO-DO, S-V-O-OC))"
   },
   {
     "id": "modul-25-sentence-errors-elimination",
     "stageNumber": 4,
     "stageName": "Fase 4: Upper-Intermediate (CEFR B2)",
     "categoryKey": "Sentence Architecture",
-    "moduleNumber": 34,
+    "moduleNumber": 31,
     "title": "Sentence Errors Elimination: Fragments, Run-ons, dan Comma Splices",
     "subtitle": "Mendeteksi dan memperbaiki 3 kesalahan utama penyambungan kalimat",
-    "levelBadge": "Fase 4 (B2) · Modul 34",
+    "levelBadge": "Fase 4 (B2) · Modul 31",
     "estimatedMinutes": 25,
     "mentalModelIntro": "Bayangkan pikiranmu sedang memutar simulasi berbagai skenario sebab-akibat. Bahasa Inggris memetakan kemungkinan tersebut ke dalam spektrum probabilitas yang rapi: dari kepastian hukum alam, peluang masa depan, khayalan kontrafaktual hari ini, hingga penyesalan masa lalu yang mustahil diulang.\n\nDi modul ini, kamu akan menjelajahi 4 tipe Conditionals, merajut sebab-akibat silang waktu dalam Mixed Conditionals, serta membuang kata IF melalui teknik Conditional Inversion formal tingkat tinggi untuk mendongkrak wibawa argumen ilmiahmu.",
     "coreConceptSummary": "Conditionals memetakan probabilitas: Zero Conditional (If + Present, Present) untuk hukum alam abadi; First Conditional (If + Present, will + V1) untuk peluang nyata masa depan; Second Conditional (If + Past/were, would + V1) untuk hipotesis kontrafaktual saat ini; dan Third Conditional (If + had V3, would have V3) untuk penyesalan masa lalu.\n\nMixed Conditionals menggabungkan sebab masa lalu dengan akibat masa kini (\"If they had acted earlier, the system would be stable today\"). Terapkan Conditional Inversion dengan membuang kata IF dan memajukan kata bantu ke depan untuk register formal tingkat tinggi: Should untuk tipe 1, Were untuk tipe 2, dan Had untuk tipe 3 (\"Had the data been verified...\").",
@@ -6989,14 +6184,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Lanjutan",
         "question": "Which of the following sentences correctly repairs a Comma Splice using appropriate punctuation?",
         "options": [
-          "The survey sample was representative; consequently, the statistical validity remained unquestioned.",
           "The survey sample was representative, consequently the statistical validity remained unquestioned.",
+          "The survey sample was representative; but the statistical validity remained unquestioned.",
           "The survey sample was representative, the statistical validity remained unquestioned.",
-          "The survey sample was representative; but the statistical validity remained unquestioned."
+          "The survey sample was representative; consequently, the statistical validity remained unquestioned."
         ],
         "correctAnswer": "The survey sample was representative; consequently, the statistical validity remained unquestioned.",
         "explanation": "Ketika menghubungkan dua independent clause menggunakan conjunctive adverb seperti \"consequently\" atau \"however\", struktur wajibnya adalah Semicolon + Conjunctive Adverb + Comma (; consequently, ).",
-        "ruleReference": "Modul 25: Comma Splice and Conjunctive Adverb Mechanics"
+        "ruleReference": "Modul 31: Comma Splice and Conjunctive Adverb Mechanics"
       },
       {
         "id": "q-m25-2",
@@ -7004,14 +6199,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Menengah",
         "question": "Identify the sentence that is free from the Dangling Modifier error:",
         "options": [
-          "Having reviewed the experimental data thoroughly, the researchers drafted the manuscript.",
           "Having reviewed the experimental data thoroughly, the manuscript was drafted quickly.",
+          "To improve test accuracy, several recalibrations were conducted by the instrument.",
           "Walking into the laboratory, the anomalous smell was noticed immediately.",
-          "To improve test accuracy, several recalibrations were conducted by the instrument."
+          "Having reviewed the experimental data thoroughly, the researchers drafted the manuscript."
         ],
         "correctAnswer": "Having reviewed the experimental data thoroughly, the researchers drafted the manuscript.",
         "explanation": "Pelaku dari frasa partisipial \"Having reviewed...\" adalah \"the researchers\". Subjek utama kalimat wajib diletakkan tepat setelah tanda koma agar modifier tidak \"menggantung\" (dangling).",
-        "ruleReference": "Modul 25: Dangling Modifier Correction"
+        "ruleReference": "Modul 31: Dangling Modifier Correction"
       },
       {
         "id": "q-m25-1",
@@ -7019,14 +6214,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Menengah",
         "question": "Which of the following sentences correctly resolves the comma splice?",
         "options": [
-          "The hypothesis was contested, the researchers repeated the trial.",
-          "The hypothesis was contested; therefore, the researchers repeated the trial.",
+          "The hypothesis was contested, however, the researchers repeated the trial.",
           "The hypothesis was contested the researchers repeated the trial.",
-          "The hypothesis was contested, however, the researchers repeated the trial."
+          "The hypothesis was contested; therefore, the researchers repeated the trial.",
+          "The hypothesis was contested, the researchers repeated the trial."
         ],
         "correctAnswer": "The hypothesis was contested; therefore, the researchers repeated the trial.",
         "explanation": "Menggunakan titik koma (;) sebelum transitional adverb \"therefore\" dan koma setelahnya adalah solusi baku untuk comma splice.",
-        "ruleReference": "Modul 25: Comma Splice Correction with Semicolon"
+        "ruleReference": "Modul 31: Comma Splice Correction with Semicolon"
       },
       {
         "id": "q-m25-2b",
@@ -7034,14 +6229,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Menengah",
         "question": "Identify the SENTENCE FRAGMENT in the following options:",
         "options": [
-          "The laboratory results confirmed the hypothesis.",
           "Although the data was initially inconclusive.",
-          "Researchers analyzed the samples over three weeks.",
-          "The committee reviewed all submitted proposals thoroughly."
+          "The laboratory results confirmed the hypothesis.",
+          "The committee reviewed all submitted proposals thoroughly.",
+          "Researchers analyzed the samples over three weeks."
         ],
         "correctAnswer": "Although the data was initially inconclusive.",
         "explanation": "\"Although the data was initially inconclusive.\" adalah Sentence Fragment berupa Dependent Clause yang berdiri sendiri. Kata \"although\" membuat klausa ini bergantung pada klausa utama yang tidak hadir.",
-        "ruleReference": "Modul 25: Dependent Clause Fragment"
+        "ruleReference": "Modul 31: Dependent Clause Fragment"
       },
       {
         "id": "q-m25-3b",
@@ -7056,7 +6251,7 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         ],
         "correctAnswer": "The experiment failed; however, the researchers revised their methodology.",
         "explanation": "Comma Splice diperbaiki dengan: semicolon + conjunctive adverb (however, therefore). Pilihan \"The experiment failed; however, the researchers revised...\" menggunakan pola yang benar.",
-        "ruleReference": "Modul 25: Comma Splice Correction Methods"
+        "ruleReference": "Modul 31: Comma Splice Correction Methods"
       }
     ],
     "errorCorrectionTasks": [
@@ -7085,17 +6280,17 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "linguisticExplanation": "Ini adalah Comma Splice, dua klausa independen digabungkan hanya dengan koma. Perbaikan: ganti koma dengan semicolon (;), atau gunakan coordinating conjunction setelah koma."
       }
     ],
-    "prerequisite": "Modul 33 (Subject-Verb Agreement Lanjutan (Intervening Phrases & Proximity))"
+    "prerequisite": "Modul 30 (Subject-Verb Agreement Lanjutan (Intervening Phrases & Proximity))"
   },
   {
     "id": "modul-21-dependent-prepositions",
     "stageNumber": 4,
     "stageName": "Fase 4: Upper-Intermediate (CEFR B2)",
     "categoryKey": "Word Classes",
-    "moduleNumber": 35,
+    "moduleNumber": 32,
     "title": "Dependent Prepositions & Fixed Prepositional Collocations",
     "subtitle": "Pasangan preposisi tetap pada Verbs & Adjectives penentu skor internasional",
-    "levelBadge": "Fase 4 (B2) · Modul 35",
+    "levelBadge": "Fase 4 (B2) · Modul 32",
     "estimatedMinutes": 25,
     "mentalModelIntro": "Bayangkan mahakarya arsitektur megah: sekompleks apa pun ornamen ruangannya, seluruh bangunan selalu bertumpu pada rangka beton utama yang teratur dan simetris. Dalam sintaksis bahasa Inggris, jutaan kalimat sejatinya hanyalah variasi dari 5 Pola Dasar Rangka Kalimat (SV, SVO, SVC, SVOO, SVOC).\n\nDi modul ini, kita akan membedah anatomi kalimat dari subjek hingga pelengkap. Kamu akan memahami fungsi Subject Complement setelah Linking Verbs, menguasai pola elit penobatan status pada Object Complement (SVOC), serta membentengi tulisanmu dari Sentence Fragments dan Comma Splices.",
     "coreConceptSummary": "Seluruh kalimat bahasa Inggris bertumpu pada 5 Pola Utama: SV (intransitif mandiri), SVO (transitif berobjek tunggal), SVC (kopulatif berpelengkap subjek), SVOO (ditransitif dua objek), dan SVOC (kompleks transitif berpelengkap objek).\n\nPada pola SVC, Linking Verb menghubungkan subjek dengan Subject Complement yang berupa kata sifat atau kata benda (\"seems effective\", bukan \"effectively ❌\"). Pada pola SVOC, verba penilai/penunjuk (appoint, deem, consider) menyematkan Object Complement untuk meresmikan status objek penderita (\"deemed the methodology groundbreaking\"). Hindari Sentence Fragments (kalimat buntung tanpa verba finitis) dan Comma Splices.",
@@ -7179,14 +6374,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Lanjutan",
         "question": "Identify the verb that is incorrectly paired with a preposition in academic English:",
         "options": [
-          "The committee discussed about the proposed curriculum reform at great length.",
-          "The committee discussed the proposed curriculum reform at great length.",
           "The findings contributed to the existing body of scholarly literature.",
+          "The committee discussed the proposed curriculum reform at great length.",
+          "The committee discussed about the proposed curriculum reform at great length.",
           "The professor elaborated on the underlying thermodynamic principles."
         ],
         "correctAnswer": "The committee discussed about the proposed curriculum reform at great length.",
         "explanation": "Verba \"discuss\" adalah transitive verb murni dan langsung mengambil direct object tanpa preposisi (discuss the issue ✔️, BUKAN discuss about the issue ❌). Kesalahan ini sangat sering dilakukan penutur Indonesia karena pengaruh \"berdiskusi tentang\".",
-        "ruleReference": "Modul 21: Pseudo-Preposition Intrusion on Transitive Verbs"
+        "ruleReference": "Modul 32: Pseudo-Preposition Intrusion on Transitive Verbs"
       },
       {
         "id": "q-m21-2",
@@ -7194,14 +6389,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Menengah",
         "question": "Which sentence correctly matches the adjective with its fixed dependent preposition?",
         "options": [
-          "The research director was skeptical of the unverified data assertions.",
+          "The research director was skeptical at the unverified data assertions.",
           "The research director was skeptical with the unverified data assertions.",
           "The research director was skeptical about to the unverified data assertions.",
-          "The research director was skeptical at the unverified data assertions."
+          "The research director was skeptical of the unverified data assertions."
         ],
         "correctAnswer": "The research director was skeptical of the unverified data assertions.",
         "explanation": "Kolokasi preposisi terikat untuk kata sifat \"skeptical\" adalah skeptical of (atau terkadang skeptical about), bukan skeptical with atau skeptical at.",
-        "ruleReference": "Modul 21: Adjective-Preposition Collocation Pairs"
+        "ruleReference": "Modul 32: Adjective-Preposition Collocation Pairs"
       },
       {
         "id": "q-m21-1",
@@ -7209,14 +6404,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Menengah",
         "question": "All participating laboratories must strictly adhere _____ established bioethics protocols.",
         "options": [
-          "with",
           "to",
-          "for",
-          "in"
+          "in",
+          "with",
+          "for"
         ],
         "correctAnswer": "to",
         "explanation": "Kata kerja \"adhere\" berpasangan secara mutlak dengan preposisi \"to\" -> \"adhere to\".",
-        "ruleReference": "Modul 21: Dependent Prepositions (Adhere to)"
+        "ruleReference": "Modul 32: Dependent Prepositions (Adhere to)"
       },
       {
         "id": "q-m21-2b",
@@ -7224,14 +6419,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Menengah",
         "question": "The committee was not satisfied _____ the preliminary findings and demanded further investigation.",
         "options": [
-          "of",
-          "with",
+          "at",
           "by",
-          "at"
+          "with",
+          "of"
         ],
         "correctAnswer": "with",
         "explanation": "\"Satisfied with\" adalah dependent preposition collocation yang baku. Adjektiva \"satisfied\" selalu berpasangan dengan preposisi \"with\".",
-        "ruleReference": "Modul 21: Dependent Preposition - Adjective + With"
+        "ruleReference": "Modul 32: Dependent Preposition - Adjective + With"
       },
       {
         "id": "q-m21-3b",
@@ -7239,14 +6434,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Lanjutan",
         "question": "The symposium focused _____ the ethical implications _____ gene-editing technology _____ healthcare.",
         "options": [
-          "on / of / in",
-          "at / for / on",
           "on / for / in",
-          "about / of / for"
+          "on / of / in",
+          "about / of / for",
+          "at / for / on"
         ],
         "correctAnswer": "on / of / in",
         "explanation": "\"Focus on\" (verb + preposition), \"implications of\" (noun + of), dan \"in healthcare\" (domain/bidang). Ketiga kolokasi ini adalah fixed dependent prepositions.",
-        "ruleReference": "Modul 21: Multiple Dependent Preposition Collocations"
+        "ruleReference": "Modul 32: Multiple Dependent Preposition Collocations"
       }
     ],
     "errorCorrectionTasks": [
@@ -7275,17 +6470,17 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "linguisticExplanation": "\"Enthusiastic about\" adalah dependent preposition collocation yang baku. \"Enthusiastic\" selalu berpasangan dengan \"about\", bukan \"for\"."
       }
     ],
-    "prerequisite": "Modul 34 (Sentence Errors Elimination)"
+    "prerequisite": "Modul 31 (Sentence Errors Elimination: Fragments, Run-ons, dan Comma Splices)"
   },
   {
     "id": "modul-29-passive-voice",
     "stageNumber": 4,
     "stageName": "Fase 4: Upper-Intermediate (CEFR B2)",
     "categoryKey": "Sentence Architecture",
-    "moduleNumber": 36,
+    "moduleNumber": 33,
     "title": "Passive Voice Transformation & Stative Passive Structures",
     "subtitle": "Objektivitas penulisan ilmiah, agen tersembunyi, dan impersonal passive",
-    "levelBadge": "Fase 4 (B2) · Modul 36",
+    "levelBadge": "Fase 4 (B2) · Modul 33",
     "estimatedMinutes": 30,
     "mentalModelIntro": "Bayangkan menatap ratusan buku di rak: jika kamu berkata \"tolong ambilkan buku yang bersampul biru\", keterangan itu mengunci identitas buku secara spesifik. Dalam bahasa Inggris, Relative Clauses dirancang cerdas untuk memperkaya detail kata benda tanpa memecahnya menjadi kalimat pendek yang melelahkan.\n\nDi modul ini, kamu akan membedakan informasi pembatas esensial (Defining) dari keterangan tambahan berapit koma (Non-Defining), memilih whom untuk objek dan whose untuk kepemilikan, menaikkan wibawa lewat Pied-Piping, serta memanfaatkan Contact Clauses dengan menanggalkan kata ganti objek.",
     "coreConceptSummary": "Defining Relative Clauses memberikan informasi esensial penentu identitas subjek dan hindari dipisahkan oleh tanda koma (\"The participants who followed the diet improved\"). Non-Defining Relative Clauses memberikan keterangan ekstra pada entitas yang sudah jelas, wajib diapit sepasang koma, dan DILARANG menggunakan kata ganti that (\"Oxford University, which was founded centuries ago, remains prestigious\").\n\nGunakan whom untuk objek sasaran manusia dan whose untuk kepemilikan. Terapkan Pied-Piping dengan menarik preposisi ke depan kata ganti relatif untuk register formal tingkat tinggi (\"the framework in which we operate\"). Manfaatkan Contact Clauses dengan menanggalkan kata ganti relatif yang bertindak sebagai objek demi kelancaran membaca (\"the methodology [that] the team utilized\").",
@@ -7376,7 +6571,7 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         ],
         "correctAnswer": "The catastrophic volcanic eruption was occurred in the late afternoon.",
         "explanation": "Verba intransitif seperti occur, happen, exist, vanish, arrive tidak memiliki objek langsung dan TIDAK PERNAH BISA DIJADIKAN PASIF (was occurred ❌ ➔ occurred ✔️). Ini adalah salah satu kesalahan paling fatal dalam esai IELTS/TOEFL.",
-        "ruleReference": "Modul 29: Non-Passivizable Intransitive Verbs"
+        "ruleReference": "Modul 33: Non-Passivizable Intransitive Verbs"
       },
       {
         "id": "q-m29-2",
@@ -7384,14 +6579,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Menengah",
         "question": "Convert the active sentence into impersonal academic passive: \"Scholars believe that climate change exacerbates extreme weather events.\"",
         "options": [
+          "Extreme weather events are believed to be exacerbated by climate change by scholars.",
           "It is believed that climate change exacerbates extreme weather events.",
           "Climate change was believed to exacerbate extreme weather events.",
-          "Extreme weather events are believed to be exacerbated by climate change by scholars.",
           "It was believed that extreme weather events exacerbated climate change."
         ],
         "correctAnswer": "It is believed that climate change exacerbates extreme weather events.",
         "explanation": "Impersonal passive menggunakan struktur It + is + V3 (believed/thought/hypothesized) + that clause untuk menjaga nada objektif tanpa menyebutkan pelaku secara eksplisit.",
-        "ruleReference": "Modul 29: Impersonal Reporting Passive in Academic Writing"
+        "ruleReference": "Modul 33: Impersonal Reporting Passive in Academic Writing"
       },
       {
         "id": "q-m29-1",
@@ -7399,14 +6594,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Dasar",
         "question": "The clinical specimens _____ in a temperature-controlled cryogenic chamber.",
         "options": [
+          "have stored",
           "were stored",
           "stored",
-          "were storing",
-          "have stored"
+          "were storing"
         ],
         "correctAnswer": "were stored",
         "explanation": "Spesimen tidak menyimpan diri sendiri melainkan disimpan (pasif lampau) -> \"were stored\".",
-        "ruleReference": "Modul 29: Passive Voice Construction"
+        "ruleReference": "Modul 33: Passive Voice Construction"
       },
       {
         "id": "q-m29-2b",
@@ -7414,14 +6609,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Menengah",
         "question": "The experimental data _____ by two independent research teams before being published.",
         "options": [
-          "verified",
-          "was verified",
           "has verified",
-          "verifying"
+          "verified",
+          "verifying",
+          "was verified"
         ],
         "correctAnswer": "was verified",
         "explanation": "Kalimat pasif Simple Past: \"was verified\" (To Be lampau + Past Participle V3). Agen tindakan tidak disebutkan (agent suppression), umum dalam laporan ilmiah.",
-        "ruleReference": "Modul 29: Passive Voice Simple Past - Agent Suppression"
+        "ruleReference": "Modul 33: Passive Voice Simple Past - Agent Suppression"
       },
       {
         "id": "q-m29-3b",
@@ -7430,13 +6625,13 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "question": "Which sentence demonstrates the correct use of STATIVE PASSIVE in academic writing?",
         "options": [
           "The report is being written by the committee at this moment.",
+          "The data is currently being analyzed by the statistics department.",
           "The laboratory is located adjacent to the engineering faculty building.",
-          "The budget was approved by the board last Tuesday.",
-          "The data is currently being analyzed by the statistics department."
+          "The budget was approved by the board last Tuesday."
         ],
         "correctAnswer": "The laboratory is located adjacent to the engineering faculty building.",
         "explanation": "\"Is located\" adalah Stative Passive, menyatakan kondisi atau posisi hasil tindakan, bukan proses aktif. Stative Passive mendeskripsikan keadaan permanen dan tidak membutuhkan agen.",
-        "ruleReference": "Modul 29: Stative Passive vs Dynamic Passive"
+        "ruleReference": "Modul 33: Stative Passive vs Dynamic Passive"
       }
     ],
     "errorCorrectionTasks": [
@@ -7465,19 +6660,19 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "linguisticExplanation": "\"Yesterday\" adalah penanda waktu lampau spesifik yang tidak kompatibel dengan Present Perfect. Gunakan Simple Past Passive: \"was made by scientists yesterday\"."
       }
     ],
-    "prerequisite": "Modul 35 (Dependent Prepositions & Fixed Prepositional Collocations)"
+    "prerequisite": "Modul 32 (Dependent Prepositions & Fixed Prepositional Collocations)"
   },
   {
     "id": "modul-b1-reported-speech",
     "stageNumber": 4,
     "stageName": "Fase 4: Upper-Intermediate (CEFR B2)",
     "categoryKey": "Complex Structures",
-    "moduleNumber": 37,
+    "moduleNumber": 34,
     "title": "Reported Speech: Backshift Tenses, Reporting Verbs & Indirect Questions",
     "subtitle": "Mengubah ujaran langsung menjadi laporan tidak langsung secara akurat, variasi reporting verbs akademik, serta pelaporan pertanyaan dan perintah",
-    "levelBadge": "Fase 4 (B2) · Modul 37",
+    "levelBadge": "Fase 4 (B2) · Modul 34",
     "estimatedMinutes": 24,
-    "prerequisite": "Modul 36 (Passive Voice Transformation & Stative Passive Structures)",
+    "prerequisite": "Modul 33 (Passive Voice Transformation & Stative Passive Structures)",
     "mentalModelIntro": "Dalam dunia akademik, berita, maupun rapat profesional, kita sangat jarang mengutip ucapan orang lain kata demi kata dengan tanda petik; jauh lebih sering kita melaporkan kembali inti pernyataan, hasil wawancara, atau temuan peneliti sebelumnya. Di sinilah Reported Speech (Indirect Speech) memegang peran kunci.\n\nBagi penutur Indonesia, perubahan tense mundur satu langkah (tense backshift) dan perubahan urutan kata pada pertanyaan tidak langsung sering memicu kekeliruan. Modul ini membekali Anda dengan peta backshift yang logis, kapan backshift tidak perlu dilakukan (fakta umum/reporting verb present), cara melaporkan pertanyaan tanpa membalik subjek-predikat, serta ragam reporting verbs akademik pengganti 'said' yang mendongkrak kualitas tulisan B2-C1.",
     "coreConceptSummary": "Ketika reporting verb berbentuk lampau (said, told, explained, noted), tense dalam klausa yang dilaporkan umumnya mundur satu langkah (backshift): Present Simple -> Past Simple, Present Continuous -> Past Continuous, Past Simple / Present Perfect -> Past Perfect, will -> would, can -> could. Kata ganti (pronoun) dan penunjuk waktu juga menyesuaikan sudut pandang pelapor ('today' -> 'that day', 'tomorrow' -> 'the next day').\n\nNamun, jika reporting verb berbentuk Present ('The study states that...') atau isi pernyataan berupa fakta ilmiah yang tetap berlaku, backshift tidak wajib dilakukan. Pada Reported Questions, susunan kata selalu kembali ke urutan pernyataan (Subject + Verb) tanpa auxiliary do/does/did.",
     "decisionTree": [
@@ -7635,14 +6830,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Dasar",
         "question": "The coordinator ______ us that the deadline had been extended by two days.",
         "options": [
-          "told",
-          "said",
           "spoke",
+          "said",
+          "told",
           "explained"
         ],
         "correctAnswer": "told",
         "explanation": "Karena terdapat objek orang langsung ('us') tanpa preposisi 'to', kata kerja yang tepat adalah 'told'.",
-        "ruleReference": "Modul 37: Say vs Tell"
+        "ruleReference": "Modul 34: Say vs Tell"
       },
       {
         "id": "q-mb1r-2",
@@ -7650,14 +6845,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Menengah",
         "question": "The interviewer asked me how long ______ in the renewable energy sector.",
         "options": [
-          "I had worked",
-          "had I worked",
           "did I work",
-          "have I worked"
+          "had I worked",
+          "have I worked",
+          "I had worked"
         ],
         "correctAnswer": "I had worked",
         "explanation": "Pertanyaan tidak langsung menggunakan urutan pernyataan (Subject + Verb) dengan tense backshift menjadi Past Perfect ('I had worked').",
-        "ruleReference": "Modul 37: Reported Questions"
+        "ruleReference": "Modul 34: Reported Questions"
       },
       {
         "id": "q-mb1r-3",
@@ -7666,13 +6861,13 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "question": "The physician advised the patient ______ heavy lifting for six weeks.",
         "options": [
           "not to do",
+          "do not",
           "to not do",
-          "not doing",
-          "do not"
+          "not doing"
         ],
         "correctAnswer": "not to do",
         "explanation": "Pola larangan tidak langsung dengan advise/tell/warn adalah: Object + not + to + V1 ('not to do').",
-        "ruleReference": "Modul 37: Melaporkan Perintah & Nasihat"
+        "ruleReference": "Modul 34: Melaporkan Perintah & Nasihat"
       },
       {
         "id": "q-mb1r-4",
@@ -7680,14 +6875,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Menengah",
         "question": "Direct: 'Are you attending the symposium?' -> Reported: She inquired ______ the symposium.",
         "options": [
-          "whether I was attending",
           "whether was I attending",
+          "whether I was attending",
           "that I attended",
           "did I attend"
         ],
         "correctAnswer": "whether I was attending",
         "explanation": "Pertanyaan Yes/No dilaporkan dengan if/whether diikuti urutan pernyataan dan backshift dari Present Continuous ke Past Continuous.",
-        "ruleReference": "Modul 37: Yes/No Reported Questions"
+        "ruleReference": "Modul 34: Yes/No Reported Questions"
       },
       {
         "id": "q-mb1r-5",
@@ -7695,14 +6890,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Lanjutan",
         "question": "In her latest paper, Dr. Lin ______ that early bilingual exposure strengthens cognitive flexibility.",
         "options": [
-          "demonstrates",
           "tells",
-          "says us",
-          "recommends to"
+          "recommends to",
+          "demonstrates",
+          "says us"
         ],
         "correctAnswer": "demonstrates",
         "explanation": "Dalam sitasi akademik, reporting verb Present seperti 'demonstrates/argues/shows' diikuti klausa 'that' tanpa objek orang.",
-        "ruleReference": "Modul 37: Reporting Verbs Akademik"
+        "ruleReference": "Modul 34: Reporting Verbs Akademik"
       },
       {
         "id": "q-mb1r-6",
@@ -7710,14 +6905,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Lanjutan",
         "question": "Direct: 'We finished the audit last week.' -> Reported: The accountants confirmed that they ______ the audit the previous week.",
         "options": [
-          "had finished",
-          "finish",
           "will finish",
-          "are finishing"
+          "finish",
+          "are finishing",
+          "had finished"
         ],
         "correctAnswer": "had finished",
         "explanation": "Setelah reporting verb lampau ('confirmed'), Past Simple ('finished') bergeser mundur menjadi Past Perfect ('had finished').",
-        "ruleReference": "Modul 37: Tense Backshift"
+        "ruleReference": "Modul 34: Tense Backshift"
       }
     ],
     "errorCorrectionTasks": [
@@ -7742,10 +6937,10 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
     "stageNumber": 4,
     "stageName": "Fase 4: Upper-Intermediate (CEFR B2)",
     "categoryKey": "Complex Structures",
-    "moduleNumber": 38,
+    "moduleNumber": 35,
     "title": "Coordinating Conjunctions (FANBOYS), Subordinasi, dan Transisi Antar-Kalimat",
     "subtitle": "Membangun jembatan logika antar gagasan tanpa kompromi tanda baca",
-    "levelBadge": "Fase 4 (B2) · Modul 38",
+    "levelBadge": "Fase 4 (B2) · Modul 35",
     "estimatedMinutes": 25,
     "mentalModelIntro": "Bayangkan menyeberangi sungai berbatu yang deras: jika batu pijakan berikutnya diletakkan terlalu jauh atau melompat tanpa arah, kamu pasti akan terpeleset. Paragraf akademik yang kohesif bekerja persis seperti susunan batu pijakan tersebut: setiap kalimat baru harus berpijak kokoh pada informasi yang sudah dikenal sebelum memperkenalkan gagasan baru.\n\nDi modul ini, kamu akan mempelajari aliran Theme-Rheme (prinsip Given-to-New), merajut jaring sinonim dan parafrasa lewat Lexical Chains, merotasi menu pembuka kalimat (Sentence Openers), serta memahat jembatan transisi tematik antarseksi secara organik.",
     "coreConceptSummary": "Prinsip Theme-Rheme (Given-to-New) mengatur agar kalimat selalu dibuka dengan Theme (informasi yang sudah dikenal pembaca) dan ditutup dengan Rheme (informasi baru yang segar), yang kemudian diangkat menjadi Theme pembuka pada kalimat berikutnya.\n\nKohesi leksikal diperkuat melalui Lexical Chains (variasi sinonim akademik, hipernim konseptual, dan parafrasa pronominal). Pecah kemonotonan teks dengan merotasi Sentence Openers (membuka kalimat dengan frasa preposisi, partisipel, atau klausa subordinatif). Bangun jembatan antar-paragraf dengan menyematkan rangkuman konseptual dari paragraf sebelumnya alih-alih sekadar menempelkan kata transisi mekanis.",
@@ -7821,12 +7016,12 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "options": [
           "The educational reform not only improved literacy rates but also fostered critical analytical thinking.",
           "The educational reform not only improved literacy rates, but it also fostered critical analytical thinking as well.",
-          "Not only the educational reform improved literacy rates, but also fostered critical thinking.",
-          "The educational reform improved not only literacy rates, but also fostering critical thinking."
+          "The educational reform improved not only literacy rates, but also fostering critical thinking.",
+          "Not only the educational reform improved literacy rates, but also fostered critical thinking."
         ],
         "correctAnswer": "The educational reform not only improved literacy rates but also fostered critical analytical thinking.",
         "explanation": "Correlative conjunction menuntut kesejajaran gramatikal (parallelism): \"not only [Past Verb: improved] ... but also [Past Verb: fostered]\".",
-        "ruleReference": "Modul 31: Correlative Conjunction Parallelism"
+        "ruleReference": "Modul 35: Correlative Conjunction Parallelism"
       },
       {
         "id": "q-m31-2",
@@ -7834,14 +7029,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Menengah",
         "question": "Choose the sentence that correctly employs a transitional conjunctive adverb with proper punctuation:",
         "options": [
-          "The methodology lacked rigorous sampling; nevertheless, the observational data provided valuable qualitative insights.",
-          "The methodology lacked rigorous sampling, nevertheless, the observational data provided valuable qualitative insights.",
           "The methodology lacked rigorous sampling; although the observational data provided valuable qualitative insights.",
-          "The methodology lacked rigorous sampling nevertheless the observational data provided valuable qualitative insights."
+          "The methodology lacked rigorous sampling; nevertheless, the observational data provided valuable qualitative insights.",
+          "The methodology lacked rigorous sampling nevertheless the observational data provided valuable qualitative insights.",
+          "The methodology lacked rigorous sampling, nevertheless, the observational data provided valuable qualitative insights."
         ],
         "correctAnswer": "The methodology lacked rigorous sampling; nevertheless, the observational data provided valuable qualitative insights.",
         "explanation": "Conjunctive adverb \"nevertheless\" yang menghubungkan dua kalimat mandiri wajib diawali tanda titik koma (;) dan diakhiri tanda koma (,).",
-        "ruleReference": "Modul 31: Conjunctive Adverb Punctuation and Flow"
+        "ruleReference": "Modul 35: Conjunctive Adverb Punctuation and Flow"
       },
       {
         "id": "q-m31-1",
@@ -7849,14 +7044,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Dasar",
         "question": "_____ the severe budget reductions, the laboratory succeeded in meeting all research milestones.",
         "options": [
-          "Although",
           "Despite",
+          "Although",
           "Even though",
           "Whereas"
         ],
         "correctAnswer": "Despite",
         "explanation": "Frasa \"the severe budget reductions\" adalah Noun Phrase, sehingga memerlukan preposisi \"Despite\" (bukan konjungsi klausa \"Although\").",
-        "ruleReference": "Modul 31: Despite vs Although"
+        "ruleReference": "Modul 35: Despite vs Although"
       },
       {
         "id": "q-m31-2b",
@@ -7864,14 +7059,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Menengah",
         "question": "The pharmaceutical trial yielded promising results; _____, further longitudinal studies are required before market approval.",
         "options": [
-          "however",
-          "therefore",
+          "similarly",
           "moreover",
-          "similarly"
+          "however",
+          "therefore"
         ],
         "correctAnswer": "however",
         "explanation": "\"However\" adalah conjunctive adverb yang mengekspresikan kontras antara dua klausa independen. Konteks kalimat (hasil menjanjikan NAMUN masih butuh studi lanjut) adalah hubungan kontras.",
-        "ruleReference": "Modul 31: Conjunctive Adverbs - Contrast (However)"
+        "ruleReference": "Modul 35: Conjunctive Adverbs - Contrast (However)"
       },
       {
         "id": "q-m31-3b",
@@ -7880,13 +7075,13 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "question": "Which sentence correctly uses a SUBORDINATING CONJUNCTION to create a complex sentence?",
         "options": [
           "The experiment failed, but the team revised their methodology.",
-          "Although the initial results were inconclusive, the researchers continued the investigation.",
+          "The results were analyzed, and the report was submitted.",
           "The experiment failed; however, the methodology was revised.",
-          "The results were analyzed, and the report was submitted."
+          "Although the initial results were inconclusive, the researchers continued the investigation."
         ],
         "correctAnswer": "Although the initial results were inconclusive, the researchers continued the investigation.",
         "explanation": "\"Although\" adalah subordinating conjunction yang menciptakan klausa dependen. Pilihan lain menggunakan coordinating conjunctions atau conjunctive adverbs yang membentuk Compound Sentence.",
-        "ruleReference": "Modul 31: Subordinating Conjunction - Complex Sentence"
+        "ruleReference": "Modul 35: Subordinating Conjunction - Complex Sentence"
       }
     ],
     "errorCorrectionTasks": [
@@ -7915,17 +7110,17 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "linguisticExplanation": "Conjunctive adverbs seperti \"moreover, however\" tidak dapat menggabungkan dua klausa independen hanya dengan koma. Gunakan semicolon sebelum conjunctive adverb."
       }
     ],
-    "prerequisite": "Modul 37 (Reported Speech)"
+    "prerequisite": "Modul 34 (Reported Speech: Backshift Tenses, Reporting Verbs & Indirect Questions)"
   },
   {
     "id": "modul-30-conditionals-logic",
     "stageNumber": 5,
     "stageName": "Fase 5: Advanced & Academic Mastery (CEFR C1)",
     "categoryKey": "Complex Structures",
-    "moduleNumber": 39,
+    "moduleNumber": 36,
     "title": "Conditionals Logic: Zero, First, Second, Third, dan Mixed Conditionals",
     "subtitle": "Pengandaian ilmiah, kemungkinan masa depan, hipotesis imajinatif, dan penyesalan lampau",
-    "levelBadge": "Fase 5 (C1) · Modul 39",
+    "levelBadge": "Fase 5 (C1) · Modul 36",
     "estimatedMinutes": 30,
     "mentalModelIntro": "Bayangkan lampu panggung mendadak padam, lalu satu berkas cahaya tajam langsung menembak ke tokoh utama demi memicu efek dramatis. Dalam sintaksis bahasa Inggris tingkat tinggi, Inversion adalah teknik lampu sorot tersebut: dengan membalik urutan subjek dan predikat, kamu memberi sinyal bahwa informasimu memiliki urgensi retoris yang luar biasa.\n\nDi modul ini, kamu akan menguasai inversi adverbial negatif di awal kalimat, merangkai konstruksi megah Not only dan No sooner, membuang kata IF dalam pengandaian formal, hingga mengoperasikan Locative Fronting (Inversi Penuh) dalam esai deskriptif berbobot tinggi.",
     "coreConceptSummary": "Negative Adverbial Inversion terjadi ketika kata keterangan bernuansa pembatas/negatif (Rarely, Seldom, Never before, Under no circumstances) ditarik ke awal kalimat untuk penekanan, mewajibkan format pertanyaan Auxiliary + Subject + Verb (\"Rarely have researchers observed such volatility\").\n\nGaya inversi ini juga menguasai pasangan Not only (\"Not only did the policy cut costs, but it also raised efficiency\") dan No sooner (\"No sooner had they started than it rained\"). Inversi kondisional membuang kata IF (Had / Were / Should). Pada Locative Fronting (Inversi Penuh), frasa penunjuk tempat ditarik ke depan dan seluruh kata kerja utama mendahului subjek tanpa do-support (\"At the center of the debate lies the issue of ethics\").",
@@ -8014,14 +7209,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Lanjutan",
         "question": "Which of the following inverted conditional structures correctly replaces \"If the government were to implement this policy\"?",
         "options": [
-          "Were the government to implement this policy, economic expansion would accelerate.",
-          "Had the government to implement this policy, economic expansion would accelerate.",
+          "Was the government to implement this policy, economic expansion would accelerate.",
           "Should the government implemented this policy, economic expansion would accelerate.",
-          "Was the government to implement this policy, economic expansion would accelerate."
+          "Were the government to implement this policy, economic expansion would accelerate.",
+          "Had the government to implement this policy, economic expansion would accelerate."
         ],
         "correctAnswer": "Were the government to implement this policy, economic expansion would accelerate.",
         "explanation": "Inversi pada Conditional Type 2 dengan bentuk \"were to\" diubah menjadi: Were + Subject + to + Verb (Were the government to implement...).",
-        "ruleReference": "Modul 30: Conditional Inversion with \"Were to\""
+        "ruleReference": "Modul 36: Conditional Inversion with \"Were to\""
       },
       {
         "id": "q-m30-2",
@@ -8030,13 +7225,13 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "question": "Select the Mixed Conditional sentence (Past cause leading to a Present result):",
         "options": [
           "If the aviation engineer had detected the micro-fracture yesterday, the aircraft would not be grounded today.",
-          "If the aviation engineer had detected the micro-fracture yesterday, the aircraft would not have crashed.",
           "If the aviation engineer detected the micro-fracture today, the aircraft would be grounded tomorrow.",
+          "If the aviation engineer had detected the micro-fracture yesterday, the aircraft would not have crashed.",
           "If the aviation engineer will detect the micro-fracture, the aircraft will be repaired."
         ],
         "correctAnswer": "If the aviation engineer had detected the micro-fracture yesterday, the aircraft would not be grounded today.",
         "explanation": "Mixed Conditional (Type 3 + Type 2): If clause menggunakan Past Perfect (had detected) untuk kondisi masa lampau, sedangkan Main clause menggunakan would + bare infinitive (would not be) untuk akibat di masa kini.",
-        "ruleReference": "Modul 30: Mixed Conditionals (Past Cause -> Present Effect)"
+        "ruleReference": "Modul 36: Mixed Conditionals (Past Cause -> Present Effect)"
       },
       {
         "id": "q-m30-1",
@@ -8051,7 +7246,7 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         ],
         "correctAnswer": "had detected",
         "explanation": "Induk kalimat menggunakan \"would have been contained\" (Third Conditional), sehingga klausa if membutuhkan Past Perfect \"had detected\".",
-        "ruleReference": "Modul 30: Third Conditional"
+        "ruleReference": "Modul 36: Third Conditional"
       },
       {
         "id": "q-m30-2b",
@@ -8059,14 +7254,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Menengah",
         "question": "If the researchers had secured additional funding, they _____ the scope of the clinical trial.",
         "options": [
-          "would expand",
-          "would have expanded",
           "will expand",
-          "expanded"
+          "would expand",
+          "expanded",
+          "would have expanded"
         ],
         "correctAnswer": "would have expanded",
         "explanation": "Third Conditional (Type 3) mengekspresikan situasi hipotetis di masa LAMPAU yang tidak terjadi. Struktur: If + Past Perfect (had secured), Main Clause = would have + V3 (would have expanded).",
-        "ruleReference": "Modul 30: Third Conditional - Unreal Past Hypothesis"
+        "ruleReference": "Modul 36: Third Conditional - Unreal Past Hypothesis"
       },
       {
         "id": "q-m30-3b",
@@ -8074,14 +7269,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Lanjutan",
         "question": "Select the MIXED CONDITIONAL that correctly expresses an unreal past cause with a present consequence:",
         "options": [
-          "If I study harder, I will pass the IELTS exam.",
-          "If I had studied medicine, I would be a doctor now.",
           "If I studied medicine, I would become a doctor.",
-          "If I had studied medicine, I would have become a doctor then."
+          "If I study harder, I will pass the IELTS exam.",
+          "If I had studied medicine, I would have become a doctor then.",
+          "If I had studied medicine, I would be a doctor now."
         ],
         "correctAnswer": "If I had studied medicine, I would be a doctor now.",
         "explanation": "Mixed Conditional (Type 3+2): If-clause menggunakan Past Perfect (had studied) untuk kondisi masa lalu yang tidak terjadi, Main Clause menggunakan \"would + base verb\" (would be) untuk konsekuensi masa kini.",
-        "ruleReference": "Modul 30: Mixed Conditional Type 3+2"
+        "ruleReference": "Modul 36: Mixed Conditional Type 3+2"
       }
     ],
     "errorCorrectionTasks": [
@@ -8108,17 +7303,17 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "linguisticExplanation": "Second Conditional (Type 2): If-clause menggunakan Simple Past (\"invested\"), Main Clause menggunakan \"would + Base Verb\" (\"would achieve\"). Menempatkan \"would\" di If-clause adalah kesalahan utama."
       }
     ],
-    "prerequisite": "Modul 38 (Coordinating Conjunctions (FANBOYS), Subordinasi, dan Transisi Antar-Kalimat)"
+    "prerequisite": "Modul 35 (Coordinating Conjunctions (FANBOYS), Subordinasi, dan Transisi Antar-Kalimat)"
   },
   {
     "id": "modul-32-relative-clauses",
     "stageNumber": 5,
     "stageName": "Fase 5: Advanced & Academic Mastery (CEFR C1)",
     "categoryKey": "Complex Structures",
-    "moduleNumber": 40,
+    "moduleNumber": 37,
     "title": "Relative Clauses: Defining vs Non-Defining, Punctuation, dan Relative Pronoun Omission",
     "subtitle": "Klausa penjelas esensial vs tambahan, aturan koma, dan reduksi pronoun kontak",
-    "levelBadge": "Fase 5 (C1) · Modul 40",
+    "levelBadge": "Fase 5 (C1) · Modul 37",
     "estimatedMinutes": 30,
     "mentalModelIntro": "Bandingkan dua kalimat ini: \"Karena populasi kota bertambah sangat cepat, pemerintah harus membangun jalan\" versus \"Pertumbuhan pesat populasi perkotaan menuntut ekspansi infrastruktur transportasi.\" Kalimat kedua terasa jauh lebih padat, berbobot, dan berwibawa. Seni memadatkan aksi menjadi konsep benda inilah yang disebut Academic Nominalization.\n\nDi modul ini, kamu akan menguasai teknik morfologis mengubah verba ke nomina bernilai akademis tinggi, merampingkan klausa menjadi frasa padat berbobot Academic Word List (AWL), serta menjaga keseimbangan agar tulisan tidak terserang wabah Zombie Nouns yang mematikan kejelasan.",
     "coreConceptSummary": "Academic Nominalization mentransformasikan klausa berbasis aksi kata kerja menjadi frasa nomina konseptual menggunakan sufiks -tion, -ment, -ity, dan -ance, melipatgandakan Lexical Density (Kepadatan Leksikal) untuk mengemas proposisi rumit ke dalam wadah sintaksis yang padat dan efisien.\n\nPola transformasi baku berakar dari Academic Word List (AWL), seperti proliferation, degradation, dan fluctuation. Jaga keseimbangan agar terhindar dari Zombie Nouns, yakni tumpukan kata benda abstrak berlebihan yang mematikan kejelasan kalimat dan menyembunyikan siapa pelaku tindakan sesungguhnya. Pertahankan kata kerja aktif yang kuat saat menegaskan relasi dampak sebab-akibat.",
@@ -8208,13 +7403,13 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "question": "Select the sentence featuring a reduced relative clause (participial reduction):",
         "options": [
           "The chemicals synthesized in the laboratory exhibited remarkable thermal stability.",
-          "The chemicals which were synthesized in the laboratory exhibited remarkable thermal stability.",
+          "The chemicals having synthesized in the laboratory exhibited remarkable thermal stability.",
           "The chemicals that being synthesized in the laboratory exhibited remarkable thermal stability.",
-          "The chemicals having synthesized in the laboratory exhibited remarkable thermal stability."
+          "The chemicals which were synthesized in the laboratory exhibited remarkable thermal stability."
         ],
         "correctAnswer": "The chemicals synthesized in the laboratory exhibited remarkable thermal stability.",
         "explanation": "Klausa \"which were synthesized in the laboratory\" dapat direduksi dengan menghapus relative pronoun which dan be-verb were, menyisakan past participle phrase: The chemicals synthesized in the laboratory....",
-        "ruleReference": "Modul 32: Reduced Relative Clauses (Participle Reduction)"
+        "ruleReference": "Modul 37: Reduced Relative Clauses (Participle Reduction)"
       },
       {
         "id": "q-m32-2",
@@ -8222,14 +7417,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Menengah",
         "question": "Identify the Non-Defining (Non-Restrictive) Relative Clause with flawless comma placement:",
         "options": [
-          "The James Webb Space Telescope, which was launched in December 2021, has captured unprecedented cosmological imagery.",
           "The James Webb Space Telescope that was launched in December 2021 has captured unprecedented cosmological imagery.",
+          "The James Webb Space Telescope which was launched in December 2021 has captured unprecedented cosmological imagery.",
           "The James Webb Space Telescope, that was launched in December 2021, has captured unprecedented cosmological imagery.",
-          "The James Webb Space Telescope which was launched in December 2021 has captured unprecedented cosmological imagery."
+          "The James Webb Space Telescope, which was launched in December 2021, has captured unprecedented cosmological imagery."
         ],
         "correctAnswer": "The James Webb Space Telescope, which was launched in December 2021, has captured unprecedented cosmological imagery.",
         "explanation": "Non-defining relative clause (memberikan informasi tambahan tentang benda yang sudah spesifik) wajib diapit oleh dua tanda koma dan menggunakan which (TIDAK BOLEH menggunakan that).",
-        "ruleReference": "Modul 32: Non-Defining Relative Clauses and Punctuation"
+        "ruleReference": "Modul 37: Non-Defining Relative Clauses and Punctuation"
       },
       {
         "id": "q-m32-1",
@@ -8239,12 +7434,12 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "options": [
           "that",
           "which",
-          "who",
-          "whose"
+          "whose",
+          "who"
         ],
         "correctAnswer": "which",
         "explanation": "Klausa ini adalah Non-Defining Relative Clause yang diapit koma, sehingga wajib menggunakan \"which\" (bukan \"that\").",
-        "ruleReference": "Modul 32: Non-Defining Relative Clauses"
+        "ruleReference": "Modul 37: Non-Defining Relative Clauses"
       },
       {
         "id": "q-m32-2b",
@@ -8252,14 +7447,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Menengah",
         "question": "The scientist _____ discovered the cure for the rare tropical disease received international recognition.",
         "options": [
-          "which",
           "whom",
+          "whose",
           "who",
-          "whose"
+          "which"
         ],
         "correctAnswer": "who",
         "explanation": "\"Who\" digunakan sebagai relative pronoun untuk anteseden manusia dalam defining relative clause. Klausa ini tidak diberi koma karena bersifat defining, mengidentifikasi ilmuwan mana yang dimaksud.",
-        "ruleReference": "Modul 32: Defining Relative Clause with Who"
+        "ruleReference": "Modul 37: Defining Relative Clause with Who"
       },
       {
         "id": "q-m32-3b",
@@ -8267,14 +7462,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Lanjutan",
         "question": "Choose the sentence where the relative pronoun can be OMITTED (Contact Clause):",
         "options": [
-          "The professor who taught quantum mechanics is retiring next semester.",
           "The grant that was awarded to the laboratory exceeded expectations.",
+          "The researcher whose work inspired the study is from Indonesia.",
           "The paper that the committee reviewed was groundbreaking.",
-          "The researcher whose work inspired the study is from Indonesia."
+          "The professor who taught quantum mechanics is retiring next semester."
         ],
         "correctAnswer": "The paper that the committee reviewed was groundbreaking.",
         "explanation": "Relative pronoun dapat dihilangkan hanya jika berfungsi sebagai OBJEK dalam klausa relatif. Dalam \"the paper [that] the committee reviewed\", \"that\" adalah objek dari \"reviewed\".",
-        "ruleReference": "Modul 32: Relative Pronoun Omission - Contact Clause"
+        "ruleReference": "Modul 37: Relative Pronoun Omission - Contact Clause"
       }
     ],
     "errorCorrectionTasks": [
@@ -8303,17 +7498,17 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "linguisticExplanation": "Setelah relative pronoun \"which\", tidak boleh ada pronoun duplikat (\"it\"). \"Which\" sudah berfungsi sebagai objek dari \"reviewed\", sehingga \"it\" harus dihilangkan."
       }
     ],
-    "prerequisite": "Modul 39 (Conditionals Logic)"
+    "prerequisite": "Modul 36 (Conditionals Logic: Zero, First, Second, Third, dan Mixed Conditionals)"
   },
   {
     "id": "modul-33-noun-clauses-embedded-questions",
     "stageNumber": 5,
     "stageName": "Fase 5: Advanced & Academic Mastery (CEFR C1)",
     "categoryKey": "Complex Structures",
-    "moduleNumber": 41,
+    "moduleNumber": 38,
     "title": "Noun Clauses & Embedded Questions",
     "subtitle": "Klausa yang bertindak sebagai nomina dan susunan kata pernyataan dalam pertanyaan terselip",
-    "levelBadge": "Fase 5 (C1) · Modul 41",
+    "levelBadge": "Fase 5 (C1) · Modul 38",
     "estimatedMinutes": 25,
     "mentalModelIntro": "Bayangkan seorang orator ulung yang saat menyampaikan poin paling penting tiba-tiba memberi jeda lalu menegaskan: \"Bukan kekurangan teknologi yang menghambat kita, melainkan ketiadaan kemauan politik.\" Efek retoris memukau ini diciptakan melalui Cleft Sentences (Kalimat Belah) untuk memfokuskan sorotan panggung pada satu elemen kunci.\n\nDi modul ini, kamu akan melatih perancangan konstruksi It-Clefts yang menembakkan fokus ke depan, menyusun dinamika resolusi akhir lewat Wh-Clefts, menegaskan hubungan kausalitas dengan Reverse Wh-Clefts, serta menempatkan kalimat belah ini secara strategis di titik-titik krusial esaimu.",
     "coreConceptSummary": "Cleft Sentences membelah satu klausa tunggal menjadi dua bilik untuk memfokuskan sorotan (Focalization) pada elemen kunci. Konstruksi It-Cleft (It was [elemen fokus] that [sisa informasi]) langsung menyorot elemen penting di awal kalimat (\"It was human emissions that accelerated global warming\").\n\nWh-Clefts / Pseudo-Clefts (What we need is [elemen kunci]) mengemas informasi pengantar di awal dan menyajikan resolusi kejutan di akhir kalimat. Reverse Wh-Clefts meletakkan unsur fokus di paling depan untuk menegaskan kausalitas (\"Subprime lending was what triggered the crisis\"). Gunakan struktur belah secara strategis pada kalimat tesis, sanggahan argumen, atau kalimat kesimpulan esai.",
@@ -8392,14 +7587,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Lanjutan",
         "question": "Identify the sentence containing a Noun Clause acting as a Subject Complement:",
         "options": [
-          "The primary concern is that the preliminary sample may have been contaminated.",
           "That the preliminary sample was contaminated concerned the lead investigator.",
-          "The investigator wondered whether the preliminary sample was contaminated.",
-          "The investigator analyzed the sample that was contaminated."
+          "The investigator analyzed the sample that was contaminated.",
+          "The primary concern is that the preliminary sample may have been contaminated.",
+          "The investigator wondered whether the preliminary sample was contaminated."
         ],
         "correctAnswer": "The primary concern is that the preliminary sample may have been contaminated.",
         "explanation": "Klausa \"that the preliminary sample may have been contaminated\" terletak setelah linking verb is dan berfungsi menjelaskan identitas dari subjek \"The primary concern\", sehingga berkedudukan sebagai Subject Complement Noun Clause.",
-        "ruleReference": "Modul 33: Noun Clause Syntactic Functions"
+        "ruleReference": "Modul 38: Noun Clause Syntactic Functions"
       },
       {
         "id": "q-m33-2",
@@ -8407,14 +7602,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Menengah",
         "question": "Choose the sentence with a grammatically correct embedded question in formal inquiry:",
         "options": [
-          "Could you please clarify what the total projected expenditure will be?",
+          "Could you please clarify how much will be the total projected expenditure?",
           "Could you please clarify what will the total projected expenditure be?",
           "Could you please clarify what is the total projected expenditure?",
-          "Could you please clarify how much will be the total projected expenditure?"
+          "Could you please clarify what the total projected expenditure will be?"
         ],
         "correctAnswer": "Could you please clarify what the total projected expenditure will be?",
         "explanation": "Dalam Embedded Question (pertanyaan terselubung setelah frasa pembuka), susunan kata kembali ke format kalimat deklaratif: Question Word + Subject + Verb (what the expenditure will be ✔️, BUKAN format tanya what will the expenditure be ❌).",
-        "ruleReference": "Modul 33: Embedded Question Word Order"
+        "ruleReference": "Modul 38: Embedded Question Word Order"
       },
       {
         "id": "q-m33-1",
@@ -8422,14 +7617,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Dasar",
         "question": "The committee inquired _____ the clinical trial had been completed ahead of schedule.",
         "options": [
-          "why did",
           "why",
           "how did",
-          "that why"
+          "that why",
+          "why did"
         ],
         "correctAnswer": "why",
         "explanation": "Setelah kata tanya \"why\", kalimat terselip mempertahankan urutan normal (Subjek: \"the clinical trial\" + Verb: \"had been completed\") tanpa operator \"did\".",
-        "ruleReference": "Modul 33: Embedded Question Word Order"
+        "ruleReference": "Modul 38: Embedded Question Word Order"
       },
       {
         "id": "q-m33-2b",
@@ -8437,14 +7632,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Menengah",
         "question": "The lead researcher explained _____ the new laboratory protocols had significantly improved data accuracy.",
         "options": [
+          "whether",
           "that",
           "what",
-          "which",
-          "whether"
+          "which"
         ],
         "correctAnswer": "that",
         "explanation": "\"That\" adalah complementizer yang memperkenalkan Noun Clause sebagai Direct Object dari \"explained\". Noun Clause \"that the new protocols had significantly improved data accuracy\" menyatakan isi dari penjelasan.",
-        "ruleReference": "Modul 33: Noun Clause with That-Complementizer"
+        "ruleReference": "Modul 38: Noun Clause with That-Complementizer"
       },
       {
         "id": "q-m33-3b",
@@ -8452,14 +7647,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Lanjutan",
         "question": "Convert to Embedded Question: \"Where did the expedition team discover the fossil remains?\", The archaeologist reported _____.",
         "options": [
-          "The archaeologist reported where did the expedition team discover the fossil remains.",
           "The archaeologist reported where the expedition team discovered the fossil remains.",
+          "The archaeologist reported where did the expedition team discover the fossil remains.",
           "The archaeologist reported that where the expedition team had discovered the fossil.",
           "The archaeologist reported where had the expedition team discovered the fossil."
         ],
         "correctAnswer": "The archaeologist reported where the expedition team discovered the fossil remains.",
         "explanation": "Dalam Embedded Question, urutan kata berubah dari Question Word Order (did Subject Verb) menjadi Statement Word Order (Subject Verb). \"Where did they discover\" menjadi \"where they discovered\".",
-        "ruleReference": "Modul 33: Embedded Question Word Order Inversion"
+        "ruleReference": "Modul 38: Embedded Question Word Order Inversion"
       }
     ],
     "errorCorrectionTasks": [
@@ -8486,19 +7681,19 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "linguisticExplanation": "Dalam Embedded Question, urutan kata berubah ke Statement Word Order (Subject Verb). Selain itu, Reported Speech membutuhkan backshift: \"did submit\" menjadi \"had submitted\"."
       }
     ],
-    "prerequisite": "Modul 40 (Relative Clauses)"
+    "prerequisite": "Modul 37 (Relative Clauses: Defining vs Non-Defining, Punctuation, dan Relative Pronoun Omission)"
   },
   {
     "id": "modul-c1-causatives-clefts",
     "stageNumber": 5,
     "stageName": "Fase 5: Advanced & Academic Mastery (CEFR C1)",
     "categoryKey": "Exam Readiness",
-    "moduleNumber": 42,
+    "moduleNumber": 39,
     "title": "Causatives, Cleft Sentences & Academic Hedging (C1 Precision)",
     "subtitle": "Menguasai struktur kausatif (have/get something done), kalimat penekanan (It is... that / What... is), dan bahasa kehati-hatian ilmiah",
-    "levelBadge": "Fase 5 (C1) · Modul 42",
+    "levelBadge": "Fase 5 (C1) · Modul 39",
     "estimatedMinutes": 25,
-    "prerequisite": "Modul 41 (Noun Clauses & Embedded Questions)",
+    "prerequisite": "Modul 38 (Noun Clauses & Embedded Questions)",
     "mentalModelIntro": "Pada level C1, keunggulan bahasa Inggris bukan lagi sekadar 'benar secara rumus dasar', melainkan bagaimana Anda mengendalikan fokus informasi, relasi sebab-akibat, dan derajat kepastian klaim. Tiga struktur inilah yang langsung membedakan tulisan B2 yang rapi dari tulisan C1 yang matang: Causatives, Cleft Sentences, dan Academic Hedging.\n\nMelalui Causatives, Anda dapat menyatakan secara presisi kapan suatu tindakan dilakukan sendiri vs didelegasikan kepada pihak lain ('had the data audited'). Melalui Cleft Sentences ('It is structural underfunding that causes...'), Anda memusatkan perhatian pembaca tepat pada argumen kunci. Dan melalui Academic Hedging ('tends to', 'may contribute to', 'appears to indicate'), Anda menghindari klaim absolut yang lemah secara ilmiah.",
     "coreConceptSummary": "Causative aktif memakai pola 'have + agent + V1', 'make + agent + V1', dan 'get + agent + to-V1', sedangkan Causative pasif (menekankan hasil pekerjaan oleh pihak lain) memakai 'have/get + Object + V3' ('We had the manuscript proofread').\n\nCleft Sentences memecah satu klausa menjadi dua bagian untuk menonjolkan unsur tertentu: It-Cleft ('It is X that/who...') dan Wh-Cleft ('What matters most is...'). Sementara itu, Academic Hedging memoderasi klaim melalui modal kehati-hatian (may, might, could), verba tentatif (appear, suggest, tend to), dan kualifier kuantitas (largely, predominantly, in many cases).",
     "decisionTree": [
@@ -8651,14 +7846,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Menengah",
         "question": "The research institute had its laboratory instruments ______ before the international audit.",
         "options": [
-          "calibrated",
           "calibrate",
           "to calibrate",
+          "calibrated",
           "calibrating"
         ],
         "correctAnswer": "calibrated",
         "explanation": "Pola Causative pasif ('have + benda + V3') menuntut Past Participle 'calibrated' karena instrumen tersebut dikalibrasi oleh teknisi.",
-        "ruleReference": "Modul 42: Causative Pasif (Have + Thing + V3)"
+        "ruleReference": "Modul 39: Causative Pasif (Have + Thing + V3)"
       },
       {
         "id": "q-mc1c-2",
@@ -8666,14 +7861,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Menengah",
         "question": "After several negotiations, the startup finally got two veteran engineers ______ the architecture.",
         "options": [
-          "to review",
           "review",
           "reviewed",
+          "to review",
           "reviewing"
         ],
         "correctAnswer": "to review",
         "explanation": "Pola Causative aktif dengan 'get + pelaku (two veteran engineers)' selalu menggunakan To-Infinitive ('to review').",
-        "ruleReference": "Modul 42: Causative Aktif (Get + Agent + To-V1)"
+        "ruleReference": "Modul 39: Causative Aktif (Get + Agent + To-V1)"
       },
       {
         "id": "q-mc1c-3",
@@ -8682,13 +7877,13 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "question": "It is consistent daily feedback, rather than occasional cramming, ______ produces lasting fluency.",
         "options": [
           "that",
+          "whom",
           "what",
-          "which is",
-          "whom"
+          "which is"
         ],
         "correctAnswer": "that",
         "explanation": "Struktur baku It-Cleft memakai penghubung 'that' (atau 'who' untuk orang), bukan 'what'.",
-        "ruleReference": "Modul 42: It-Cleft Sentences"
+        "ruleReference": "Modul 39: It-Cleft Sentences"
       },
       {
         "id": "q-mc1c-4",
@@ -8696,14 +7891,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Lanjutan",
         "question": "______ most urban planners overlook is the last-mile accessibility of commuter stations.",
         "options": [
+          "Which",
           "What",
-          "That",
           "It is",
-          "Which"
+          "That"
         ],
         "correctAnswer": "What",
         "explanation": "Wh-Cleft diawali 'What + Subject + Verb + is + fokus' untuk menyorot gagasan utama di akhir kalimat.",
-        "ruleReference": "Modul 42: Wh-Cleft Sentences"
+        "ruleReference": "Modul 39: Wh-Cleft Sentences"
       },
       {
         "id": "q-mc1c-5",
@@ -8711,14 +7906,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Lanjutan",
         "question": "Manakah kalimat berikut yang paling tepat menerapkan Academic Hedging untuk esai IELTS Writing Task 2?",
         "options": [
+          "Expanding green corridors proves 100% that climate change stops.",
           "Expanding green corridors tends to mitigate urban heat islands over time.",
           "Expanding green corridors always eliminates heat in every city.",
-          "Expanding green corridors maybe possibly might somewhat help.",
-          "Expanding green corridors proves 100% that climate change stops."
+          "Expanding green corridors maybe possibly might somewhat help."
         ],
         "correctAnswer": "Expanding green corridors tends to mitigate urban heat islands over time.",
         "explanation": "Menggunakan satu perangkat hedging yang tepat ('tends to mitigate... over time') menghasilkan klaim ilmiah yang terukur dan meyakinkan.",
-        "ruleReference": "Modul 42: Academic Hedging"
+        "ruleReference": "Modul 39: Academic Hedging"
       },
       {
         "id": "q-mc1c-6",
@@ -8726,14 +7921,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Lanjutan",
         "question": "The new regulation made logistics companies ______ their packaging emissions annually.",
         "options": [
-          "disclose",
-          "to disclose",
           "disclosed",
-          "disclosing"
+          "to disclose",
+          "disclosing",
+          "disclose"
         ],
         "correctAnswer": "disclose",
         "explanation": "Causative aktif 'make + agent' selalu diikuti Bare Infinitive (V1 murni: 'disclose'), tanpa 'to'.",
-        "ruleReference": "Modul 42: Causative Make + Agent + V1"
+        "ruleReference": "Modul 39: Causative Make + Agent + V1"
       }
     ],
     "errorCorrectionTasks": [
@@ -8758,10 +7953,10 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
     "stageNumber": 5,
     "stageName": "Fase 5: Advanced & Academic Mastery (CEFR C1)",
     "categoryKey": "Complex Structures",
-    "moduleNumber": 43,
+    "moduleNumber": 40,
     "title": "Subjunctive Mood & Inversion for Emphasis",
     "subtitle": "Modus mandat formal dan pembalikan subjek-predikat untuk penekanan retorika tingkat tinggi",
-    "levelBadge": "Fase 5 (C1) · Modul 43",
+    "levelBadge": "Fase 5 (C1) · Modul 40",
     "estimatedMinutes": 30,
     "mentalModelIntro": "Bayangkan jembatan gantung mahakarya arsitektur: jika kabel penopang di sisi kanan terbuat dari baja kokoh sementara di sisi kiri hanya berupa seutas tali rapuh, jembatan itu pasti akan runtuh. Otak manusia secara alami mendambakan simetri, ritme, dan keteraturan logika yang sama dalam struktur kalimat melalui prinsip Parallelism (Paralelisme Sintaksis).\n\nDi modul ini, kamu akan melatih kepekaan simetri pada pasangan konjungsi korelatif (not only... but also), menyelaraskan bentuk kata dalam serial daftar, memperbaiki kesalahan perbandingan timpang (Faulty Comparison), hingga merangkai pola Trikolon retoris yang megah.",
     "coreConceptSummary": "Parallelism (Paralelisme Sintaksis) menuntut struktur gramatikal yang simetris sempurna: elemen yang digabungkan oleh konjungsi korelatif (not only... but also, either... or, both... and) wajib mengenakan seragam kelas kata yang identik (frasa nomina dengan frasa nomina, gerund dengan gerund, klausa dengan klausa).\n\nAturan keseragaman berlaku mutlak pada daftar serial: jika butir pertama dibuka dengan gerund, seluruh butir berikutnya wajib berwujud gerund. Hindari Faulty Comparison (perbandingan timpang): dua entitas yang diperbandingkan dengan than atau as... as harus setara (\"Implementing healthcare is more effective than treating illnesses\", bukan \"than to treat ❌\"). Puncak keanggunan paralelisme diwujudkan lewat Trikolon Retoris tiga ketukan harmonis.",
@@ -8825,7 +8020,7 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
       }
     ],
     "examBridge": {
-      "ieltsApplication": "Satu kalimat inversi negatif yang tepat di paragraf pendahuluan atau konklusi IELTS Writing Task 2 langsung menandai status Band 8.5–9.0.",
+      "ieltsApplication": "Satu kalimat inversi negatif yang tepat di paragraf pendahuluan atau konklusi IELTS Writing Task 2 langsung menandai status Band 8.5-9.0.",
       "toeflApplication": "TOEFL Structure menguji Subjunctive Bare Infinitive setelah insist that / demand that.",
       "scoringImpact": "Membuktikan penguasaan retorika tingkat ahli (Mastery Level)."
     },
@@ -8840,14 +8035,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Lanjutan",
         "question": "Select the sentence that correctly applies negative inversion with Not until:",
         "options": [
-          "Not until the peer review was finalized did the editorial board approve the publication.",
-          "Not until the peer review was finalized the editorial board approved the publication.",
           "Not until did the peer review finalize the editorial board approved the publication.",
-          "Not until the peer review was finalized had the editorial board approve publication."
+          "Not until the peer review was finalized had the editorial board approve publication.",
+          "Not until the peer review was finalized the editorial board approved the publication.",
+          "Not until the peer review was finalized did the editorial board approve the publication."
         ],
         "correctAnswer": "Not until the peer review was finalized did the editorial board approve the publication.",
         "explanation": "Pada struktur \"Not until [time clause], [main clause]\", inversi (Auxiliary + Subject + Main Verb) terjadi pada Main Clause (did the editorial board approve), bukan pada anak kalimat not until.",
-        "ruleReference": "Modul 34: Negative Inversion with \"Not Until\""
+        "ruleReference": "Modul 40: Negative Inversion with \"Not Until\""
       },
       {
         "id": "q-m34-1",
@@ -8855,14 +8050,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Lanjutan",
         "question": "The ethics oversight board recommended that the laboratory director _____ the experiment immediately.",
         "options": [
-          "suspends",
           "suspend",
-          "suspended",
-          "must suspend"
+          "must suspend",
+          "suspends",
+          "suspended"
         ],
         "correctAnswer": "suspend",
         "explanation": "Mandative Subjunctive setelah \"recommended that\" mewajibkan kata kerja dasar Bare Infinitive \"suspend\" (tanpa akhiran -s).",
-        "ruleReference": "Modul 34: Mandative Subjunctive"
+        "ruleReference": "Modul 40: Mandative Subjunctive"
       },
       {
         "id": "q-m34-2",
@@ -8870,14 +8065,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Lanjutan",
         "question": "Rarely _____ such extreme meteorological anomalies recorded in the temperate zone.",
         "options": [
+          "has been",
           "have",
-          "have been",
           "are",
-          "has been"
+          "have been"
         ],
         "correctAnswer": "have",
         "explanation": "Inversi negatif: \"Rarely\" + Auxiliary \"have\" + Subjek jamak (\"such extreme meteorological anomalies\") + V3 \"been recorded\" -> \"Rarely have such anomalies been recorded\".",
-        "ruleReference": "Modul 34: Negative Inversion"
+        "ruleReference": "Modul 40: Negative Inversion"
       },
       {
         "id": "q-m34-3b",
@@ -8885,14 +8080,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Lanjutan",
         "question": "Select the INVERTED sentence that correctly emphasizes negation for formal academic effect:",
         "options": [
+          "Never the committee had seen such compelling evidence before.",
           "The committee never had seen such compelling evidence before.",
           "Never had the committee seen such compelling evidence before.",
-          "Never the committee had seen such compelling evidence before.",
           "The committee had never seen such compelling evidence before."
         ],
         "correctAnswer": "Never had the committee seen such compelling evidence before.",
         "explanation": "Fronting adverbia negatif \"Never\" ke posisi awal kalimat memicu Subject-Auxiliary Inversion: \"Never + had + Subject + Past Participle\". Ini adalah Negative Inversion untuk penekanan retorika formal.",
-        "ruleReference": "Modul 34: Negative Adverb Fronting - Subject-Auxiliary Inversion"
+        "ruleReference": "Modul 40: Negative Adverb Fronting - Subject-Auxiliary Inversion"
       }
     ],
     "errorCorrectionTasks": [
@@ -8919,19 +8114,19 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "linguisticExplanation": "Setelah ekspresi keharusan formal \"It is essential that...\", verb dalam that-clause harus berbentuk Present Subjunctive (Base Form tanpa -s/-es): \"every researcher submit\"."
       }
     ],
-    "prerequisite": "Modul 42 (Causatives, Cleft Sentences & Academic Hedging (C1 Precision))"
+    "prerequisite": "Modul 39 (Causatives, Cleft Sentences & Academic Hedging (C1 Precision))"
   },
   {
     "id": "modul-35-participle-clauses-register-mastery",
     "stageNumber": 5,
     "stageName": "Fase 5: Advanced & Academic Mastery (CEFR C1)",
     "categoryKey": "Exam Readiness",
-    "moduleNumber": 44,
+    "moduleNumber": 41,
     "title": "Participle Clauses, Absolute Structures & Academic Register Mastery (IELTS 8.5+ & TOEFL 110+)",
     "subtitle": "Reduksi klausa tingkat tinggi, eliminasi dangling modifiers, dan pemadatan sintaksis puncak",
-    "levelBadge": "Fase 5 (C1) · Modul 44",
+    "levelBadge": "Fase 5 (C1) · Modul 41",
     "estimatedMinutes": 30,
-    "mentalModelIntro": "Bayangkan konduktor orkestra simfoni kelas dunia yang memimpin puluhan instrumen berbeda, gesekan biola, tiupan flute, dan dentum simbal, berpadu harmonis tanpa ada satu nada pun yang sumbang. Modul penutup ini adalah panggung simfoni sintaksis tempat seluruh instrumen tata bahasa tingkat lanjut disatukan menjadi mahakarya prosa ilmiah yang utuh.\n\nDi modul puncak ini, kamu akan menguasai Absolute Structures yang memiliki subjek partisipel mandiri bebas dari Dangling Modifier, memadatkan klausa latar belakang lewat Participle Reduction, serta mengoperasikan Matriks Epistemic Stance & Hedging untuk menyajikan klaim riset berstandar IELTS Band 8.5–9.0 dan TOEFL 110+.",
+    "mentalModelIntro": "Bayangkan konduktor orkestra simfoni kelas dunia yang memimpin puluhan instrumen berbeda, gesekan biola, tiupan flute, dan dentum simbal, berpadu harmonis tanpa ada satu nada pun yang sumbang. Modul penutup ini adalah panggung simfoni sintaksis tempat seluruh instrumen tata bahasa tingkat lanjut disatukan menjadi mahakarya prosa ilmiah yang utuh.\n\nDi modul puncak ini, kamu akan menguasai Absolute Structures yang memiliki subjek partisipel mandiri bebas dari Dangling Modifier, memadatkan klausa latar belakang lewat Participle Reduction, serta mengoperasikan Matriks Epistemic Stance & Hedging untuk menyajikan klaim riset berstandar IELTS Band 8.5-9.0 dan TOEFL 110+.",
     "coreConceptSummary": "Absolute Structures (Nominative Absolute) mengusung subjek partisipel mandiri tanpa konjungsi (\"The telemetry having been verified, the team published the findings\"), secara otomatis melenyapkan risiko Dangling Modifier. Dipadukan dengan reduksi partisipel pasif dan perfek, struktur ini memadatkan latar belakang panjang menjadi kalimat pembuka yang efisien.\n\nPada level tertinggi penulisan akademik, terapkan Matriks Epistemic Stance & Hedging menggunakan modalitas epistemik dan verba tentatif (suggests, indicates, plausibly implies) agar klaim ilmiah terdengar terukur, objektif, dan tidak arogan. Mensintesiskan nominalisasi, kalimat belah, inversi retoris, dan kehati-hatian hedging mengubah tulisanmu menjadi mahakarya ilmiah berdaulat di kancah global.",
     "sections": [
       {
@@ -8994,7 +8189,7 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
     ],
     "examBridge": {
       "ieltsApplication": "Penggunaan Participle Clauses dan Absolute Structures yang presisi adalah mahkota dari pencapaian IELTS Band 9.0 Grammatical Range & Accuracy.",
-      "toeflApplication": "Section Writing TOEFL iBT Integrated & Academic Discussion memberikan skor 5/5 penuh pada esai yang menunjukkan kepadatan sintaksis participle tingkat lanjut.",
+      "toeflApplication": "Section Writing TOEFL iBT 2026 (Build a Sentence, Write an Email, dan Academic Discussion) memberikan skor puncak Band 6.0 pada respons yang menunjukkan kepadatan sintaksis participle tingkat lanjut.",
       "scoringImpact": "Mencapai batas tertinggi skor kelulusan bahasa Inggris internasional."
     },
     "goldenRules": [
@@ -9009,13 +8204,13 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "question": "Which of the following sentences exhibits high-level academic nominalization to enhance lexical density?",
         "options": [
           "The rapid proliferation of urban development caused significant degradation of local wetland ecosystems.",
-          "Because cities proliferated rapidly, local wetland ecosystems degraded significantly.",
           "Cities grew very fast, so wetlands in the local area were damaged a lot.",
-          "The way cities were developing fast was the reason why wetlands got degraded."
+          "The way cities were developing fast was the reason why wetlands got degraded.",
+          "Because cities proliferated rapidly, local wetland ecosystems degraded significantly."
         ],
         "correctAnswer": "The rapid proliferation of urban development caused significant degradation of local wetland ecosystems.",
         "explanation": "Nominalisasi (proliferation dari proliferate, degradation dari degrade) memadatkan klausa verba menjadi frasa nomina yang berbobot (high lexical density), yang merupakan ciri khas penulisan ilmiah Band 8.5+ IELTS dan jurnal internasional.",
-        "ruleReference": "Modul 35: Academic Nominalization and Lexical Density"
+        "ruleReference": "Modul 41: Academic Nominalization and Lexical Density"
       },
       {
         "id": "q-m35-1",
@@ -9023,14 +8218,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Lanjutan",
         "question": "_____ all empirical verification protocols, the consortium published their findings in Nature.",
         "options": [
-          "Having completed",
           "Completed",
-          "Completing having",
-          "On completing of"
+          "On completing of",
+          "Having completed",
+          "Completing having"
         ],
         "correctAnswer": "Having completed",
         "explanation": "Perfect Participle \"Having completed\" menyatakan aksi penyelesaian seluruh protokol mendahului tindakan publikasi hasil.",
-        "ruleReference": "Modul 35: Perfect Participle Clauses"
+        "ruleReference": "Modul 41: Perfect Participle Clauses"
       },
       {
         "id": "q-m35-2",
@@ -9038,14 +8233,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Lanjutan",
         "question": "Which of the following sentences is free from a dangling modifier error?",
         "options": [
-          "Examining the telescope data, a new nebula was discovered by the astronomer.",
+          "Having examined the telescope data, the nebula appeared clearly.",
           "Examining the telescope data, the astronomer discovered a new nebula.",
           "Examining the telescope data, a discovery was made of a new nebula.",
-          "Having examined the telescope data, the nebula appeared clearly."
+          "Examining the telescope data, a new nebula was discovered by the astronomer."
         ],
         "correctAnswer": "Examining the telescope data, the astronomer discovered a new nebula.",
         "explanation": "Subjek induk kalimat \"the astronomer\" adalah pihak yang secara logis melakukan aksi \"Examining the telescope data\".",
-        "ruleReference": "Modul 35: Dangling Modifier Resolution"
+        "ruleReference": "Modul 41: Dangling Modifier Resolution"
       },
       {
         "id": "q-m35-3b",
@@ -9053,14 +8248,14 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "difficulty": "Lanjutan",
         "question": "Identify the sentence with a DANGLING MODIFIER error:",
         "options": [
+          "After the researchers analyzed the data, they submitted their final report.",
           "Having analyzed all the data, the researchers submitted their final report.",
-          "Having analyzed all the data, the conclusion was submitted by the researchers.",
           "After analyzing all the data, the researchers submitted their final report.",
-          "After the researchers analyzed the data, they submitted their final report."
+          "Having analyzed all the data, the conclusion was submitted by the researchers."
         ],
         "correctAnswer": "Having analyzed all the data, the conclusion was submitted by the researchers.",
         "explanation": "Dangling Modifier terjadi saat participial phrase \"Having analyzed all the data\" tidak merujuk ke subjek kalimat. Subjek \"the conclusion\" tidak menganalisis data. Yang benar: participial phrase harus merujuk ke \"the researchers\".",
-        "ruleReference": "Modul 35: Dangling Modifier Detection and Correction"
+        "ruleReference": "Modul 41: Dangling Modifier Detection and Correction"
       }
     ],
     "errorCorrectionTasks": [
@@ -9087,6 +8282,6 @@ export const UPWORD_CURRICULUM: LearningTopic[] = [
         "linguisticExplanation": "Dangling Modifier: \"Written in haste\" harus merujuk ke subjek kalimat utama. \"There were several errors\" (Expletive Subject) tidak bisa menjadi agen. Subjek yang logis adalah \"the submitted research proposal\"."
       }
     ],
-    "prerequisite": "Modul 43 (Subjunctive Mood & Inversion for Emphasis)"
+    "prerequisite": "Modul 40 (Subjunctive Mood & Inversion for Emphasis)"
   }
 ];

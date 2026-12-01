@@ -4,6 +4,7 @@ import { UserRoadmapProgress, RoadmapTargetId } from '@/types/roadmap';
 import {
   generateRoadmap,
   markRoadmapTaskCompleted,
+  reconcilePersistedRoadmap,
   toggleRoadmapTask as toggleRoadmapTaskEngine,
   syncRoadmapWithExternalActivity,
 } from '@/lib/roadmapEngine';
@@ -87,6 +88,16 @@ class LocalProgressRepository {
         const parsed = { ...DEFAULT_USER_PROGRESS, ...JSON.parse(stored) };
         if (!parsed.roadmap) {
           parsed.roadmap = generateRoadmap('foundation-30', parsed.level);
+        } else {
+          const reconciled = reconcilePersistedRoadmap(parsed.roadmap);
+          if (reconciled !== parsed.roadmap) {
+            parsed.roadmap = reconciled;
+            try {
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+            } catch {
+              // ignore storage quota errors; in-memory state still uses reconciled roadmap
+            }
+          }
         }
         this._cache = parsed;
         return parsed;
@@ -103,7 +114,9 @@ class LocalProgressRepository {
           completedTopics: legacyTopics ? JSON.parse(legacyTopics) : (parsed.completedTopics ?? []),
           vaultItems: parsed.vaultItems ?? [],
           hasCompletedOnboarding: parsed.hasCompletedOnboarding ?? (!!parsed.displayName && parsed.displayName !== ''),
-          roadmap: parsed.roadmap ?? generateRoadmap('foundation-30', parsed.level),
+          roadmap: parsed.roadmap
+            ? reconcilePersistedRoadmap(parsed.roadmap)
+            : generateRoadmap('foundation-30', parsed.level),
         };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
         // Clean up legacy keys
@@ -362,7 +375,11 @@ class LocalProgressRepository {
       const parsed = JSON.parse(jsonString) as UserProgress;
       if (parsed && typeof parsed === 'object' && Array.isArray(parsed.completedLessons)) {
         // Ensure new fields exist on imported data
-        const merged: UserProgress = { ...DEFAULT_USER_PROGRESS, ...parsed };
+        const merged: UserProgress = {
+          ...DEFAULT_USER_PROGRESS,
+          ...parsed,
+          roadmap: parsed.roadmap ? reconcilePersistedRoadmap(parsed.roadmap) : parsed.roadmap,
+        };
         this.saveLocalData(merged);
         return Promise.resolve(true);
       }
@@ -411,6 +428,16 @@ class LocalProgressRepository {
     if (!data.roadmap) {
       data.roadmap = generateRoadmap('foundation-30', data.level);
       this.saveLocalData(data);
+    } else {
+      const reconciled = reconcilePersistedRoadmap(data.roadmap);
+      if (reconciled !== data.roadmap) {
+        data.roadmap = reconciled;
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        } catch {
+          // ignore storage quota errors; in-memory state still uses reconciled roadmap
+        }
+      }
     }
     return Promise.resolve(data.roadmap);
   }

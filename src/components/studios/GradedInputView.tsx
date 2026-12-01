@@ -13,6 +13,7 @@ import {
 } from "../../data/graded-input-library";
 import { InteractivePassageReader } from "./InteractivePassageReader";
 import { checkProductionAnswer } from "../../lib/productionDrill";
+import { shuffleQuestionOptionsWithSeed } from "../../lib/optionShuffle";
 import { triggerSelectionHaptic } from "../../lib/haptics";
 
 const CEFR_FILTERS: Array<{ id: "all" | "A1" | GradedCefrLevel; label: string }> = [
@@ -34,6 +35,7 @@ export const GradedInputView: React.FC<GradedInputViewProps> = ({ initialPassage
     () => getGradedPassageById(initialPassageId)?.id || GRADED_INPUT_PASSAGES[0].id,
   );
   const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [quizSeed, setQuizSeed] = useState<number>(() => Date.now());
   const [clozeInput, setClozeInput] = useState("");
   const [clozeSubmitted, setClozeSubmitted] = useState(false);
 
@@ -44,6 +46,7 @@ export const GradedInputView: React.FC<GradedInputViewProps> = ({ initialPassage
 
   useEffect(() => {
     setAnswers({});
+    setQuizSeed((s) => s + 1);
     setClozeInput("");
     setClozeSubmitted(false);
   }, [selectedId]);
@@ -58,6 +61,14 @@ export const GradedInputView: React.FC<GradedInputViewProps> = ({ initialPassage
 
   const activePassage =
     getGradedPassageById(selectedId) || filteredPassages[0] || GRADED_INPUT_PASSAGES[0];
+
+  const comprehensionQuestions = useMemo(
+    () =>
+      activePassage.comprehensionQuestions.map((q) =>
+        shuffleQuestionOptionsWithSeed(q, quizSeed),
+      ),
+    [activePassage, quizSeed],
+  );
 
   const clozeCorrect =
     clozeSubmitted && checkProductionAnswer(clozeInput, activePassage.productionCloze.answer);
@@ -152,12 +163,28 @@ export const GradedInputView: React.FC<GradedInputViewProps> = ({ initialPassage
 
       {/* 2 Comprehension Questions */}
       <div className="sf sol" style={{ padding: 16, borderRadius: 22 }}>
-        <strong style={{ fontSize: 13, display: "inline-flex", alignItems: "center", gap: 6, marginBottom: 10 }}>
-          <BookOpen style={{ width: 14, height: 14 }} />
-          Cek Pemahaman (2 Soal)
-        </strong>
+        <div className="between" style={{ alignItems: "center", gap: 8, marginBottom: 10 }}>
+          <strong style={{ fontSize: 13, display: "inline-flex", alignItems: "center", gap: 6 }}>
+            <BookOpen style={{ width: 14, height: 14 }} />
+            Cek Pemahaman ({comprehensionQuestions.length} Soal)
+          </strong>
+          {Object.keys(answers).length > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                void triggerSelectionHaptic();
+                setAnswers({});
+                setQuizSeed((s) => s + 1);
+              }}
+              className="chip-pill"
+              style={{ minHeight: 30, padding: "0 10px", fontSize: 11 }}
+            >
+              Ulangi
+            </button>
+          )}
+        </div>
         <div className="space-y-4">
-          {activePassage.comprehensionQuestions.map((q, qIdx) => {
+          {comprehensionQuestions.map((q, qIdx) => {
             const picked = answers[q.id];
             const isRight = picked === q.correctAnswer;
             return (

@@ -4457,6 +4457,14 @@ input.field-input[type="time"] {
   background: var(--mut);
 }
 
+.md-list li[data-contrast-row="true"] {
+  padding-left: 10px;
+}
+
+.md-list li[data-contrast-row="true"]::before {
+  display: none;
+}
+
 .md-olist li {
   display: grid;
   grid-template-columns: 20px minmax(0, 1fr);
@@ -4516,7 +4524,7 @@ input.field-input[type="time"] {
 }
 
 .md-table tbody tr:last-child td {
-  border-bottom: 0;
+  border-bottom: none;
 }
 
 .md-formula-single {

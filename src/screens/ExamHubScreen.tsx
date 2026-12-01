@@ -2,6 +2,7 @@ import React, { Suspense, useEffect, useMemo, useState } from "react";
 import {
   ArrowRight,
   Award,
+  BookOpen,
   Calculator,
   Layers,
   Lock,
@@ -11,7 +12,7 @@ import {
 import { ConfirmSheetModal } from "../components/ConfirmSheetModal";
 import { StudioTopBar } from "../components/ui/StudioTopBar";
 import { canStartMeteredSession, type DailyQuotaStatus } from "../lib/tierAccess";
-import { ROADMAP_PHASES, resolveModuleId } from "../data/curriculumMeta";
+import { ROADMAP_PHASES, normalizeActiveCompletedTopics } from "../data/curriculumMeta";
 import {
   ASSESSMENT_BATTERIES,
   computeBatteryScoreMap,
@@ -42,6 +43,7 @@ type ExamFilter = "all" | "curriculum" | "toefl" | "ielts" | "other";
 interface ExamHubScreenProps {
   quotaStatus: DailyQuotaStatus;
   attempts: AttemptRecord[];
+  activeCompletedTopics?: string[];
   subMode: ExamSubMode;
   onChangeSubMode: (mode: ExamSubMode) => void;
   onBackFromSubMode: () => void;
@@ -59,6 +61,7 @@ interface ExamHubScreenProps {
 export const ExamHubScreen: React.FC<ExamHubScreenProps> = ({
   quotaStatus,
   attempts,
+  activeCompletedTopics,
   subMode,
   onChangeSubMode,
   onBackFromSubMode,
@@ -74,13 +77,19 @@ export const ExamHubScreen: React.FC<ExamHubScreenProps> = ({
 }) => {
   const [filter, setFilter] = useState<ExamFilter>("all");
   const [confirmExitOpen, setConfirmExitOpen] = useState(false);
-  const [completedTopicIds, setCompletedTopicIds] = useState<string[]>([]);
+  const [completedTopicIds, setCompletedTopicIds] = useState<string[]>(
+    () => normalizeActiveCompletedTopics(activeCompletedTopics),
+  );
+
+  useEffect(() => {
+    if (activeCompletedTopics) {
+      setCompletedTopicIds(normalizeActiveCompletedTopics(activeCompletedTopics));
+    }
+  }, [activeCompletedTopics]);
 
   useEffect(() => {
     progressRepository.getProgress().then((p) => {
-      setCompletedTopicIds(
-        Array.from(new Set((p.completedTopics || []).map((id) => resolveModuleId(id)))),
-      );
+      setCompletedTopicIds(normalizeActiveCompletedTopics(p.completedTopics));
     });
   }, [subMode]);
 
@@ -234,10 +243,22 @@ export const ExamHubScreen: React.FC<ExamHubScreenProps> = ({
     );
   }
 
-  const featuredExams = [
+  const featuredExams: Array<{
+    id: "diagnostic" | "toefl" | "toefl-itp" | "ielts";
+    tab: "other" | "toefl" | "ielts";
+    tone: string;
+    badge: string;
+    title: string;
+    desc: string;
+    meta: string;
+    locked: boolean;
+    onClick: () => void;
+    syllabusLabel?: string;
+    onOpenSyllabus?: () => void;
+  }> = [
     {
-      id: "diagnostic" as const,
-      tab: "other" as const,
+      id: "diagnostic",
+      tab: "other",
       tone: "sol c-mauve",
       badge: "Gratis · 4 Menit",
       title: "Tes Diagnostik CEFR",
@@ -247,8 +268,8 @@ export const ExamHubScreen: React.FC<ExamHubScreenProps> = ({
       onClick: () => onChangeSubMode("diagnostic"),
     },
     {
-      id: "toefl" as const,
-      tab: "toefl" as const,
+      id: "toefl",
+      tab: "toefl",
       tone: "sol c-dune",
       badge: "Format Adaptif 2026",
       title: "TOEFL iBT CBT",
@@ -256,10 +277,12 @@ export const ExamHubScreen: React.FC<ExamHubScreenProps> = ({
       meta: "3 Paket CBT · Simulasi Independen · Format Adaptif 2026",
       locked: !assessmentGate.allowed,
       onClick: () => handleStartMock("toefl"),
+      syllabusLabel: "Pelajari Materi & Silabus TOEFL iBT",
+      onOpenSyllabus: () => onOpenLesson("toefl-prep", "toefl-ibt-structure-and-scoring"),
     },
     {
-      id: "toefl-itp" as const,
-      tab: "toefl" as const,
+      id: "toefl-itp",
+      tab: "toefl",
       tone: "sol c-graphite",
       badge: "Skala 310-677",
       title: "TOEFL ITP Level 1 CBT",
@@ -267,10 +290,13 @@ export const ExamHubScreen: React.FC<ExamHubScreenProps> = ({
       meta: "2 Paket CBT · Format ITP Level 1",
       locked: !assessmentGate.allowed,
       onClick: () => handleStartMock("toefl-itp"),
+      syllabusLabel: "Pelajari Materi & Silabus TOEFL ITP",
+      onOpenSyllabus: () =>
+        onOpenLesson("toefl-itp-prep", "toefl-itp-blueprint-and-scoring-strategy"),
     },
     {
-      id: "ielts" as const,
-      tab: "ielts" as const,
+      id: "ielts",
+      tab: "ielts",
       tone: "sol c-crimson",
       badge: "Band 0-9.0",
       title: "IELTS Academic Mock",
@@ -278,6 +304,8 @@ export const ExamHubScreen: React.FC<ExamHubScreenProps> = ({
       meta: "3 Paket CBT · Simulasi Independen · Format Akademik",
       locked: !assessmentGate.allowed,
       onClick: () => handleStartMock("ielts"),
+      syllabusLabel: "Pelajari Materi & Silabus IELTS",
+      onOpenSyllabus: () => onOpenLesson("ielts-prep", "ielts-anatomy-and-band-descriptors"),
     },
   ];
 
@@ -364,55 +392,93 @@ export const ExamHubScreen: React.FC<ExamHubScreenProps> = ({
       {visibleFeatured.length > 0 && (
         <div style={{ display: "grid", gap: 10, marginTop: 4 }}>
           {visibleFeatured.map((item) => (
-            <button
+            <article
               key={item.id}
-              type="button"
-              className={`${item.tone} home-action`}
-              onClick={item.onClick}
+              className={item.tone}
               style={{
                 width: "100%",
                 padding: 18,
-                textAlign: "left",
                 display: "grid",
-                gap: 8,
+                gap: 10,
               }}
             >
-              <div className="between" style={{ alignItems: "center", gap: 8 }}>
-                <span className="chip">{item.badge}</span>
-                {item.locked ? (
-                  <Lock className="i" style={{ width: 15, height: 15, opacity: 0.88 }} />
-                ) : (
-                  <ArrowRight className="i" style={{ width: 16, height: 16, opacity: 0.9 }} />
-                )}
-              </div>
+              <button
+                type="button"
+                className="home-action"
+                onClick={item.onClick}
+                style={{
+                  width: "100%",
+                  padding: 0,
+                  background: "none",
+                  border: 0,
+                  color: "inherit",
+                  textAlign: "left",
+                  display: "grid",
+                  gap: 8,
+                }}
+              >
+                <div className="between" style={{ alignItems: "center", gap: 8 }}>
+                  <span className="chip">{item.badge}</span>
+                  {item.locked ? (
+                    <Lock className="i" style={{ width: 15, height: 15, opacity: 0.88 }} />
+                  ) : (
+                    <ArrowRight className="i" style={{ width: 16, height: 16, opacity: 0.9 }} />
+                  )}
+                </div>
 
-              <div>
-                <strong
+                <div>
+                  <strong
+                    style={{
+                      display: "block",
+                      fontSize: 18,
+                      lineHeight: 1.24,
+                      color: "#ffffff",
+                    }}
+                  >
+                    {item.title}
+                  </strong>
+                  <p
+                    style={{
+                      margin: "4px 0 0",
+                      fontSize: 12.5,
+                      lineHeight: 1.45,
+                      color: "rgba(255, 255, 255, 0.84)",
+                    }}
+                  >
+                    {item.desc}
+                  </p>
+                </div>
+
+                <span style={{ fontSize: 11.5, fontWeight: 600, color: "rgba(255, 255, 255, 0.78)" }}>
+                  {item.meta}
+                </span>
+              </button>
+
+              {item.syllabusLabel && item.onOpenSyllabus && (
+                <button
+                  type="button"
+                  onClick={item.onOpenSyllabus}
                   style={{
-                    display: "block",
-                    fontSize: 18,
-                    lineHeight: 1.24,
+                    width: "100%",
+                    minHeight: 38,
+                    padding: "8px 14px",
+                    borderRadius: 999,
+                    background: "rgba(255, 255, 255, 0.14)",
+                    border: "1px solid rgba(255, 255, 255, 0.24)",
                     color: "#ffffff",
+                    fontSize: 12,
+                    fontWeight: 650,
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: 6,
                   }}
                 >
-                  {item.title}
-                </strong>
-                <p
-                  style={{
-                    margin: "4px 0 0",
-                    fontSize: 12.5,
-                    lineHeight: 1.45,
-                    color: "rgba(255, 255, 255, 0.84)",
-                  }}
-                >
-                  {item.desc}
-                </p>
-              </div>
-
-              <span style={{ fontSize: 11.5, fontWeight: 600, color: "rgba(255, 255, 255, 0.78)" }}>
-                {item.meta}
-              </span>
-            </button>
+                  <BookOpen style={{ width: 13.5, height: 13.5 }} />
+                  <span>{item.syllabusLabel}</span>
+                </button>
+              )}
+            </article>
           ))}
         </div>
       )}

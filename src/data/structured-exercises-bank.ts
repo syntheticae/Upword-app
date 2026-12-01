@@ -127,13 +127,25 @@ export async function getFullTopicQuestionPoolAsync(topicId: string): Promise<Qu
 export async function buildTopicExerciseQuestionsAsync(
   topicId: string,
   requestedCount?: number,
+  preferredQuestionIds?: readonly string[],
 ): Promise<QuizQuestionItem[]> {
   const topic = getExerciseTopicById(topicId);
   if (!topic) return [];
 
   const count = requestedCount ?? topic.defaultQuestionCount;
-  const coreItems = shuffleArray(getCoreTopicQuestionsSync(topicId));
   const fullPool = await getFullTopicQuestionPoolAsync(topicId);
+
+  if (preferredQuestionIds && preferredQuestionIds.length > 0) {
+    const byId = new Map(fullPool.map((q) => [q.id, q]));
+    const reconstructed = preferredQuestionIds
+      .map((id) => byId.get(id))
+      .filter((q): q is QuizQuestionItem => Boolean(q));
+    if (reconstructed.length > 0) {
+      return reconstructed;
+    }
+  }
+
+  const coreItems = shuffleArray(getCoreTopicQuestionsSync(topicId));
   const coreIds = new Set(coreItems.map((c) => c.id));
   const extraItems = shuffleArray(fullPool.filter((q) => !coreIds.has(q.id)));
 
@@ -148,6 +160,7 @@ export async function buildTopicExerciseQuestionsAsync(
 export async function buildAssessmentBatteryQuestionsAsync(
   batteryId: string,
   requestedCount?: number,
+  preferredQuestionIds?: readonly string[],
 ): Promise<QuizQuestionItem[]> {
   const battery = getAssessmentBatteryById(batteryId);
   if (!battery) return [];
@@ -159,6 +172,21 @@ export async function buildAssessmentBatteryQuestionsAsync(
       items: shuffleArray(await getFullTopicQuestionPoolAsync(tid)),
     })),
   );
+
+  if (preferredQuestionIds && preferredQuestionIds.length > 0) {
+    const byId = new Map<string, QuizQuestionItem>();
+    for (const tp of topicPools) {
+      for (const item of tp.items) {
+        byId.set(item.id, item);
+      }
+    }
+    const reconstructed = preferredQuestionIds
+      .map((id) => byId.get(id))
+      .filter((q): q is QuizQuestionItem => Boolean(q));
+    if (reconstructed.length > 0) {
+      return reconstructed;
+    }
+  }
 
   const selected: QuizQuestionItem[] = [];
   const usedIds = new Set<string>();

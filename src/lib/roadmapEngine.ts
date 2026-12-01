@@ -12,10 +12,20 @@ import {
   UserRoadmapProgress,
 } from '@/types/roadmap';
 import {
+  ACTIVE_CURRICULUM_ID_SET,
   CURRICULUM_META,
+  RELOCATED_MODULE_TO_LESSON_SLUG,
   TRACK_PREVIEWS,
+  resolveModuleId,
   type CurriculumModuleMeta,
 } from '@/data/curriculumMeta';
+import { getLessonBySlug } from '@/data/tracks';
+
+export const CURRENT_ROADMAP_VERSION = 2;
+
+export type VersionedUserRoadmapProgress = UserRoadmapProgress & {
+  roadmapVersion?: number;
+};
 
 export const CAMBRIDGE_CEFR_HOURS: Record<'A1' | 'A2' | 'B1' | 'B2' | 'C1', number> = {
   A1: 95,
@@ -59,13 +69,13 @@ export const ROADMAP_PRESETS: RoadmapPresetMeta[] = [
   {
     id: 'foundation-30',
     title: 'Sprint Fondasi Inti (30 Hari)',
-    badge: 'Level 0 - A2 · Ritme Harian',
+    badge: 'A1 - A2 · Ritme Harian',
     durationDays: 30,
     estimatedHours: 15,
     description:
-      'Ritme terstruktur 30 hari (~25 mnt/hari) mencakup bunyi IPA prioritas, kalimat nominal/verbal, Present/Past/Future inti, modals, dan kosakata dasar (standar penuh A2 Cambridge ~190 jam kumulatif).',
+      'Ritme terstruktur 30 hari (~25 mnt/hari) mencakup Pronoun & To Be, kalimat nominal/verbal, Present/Past/Future inti, modals, dan kosakata dasar (standar penuh A2 Cambridge ~190 jam kumulatif).',
     targetAudience:
-      'Pemula mutlak atau pembelajar yang ingin menambal pondasi grammar & pelafalan sebelum naik ke B1.',
+      'Pembelajar awal atau menengah yang ingin mengokohkan fondasi kalimat inti sebelum naik ke B1.',
     accentColor: '#b81d18',
   },
   {
@@ -75,7 +85,7 @@ export const ROADMAP_PRESETS: RoadmapPresetMeta[] = [
     durationDays: 60,
     estimatedHours: 35,
     description:
-      'Jalur intensif 60 hari dari level CEFR awalmu: tata bahasa kompleks, kolokasi akademis, Listening/Speaking CBT, Task 1 & 2 PEEL, dan 6 paket Reading Mock (efektif optimal mulai level B1+).',
+      'Jalur intensif 60 hari dari level CEFR awalmu: tata bahasa kompleks, kolokasi akademis, Listening/Speaking CBT, Task 1 & 2 PEEL, dan paket simulasi IELTS Academic (efektif optimal mulai level B1+).',
     targetAudience:
       'Calon penerima beasiswa (LPDP, AAS, Chevening) & pendaftar universitas luar negeri.',
     accentColor: '#f7ffb8',
@@ -107,42 +117,41 @@ export const ROADMAP_PRESETS: RoadmapPresetMeta[] = [
 ];
 
 /**
- * Curated 30-day Foundation sequence aligned with communicative frequency:
- * Brings Present, Past Simple, and Future dimensions directly into the 30-day sprint
- * instead of cycling only modules 1-20.
+ * Curated 30-day Foundation sequence aligned with adult communicative frequency:
+ * 30 unique active Core Roadmap modules (zero duplicates, zero retired IDs).
  */
-const FOUNDATION_30_MODULE_IDS: string[] = [
-  // Phase 1 (Days 1-10): Sounds, Core Sentences, Pronouns, Present & Past Simple early!
-  'modul-00a-alphabet-phonetics',
-  'modul-01b-core-pronunciation-id',
-  'modul-00c-greetings-social-expressions',
-  'modul-00b-numbers-colors-time',
+export const FOUNDATION_30_MODULE_IDS: string[] = [
+  // Phase 1 (Days 1-10): Core Sentence Architecture, Pronouns, To Be, Present/Past/Future early!
   'modul-01-subject-pronouns',
   'modul-02-to-be-foundations',
   'modul-05-subject-verb-agreement-fundamental',
   'modul-04-do-does-did-operator',
   'modul-00d-5w1h-basic-questions',
+  'modul-00b-numbers-colors-time',
+  'modul-00c-greetings-social-expressions',
   'modul-26-present-dimensions',
-  // Phase 2 (Days 11-20): Past & Future Timelines, Nouns, Articles, Modals & Prepositions
   'modul-27-past-dimensions',
   'modul-28-future-dimensions',
-  'modul-03-have-has-had-mastery',
+  // Phase 2 (Days 11-20): Nouns, Articles, Quantifiers, Pronouns, Prepositions, Have & Modals
   'modul-06-noun-types',
   'modul-07-countable-uncountable',
   'modul-08-articles-system',
   'modul-10-quantifiers-distributives',
-  'modul-14-modals-auxiliaries',
-  'modul-20-prepositions-hierarchy',
   'modul-09-pronoun-declension-advanced',
-  // Phase 3 (Days 21-30): Core Verb Logic, Adjectives, 5 Patterns, SVA & Bridge to B1
+  'modul-20-prepositions-hierarchy',
+  'modul-03-have-has-had-mastery',
+  'modul-14-modals-auxiliaries',
+  'modul-15-semi-modals-phrasals',
+  'modul-b1-gerunds-infinitives',
+  // Phase 3 (Days 21-30): Core Verb Logic, Adjectives, Adverbs, Clauses, 5 Patterns & Passive
   'modul-11-core-verb-types',
   'modul-12-stative-vs-dynamic-verbs',
   'modul-13-linking-verbs',
-  'modul-15-semi-modals-phrasals',
   'modul-16-royal-order-adjectives',
   'modul-17-participle-adjectives',
   'modul-18-comparative-superlative',
   'modul-19-adverbs-placement',
+  'modul-22-clause-anatomy',
   'modul-23-five-sentence-patterns',
   'modul-29-passive-voice',
 ];
@@ -176,16 +185,22 @@ const WRITING_30_MODULE_IDS: string[] = [
 ];
 
 function getModuleById(id: string): CurriculumModuleMeta {
-  return CURRICULUM_META.find((m) => m.id === id) || CURRICULUM_META[0];
+  const resolved = resolveModuleId(id);
+  return CURRICULUM_META.find((m) => m.id === resolved) || CURRICULUM_META[0];
 }
 
-function getCefrStartModuleIndex(cefrLevel?: string): number {
+function findCefrBandStartIndex(band: CurriculumModuleMeta['cefrBand']): number {
+  const idx = CURRICULUM_META.findIndex((m) => m.cefrBand === band);
+  return idx >= 0 ? idx : 0;
+}
+
+export function getCefrStartModuleIndex(cefrLevel?: string): number {
   const lvl = (cefrLevel || '').toUpperCase();
-  if (lvl.startsWith('C1') || lvl.startsWith('C2')) return 26;
-  if (lvl.startsWith('B2')) return 21;
-  if (lvl.startsWith('B1')) return 14;
-  if (lvl.startsWith('A2')) return 8;
-  return 0;
+  if (/\b(C1|C2)\b/.test(lvl)) return findCefrBandStartIndex('C1');
+  if (/\bB2\b/.test(lvl)) return findCefrBandStartIndex('B2');
+  if (/\bB1\b/.test(lvl)) return findCefrBandStartIndex('B1');
+  if (/\bA2\b/.test(lvl)) return findCefrBandStartIndex('A2');
+  return findCefrBandStartIndex('A1');
 }
 
 function resolveMatchedLabForModule(
@@ -198,7 +213,7 @@ function resolveMatchedLabForModule(
   subtitle: string;
   targetOptions?: RoadmapTask['targetOptions'];
 } {
-  if (moduleId.includes('alphabet') || moduleId.includes('phonetics') || moduleId.includes('greetings')) {
+  if (moduleId.includes('greetings')) {
     return {
       targetTab: 'phonetics',
       title: 'Lab Fonetik IPA & Prioritas Bunyi Indonesia',
@@ -281,12 +296,22 @@ interface TrackDayItem {
   subtitle: string;
 }
 
-function collectTrackLessons(trackSlugs: string[]): TrackDayItem[] {
+const SPOKEN_EXAM_PREP_SLUGS = new Set([
+  'spoken-pragmatics-repair-and-circumlocution',
+  'structured-spoken-argumentation-interview',
+  'word-stress-endings-and-weak-forms',
+  'thought-group-chunking-and-pragmatic-intonation',
+]);
+
+function collectTrackLessons(trackSlugs: string[], examSpokenSubsetOnly = false): TrackDayItem[] {
   const items: TrackDayItem[] = [];
   for (const slug of trackSlugs) {
     const tr = TRACK_PREVIEWS.find((t) => t.slug === slug);
     if (!tr) continue;
     for (const les of tr.lessons) {
+      if (examSpokenSubsetOnly && slug === 'pronunciation-speaking' && !SPOKEN_EXAM_PREP_SLUGS.has(les.slug)) {
+        continue;
+      }
       items.push({
         trackSlug: tr.slug,
         lessonSlug: les.slug,
@@ -300,16 +325,21 @@ function collectTrackLessons(trackSlugs: string[]): TrackDayItem[] {
 
 /**
  * Builds day-by-day balanced syllabus (Input/Theory + Matched Lab/Practice + Spaced Review)
- * with CEFR-aware start offset and zero repeated Module 35 days.
+ * with dynamic CEFR-aware start offset and zero repeated Module 35 days.
  */
-export function generateRoadmap(targetId: RoadmapTargetId, cefrLevel?: string): UserRoadmapProgress {
+export function generateRoadmap(
+  targetId: RoadmapTargetId,
+  cefrLevel?: string,
+): VersionedUserRoadmapProgress {
   const preset = ROADMAP_PRESETS.find((p) => p.id === targetId) || ROADMAP_PRESETS[0];
   const totalDays = preset.durationDays;
   const days: RoadmapDayPlan[] = [];
+  const hasExplicitCefr = Boolean(cefrLevel && /\b(A1|A2|B1|B2|C1|C2)\b/i.test(cefrLevel));
   const cefrStartIdx = getCefrStartModuleIndex(cefrLevel);
 
   if (targetId === 'foundation-30') {
-    const startOffset = cefrLevel && ['B1', 'B2', 'C1'].includes(cefrLevel.toUpperCase()) ? 6 : 0;
+    const startOffset =
+      cefrLevel && /\b(B1|B2|C1|C2)\b/i.test(cefrLevel) ? 7 : 0;
     const sequence = [
       ...FOUNDATION_30_MODULE_IDS.slice(startOffset),
       ...FOUNDATION_30_MODULE_IDS.slice(0, startOffset),
@@ -319,10 +349,10 @@ export function generateRoadmap(targetId: RoadmapTargetId, cefrLevel?: string): 
       const phase = day <= 10 ? 1 : day <= 20 ? 2 : 3;
       const phaseName =
         phase === 1
-          ? 'Fase 1: Bunyi, Kalimat Inti & Present/Past Dasar'
+          ? 'Fase 1: Kalimat Inti, Pronoun & Dimensi Waktu Dasar'
           : phase === 2
-            ? 'Fase 2: Dimensi Waktu, Nomina, Modals & Preposisi'
-            : 'Fase 3: Pola Kalimat, SVA & Jembatan B1';
+            ? 'Fase 2: Nomina, Artikel, Preposisi, Modals & Gerund'
+            : 'Fase 3: Pola Kalimat, SVA & Jembatan B1-B2';
 
       const curMod = getModuleById(sequence[(day - 1) % sequence.length]);
       const matchedLab = resolveMatchedLabForModule(curMod.id, targetId, day);
@@ -375,13 +405,14 @@ export function generateRoadmap(targetId: RoadmapTargetId, cefrLevel?: string): 
     }
   } else if (targetId === 'ielts-60' || targetId === 'toefl-60') {
     const isIelts = targetId === 'ielts-60';
-    // Default exam learners who haven't taken diagnostic start at B1 entry (idx 12), or their exact CEFR start
-    const examStartIdx = cefrLevel ? cefrStartIdx : 12;
+    const b1EntryIdx = findCefrBandStartIndex('B1');
+    const examStartIdx = hasExplicitCefr ? cefrStartIdx : b1EntryIdx;
     const remainingCoreModules = CURRICULUM_META.slice(examStartIdx);
     const examTrackPool = collectTrackLessons(
       isIelts
-        ? ['ielts-prep', 'reading-writing-workshop', 'vocabulary-mastery', 'conversation-english']
-        : ['toefl-prep', 'reading-writing-workshop', 'vocabulary-mastery', 'conversation-english'],
+        ? ['ielts-prep', 'reading-writing-workshop', 'vocabulary-mastery', 'pronunciation-speaking']
+        : ['toefl-prep', 'reading-writing-workshop', 'vocabulary-mastery', 'pronunciation-speaking'],
+      true,
     );
 
     for (let day = 1; day <= totalDays; day++) {
@@ -549,6 +580,7 @@ export function generateRoadmap(targetId: RoadmapTargetId, cefrLevel?: string): 
 
   const now = new Date().toISOString();
   return {
+    roadmapVersion: CURRENT_ROADMAP_VERSION,
     targetId,
     targetTitle: preset.title,
     totalDays,
@@ -561,13 +593,214 @@ export function generateRoadmap(targetId: RoadmapTargetId, cefrLevel?: string): 
 }
 
 /**
+ * Pure non-destructive reconciler (`roadmapVersion: 2`) for persisted roadmaps in localStorage / Supabase vault.
+ * Cleans up retired pronunciation module IDs (`modul-00a-alphabet-phonetics`, `modul-01b-core-pronunciation-id`,
+ * `modul-b1-stress-connected-speech`), stale `"Bab 0A"` titles, and legacy `conversation-english` track slugs
+ * while preserving `currentDayIndex` and every completed `dayNumber` / `completed` flag.
+ */
+export function reconcilePersistedRoadmap(
+  roadmap: UserRoadmapProgress,
+): VersionedUserRoadmapProgress {
+  if (!roadmap || !Array.isArray(roadmap.days)) return roadmap;
+
+  const currentVersion = (roadmap as VersionedUserRoadmapProgress).roadmapVersion;
+  let mutated = currentVersion !== CURRENT_ROADMAP_VERSION;
+
+  const updatedDays: RoadmapDayPlan[] = roadmap.days.map((dayPlan) => {
+    let dayMutated = false;
+    let nextThemeSubject: string | null = null;
+
+    const updatedTasks = dayPlan.tasks.map((task) => {
+      const rawTopicId = task.targetOptions?.topicId;
+      const rawTrackSlug = task.targetOptions?.trackSlug;
+      const rawLessonSlug = task.targetOptions?.lessonSlug;
+      const hasLegacyBabTitle = /^Bab\s+0[A-E]\b/i.test(task.title) || /\bSistem 26 Alfabet\b/i.test(task.title);
+
+      // 1. Reconcile Track tasks (including legacy 'conversation-english' or aliased lesson slugs)
+      if (task.targetTab === 'tracks' || rawTrackSlug) {
+        const resolved = rawTrackSlug ? getLessonBySlug(rawTrackSlug, rawLessonSlug || '') : null;
+        if (resolved) {
+          const nextTitle = `${resolved.track.title}: ${resolved.lesson.title}`;
+          const nextSubtitle = resolved.lesson.summary;
+          if (
+            rawTrackSlug !== resolved.track.slug ||
+            rawLessonSlug !== resolved.lesson.slug ||
+            task.title !== nextTitle
+          ) {
+            dayMutated = true;
+            nextThemeSubject = nextTitle;
+            return {
+              ...task,
+              title: nextTitle,
+              subtitle: nextSubtitle,
+              targetTab: 'tracks',
+              targetOptions: {
+                ...task.targetOptions,
+                trackSlug: resolved.track.slug,
+                lessonSlug: resolved.lesson.slug,
+              },
+            };
+          }
+        }
+        return task;
+      }
+
+      // 2. Reconcile Module tasks
+      if (task.targetTab === 'modules' || rawTopicId || hasLegacyBabTitle) {
+        const resolvedTopicId = rawTopicId ? resolveModuleId(rawTopicId) : undefined;
+        const isRetiredPronunciation =
+          Boolean(rawTopicId && RELOCATED_MODULE_TO_LESSON_SLUG[rawTopicId]) ||
+          hasLegacyBabTitle ||
+          Boolean(resolvedTopicId && !ACTIVE_CURRICULUM_ID_SET.has(resolvedTopicId));
+
+        if (isRetiredPronunciation) {
+          // On foundation-30 (or A1 opening days), upgrade directly to the active Fase 1 Core Roadmap sequence
+          if (
+            roadmap.targetId === 'foundation-30' ||
+            rawTopicId === 'modul-00a-alphabet-phonetics' ||
+            rawTopicId === 'modul-01b-core-pronunciation-id' ||
+            hasLegacyBabTitle
+          ) {
+            const fallbackId =
+              roadmap.targetId === 'foundation-30'
+                ? FOUNDATION_30_MODULE_IDS[
+                    Math.max(0, dayPlan.dayNumber - 1) % FOUNDATION_30_MODULE_IDS.length
+                  ]
+                : rawTopicId === 'modul-01b-core-pronunciation-id'
+                  ? 'modul-02-to-be-foundations'
+                  : CURRICULUM_META[0].id;
+            const mod = getModuleById(fallbackId);
+            const nextTitle = `Bab ${String(mod.moduleNumber).padStart(2, '0')}: ${mod.title}`;
+            dayMutated = true;
+            nextThemeSubject = mod.title;
+            return {
+              ...task,
+              title: nextTitle,
+              subtitle: mod.subtitle,
+              targetTab: 'modules',
+              targetOptions: {
+                ...task.targetOptions,
+                topicId: mod.id,
+              },
+            };
+          }
+
+          // Relocated B1 prosody module (`modul-b1-stress-connected-speech`) on exam/other roadmaps -> pronunciation-speaking track
+          const relocatedSlug =
+            (rawTopicId && RELOCATED_MODULE_TO_LESSON_SLUG[rawTopicId]) ||
+            'word-stress-endings-and-weak-forms';
+          const resolvedLesson = getLessonBySlug('pronunciation-speaking', relocatedSlug);
+          if (resolvedLesson) {
+            const nextTitle = `${resolvedLesson.track.title}: ${resolvedLesson.lesson.title}`;
+            dayMutated = true;
+            nextThemeSubject = nextTitle;
+            const restOpts = { ...(task.targetOptions || {}) };
+            delete restOpts.topicId;
+            return {
+              ...task,
+              title: nextTitle,
+              subtitle: resolvedLesson.lesson.summary,
+              targetTab: 'tracks',
+              targetOptions: {
+                ...restOpts,
+                trackSlug: resolvedLesson.track.slug,
+                lessonSlug: resolvedLesson.lesson.slug,
+              },
+            };
+          }
+        }
+
+        // On legacy v1 foundation-30 roadmaps, align all 30 module slots to the clean 30-day sequence so Days 1..7 don't duplicate Days 3..9
+        if (roadmap.targetId === 'foundation-30' && currentVersion !== CURRENT_ROADMAP_VERSION) {
+          const seqId =
+            FOUNDATION_30_MODULE_IDS[
+              Math.max(0, dayPlan.dayNumber - 1) % FOUNDATION_30_MODULE_IDS.length
+            ];
+          const mod = getModuleById(seqId);
+          const nextTitle = `Bab ${String(mod.moduleNumber).padStart(2, '0')}: ${mod.title}`;
+          if (
+            rawTopicId !== mod.id ||
+            task.title !== nextTitle ||
+            task.subtitle !== mod.subtitle
+          ) {
+            dayMutated = true;
+            nextThemeSubject = mod.title;
+            return {
+              ...task,
+              title: nextTitle,
+              subtitle: mod.subtitle,
+              targetTab: 'modules',
+              targetOptions: {
+                ...task.targetOptions,
+                topicId: mod.id,
+              },
+            };
+          }
+        }
+
+        // Sync active module's Bab number & title if alias or numbering changed
+        if (resolvedTopicId && ACTIVE_CURRICULUM_ID_SET.has(resolvedTopicId)) {
+          const mod = getModuleById(resolvedTopicId);
+          const nextTitle = `Bab ${String(mod.moduleNumber).padStart(2, '0')}: ${mod.title}`;
+          if (rawTopicId !== mod.id || task.title !== nextTitle) {
+            dayMutated = true;
+            nextThemeSubject = mod.title;
+            return {
+              ...task,
+              title: nextTitle,
+              subtitle: mod.subtitle,
+              targetTab: 'modules',
+              targetOptions: {
+                ...task.targetOptions,
+                topicId: mod.id,
+              },
+            };
+          }
+        }
+      }
+
+      return task;
+    });
+
+    const staleAlphabetTheme = /\bSistem 26 Alfabet\b|\bBunyi Inti\b|\bPelafalan B1\b/i.test(
+      dayPlan.themeTitle,
+    );
+    const nextThemeTitle =
+      nextThemeSubject || staleAlphabetTheme
+        ? `Hari ${dayPlan.dayNumber}: ${nextThemeSubject || CURRICULUM_META[0].title}`
+        : dayPlan.themeTitle;
+
+    if (!dayMutated && nextThemeTitle === dayPlan.themeTitle) {
+      return dayPlan;
+    }
+    mutated = true;
+    return {
+      ...dayPlan,
+      themeTitle: nextThemeTitle,
+      tasks: updatedTasks,
+    };
+  });
+
+  if (!mutated) {
+    return roadmap as VersionedUserRoadmapProgress;
+  }
+
+  return {
+    ...roadmap,
+    roadmapVersion: CURRENT_ROADMAP_VERSION,
+    days: updatedDays,
+  };
+}
+
+/**
  * Marks a specific task inside the roadmap as complete and advances days if all tasks done.
  */
 export function markRoadmapTaskCompleted(
   roadmap: UserRoadmapProgress,
   taskId: string,
 ): UserRoadmapProgress {
-  const updatedDays = roadmap.days.map((dayPlan) => {
+  const base = reconcilePersistedRoadmap(roadmap);
+  const updatedDays = base.days.map((dayPlan) => {
     const updatedTasks = dayPlan.tasks.map((task) => {
       if (task.id === taskId) {
         return {
@@ -587,7 +820,7 @@ export function markRoadmapTaskCompleted(
     };
   });
 
-  let newCurrentDayIdx = roadmap.currentDayIndex;
+  let newCurrentDayIdx = base.currentDayIndex;
   const currentDay = updatedDays[newCurrentDayIdx];
 
   if (currentDay && currentDay.isCompleted) {
@@ -602,7 +835,7 @@ export function markRoadmapTaskCompleted(
   });
 
   return {
-    ...roadmap,
+    ...base,
     days: updatedDays,
     currentDayIndex: newCurrentDayIdx,
     lastActiveDate: new Date().toISOString(),
@@ -616,9 +849,10 @@ export function toggleRoadmapTask(
   roadmap: UserRoadmapProgress,
   taskId: string,
 ): { roadmap: UserRoadmapProgress; becameCompleted: boolean } {
+  const base = reconcilePersistedRoadmap(roadmap);
   let becameCompleted = false;
 
-  const updatedDays = roadmap.days.map((dayPlan) => {
+  const updatedDays = base.days.map((dayPlan) => {
     const updatedTasks = dayPlan.tasks.map((task) => {
       if (task.id === taskId) {
         const nextCompleted = !task.completed;
@@ -639,7 +873,7 @@ export function toggleRoadmapTask(
     };
   });
 
-  let newCurrentDayIdx = roadmap.currentDayIndex;
+  let newCurrentDayIdx = base.currentDayIndex;
   const currentDay = updatedDays[newCurrentDayIdx];
   if (currentDay && currentDay.isCompleted && newCurrentDayIdx + 1 < updatedDays.length) {
     newCurrentDayIdx += 1;
@@ -652,7 +886,7 @@ export function toggleRoadmapTask(
 
   return {
     roadmap: {
-      ...roadmap,
+      ...base,
       days: updatedDays,
       currentDayIndex: newCurrentDayIdx,
       lastActiveDate: new Date().toISOString(),
@@ -669,14 +903,20 @@ export function syncRoadmapWithExternalActivity(
   roadmap: UserRoadmapProgress,
   opts: { topicId?: string; practiceDone?: boolean; flashcardDone?: boolean },
 ): UserRoadmapProgress {
-  if (!opts.topicId && !opts.practiceDone && !opts.flashcardDone) return roadmap;
+  const base = reconcilePersistedRoadmap(roadmap);
+  if (!opts.topicId && !opts.practiceDone && !opts.flashcardDone) return base;
 
+  const resolvedOptTopic = opts.topicId ? resolveModuleId(opts.topicId) : undefined;
   let hasChanged = false;
-  const updatedDays = roadmap.days.map((dayPlan) => {
+  const updatedDays = base.days.map((dayPlan) => {
     const updatedTasks = dayPlan.tasks.map((task) => {
       if (task.completed) return task;
 
-      if (opts.topicId && task.type === 'module' && task.targetOptions?.topicId === opts.topicId) {
+      if (
+        resolvedOptTopic &&
+        task.type === 'module' &&
+        (task.targetOptions?.topicId === resolvedOptTopic || task.targetOptions?.topicId === opts.topicId)
+      ) {
         hasChanged = true;
         return { ...task, completed: true, completedAt: new Date().toISOString() };
       }
@@ -690,9 +930,9 @@ export function syncRoadmapWithExternalActivity(
     };
   });
 
-  if (!hasChanged) return roadmap;
+  if (!hasChanged) return base;
 
-  let activeIdx = roadmap.currentDayIndex;
+  let activeIdx = base.currentDayIndex;
   while (activeIdx < updatedDays.length && updatedDays[activeIdx].isCompleted) {
     if (activeIdx + 1 < updatedDays.length) {
       activeIdx += 1;
@@ -707,7 +947,7 @@ export function syncRoadmapWithExternalActivity(
   });
 
   return {
-    ...roadmap,
+    ...base,
     days: updatedDays,
     currentDayIndex: activeIdx,
     lastActiveDate: new Date().toISOString(),
@@ -718,5 +958,6 @@ export function syncRoadmapWithExternalActivity(
  * Returns the current active day plan, or the first incomplete day.
  */
 export function getActiveDayPlan(roadmap: UserRoadmapProgress): RoadmapDayPlan {
-  return roadmap.days[roadmap.currentDayIndex] || roadmap.days[0];
+  const clean = reconcilePersistedRoadmap(roadmap);
+  return clean.days[clean.currentDayIndex] || clean.days[0];
 }

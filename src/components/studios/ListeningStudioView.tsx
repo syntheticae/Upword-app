@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Award,
   CheckCircle2,
@@ -20,6 +20,7 @@ import {
 } from "../../data/listening-studio-data";
 import { LISTENING_AUDIO_MANIFEST } from "../../data/listening-audio-manifest";
 import { recordMistakes } from "../../lib/mistakeBankService";
+import { shuffleQuestionOptionsWithSeed } from "../../lib/optionShuffle";
 import type { AttemptRecord } from "../../types";
 
 interface ListeningStudioViewProps {
@@ -53,6 +54,7 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({
   const [notes, setNotes] = useState("");
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [submitted, setSubmitted] = useState(false);
+  const [attemptSeed, setAttemptSeed] = useState<number>(() => Date.now());
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const startedAtRef = useRef<number>(Date.now());
@@ -60,6 +62,10 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({
 
   const track: ListeningTrack =
     LISTENING_TRACKS.find((t) => t.id === selectedTrackId) || LISTENING_TRACKS[0];
+  const sessionQuestions = useMemo(
+    () => track.questions.map((q) => shuffleQuestionOptionsWithSeed(q, attemptSeed)),
+    [track, attemptSeed],
+  );
   const audioMeta = LISTENING_AUDIO_MANIFEST[track.id];
   const cbtAttemptLocked = cbtExamMode && cbtPlayedOnce && !submitted;
 
@@ -90,6 +96,7 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({
     setSelectedTrackId(id);
     setAnswers({});
     setSubmitted(false);
+    setAttemptSeed((s) => s + 1);
     setCbtPlayedOnce(false);
     setCbtReviewSecLeft(null);
     setShowTranscript(false);
@@ -173,10 +180,10 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({
     }
   };
 
-  const answeredCount = track.questions.filter((q) => Boolean(answers[q.id])).length;
-  const correctCount = track.questions.filter((q) => answers[q.id] === q.correctAnswer).length;
-  const scorePct = Math.round((correctCount / Math.max(1, track.questions.length)) * 100);
-  const bandLabel = estimateListeningBand(correctCount, track.questions.length, track.examStyle);
+  const answeredCount = sessionQuestions.filter((q) => Boolean(answers[q.id])).length;
+  const correctCount = sessionQuestions.filter((q) => answers[q.id] === q.correctAnswer).length;
+  const scorePct = Math.round((correctCount / Math.max(1, sessionQuestions.length)) * 100);
+  const bandLabel = estimateListeningBand(correctCount, sessionQuestions.length, track.examStyle);
   const canRevealTranscript = submitted || (!cbtExamMode && showTranscript);
 
   const handleSubmit = () => {
@@ -187,7 +194,7 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({
     setSubmitted(true);
     setShowTranscript(true);
 
-    const wrong = track.questions
+    const wrong = sessionQuestions
       .filter((q) => answers[q.id] !== q.correctAnswer)
       .map((q) => ({
         id: q.id,
@@ -206,7 +213,7 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({
       attempt_type: cbtExamMode ? "assessment" : "exercise",
       subject_category: `${track.sectionBadge} | ${track.title}`,
       score: scorePct,
-      total_questions: track.questions.length,
+      total_questions: sessionQuestions.length,
       correct_answers: correctCount,
       time_taken_seconds: Math.max(20, Math.round((Date.now() - startedAtRef.current) / 1000)),
       band_or_cefr: bandLabel,
@@ -676,14 +683,14 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({
             <strong style={{ fontSize: 18, color: "#ffffff" }}>{scorePct}%</strong>
           </div>
           <p style={{ margin: 0, fontSize: 12.5, color: "rgba(255,255,255,0.88)" }}>
-            {correctCount}/{track.questions.length} benar. Ketuk &ldquo;Putar Bukti&rdquo; pada tiap soal untuk langsung memutar bagian dialog terkait.
+            {correctCount}/{sessionQuestions.length} benar. Ketuk &ldquo;Putar Bukti&rdquo; pada tiap soal untuk langsung memutar bagian dialog terkait.
           </p>
         </div>
       )}
 
       {/* 5 Comprehension Questions */}
       <div style={{ display: "grid", gap: 12 }}>
-        {track.questions.map((q) => {
+        {sessionQuestions.map((q) => {
           const picked = answers[q.id];
           const isRight = picked === q.correctAnswer;
           return (
@@ -772,7 +779,7 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({
           disabled={answeredCount === 0}
           onClick={handleSubmit}
         >
-          Kumpulkan Jawaban ({answeredCount}/{track.questions.length})
+          Kumpulkan Jawaban ({answeredCount}/{sessionQuestions.length})
         </button>
       ) : (
         <button

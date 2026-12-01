@@ -24,6 +24,7 @@ import {
   IELTSQuestionType,
 } from '@/data/ielts-reading-practice';
 import { gradeIeltsGapFill } from '@/lib/examScoring';
+import { shuffleQuestionOptionsWithSeed } from '@/lib/optionShuffle';
 import { progressRepository } from '@/services/storage';
 import { recordMistakes } from '@/lib/mistakeBankService';
 import { ConfirmSheetModal } from '@/components/ConfirmSheetModal';
@@ -71,16 +72,19 @@ export function PracticeView({
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [resetTarget, setResetTarget] = useState<'quiz' | 'ielts' | null>(null);
+  const [quizSeed, setQuizSeed] = useState<number>(() => Date.now());
+  const [ieltsSeed, setIeltsSeed] = useState<number>(() => Date.now());
 
   const allQuestions = useMemo(() => {
     const list: (PracticeQuestion & { topicTitle: string; moduleNumber: number | string })[] = [];
     UPWORD_CURRICULUM.forEach((topic) => {
       topic.questions?.forEach((q) => {
-        list.push({ ...q, topicTitle: topic.title, moduleNumber: topic.moduleNumber });
+        const item = { ...q, topicTitle: topic.title, moduleNumber: topic.moduleNumber };
+        list.push(shuffleQuestionOptionsWithSeed(item, quizSeed));
       });
     });
     return list;
-  }, []);
+  }, [quizSeed]);
 
   const categories = useMemo(
     () => Array.from(new Set(allQuestions.map((q) => q.category).filter(Boolean))).slice(0, 10),
@@ -135,9 +139,12 @@ export function PracticeView({
   }, []);
 
   const filteredIeltsQuestions = useMemo(() => {
-    if (ieltsTypeFilter === 'all') return IELTS_READING_QUESTIONS;
-    return IELTS_READING_QUESTIONS.filter((q) => q.type === ieltsTypeFilter);
-  }, [ieltsTypeFilter]);
+    const base =
+      ieltsTypeFilter === 'all'
+        ? IELTS_READING_QUESTIONS
+        : IELTS_READING_QUESTIONS.filter((q) => q.type === ieltsTypeFilter);
+    return base.map((q) => shuffleQuestionOptionsWithSeed(q, ieltsSeed));
+  }, [ieltsTypeFilter, ieltsSeed]);
 
   const currentIeltsQ = filteredIeltsQuestions[ieltsIndex] ?? filteredIeltsQuestions[0];
 
@@ -938,6 +945,7 @@ export function PracticeView({
             setUserAnswers({});
             setSubmittedQuiz({});
             setScore({ correct: 0, total: 0 });
+            setQuizSeed((s) => s + 1);
           } else if (resetTarget === 'ielts') {
             setIeltsAnswers({});
             setIeltsSubmitted({});
@@ -945,6 +953,8 @@ export function PracticeView({
             setIeltsWordLimitExceededMap({});
             setIeltsScore({ correct: 0, total: 0 });
             setIeltsTextInput({});
+            setIeltsIndex(0);
+            setIeltsSeed((s) => s + 1);
           }
           setResetTarget(null);
           upwordToast.info('Skor latihan berhasil di-reset.');

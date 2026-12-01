@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from "react";
 import { Mic, Square, RotateCcw, CheckCircle2 } from "lucide-react";
 import { ShadowingExercise } from "@/types/exercise";
 import { BrowserAudioRecorder } from "@/services/audio-recorder";
+import { renderInlineMarkdown } from "@/components/ui/RichMarkdown";
 import { clsx } from "clsx";
 
 interface Props {
@@ -71,7 +72,9 @@ export function ShadowingPlayer({ exercise, onCompleted }: Props) {
         <span className="eyebrow">Latihan Pelafalan · {exercise.points} Poin</span>
       </div>
 
-      <p className="text-sm text-[var(--mut)] leading-relaxed m-0">{exercise.instruction}</p>
+      <p className="text-sm text-[var(--mut)] leading-relaxed m-0">
+        {renderInlineMarkdown(exercise.instruction)}
+      </p>
 
       {/* Target Reading Text & IPA */}
       <div className="p-5 rounded-3xl apple-sub-box border border-[var(--line)] space-y-3">
@@ -87,7 +90,7 @@ export function ShadowingPlayer({ exercise, onCompleted }: Props) {
 
         {exercise.translation && (
           <p className="text-xs text-[var(--mut)] border-t border-[var(--line)] pt-2.5 m-0">
-            Arti: {exercise.translation}
+            Arti: {renderInlineMarkdown(exercise.translation)}
           </p>
         )}
       </div>
@@ -100,14 +103,14 @@ export function ShadowingPlayer({ exercise, onCompleted }: Props) {
             {exercise.keyIntonationPoints.map((point, idx) => (
               <li key={idx} className="flex items-start gap-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-[var(--mut)] mt-1.5 shrink-0" />
-                <span>{point}</span>
+                <span>{renderInlineMarkdown(point)}</span>
               </li>
             ))}
           </ul>
           {exercise.tips && (
             <p className="text-xs text-[var(--mut)] pt-2 border-t border-[var(--line)] m-0">
               <strong className="text-[var(--ink)]">Catatan: </strong>
-              {exercise.tips}
+              {renderInlineMarkdown(exercise.tips)}
             </p>
           )}
         </div>

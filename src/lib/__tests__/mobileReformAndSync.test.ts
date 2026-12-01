@@ -496,15 +496,18 @@ describe("Mobile UI/UX reform, CSS cascade hygiene & unified mistake sync", () =
     expect(profileSrc).toContain('requireKeyword="hapus"');
   });
 
-  it("enforces Upword-web UI/UX parity: 44-module 5-phase CEFR Roadmap, 5 Specializations, 4 Studio tabs, 5 Assessment categories, inline VocabLevelTestPanel, frosted dark input & humanized labels", () => {
+  it("enforces Upword-web UI/UX parity: 41-module 5-phase CEFR Roadmap, 6 Specializations, 4 Studio tabs, 5 Assessment categories, inline VocabLevelTestPanel, frosted dark input & humanized labels", () => {
     // 1. Unified 5-Phase CEFR Roadmap Data
     expect(ROADMAP_PHASES).toHaveLength(5);
-    expect(CURRICULUM_META).toHaveLength(44);
+    expect(CURRICULUM_META).toHaveLength(41);
+    expect(CURRICULUM_META[0].id).toBe("modul-01-subject-pronouns");
+    expect(CURRICULUM_META[1].id).toBe("modul-02-to-be-foundations");
     expect(resolveModuleId("modul-00e-to-be-present-foundations")).toBe(
       "modul-02-to-be-foundations",
     );
-    expect(CURRICULUM_META.some((m) => m.id === "modul-01b-core-pronunciation-id")).toBe(true);
-    expect(TRACKS).toHaveLength(5);
+    expect(CURRICULUM_META.some((m) => m.id === "modul-00a-alphabet-phonetics")).toBe(false);
+    expect(CURRICULUM_META.some((m) => m.id === "modul-01b-core-pronunciation-id")).toBe(false);
+    expect(TRACKS).toHaveLength(6);
 
     // 2. 4-Studio Practice Split
     const labSrc = fs.readFileSync(

@@ -22,8 +22,10 @@ import {
   CURRICULUM_META,
   CURRICULUM_MODULE_COUNT,
   ROADMAP_PHASES,
-  resolveModuleId,
+  normalizeActiveCompletedTopics,
 } from "../data/curriculumMeta";
+import { reconcilePersistedRoadmap } from "../lib/roadmapEngine";
+import { shuffleQuestionOptionsWithSeed } from "../lib/optionShuffle";
 import { toLocalISO } from "../lib/widgetSnapshot";
 import { triggerSelectionHaptic, triggerSuccessHaptic } from "../lib/haptics";
 import type { UpwordQuizDraft } from "../lib/quizDraft";
@@ -45,6 +47,7 @@ interface HomeScreenProps {
   examPlan: ExamPlan;
   attempts: AttemptRecord[];
   missions: SmartDailyMission[];
+  activeCompletedTopics?: string[];
   pendingDraft?: UpwordQuizDraft | null;
   onResumeDraft?: () => void;
   onDiscardDraft?: () => void;
@@ -195,6 +198,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   isGuest,
   theme,
   attempts,
+  activeCompletedTopics,
   pendingDraft,
   onResumeDraft,
   onDiscardDraft,
@@ -211,7 +215,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 }) => {
   const [activeDayPlan, setActiveDayPlan] = useState<RoadmapDayPlan | null>(null);
   const [roadmapTotalDays, setRoadmapTotalDays] = useState<number>(30);
-  const [completedTopicIds, setCompletedTopicIds] = useState<string[]>([]);
+  const [completedTopicIds, setCompletedTopicIds] = useState<string[]>(
+    () => normalizeActiveCompletedTopics(activeCompletedTopics),
+  );
   const [mistakeCount, setMistakeCount] = useState(0);
   const [dueMistakesCount, setDueMistakesCount] = useState(0);
   const [dueWordsCount, setDueWordsCount] = useState(10);
@@ -227,7 +233,12 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   }, [profile.cefrLevel]);
 
   const [challengeIdx, setChallengeIdx] = useState(0);
+  const [challengeSeed, setChallengeSeed] = useState<number>(() => Date.now());
   const [pickedOption, setPickedOption] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (activeCompletedTopics) setCompletedTopicIds(normalizeActiveCompletedTopics(activeCompletedTopics));
+  }, [activeCompletedTopics]);
 
   useEffect(() => {
     let active = true;
@@ -235,18 +246,15 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       void Promise.all([progressRepository.getRoadmap(), progressRepository.getProgress()]).then(
         ([roadmap, progress]) => {
           if (!active) return;
+          const cleanRoadmap = reconcilePersistedRoadmap(roadmap);
           const activeDay =
-            roadmap.days.find((d) => d.isCurrentDay) ||
-            roadmap.days[roadmap.currentDayIndex] ||
-            roadmap.days[0] ||
+            cleanRoadmap.days.find((d) => d.isCurrentDay) ||
+            cleanRoadmap.days[cleanRoadmap.currentDayIndex] ||
+            cleanRoadmap.days[0] ||
             null;
           setActiveDayPlan(activeDay);
-          setRoadmapTotalDays(roadmap.totalDays || roadmap.days.length || 30);
-          setCompletedTopicIds(
-            Array.from(
-              new Set((progress.completedTopics || []).map((id) => resolveModuleId(id))),
-            ),
-          );
+          setRoadmapTotalDays(cleanRoadmap.totalDays || cleanRoadmap.days.length || 30);
+          setCompletedTopicIds(normalizeActiveCompletedTopics(progress.completedTopics));
           setMistakeCount(getMistakeCount());
           setDueMistakesCount(getDueMistakes().length);
         },
@@ -302,12 +310,21 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     () => CURRICULUM_META.filter((m) => completedSet.has(m.id)).length,
     [completedSet],
   );
-  const roadmapPct = Math.round(
-    (completedModulesCount / Math.max(1, CURRICULUM_MODULE_COUNT)) * 100,
+  const roadmapPct = Math.min(
+    100,
+    Math.round((completedModulesCount / Math.max(1, CURRICULUM_MODULE_COUNT)) * 100),
   );
 
   const currentChallenge =
     levelOrderedChallenges[challengeIdx % levelOrderedChallenges.length];
+  const challengeOptions = useMemo(
+    () =>
+      shuffleQuestionOptionsWithSeed(
+        { id: currentChallenge.id, options: currentChallenge.options, correctAnswer: currentChallenge.correctChunk },
+        challengeSeed,
+      ).options || currentChallenge.options,
+    [currentChallenge, challengeSeed],
+  );
   const isChallengeAnswered = pickedOption !== null;
   const isChallengeCorrect =
     pickedOption !== null && pickedOption === currentChallenge.correctChunk;
@@ -531,6 +548,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             className="home-text-btn"
             onClick={() => {
               setChallengeIdx((prev) => prev + 1);
+              setChallengeSeed((prev) => prev + 1);
               setPickedOption(null);
             }}
           >
@@ -552,7 +570,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         </p>
 
         <div className="home-cloze-options" role="group" aria-label="Pilih jawaban">
-          {currentChallenge.options.map((opt) => {
+          {challengeOptions.map((opt) => {
             const isPicked = pickedOption === opt;
             const isRight = opt === currentChallenge.correctChunk;
             let state: "idle" | "ok" | "bad" | "dim" = "idle";

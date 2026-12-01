@@ -68,7 +68,7 @@ const SHOWCASE_SLIDES: ShowcaseSlide[] = [
     id: "curriculum",
     titlePlain: "Kuasai setiap",
     titleEmphasis: "struktur bahasa.",
-    subtitle: "44 modul inti, 5 jalur spesialisasi, dan latihan tata bahasa terukur.",
+    subtitle: "41 modul inti, 6 jalur spesialisasi & ujian, dan latihan tata bahasa terukur.",
   },
   {
     id: "trajectory",
@@ -944,10 +944,10 @@ export const AuthSheetModal: React.FC<AuthSheetModalProps> = ({
 
                     <div style={{ marginTop: 14 }}>
                       <div className="font-editorial" style={{ fontSize: 28, lineHeight: 1.05, color: "#ffffff" }}>
-                        44 Modul Inti
+                        41 Modul Inti
                       </div>
                       <div style={{ fontSize: 12.5, color: "rgba(255, 255, 255, 0.78)", marginTop: 4 }}>
-                        5 jalur spesialisasi &amp; latihan interaktif terarah
+                        6 jalur spesialisasi &amp; ujian interaktif terarah
                       </div>
                     </div>
 
@@ -964,7 +964,7 @@ export const AuthSheetModal: React.FC<AuthSheetModalProps> = ({
                           <Layers className="i" style={{ width: 14, height: 14 }} />
                           <span style={{ fontSize: 12, fontWeight: 600 }}>Grammar Doctor &amp; IELTS Reading</span>
                         </span>
-                        <span style={{ fontSize: 11, fontWeight: 700 }}>40 Bab</span>
+                        <span style={{ fontSize: 11, fontWeight: 700 }}>41 Modul</span>
                       </div>
                     </div>
                   </div>

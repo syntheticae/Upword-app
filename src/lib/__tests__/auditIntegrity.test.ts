@@ -18,7 +18,8 @@ import { estimateHoursToNextCefr } from "@/lib/roadmapEngine";
 import oxfordData from "@/data/oxford-3000-complete.json";
 
 describe("Upword Full Audit Integrity Guards", () => {
-  it("has zero duplicate question IDs across all 44 UPWORD_CURRICULUM modules", () => {
+  it("has zero duplicate question IDs across all 41 UPWORD_CURRICULUM modules", () => {
+    expect(UPWORD_CURRICULUM).toHaveLength(41);
     const seen = new Set<string>();
     const duplicates: string[] = [];
     for (const mod of UPWORD_CURRICULUM) {
