@@ -84,9 +84,11 @@ export function computeDailyQuotaStatus(params: {
 }): DailyQuotaStatus {
   const wibDateKey = getWibDateKey(params.now ?? new Date());
   const isGuest = Boolean(params.isGuest);
-  const unlimited =
-    !isGuest &&
-    isProActive(params.rawTier, params.isPremium, params.premiumExpiryDate);
+  const unlimited = isProActive(
+    params.rawTier,
+    params.isPremium,
+    params.premiumExpiryDate,
+  );
 
   let exerciseUsed = 0;
   let assessmentUsed = 0;
@@ -104,7 +106,7 @@ export function computeDailyQuotaStatus(params: {
   if (unlimited) {
     return {
       isPro: true,
-      isGuest: false,
+      isGuest,
       wibDateKey,
       exerciseUsed,
       exerciseLimit: null,
@@ -172,6 +174,7 @@ export function formatTierBadge(
   premiumExpiryDate?: string | null,
   isGuest = false,
 ): string {
+  if (isProActive(rawTier, isPremium, premiumExpiryDate)) return "Upword Pro";
   if (isGuest) return "Mode Tamu";
-  return isProActive(rawTier, isPremium, premiumExpiryDate) ? "Upword Pro" : "Starter";
+  return "Starter";
 }

@@ -306,7 +306,7 @@ export const PaywallSheetModal: React.FC<PaywallSheetModalProps> = ({
           </button>
         )}
 
-        {isGuest && onOpenAuth && (
+        {isGuest && !quotaStatus?.isPro && onOpenAuth && (
           <button type="button" className="cta-soft" style={{ marginTop: 8 }} onClick={onOpenAuth}>
             Daftar / Masuk Gratis (Buka 3 Latihan + 1 Simulasi/Hari)
           </button>

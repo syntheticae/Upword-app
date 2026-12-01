@@ -101,6 +101,61 @@ describe("tierAccess metered freemium & WIB reset", () => {
 
     expect(isProActive("Pro", true, "2020-01-01T00:00:00.000Z")).toBe(false);
     expect(formatTierBadge("Pro", true, null, false)).toBe("Upword Pro");
-    expect(formatTierBadge("Pro", true, null, true)).toBe("Mode Tamu");
+    expect(formatTierBadge("Starter", false, null, true)).toBe("Mode Tamu");
+  });
+
+  it("grants unlimited exercises and assessments for Guest users with active Pro IAP and falls back to Guest limits if expired", () => {
+    const guestProQuota = computeDailyQuotaStatus({
+      rawTier: "Pro",
+      isPremium: true,
+      premiumExpiryDate: "2027-01-01T00:00:00.000Z",
+      isGuest: true,
+      attempts: Array.from({ length: 10 }, () => makeAttempt()),
+      now,
+    });
+
+    expect(guestProQuota.isPro).toBe(true);
+    expect(guestProQuota.isGuest).toBe(true);
+    expect(guestProQuota.exerciseLimit).toBeNull();
+    expect(guestProQuota.exerciseRemaining).toBeNull();
+    expect(guestProQuota.assessmentLimit).toBeNull();
+    expect(guestProQuota.assessmentRemaining).toBeNull();
+    expect(canStartMeteredSession(guestProQuota, "exercise")).toEqual({ allowed: true });
+    expect(canStartMeteredSession(guestProQuota, "assessment")).toEqual({ allowed: true });
+    expect(formatTierBadge("Pro", true, "2027-01-01T00:00:00.000Z", true)).toBe("Upword Pro");
+
+    const guestLifetimeQuota = computeDailyQuotaStatus({
+      rawTier: "Pro",
+      isPremium: true,
+      premiumExpiryDate: null,
+      isGuest: true,
+      attempts: [makeAttempt()],
+      now,
+    });
+    expect(guestLifetimeQuota.isPro).toBe(true);
+    expect(canStartMeteredSession(guestLifetimeQuota, "assessment")).toEqual({ allowed: true });
+    expect(formatTierBadge("Pro", true, null, true)).toBe("Upword Pro");
+
+    const expiredGuestProQuota = computeDailyQuotaStatus({
+      rawTier: "Pro",
+      isPremium: true,
+      premiumExpiryDate: "2020-01-01T00:00:00.000Z",
+      isGuest: true,
+      attempts: [makeAttempt()],
+      now,
+    });
+    expect(expiredGuestProQuota.isPro).toBe(false);
+    expect(expiredGuestProQuota.exerciseLimit).toBe(1);
+    expect(expiredGuestProQuota.exerciseRemaining).toBe(0);
+    expect(expiredGuestProQuota.assessmentLimit).toBe(0);
+    expect(canStartMeteredSession(expiredGuestProQuota, "exercise")).toEqual({
+      allowed: false,
+      reason: "guest_exercise_limit",
+    });
+    expect(canStartMeteredSession(expiredGuestProQuota, "assessment")).toEqual({
+      allowed: false,
+      reason: "guest_assessment",
+    });
+    expect(formatTierBadge("Pro", true, "2020-01-01T00:00:00.000Z", true)).toBe("Mode Tamu");
   });
 });

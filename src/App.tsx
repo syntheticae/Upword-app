@@ -700,6 +700,40 @@ export function App() {
     };
   }, [userId]);
 
+  const applyProEntitlement = useCallback(
+    (tier: string, isPremium: boolean, expiryDate: string | null) => {
+      setProfile((prev) => {
+        const next: ProfileRecord = {
+          ...prev,
+          tier,
+          is_premium: isPremium,
+          premium_expiry_date: expiryDate,
+        };
+        if (!userId) {
+          localStorage.setItem(UPWORD_STORAGE_KEYS.guestProfile, JSON.stringify(next));
+        }
+        return next;
+      });
+    },
+    [userId],
+  );
+
+  // Sync StoreKit / RevenueCat Pro entitlement for Guest Mode sessions on native iOS
+  useEffect(() => {
+    if (!authReady || userId || !isGuest) return;
+    let active = true;
+    void (async () => {
+      const ok = await revenueCatService.initialize(null);
+      if (!ok || !active) return;
+      const ent = await revenueCatService.checkActiveProStatus();
+      if (!active || !ent.isPro) return;
+      applyProEntitlement("Pro", true, ent.expiryDate);
+    })();
+    return () => {
+      active = false;
+    };
+  }, [applyProEntitlement, authReady, isGuest, userId]);
+
   // Publish WidgetKit snapshot ONLY after authReady so cold boot never clobbers cloud progress
   useEffect(() => {
     if (!authReady || (!userId && !isGuest)) return;
@@ -1657,12 +1691,7 @@ export function App() {
                 onRestorePurchases={async () => {
                   const ent = await revenueCatService.restorePurchases(userId);
                   if (ent.isPro) {
-                    setProfile((prev) => ({
-                      ...prev,
-                      tier: ent.tier,
-                      is_premium: true,
-                      premium_expiry_date: ent.expiryDate,
-                    }));
+                    applyProEntitlement(ent.tier, true, ent.expiryDate);
                     return true;
                   }
                   return false;
@@ -1944,12 +1973,7 @@ export function App() {
                 setAuthModalOpen(true);
               }}
               onPurchaseCompleted={(tier, isPremium, expiryDate) => {
-                setProfile((prev) => ({
-                  ...prev,
-                  tier,
-                  is_premium: isPremium,
-                  premium_expiry_date: expiryDate,
-                }));
+                applyProEntitlement(tier, isPremium, expiryDate);
                 setPaywallOpen(false);
               }}
             />

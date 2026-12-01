@@ -67,10 +67,17 @@ describe("authFeedback helpers", () => {
     expect(authErrorMessage(new Error("Internal PG stack trace"), "Gagal masuk.")).toBe("Gagal masuk.");
   });
 
-  it("detects Apple private relay email addresses", () => {
+  it("detects Apple private relay email addresses across legacy and icloud relay domains", () => {
     expect(isAppleRelayEmail("abc123@privaterelay.appleid.com")).toBe(true);
     expect(isAppleRelayEmail("ABC123@PRIVATERELAY.APPLEID.COM")).toBe(true);
+    expect(isAppleRelayEmail("xyz789@private.icloud.com")).toBe(true);
+    expect(isAppleRelayEmail("XYZ789@PRIVATE.ICLOUD.COM")).toBe(true);
+    expect(isAppleRelayEmail("  mixed.Case@Private.iCloud.Com  ")).toBe(true);
+    expect(isAppleRelayEmail("user@icloud.com")).toBe(false);
+    expect(isAppleRelayEmail("user@fakeprivate.icloud.com")).toBe(false);
+    expect(isAppleRelayEmail("@private.icloud.com")).toBe(false);
     expect(isAppleRelayEmail("user@example.com")).toBe(false);
+    expect(isAppleRelayEmail("")).toBe(false);
   });
 });
 

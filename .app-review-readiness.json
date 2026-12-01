@@ -1,36 +1,23 @@
 {
-  "appName": "Upword",
-  "bundleId": "com.syntheticae.upword",
-  "widgetBundleId": "com.syntheticae.upword.widgets",
-  "appGroup": "group.com.syntheticae.upword",
-  "teamId": "VU4PP3SY5B",
-  "certificateId": "4TV5SB8636",
-  "ascKeyId": "X4SX9VQZ44",
-  "supabaseProjectRef": "qzgztpmidwbkvukmsdsf",
-  "revenueCatEntitlement": "upword_pro",
-  "iapProducts": [
-    "upword_pro_monthly",
-    "upword_pro_yearly",
-    "upword_pro_lifetime"
-  ],
-  "legalUrls": {
-    "privacy": "https://upword-web.upword-web.workers.dev/privacy",
-    "terms": "https://upword-web.upword-web.workers.dev/terms",
-    "support": "https://upword-web.upword-web.workers.dev/support",
-    "appleEula": "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/"
-  },
+  "build": "1.0.0 (21)",
+  "checked_on": "2026-12-01",
+  "enforce": false,
   "checks": {
-    "guestModeAvailable": true,
-    "accountDeletionInAppRpc": "delete_user_account",
-    "signInWithAppleConfiguredInCode": true,
-    "appIcon1024NonAlphaRgbVerified": true,
-    "universalIpadFullBleed": true,
-    "unitTestsPassing": true,
-    "buildVerified": true,
-    "manualApplePortalStepsPending": [
-      "Bind group.com.syntheticae.upword App Group in Apple Developer Portal",
-      "Set Sign In with Apple as primary App ID on com.syntheticae.upword",
-      "Regenerate provisioning profiles and add GitHub Actions secrets"
-    ]
+    "demo_account": "todo",
+    "live_backend": "pass",
+    "review_notes": "todo",
+    "screenshots_match_build": "todo",
+    "account_deletion_device_test": "todo",
+    "privacy_labels_match_runtime": "pass",
+    "iap_reachable_by_reviewer": "todo"
+  },
+  "notes": {
+    "demo_account": "Awaiting fresh Build 21 sign-in verification with the production demo account listed in App Store Connect App Review Information.",
+    "live_backend": "Verified HTTP 200 on 2026-12-01 for production Supabase Auth (qzgztpmidwbkvukmsdsf.supabase.co/auth/v1/health) and Upword legal/support pages (/privacy, /terms, /support on upword-web.upword-web.workers.dev).",
+    "review_notes": "Awaiting updated Guideline 2.1 App Review notes (tap paths for Guest Mode, Demo Account, StoreKit IAP, and Account Deletion) for Build 21.",
+    "screenshots_match_build": "Awaiting App Store Connect preview/screenshot forensics verdict and confirmation against Build 21 across iPhone and iPad.",
+    "account_deletion_device_test": "In-app delete_user_account RPC and account-deletion Edge Function (Apple grant revocation + avatar storage cleanup) verified in code; awaiting end-to-end real-device test on Build 21.",
+    "privacy_labels_match_runtime": "ios/App/App/PrivacyInfo.xcprivacy validated cleanly via validate-privacy-manifest.py (NSPrivacyTracking=false, 7 collected data types matching Supabase Auth, RevenueCat StoreKit 2, avatar uploads, and study vault; required-reason APIs CA92.1, 1C8F.1, C617.1, 35F9.1).",
+    "iap_reachable_by_reviewer": "PaywallSheetModal and RevenueCat StoreKit 2 products (upword_pro_monthly, upword_pro_yearly, upword_pro_lifetime) verified in code; awaiting Sandbox verification on Build 21."
   }
 }

@@ -26,6 +26,14 @@ export function authErrorMessage(error: unknown, fallback = "Autentikasi gagal. 
   return fallback;
 }
 
+const APPLE_RELAY_DOMAINS = [
+  "@privaterelay.appleid.com",
+  "@private.icloud.com",
+] as const;
+
 export function isAppleRelayEmail(email: string): boolean {
-  return email.toLowerCase().endsWith("@privaterelay.appleid.com");
+  const normalized = email.trim().toLowerCase();
+  return APPLE_RELAY_DOMAINS.some(
+    (domain) => normalized.length > domain.length && normalized.endsWith(domain),
+  );
 }
