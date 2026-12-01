@@ -1,13 +1,57 @@
 
-import React, { useEffect, useState } from 'react';
-import { PenTool, History, X, FileText } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { PenTool, History, X, FileText, ShieldOff } from 'lucide-react';
 import { WritingRubric } from '@/components/exercises/WritingRubric';
 import { ScaffoldedWritingPanel } from './ScaffoldedWritingPanel';
+import { WritingTask1Visual } from './WritingVisualCharts';
 import { SheetPortal } from '@/components/SheetPortal';
-import { WritingRubricExercise } from '@/types/exercise';
+import type { RubricCriterion, WritingRubricExercise } from '@/types/exercise';
 import type { AttemptRecord } from '@/types';
 import type { WritingSubmission } from '@/types/user';
 import { progressRepository } from '@/services/storage';
+
+const IELTS_TASK1_CRITERIA: RubricCriterion[] = [
+  {
+    id: 'ta',
+    name: 'Task Achievement',
+    weightPercent: 25,
+    descriptors: [
+      { score: 9, label: 'Band 9', description: 'Clear overview with accurate key comparisons and supporting figures.' },
+      { score: 7, label: 'Band 7', description: 'Clear overview covering main trends and key features accurately.' },
+      { score: 5, label: 'Band 5', description: 'Missing overview or mechanical data listing with inaccuracies.' },
+    ],
+  },
+  {
+    id: 'cc',
+    name: 'Coherence and Cohesion',
+    weightPercent: 25,
+    descriptors: [
+      { score: 9, label: 'Band 9', description: 'Logical grouping by category/trend with seamless comparative links.' },
+      { score: 7, label: 'Band 7', description: 'Well-organized paragraphs with clear cohesive markers.' },
+      { score: 5, label: 'Band 5', description: 'Repetitive or abrupt transitions between data points.' },
+    ],
+  },
+  {
+    id: 'lr',
+    name: 'Lexical Resource',
+    weightPercent: 25,
+    descriptors: [
+      { score: 9, label: 'Band 9', description: 'Precise academic comparison, spatial, and proportion vocabulary.' },
+      { score: 7, label: 'Band 7', description: 'Good variety of analytical expressions with minor imprecision.' },
+      { score: 5, label: 'Band 5', description: 'Repetitive basic phrasing for figures or changes.' },
+    ],
+  },
+  {
+    id: 'gra',
+    name: 'Grammatical Range and Accuracy',
+    weightPercent: 25,
+    descriptors: [
+      { score: 9, label: 'Band 9', description: 'Flexible complex comparative, passive, and participial structures.' },
+      { score: 7, label: 'Band 7', description: 'Frequent error-free complex clauses with accurate tenses.' },
+      { score: 5, label: 'Band 5', description: 'Recurring errors in prepositions, tenses, or comparatives.' },
+    ],
+  },
+];
 
 const WRITING_PROMPTS: WritingRubricExercise[] = [
   // 1. IELTS Task 2: Discuss Both Views
@@ -247,7 +291,7 @@ In conclusion, rural migration stems from systemic infrastructural disparities. 
     id: 'wp-ielts-task1-1',
     lessonId: 'writing-studio',
     type: 'writing-rubric',
-    title: 'IELTS Task 1: Global Renewable Energy Adoption (2010–2025)',
+    title: 'IELTS Task 1: Global Renewable Energy Adoption (2010-2025)',
     instruction: 'Tulis laporan data statistik minimal 150 kata dalam waktu 20 menit.',
     taskType: 'IELTS-Task-1',
     prompt: 'The line graph illustrates the proportion of total electricity generated from three distinct renewable sources (Solar, Wind, and Hydroelectric) in a European nation between 2010 and 2025.',
@@ -397,6 +441,183 @@ Following membrane filtration, the purified water undergoes post-treatment disin
     points: 25,
   },
 
+  // 6. IELTS Task 1: Bar Chart
+  {
+    id: 'wp-ielts-task1-3',
+    lessonId: 'writing-studio',
+    type: 'writing-rubric',
+    title: 'IELTS Task 1: Bar Chart - Urban Commute Modes (4 Cities)',
+    instruction: 'Tulis laporan perbandingan diagram batang minimal 150 kata dalam waktu 20 menit.',
+    taskType: 'IELTS-Task-1',
+    prompt:
+      'The bar chart compares the percentage of daily commuters using public transit, cycling or walking, and private cars across four major cities (Amsterdam, Tokyo, Singapore, and Toronto) in 2024.',
+    suggestedTimeMin: 20,
+    minWordCount: 150,
+    maxWordCount: 220,
+    criteria: IELTS_TASK1_CRITERIA,
+    modelAnswer: {
+      bandOrScore: 'Band 8.5 Benchmark Model',
+      text: `The bar chart illustrates the distribution of daily commuting modes across Amsterdam, Tokyo, Singapore, and Toronto in 2024, categorized into public transit, active travel (cycling and walking), and private cars.
+
+Overall, each city exhibits a distinct primary transport preference: public transit dominates in Tokyo and Singapore, active commuting leads in Amsterdam, whereas private vehicles account for more than half of all trips in Toronto.
+
+Tokyo and Singapore rely heavily on mass transit networks, representing 64% and 58% of daily journeys respectively. Private car usage in Tokyo is the lowest among the four cities at just 12%, exactly half the proportion recorded in Singapore (24%). Active travel occupies a secondary role in both Asian metropolises, standing at 24% in Tokyo and 18% in Singapore.
+
+In sharp contrast, Amsterdam records the highest share of cycling and walking at 48%, surpassing both public transit (32%) and private cars (20%). Conversely, Toronto stands out as the most car-dependent city, with 52% of residents commuting by private vehicle compared to 34% via public transit and only 14% by active transport.`,
+      analysis: [
+        'Clear overview grouping cities by their dominant mode without overloading figures.',
+        'Body 1 clusters Asian transit-led hubs (Tokyo & Singapore); Body 2 contrasts Amsterdam and Toronto.',
+        "Precise comparative vocabulary: 'in sharp contrast', 'exactly half the proportion', 'most car-dependent'.",
+      ],
+    },
+    recommendedVocabulary: [
+      { term: 'Account for', definition: 'Menyumbang atau mewakili persentase tertentu', example: 'Private vehicles account for 52% of trips in Toronto.' },
+      { term: 'In sharp contrast', definition: 'Sebaliknya secara mencolok', example: 'In sharp contrast, Amsterdam prioritizes cycling and walking.' },
+    ],
+    points: 25,
+  },
+
+  // 7. IELTS Task 1: Pie Charts
+  {
+    id: 'wp-ielts-task1-4',
+    lessonId: 'writing-studio',
+    type: 'writing-rubric',
+    title: 'IELTS Task 1: Pie Charts - Public Library Budget (2015 vs 2025)',
+    instruction: 'Tulis laporan perbandingan dua diagram lingkaran minimal 150 kata dalam waktu 20 menit.',
+    taskType: 'IELTS-Task-1',
+    prompt:
+      'The pie charts compare how a municipal public library allocated its annual operating budget across five spending categories in 2015 ($2.4M) and 2025 ($3.1M).',
+    suggestedTimeMin: 20,
+    minWordCount: 150,
+    maxWordCount: 220,
+    criteria: IELTS_TASK1_CRITERIA,
+    modelAnswer: {
+      bandOrScore: 'Band 8.5 Benchmark Model',
+      text: `The two pie charts compare the percentage breakdown of annual expenditure at a municipal public library in 2015 and 2025, alongside a rise in total funding from $2.4 million to $3.1 million.
+
+Overall, spending underwent a decisive digital pivot over the decade. While printed books lost their position as the largest single allocation, funding for digital databases and community programs expanded markedly, whereas staffing and facility upkeep remained relatively stable.
+
+In 2015, print book acquisitions absorbed the largest proportion of the budget at 42%, followed by staff and operations at 30%. By 2025, however, expenditure on physical books had fallen sharply by 30 percentage points to just 12%. Staffing experienced only a marginal decline from 30% to 28%, while facility upkeep remained unchanged at 6%.
+
+Conversely, investment in digital databases more than doubled, climbing from 14% in 2015 to become the single largest category at 36% in 2025. Community programs followed a similar upward trajectory, expanding from 8% to 18% over the ten-year period.`,
+      analysis: [
+        'Distinguishes percentage share shifts while acknowledging total budget growth ($2.4M -> $3.1M).',
+        "Uses exact 'percentage points' terminology for precision.",
+        'Groups declining/stable categories in Body 1 and expanding digital/program shares in Body 2.',
+      ],
+    },
+    recommendedVocabulary: [
+      { term: 'Percentage points', definition: 'Selisih poin persentase absolut antar periode', example: 'Print book spending fell by 30 percentage points.' },
+      { term: 'Decisive shift', definition: 'Pergeseran arah yang tegas dan signifikan', example: 'The charts reveal a decisive shift toward digital databases.' },
+    ],
+    points: 25,
+  },
+
+  // 8. IELTS Task 1: Data Table
+  {
+    id: 'wp-ielts-task1-5',
+    lessonId: 'writing-studio',
+    type: 'writing-rubric',
+    title: 'IELTS Task 1: Data Table - Postgraduate Living Costs (4 Hubs)',
+    instruction: 'Tulis laporan analisis tabel data minimal 150 kata dalam waktu 20 menit.',
+    taskType: 'IELTS-Task-1',
+    prompt:
+      'The table compares average monthly living expenses (in USD) for postgraduate students across four international university cities in 2025, broken down by shared rent, food and groceries, and local transit.',
+    suggestedTimeMin: 20,
+    minWordCount: 150,
+    maxWordCount: 220,
+    criteria: IELTS_TASK1_CRITERIA,
+    modelAnswer: {
+      bandOrScore: 'Band 8.5 Benchmark Model',
+      text: `The table details average monthly postgraduate living costs in US dollars across Melbourne, Manchester, Berlin, and Kuala Lumpur in 2025, segmented into shared accommodation, food, and local transit.
+
+Overall, Melbourne is by far the most expensive study destination, costing nearly three times as much per month as Kuala Lumpur, the most affordable hub. Across all four cities, shared rent represents the single largest monthly financial outlay.
+
+In Melbourne, total monthly expenditure reaches $1,520, driven primarily by shared rent at $980, alongside $410 for groceries and $130 for transit. Manchester and Berlin occupy a middle cost bracket with totals of $1,195 and $1,075 respectively. While food expenses in both European cities are closely aligned ($340 in Manchester versus $320 in Berlin), Manchester entails slightly higher rent ($760 compared to $690) and transit costs ($95 versus $65).
+
+By comparison, Kuala Lumpur requires only $560 per month in total. Shared accommodation averages $310, less than a third of Melbourne's rate, while food ($210) and local transit ($40) remain substantially lower than in the other three hubs.`,
+      analysis: [
+        "Synthesizes proportional ratios ('nearly three times as much', 'less than a third') instead of robotic row reading.",
+        'Highlights the cross-cutting pattern that rent is the top expense in every city.',
+      ],
+    },
+    recommendedVocabulary: [
+      { term: 'Financial outlay', definition: 'Pengeluaran dana utama', example: 'Shared rent constitutes the largest monthly financial outlay.' },
+      { term: 'Middle cost bracket', definition: 'Kelompok biaya menengah', example: 'Manchester and Berlin fall into a middle cost bracket.' },
+    ],
+    points: 25,
+  },
+
+  // 9. IELTS Task 1: Mixed Chart (Bar + Line)
+  {
+    id: 'wp-ielts-task1-6',
+    lessonId: 'writing-studio',
+    type: 'writing-rubric',
+    title: 'IELTS Task 1: Mixed Chart - Solar Microgrid Output & Peak Temp',
+    instruction: 'Tulis laporan grafik kombinasi (batang + garis) minimal 150 kata dalam waktu 20 menit.',
+    taskType: 'IELTS-Task-1',
+    prompt:
+      'The mixed chart shows the average daily electricity generation (kWh/day) of a solar microgrid alongside average peak daytime temperatures (°C) across six representative months in an arid research town.',
+    suggestedTimeMin: 20,
+    minWordCount: 150,
+    maxWordCount: 220,
+    criteria: IELTS_TASK1_CRITERIA,
+    modelAnswer: {
+      bandOrScore: 'Band 8.5 Benchmark Model',
+      text: `The combination chart illustrates average daily solar microgrid generation (measured in kilowatt-hours) and average peak daytime temperatures (in degrees Celsius) across six alternating months from January to November.
+
+Overall, electricity generation and daytime temperature exhibit a strong positive correlation throughout the year, both rising steadily to a pronounced mid-year peak in July before declining symmetrically toward November.
+
+In January, both metrics sit at their annual lows, with solar generation averaging 22 kWh per day and peak temperatures registering 16°C. Output climbs steadily through March (34 kWh at 22°C) and May (46 kWh at 30°C), reflecting longer daylight hours and clearer skies.
+
+Performance reaches its zenith in July, when daily generation peaks at 54 kWh, nearly two and a half times the January level, coinciding with an average high of 38°C. Thereafter, both figures subside noticeably: generation drops to 40 kWh in September (29°C) and returns to 26 kWh by November as peak temperatures cool to 19°C.`,
+      analysis: [
+        'Explicitly links both datasets (positive correlation) in the overview.',
+        'Reports both units accurately (kWh/day and °C) without confusing left and right axes.',
+      ],
+    },
+    recommendedVocabulary: [
+      { term: 'Positive correlation', definition: 'Korelasi searah antar dua variabel', example: 'Solar output and temperature display a strong positive correlation.' },
+      { term: 'Reach its zenith', definition: 'Mencapai titik puncak tertinggi', example: 'Microgrid generation reaches its zenith in July.' },
+    ],
+    points: 25,
+  },
+
+  // 10. IELTS Task 1: Before/After Map
+  {
+    id: 'wp-ielts-task1-7',
+    lessonId: 'writing-studio',
+    type: 'writing-rubric',
+    title: 'IELTS Task 1: Before/After Maps - Northport Waterfront (1995 vs 2025)',
+    instruction: 'Tulis laporan perbandingan peta perubahan tata ruang minimal 150 kata dalam waktu 20 menit.',
+    taskType: 'IELTS-Task-1',
+    prompt:
+      'The two maps illustrate the major structural and land-use transformations in the Northport coastal district between 1995 and 2025.',
+    suggestedTimeMin: 20,
+    minWordCount: 150,
+    maxWordCount: 220,
+    criteria: IELTS_TASK1_CRITERIA,
+    modelAnswer: {
+      bandOrScore: 'Band 8.5 Benchmark Model',
+      text: `The two maps compare the spatial layout of the Northport coastal district in 1995 and its redeveloped configuration in 2025.
+
+Overall, the district underwent a comprehensive transformation from a heavy industrial port into a modern residential, cultural, and low-emission waterfront zone, with every original industrial facility replaced by civic or commercial infrastructure.
+
+To the north of the main east-west corridor, the industrial warehouses in the northwest were demolished and replaced by a Tech Innovation Hub. Adjacent to this site in the northeast, open farmland was converted into coastal apartments served by a dedicated tram station. Meanwhile, the original coastal road dividing the northern and southern zones was upgraded into an electric tram corridor.
+
+South of the corridor, the former coal storage depot in the southwest was cleared to establish a Maritime Museum and Public Park, while the traditional fish market and pier in the southeast were transformed into a landscaped waterfront promenade. Finally, the harbor itself shifted from commercial cargo docks to a passenger marina featuring a new solar ferry terminal.`,
+      analysis: [
+        "Uses compass directions accurately (northwest, northeast, southwest, southeast) and past passive voice ('was demolished', 'was converted').",
+        'Divides Body 1 (north of the corridor) and Body 2 (south of the corridor & harbor) cleanly.',
+      ],
+    },
+    recommendedVocabulary: [
+      { term: 'Was demolished and replaced by', definition: 'Dirubuhkan dan digantikan oleh', example: 'The warehouses were demolished and replaced by a Tech Innovation Hub.' },
+      { term: 'Converted into', definition: 'Dialihfungsikan menjadi', example: 'Open farmland was converted into coastal apartments.' },
+    ],
+    points: 25,
+  },
+
   // 6. TOEFL iBT: Academic Discussion
   {
     id: 'wp-toefl-academic-1',
@@ -508,197 +729,10 @@ interface WritingPadViewProps {
   onRecordAttempt?: (attempt: Omit<AttemptRecord, 'id' | 'created_at'>) => void;
 }
 
-function RenewableEnergyLineGraph() {
-  // Years: 2010, 2015, 2018, 2020, 2025 -> x = 50, 145, 202, 240, 335
-  // Y scale: 0% -> 180, 50% -> 20 (3.2px per 1%)
-  const y = (pct: number) => 180 - pct * 3.2;
-  const hydroPts = `50,${y(40)} 145,${y(37)} 202,${y(36)} 240,${y(35)} 335,${y(35)}`;
-  const windPts = `50,${y(12)} 145,${y(18)} 202,${y(22)} 240,${y(24)} 335,${y(28)}`;
-  const solarPts = `50,${y(5)} 145,${y(12)} 202,${y(18)} 240,${y(26)} 335,${y(44)}`;
-
-  return (
-    <div className="p-4 rounded-2xl apple-sub-box border border-[var(--line)] space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--text-primary)]">
-          Data Visual · Electricity Generation by Renewable Source (%)
-        </span>
-        <div className="flex flex-wrap items-center gap-3 text-[11px] font-mono">
-          <span className="inline-flex items-center gap-1.5 text-[var(--text-primary)]">
-            <span className="w-2.5 h-2.5 rounded-full" style={{ background: '#b81d18' }} /> Solar (5%→44%)
-          </span>
-          <span className="inline-flex items-center gap-1.5 text-[var(--text-primary)]">
-            <span className="w-2.5 h-2.5 rounded-full" style={{ background: '#2563eb' }} /> Hydro (40%→35%)
-          </span>
-          <span className="inline-flex items-center gap-1.5 text-[var(--text-primary)]">
-            <span className="w-2.5 h-2.5 rounded-full" style={{ background: '#15803d' }} /> Wind (12%→28%)
-          </span>
-        </div>
-      </div>
-
-      <svg
-        viewBox="0 0 380 210"
-        role="img"
-        aria-label="Grafik garis proporsi listrik energi terbarukan 2010 hingga 2025: Solar naik dari 5% ke 44%, Hydro stabil dari 40% ke 35%, dan Wind naik dari 12% ke 28%"
-        className="w-full h-auto max-h-[240px]"
-      >
-        {[0, 10, 20, 30, 40, 50].map((tick) => (
-          <g key={tick}>
-            <line
-              x1="46"
-              y1={y(tick)}
-              x2="352"
-              y2={y(tick)}
-              stroke="currentColor"
-              strokeOpacity="0.14"
-              strokeDasharray="3 3"
-            />
-            <text
-              x="40"
-              y={y(tick) + 4}
-              textAnchor="end"
-              fontSize="10"
-              fill="currentColor"
-              opacity="0.65"
-            >
-              {tick}%
-            </text>
-          </g>
-        ))}
-
-        {[
-          { x: 50, label: '2010' },
-          { x: 145, label: '2015' },
-          { x: 202, label: '2018' },
-          { x: 240, label: '2020' },
-          { x: 335, label: '2025' },
-        ].map((yr) => (
-          <text
-            key={yr.label}
-            x={yr.x}
-            y="198"
-            textAnchor="middle"
-            fontSize="10"
-            fill="currentColor"
-            opacity="0.7"
-          >
-            {yr.label}
-          </text>
-        ))}
-
-        <polyline fill="none" stroke="#2563eb" strokeWidth="2.6" points={hydroPts} />
-        <polyline fill="none" stroke="#15803d" strokeWidth="2.6" points={windPts} />
-        <polyline fill="none" stroke="#b81d18" strokeWidth="3" points={solarPts} />
-
-        {/* Key Milestone Dots */}
-        <circle cx="50" cy={y(40)} r="3.5" fill="#2563eb" />
-        <circle cx="335" cy={y(35)} r="3.5" fill="#2563eb" />
-        <circle cx="50" cy={y(12)} r="3.5" fill="#15803d" />
-        <circle cx="335" cy={y(28)} r="3.5" fill="#15803d" />
-        <circle cx="50" cy={y(5)} r="3.5" fill="#b81d18" />
-        <circle cx="202" cy={y(18)} r="3.5" fill="#b81d18" />
-        <circle cx="335" cy={y(44)} r="4" fill="#b81d18" />
-
-        <text x="342" y={y(44) + 3} fontSize="10" fontWeight="700" fill="#b81d18">44%</text>
-        <text x="342" y={y(35) + 3} fontSize="10" fontWeight="700" fill="#2563eb">35%</text>
-        <text x="342" y={y(28) + 3} fontSize="10" fontWeight="700" fill="#15803d">28%</text>
-      </svg>
-    </div>
-  );
-}
-
-function DesalinationProcessFlowchart() {
-  const steps = [
-    { num: '01', title: 'Coastal Intake & Pre-Filter', desc: 'Raw seawater passes coarse screens to remove algae & solids.' },
-    { num: '02', title: 'High-Pressure RO Membrane', desc: 'Turbines force brine through semi-permeable membranes.' },
-    { num: '03', title: 'Remineralization & Treatment', desc: 'Calcium, magnesium & disinfection restore potability.' },
-    { num: '04', title: 'Municipal Storage & Grid', desc: 'Purified potable water is pumped to urban silos & homes.' },
-  ];
-
-  return (
-    <div className="p-4 rounded-2xl apple-sub-box border border-[var(--line)] space-y-3">
-      <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--text-primary)] block">
-        Diagram Proses · Reverse-Osmosis Seawater Desalination
-      </span>
-
-      <svg
-        viewBox="0 0 640 175"
-        role="img"
-        aria-label="Diagram alur 4 tahap desalinasi air laut reverse osmosis: intake dan filtrasi awal, membran bertekanan tinggi dengan saluran kembali air garam pekat ke laut, remineralisasi, lalu penyimpanan dan distribusi kota"
-        className="w-full h-auto"
-      >
-        <defs>
-          <marker id="upw-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
-            <path d="M0,0 L8,4 L0,8 Z" fill="currentColor" opacity="0.65" />
-          </marker>
-        </defs>
-
-        {steps.map((st, idx) => {
-          const x = 10 + idx * 158;
-          return (
-            <g key={st.num}>
-              <rect
-                x={x}
-                y="14"
-                width="142"
-                height="96"
-                rx="14"
-                fill="currentColor"
-                fillOpacity="0.06"
-                stroke="currentColor"
-                strokeOpacity="0.22"
-                strokeWidth="1.2"
-              />
-              <text x={x + 12} y="34" fontSize="10" fontWeight="700" fill="#b81d18">
-                STAGE {st.num}
-              </text>
-              <text x={x + 12} y="52" fontSize="10.5" fontWeight="700" fill="currentColor">
-                {st.title.slice(0, 19)}
-              </text>
-              <text x={x + 12} y="66" fontSize="9.5" fill="currentColor" opacity="0.78">
-                {st.title.slice(19).trim() || st.desc.slice(0, 22)}
-              </text>
-              <text x={x + 12} y="82" fontSize="9" fill="currentColor" opacity="0.72">
-                {st.desc.slice(0, 22)}
-              </text>
-              <text x={x + 12} y="95" fontSize="9" fill="currentColor" opacity="0.72">
-                {st.desc.slice(22, 44)}
-              </text>
-              {idx < steps.length - 1 && (
-                <line
-                  x1={x + 144}
-                  y1="62"
-                  x2={x + 156}
-                  y2="62"
-                  stroke="currentColor"
-                  strokeOpacity="0.65"
-                  strokeWidth="1.8"
-                  markerEnd="url(#upw-arrow)"
-                />
-              )}
-            </g>
-          );
-        })}
-
-        {/* Brine Effluent Return Loop from Stage 02 back to Ocean */}
-        <path
-          d="M 238 110 L 238 144 L 82 144 L 82 114"
-          fill="none"
-          stroke="#b81d18"
-          strokeWidth="1.8"
-          strokeDasharray="4 3"
-          markerEnd="url(#upw-arrow)"
-        />
-        <text x="160" y="160" textAnchor="middle" fontSize="10" fontWeight="600" fill="#b81d18">
-          Concentrated Salt Brine Effluent → Returned to Ocean
-        </text>
-      </svg>
-    </div>
-  );
-}
-
 export function WritingPadView({ onRecordAttempt }: WritingPadViewProps) {
   const [writingTier, setWritingTier] = useState<'scaffolded' | 'academic'>('academic');
   const [selectedPromptIndex, setSelectedPromptIndex] = useState(0);
+  const [examModeNoSpellcheck, setExamModeNoSpellcheck] = useState(false);
   const [savedEssays, setSavedEssays] = useState<WritingSubmission[]>([]);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [viewingEssay, setViewingEssay] = useState<WritingSubmission | null>(null);
@@ -715,12 +749,9 @@ export function WritingPadView({ onRecordAttempt }: WritingPadViewProps) {
 
   const currentExercise = WRITING_PROMPTS[selectedPromptIndex];
 
-  const visualSlot =
-    currentExercise.id === 'wp-ielts-task1-1' ? (
-      <RenewableEnergyLineGraph />
-    ) : currentExercise.id === 'wp-ielts-task1-2' ? (
-      <DesalinationProcessFlowchart />
-    ) : undefined;
+  const visualSlot = currentExercise.id.startsWith('wp-ielts-task1-') ? (
+    <WritingTask1Visual promptId={currentExercise.id} />
+  ) : undefined;
 
   return (
     <div className="space-y-3.5">
@@ -748,8 +779,8 @@ export function WritingPadView({ onRecordAttempt }: WritingPadViewProps) {
         <ScaffoldedWritingPanel />
       ) : (
         <>
-          {/* Compact Single-Row Header: Prompt Count + Arsip */}
-          <div className="flex items-center justify-between gap-2">
+          {/* Compact Header: Prompt Count + Exam Mode Toggle + Arsip */}
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
               <span className="w-2 h-2 rounded-full bg-[var(--accent)] shrink-0" />
               <span className="eyebrow truncate">
@@ -757,18 +788,37 @@ export function WritingPadView({ onRecordAttempt }: WritingPadViewProps) {
               </span>
             </div>
 
-            <button
-              type="button"
-              onClick={() => {
-                loadHistory();
-                setViewingEssay(null);
-                setHistoryOpen(true);
-              }}
-              className="px-3 min-h-[36px] rounded-full apple-sub-box border border-[var(--line)] text-xs font-bold text-[var(--text-primary)] inline-flex items-center gap-1.5 shrink-0"
-            >
-              <History className="w-3.5 h-3.5" />
-              <span>Arsip ({savedEssays.length})</span>
-            </button>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                role="switch"
+                aria-checked={examModeNoSpellcheck}
+                onClick={() => setExamModeNoSpellcheck((v) => !v)}
+                className={`px-3 min-h-[36px] rounded-full border text-[11px] font-bold inline-flex items-center gap-1.5 transition cursor-pointer ${
+                  examModeNoSpellcheck
+                    ? 'bg-[var(--accent)] text-[var(--accent-ink)] border-[var(--accent)]'
+                    : 'apple-sub-box border-[var(--line)] text-[var(--text-secondary)]'
+                }`}
+              >
+                <ShieldOff className="w-3.5 h-3.5 shrink-0" />
+                <span>
+                  Exam Mode (Tanpa Spellcheck){examModeNoSpellcheck ? ': Aktif' : ''}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  loadHistory();
+                  setViewingEssay(null);
+                  setHistoryOpen(true);
+                }}
+                className="px-3 min-h-[36px] rounded-full apple-sub-box border border-[var(--line)] text-xs font-bold text-[var(--text-primary)] inline-flex items-center gap-1.5 shrink-0"
+              >
+                <History className="w-3.5 h-3.5" />
+                <span>Arsip ({savedEssays.length})</span>
+              </button>
+            </div>
           </div>
 
       {/* Horizontal Prompt Selector Pills */}
@@ -798,6 +848,7 @@ export function WritingPadView({ onRecordAttempt }: WritingPadViewProps) {
           key={currentExercise.id}
           exercise={currentExercise}
           visualSlot={visualSlot}
+          examMode={examModeNoSpellcheck}
           onSubmitted={(score, meta) => {
             loadHistory();
             const maxScale = currentExercise.taskType.startsWith('TOEFL') ? 5 : 9;

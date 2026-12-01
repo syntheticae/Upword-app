@@ -1,5 +1,5 @@
 {
-  "build": "1.0.0 (21)",
+  "build": "1.0.0 (22)",
   "checked_on": "2026-12-01",
   "enforce": false,
   "checks": {
@@ -12,12 +12,12 @@
     "iap_reachable_by_reviewer": "todo"
   },
   "notes": {
-    "demo_account": "Awaiting fresh Build 21 sign-in verification with the production demo account listed in App Store Connect App Review Information.",
+    "demo_account": "Awaiting fresh Build 22 sign-in verification with the production demo account listed in App Store Connect App Review Information.",
     "live_backend": "Verified HTTP 200 on 2026-12-01 for production Supabase Auth (qzgztpmidwbkvukmsdsf.supabase.co/auth/v1/health) and Upword legal/support pages (/privacy, /terms, /support on upword-web.upword-web.workers.dev).",
-    "review_notes": "Awaiting updated Guideline 2.1 App Review notes (tap paths for Guest Mode, Demo Account, StoreKit IAP, and Account Deletion) for Build 21.",
-    "screenshots_match_build": "Awaiting App Store Connect preview/screenshot forensics verdict and confirmation against Build 21 across iPhone and iPad.",
-    "account_deletion_device_test": "In-app delete_user_account RPC and account-deletion Edge Function (Apple grant revocation + avatar storage cleanup) verified in code; awaiting end-to-end real-device test on Build 21.",
+    "review_notes": "App Review Details notes (3744 chars) and walkthrough video remain intact on ASC after Build 21 withdrawal; awaiting Build 22 update covering CD-IELTS, TOEFL iBT 2026 adaptive, and TOEFL ITP Level 1 tap paths.",
+    "screenshots_match_build": "Awaiting App Store Connect screenshot confirmation against Build 22 across iPhone and iPad.",
+    "account_deletion_device_test": "In-app delete_user_account RPC and account-deletion Edge Function (Apple grant revocation + avatar storage cleanup) verified in code; awaiting end-to-end real-device test on Build 22.",
     "privacy_labels_match_runtime": "ios/App/App/PrivacyInfo.xcprivacy validated cleanly via validate-privacy-manifest.py (NSPrivacyTracking=false, 7 collected data types matching Supabase Auth, RevenueCat StoreKit 2, avatar uploads, and study vault; required-reason APIs CA92.1, 1C8F.1, C617.1, 35F9.1).",
-    "iap_reachable_by_reviewer": "PaywallSheetModal and RevenueCat StoreKit 2 products (upword_pro_monthly, upword_pro_yearly, upword_pro_lifetime) verified in code; awaiting Sandbox verification on Build 21."
+    "iap_reachable_by_reviewer": "PaywallSheetModal and RevenueCat StoreKit 2 products (upword_pro_monthly, upword_pro_yearly, upword_pro_lifetime, all READY_TO_SUBMIT in ASC) verified in code; awaiting Sandbox verification on Build 22."
   }
 }

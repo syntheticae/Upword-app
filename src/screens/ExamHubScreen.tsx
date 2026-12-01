@@ -30,7 +30,13 @@ const MockExamView = React.lazy(() =>
   import("../components/studios/MockExamView").then((m) => ({ default: m.MockExamView })),
 );
 
-export type ExamSubMode = "hub" | "diagnostic" | "mock-ielts" | "mock-toefl" | "blueprint";
+export type ExamSubMode =
+  | "hub"
+  | "diagnostic"
+  | "mock-ielts"
+  | "mock-toefl"
+  | "mock-toefl-itp"
+  | "blueprint";
 type ExamFilter = "all" | "curriculum" | "toefl" | "ielts" | "other";
 
 interface ExamHubScreenProps {
@@ -109,13 +115,19 @@ export const ExamHubScreen: React.FC<ExamHubScreenProps> = ({
     return `Selaras Roadmap ${phaseLabel} · ${done}/${allModuleIds.length} Modul Tuntas`;
   };
 
-  const handleStartMock = (examType: "ielts" | "toefl") => {
+  const handleStartMock = (examType: "ielts" | "toefl" | "toefl-itp") => {
     if (!assessmentGate.allowed) {
       if (quotaStatus.isGuest) onOpenAuth();
       else onOpenPaywall(assessmentGate.reason);
       return;
     }
-    onChangeSubMode(examType === "toefl" ? "mock-toefl" : "mock-ielts");
+    onChangeSubMode(
+      examType === "toefl"
+        ? "mock-toefl"
+        : examType === "toefl-itp"
+          ? "mock-toefl-itp"
+          : "mock-ielts",
+    );
   };
 
   const handleLaunchBattery = (battery: AssessmentBatteryMeta) => {
@@ -135,9 +147,12 @@ export const ExamHubScreen: React.FC<ExamHubScreenProps> = ({
           ? "IELTS Mock CBT"
           : subMode === "mock-toefl"
             ? "TOEFL iBT CBT"
-            : "Blueprint & Kalkulator";
+            : subMode === "mock-toefl-itp"
+              ? "TOEFL ITP CBT"
+              : "Blueprint & Kalkulator";
 
-    const isMockExam = subMode === "mock-ielts" || subMode === "mock-toefl";
+    const isMockExam =
+      subMode === "mock-ielts" || subMode === "mock-toefl" || subMode === "mock-toefl-itp";
 
     return (
       <section className="screen screen-full" aria-label={subTitle}>
@@ -170,7 +185,13 @@ export const ExamHubScreen: React.FC<ExamHubScreenProps> = ({
           )}
           {isMockExam && (
             <MockExamView
-              examType={subMode === "mock-toefl" ? "toefl" : "ielts"}
+              examType={
+                subMode === "mock-toefl"
+                  ? "toefl"
+                  : subMode === "mock-toefl-itp"
+                    ? "toefl-itp"
+                    : "ielts"
+              }
               onBack={onBackFromSubMode}
               onRequestExit={() => setConfirmExitOpen(true)}
               onComplete={(res) => {
@@ -180,7 +201,11 @@ export const ExamHubScreen: React.FC<ExamHubScreenProps> = ({
                 onRecordAttempt({
                   attempt_type: "assessment",
                   subject_category:
-                    res.examType === "toefl" ? "TOEFL iBT Mock" : "IELTS Academic Mock",
+                    res.examType === "toefl-itp"
+                      ? "TOEFL ITP Mock"
+                      : res.examType === "toefl"
+                        ? "TOEFL iBT Mock"
+                        : "IELTS Academic Mock",
                   score: pct,
                   total_questions: res.totalCount,
                   correct_answers: res.correctCount,
@@ -225,12 +250,23 @@ export const ExamHubScreen: React.FC<ExamHubScreenProps> = ({
       id: "toefl" as const,
       tab: "toefl" as const,
       tone: "sol c-dune",
-      badge: "Format 2026",
+      badge: "Format Adaptif 2026",
       title: "TOEFL iBT CBT",
       desc: "Simulasi adaptif skala Band 1.0-6.0 dan skor transisi 0-120.",
-      meta: "3 Paket CBT · ETS 2026",
+      meta: "3 Paket CBT · Simulasi Independen · Format Adaptif 2026",
       locked: !assessmentGate.allowed,
       onClick: () => handleStartMock("toefl"),
+    },
+    {
+      id: "toefl-itp" as const,
+      tab: "toefl" as const,
+      tone: "sol c-graphite",
+      badge: "Skala 310-677",
+      title: "TOEFL ITP Level 1 CBT",
+      desc: "Simulasi 100% MCQ Section 2 SWE & Section 3 Reading standar LPDP, CPNS & wisuda PTN.",
+      meta: "2 Paket CBT · Format ITP Level 1",
+      locked: !assessmentGate.allowed,
+      onClick: () => handleStartMock("toefl-itp"),
     },
     {
       id: "ielts" as const,
@@ -239,7 +275,7 @@ export const ExamHubScreen: React.FC<ExamHubScreenProps> = ({
       badge: "Band 0-9.0",
       title: "IELTS Academic Mock",
       desc: "Simulasi Reading akademis berwaktu nyata lengkap konversi Band resmi.",
-      meta: "3 Paket CBT · Cambridge/IDP",
+      meta: "3 Paket CBT · Simulasi Independen · Format Akademik",
       locked: !assessmentGate.allowed,
       onClick: () => handleStartMock("ielts"),
     },
@@ -525,7 +561,7 @@ export const ExamHubScreen: React.FC<ExamHubScreenProps> = ({
                 Kalkulator Band &amp; Blueprint
               </strong>
               <small className="mut" style={{ display: "block", fontSize: 12, marginTop: 1 }}>
-                Konversi skor resmi IELTS &amp; TOEFL 2026
+                Konversi skor IELTS, TOEFL iBT 2026 &amp; TOEFL ITP (310-677)
               </small>
             </div>
           </div>
@@ -674,7 +710,7 @@ export const ExamHubScreen: React.FC<ExamHubScreenProps> = ({
                   Kalkulator Band &amp; Blueprint
                 </b>
                 <small className="mut" style={{ display: "block", marginTop: 2 }}>
-                  Simulasi skor 4-skill IELTS &amp; TOEFL 2026
+                  Simulasi skor 4-skill IELTS, TOEFL 2026 &amp; ITP (310-677)
                 </small>
               </span>
               <ArrowRight className="i mut" style={{ width: 15, height: 15, flex: "none" }} />
@@ -682,6 +718,20 @@ export const ExamHubScreen: React.FC<ExamHubScreenProps> = ({
           </div>
         </div>
       )}
+
+      {/* Independent Non-Affiliation Disclaimer Footer (Apple Guideline 5.2) */}
+      <footer
+        className="mut"
+        style={{
+          marginTop: 18,
+          paddingTop: 12,
+          borderTop: "1px solid var(--line)",
+          fontSize: 11,
+          lineHeight: 1.5,
+        }}
+      >
+        Seluruh materi simulasi, soal latihan, rubrik mandiri, dan kalkulator konversi di halaman ini dikembangkan secara independen oleh Syntheticae Studio untuk tujuan persiapan pendidikan. IELTS adalah merek terdaftar milik British Council, IDP: IELTS Australia, dan Cambridge University Press &amp; Assessment; TOEFL dan TOEFL ITP adalah merek terdaftar milik ETS. Upword tidak berafiliasi, didukung, maupun disponsori oleh lembaga-lembaga tersebut.
+      </footer>
     </section>
   );
 };

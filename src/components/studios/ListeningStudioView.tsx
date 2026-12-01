@@ -2,9 +2,11 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   Award,
   CheckCircle2,
+  Clock,
   Eye,
   EyeOff,
   Headphones,
+  Lock,
   Pause,
   Play,
   RotateCcw,
@@ -38,6 +40,7 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({
   const [selectedTrackId, setSelectedTrackId] = useState<string>(LISTENING_TRACKS[0].id);
   const [cbtExamMode, setCbtExamMode] = useState(false);
   const [cbtPlayedOnce, setCbtPlayedOnce] = useState(false);
+  const [cbtReviewSecLeft, setCbtReviewSecLeft] = useState<number | null>(null);
   const [speed, setSpeed] = useState<0.85 | 1 | 1.15>(1);
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
@@ -53,10 +56,12 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const startedAtRef = useRef<number>(Date.now());
+  const handleSubmitRef = useRef<() => void>(() => {});
 
   const track: ListeningTrack =
     LISTENING_TRACKS.find((t) => t.id === selectedTrackId) || LISTENING_TRACKS[0];
   const audioMeta = LISTENING_AUDIO_MANIFEST[track.id];
+  const cbtAttemptLocked = cbtExamMode && cbtPlayedOnce && !submitted;
 
   const stopAudio = useCallback(() => {
     const el = audioRef.current;
@@ -86,6 +91,7 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({
     setAnswers({});
     setSubmitted(false);
     setCbtPlayedOnce(false);
+    setCbtReviewSecLeft(null);
     setShowTranscript(false);
     setHighlightedSegIdx(null);
     setAudioError(null);
@@ -100,20 +106,26 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({
     setAudioError(null);
 
     if (isPlaying) {
+      // Authentic CBT single-play disables pause mid-track to avoid lockout
+      if (cbtExamMode && !submitted) return;
       el.pause();
       setIsPlaying(false);
       return;
     }
 
     if (cbtExamMode && cbtPlayedOnce && !submitted) return;
-    if (cbtExamMode && !cbtPlayedOnce) {
+    const isFreshCbtPlay = cbtExamMode && !cbtPlayedOnce && !submitted;
+    if (isFreshCbtPlay) {
       el.currentTime = 0;
-      setCbtPlayedOnce(true);
     }
 
     el.playbackRate = speed;
     try {
       await el.play();
+      if (isFreshCbtPlay) {
+        setCbtPlayedOnce(true);
+        setCbtReviewSecLeft(null);
+      }
       setIsPlaying(true);
     } catch {
       setIsPlaying(false);
@@ -171,6 +183,7 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({
     if (submitted) return;
     audioRef.current?.pause();
     setIsPlaying(false);
+    setCbtReviewSecLeft(null);
     setSubmitted(true);
     setShowTranscript(true);
 
@@ -200,6 +213,27 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({
     });
   };
 
+  handleSubmitRef.current = handleSubmit;
+
+  // Authentic 2-minute (120s) post-audio review countdown timer for IELTS CBT tracks
+  const reviewTimerActive = cbtReviewSecLeft !== null && cbtReviewSecLeft > 0 && !submitted;
+  useEffect(() => {
+    if (!reviewTimerActive) return;
+    const id = window.setInterval(() => {
+      setCbtReviewSecLeft((prev) => {
+        if (prev === null) return null;
+        return prev <= 1 ? 0 : prev - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [reviewTimerActive]);
+
+  useEffect(() => {
+    if (cbtReviewSecLeft === 0 && !submitted) {
+      handleSubmitRef.current();
+    }
+  }, [cbtReviewSecLeft, submitted]);
+
   const activeSpeaker =
     highlightedSegIdx !== null ? track.segments[highlightedSegIdx]?.speaker : null;
 
@@ -224,6 +258,9 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({
         onEnded={() => {
           setIsPlaying(false);
           setHighlightedSegIdx(null);
+          if (cbtExamMode && !submitted && track.examStyle === "ielts") {
+            setCbtReviewSecLeft(120);
+          }
         }}
         onError={() => {
           setIsPlaying(false);
@@ -253,41 +290,72 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({
         <div className="apple-segmented-track" role="group" aria-label="Mode latihan listening">
           <button
             type="button"
+            disabled={cbtAttemptLocked}
+            title={
+              cbtAttemptLocked
+                ? "Terkunci selama simulasi CBT berlangsung hingga jawaban dikumpulkan"
+                : undefined
+            }
             onClick={() => {
+              if (cbtAttemptLocked) return;
               setCbtExamMode(false);
               setCbtPlayedOnce(false);
+              setCbtReviewSecLeft(null);
             }}
             className={`apple-segmented-btn${!cbtExamMode ? " apple-segmented-btn-active" : ""}`}
+            style={{ opacity: cbtAttemptLocked ? 0.45 : 1 }}
           >
             Latihan
           </button>
           <button
             type="button"
+            disabled={cbtAttemptLocked}
             onClick={() => {
+              if (cbtAttemptLocked) return;
               stopAudio();
               setCbtExamMode(true);
               setShowTranscript(false);
               setCbtPlayedOnce(false);
+              setCbtReviewSecLeft(null);
             }}
             className={`apple-segmented-btn${cbtExamMode ? " apple-segmented-btn-active" : ""}`}
+            style={{ display: "inline-flex", alignItems: "center", gap: 4 }}
           >
-            CBT (1x Putar)
+            {cbtAttemptLocked && <Lock className="i" style={{ width: 12, height: 12 }} />}
+            <span>CBT (1x Putar)</span>
           </button>
         </div>
 
-        {!cbtExamMode && (
-          <div className="apple-segmented-track" role="group" aria-label="Kecepatan audio">
-            {([0.85, 1, 1.15] as const).map((r) => (
-              <button
-                key={r}
-                type="button"
-                onClick={() => setSpeed(r)}
-                className={`apple-segmented-btn${speed === r ? " apple-segmented-btn-active" : ""}`}
-              >
-                {r}x
-              </button>
-            ))}
-          </div>
+        {cbtAttemptLocked ? (
+          <span
+            className="chip-pill"
+            style={{
+              minHeight: 32,
+              padding: "0 11px",
+              fontSize: 11,
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 5,
+            }}
+          >
+            <Lock className="i" style={{ width: 12, height: 12 }} />
+            <span>Mode CBT terkunci hingga kumpulkan</span>
+          </span>
+        ) : (
+          !cbtExamMode && (
+            <div className="apple-segmented-track" role="group" aria-label="Kecepatan audio">
+              {([0.85, 1, 1.15] as const).map((r) => (
+                <button
+                  key={r}
+                  type="button"
+                  onClick={() => setSpeed(r)}
+                  className={`apple-segmented-btn${speed === r ? " apple-segmented-btn-active" : ""}`}
+                >
+                  {r}x
+                </button>
+              ))}
+            </div>
+          )
         )}
       </div>
 
@@ -345,39 +413,103 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({
           <p style={{ margin: 0, fontSize: 12, color: "#ffd6ea", fontWeight: 600 }}>{audioError}</p>
         )}
 
-        {/* Primary Playback Controls */}
-        <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
-          <button
-            type="button"
-            disabled={cbtExamMode && cbtPlayedOnce && !isPlaying && !submitted}
-            onClick={() => void togglePlayPause()}
+        {cbtReviewSecLeft !== null && !submitted && (
+          <div
+            role="status"
             style={{
-              minHeight: 38,
-              padding: "0 14px",
-              borderRadius: 999,
-              border: "none",
-              background: "#ffffff",
-              color: "#09090b",
-              fontSize: 12.5,
-              fontWeight: 700,
-              display: "inline-flex",
+              padding: "10px 12px",
+              borderRadius: 14,
+              border:
+                cbtReviewSecLeft <= 30
+                  ? "1px solid rgba(251,113,133,0.65)"
+                  : "1px solid rgba(255,255,255,0.24)",
+              background:
+                cbtReviewSecLeft <= 30 ? "rgba(225,29,72,0.28)" : "rgba(0,0,0,0.24)",
+              display: "flex",
               alignItems: "center",
-              gap: 6,
-              opacity: cbtExamMode && cbtPlayedOnce && !isPlaying && !submitted ? 0.45 : 1,
+              justifyContent: "space-between",
+              gap: 8,
+              color: "#ffffff",
+              fontSize: 12,
+              fontWeight: 700,
             }}
           >
-            {isPlaying ? (
-              <>
-                <Pause className="i" style={{ width: 14, height: 14 }} />
-                <span>Jeda</span>
-              </>
-            ) : (
-              <>
-                <Play className="i" style={{ width: 14, height: 14 }} />
-                <span>{currentTime > 0.5 && !cbtExamMode ? "Lanjut" : "Putar"}</span>
-              </>
-            )}
-          </button>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+              <Clock className="i" style={{ width: 14, height: 14 }} />
+              <span>Waktu Cek Jawaban IELTS CBT (2 Menit)</span>
+            </span>
+            <span style={{ fontVariantNumeric: "tabular-nums", fontSize: 13.5 }}>
+              {formatClock(cbtReviewSecLeft)}
+            </span>
+          </div>
+        )}
+
+        {/* Primary Playback Controls */}
+        <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+          {cbtExamMode && !submitted && isPlaying ? (
+            <button
+              type="button"
+              disabled
+              aria-label="Audio CBT sedang diputar tanpa jeda"
+              style={{
+                minHeight: 38,
+                padding: "0 14px",
+                borderRadius: 999,
+                border: "none",
+                background: "#ffffff",
+                color: "#09090b",
+                fontSize: 12,
+                fontWeight: 700,
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 6,
+                opacity: 0.82,
+              }}
+            >
+              <Headphones className="i" style={{ width: 14, height: 14 }} />
+              <span>Sedang Memutar CBT (Tanpa Jeda)</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              disabled={cbtExamMode && cbtPlayedOnce && !isPlaying && !submitted}
+              onClick={() => void togglePlayPause()}
+              style={{
+                minHeight: 38,
+                padding: "0 14px",
+                borderRadius: 999,
+                border: "none",
+                background: "#ffffff",
+                color: "#09090b",
+                fontSize: 12.5,
+                fontWeight: 700,
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 6,
+                opacity: cbtExamMode && cbtPlayedOnce && !isPlaying && !submitted ? 0.45 : 1,
+              }}
+            >
+              {isPlaying ? (
+                <>
+                  <Pause className="i" style={{ width: 14, height: 14 }} />
+                  <span>Jeda</span>
+                </>
+              ) : (
+                <>
+                  <Play className="i" style={{ width: 14, height: 14 }} />
+                  <span>
+                    {cbtExamMode && cbtPlayedOnce && !submitted
+                      ? "Audio CBT Selesai (1x Putar)"
+                      : cbtExamMode
+                        ? "Putar Audio CBT (1x)"
+                        : currentTime > 0.5
+                          ? "Lanjut"
+                          : "Putar"}
+                  </span>
+                </>
+              )}
+            </button>
+          )}
 
           {!cbtExamMode && (
             <>

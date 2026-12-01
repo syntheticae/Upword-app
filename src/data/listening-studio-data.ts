@@ -1,4 +1,5 @@
 import type { DialogueSegment } from "../services/speech";
+import { convertIeltsRawToBand, convertToefl2026ToDualScore } from "../lib/examScoring";
 
 export interface ListeningQuestion {
   id: string;
@@ -27,7 +28,7 @@ export interface ListeningTrack {
 }
 
 export const LISTENING_TRACKS: ListeningTrack[] = [
-  // 1. IELTS Section 1 — Dialogue (Self-correction & numbers/dates)
+  // 1. IELTS Section 1 - Dialogue (Self-correction & numbers/dates)
   {
     id: "listen-ielts-sec1",
     examStyle: "ielts",
@@ -160,7 +161,7 @@ export const LISTENING_TRACKS: ListeningTrack[] = [
     ],
   },
 
-  // 2. IELTS Section 2 — Monologue (Orientation & Facility Rules)
+  // 2. IELTS Section 2 - Monologue (Orientation & Facility Rules)
   {
     id: "listen-ielts-sec2",
     examStyle: "ielts",
@@ -279,7 +280,7 @@ export const LISTENING_TRACKS: ListeningTrack[] = [
     ],
   },
 
-  // 3. IELTS Section 3 — Academic Seminar Discussion (Agreement & Methodology)
+  // 3. IELTS Section 3 - Academic Seminar Discussion (Agreement & Methodology)
   {
     id: "listen-ielts-sec3",
     examStyle: "ielts",
@@ -419,7 +420,7 @@ export const LISTENING_TRACKS: ListeningTrack[] = [
     ],
   },
 
-  // 4. IELTS Section 4 — University Lecture (C1 Note Completion & Linguistics)
+  // 4. IELTS Section 4 - University Lecture (C1 Note Completion & Linguistics)
   {
     id: "listen-ielts-sec4",
     examStyle: "ielts",
@@ -548,7 +549,7 @@ export const LISTENING_TRACKS: ListeningTrack[] = [
     ],
   },
 
-  // 5. TOEFL Campus Conversation — Pragmatic Function & Implied Action
+  // 5. TOEFL Campus Conversation - Pragmatic Function & Implied Action
   {
     id: "listen-toefl-conv",
     examStyle: "toefl",
@@ -693,7 +694,7 @@ export const LISTENING_TRACKS: ListeningTrack[] = [
     ],
   },
 
-  // 6. TOEFL Academic Lecture — Earth Science & Geothermal Lithium
+  // 6. TOEFL Academic Lecture - Earth Science & Geothermal Lithium
   {
     id: "listen-toefl-lect",
     examStyle: "toefl",
@@ -823,18 +824,17 @@ export const LISTENING_TRACKS: ListeningTrack[] = [
   },
 ];
 
+// shortcut: Current listening studio tracks ship 6 short offline Neural MP3 clips; full 30-minute
+// multi-accent audio packs belong on Cloudflare R2 with commercially licensed neural TTS once ready.
 export function estimateListeningBand(
   correct: number,
   total: number,
   style: "ielts" | "toefl",
 ): string {
-  const ratio = total > 0 ? correct / total : 0;
   if (style === "toefl") {
-    return `TOEFL Listening ${Math.round(ratio * 30)} / 30`;
+    const dual = convertToefl2026ToDualScore(correct, total);
+    return `TOEFL Listening Band ${dual.band1to6.toFixed(1)} / Transisi ${dual.legacyScore120}/120`;
   }
-  if (ratio >= 0.95) return "IELTS Listening Band 8.5";
-  if (ratio >= 0.8) return "IELTS Listening Band 7.5";
-  if (ratio >= 0.6) return "IELTS Listening Band 6.5";
-  if (ratio >= 0.4) return "IELTS Listening Band 5.5";
-  return "IELTS Listening Band 4.5";
+  const band = convertIeltsRawToBand(correct, total, "listening");
+  return `IELTS Listening Band ${band.toFixed(1)}`;
 }

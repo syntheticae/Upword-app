@@ -254,10 +254,15 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
   const answeredCount = Object.keys(answers).length;
   const isCorrectNow =
     selected !== undefined && checkProductionAnswer(selected, current.correctAnswer);
+  const isOfficialMcqAssessment = session.batteryId === "assess-toefl-swe";
   const isProductionQuestion = Boolean(
     productionEnabled &&
+      !isOfficialMcqAssessment &&
       !revealedOptionsMap[current.id] &&
-      shouldUseProductionSlot(current, idx, session.source === "assessment"),
+      shouldUseProductionSlot(current, idx, session.source === "assessment", {
+        isOfficialMcqAssessment,
+        assessmentId: session.batteryId,
+      }),
   );
   const isBookmarked = bookmarkTick >= 0 && isQuestionBookmarked(current.question, current.correctAnswer);
   const currentTopicMeta = getExerciseTopicById(current.topicId || session.topicId);

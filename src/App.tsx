@@ -1907,10 +1907,20 @@ export function App() {
                     setActiveView("assessment");
                   });
                 } else if (tabId === "exam") {
-                  if (opts?.examType === "toefl" || opts?.examType === "ielts") {
+                  if (
+                    opts?.examType === "toefl" ||
+                    opts?.examType === "toefl-itp" ||
+                    opts?.examType === "ielts"
+                  ) {
                     guardMeteredSession("assessment", () => {
                       navigateWithOrigin(() => {
-                        setExamMode(opts.examType === "toefl" ? "mock-toefl" : "mock-ielts");
+                        setExamMode(
+                          opts.examType === "toefl"
+                            ? "mock-toefl"
+                            : opts.examType === "toefl-itp"
+                              ? "mock-toefl-itp"
+                              : "mock-ielts",
+                        );
                         setActiveView("assessment");
                       });
                     });

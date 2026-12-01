@@ -1,4 +1,4 @@
-import { UserProgress, QuizAttemptRecord, WritingSubmission, VaultItem } from '@/types/user';
+import { UserProgress, QuizAttemptRecord, WritingSubmission, VaultItem, MockExamResult } from '@/types/user';
 import { calculateNextReviewDate } from '@/lib/srsEngine';
 import { UserRoadmapProgress, RoadmapTargetId } from '@/types/roadmap';
 import {
@@ -92,7 +92,7 @@ class LocalProgressRepository {
         return parsed;
       }
 
-      // — Migration from v1 storage —
+      // - Migration from v1 storage -
       const v1 = localStorage.getItem(LEGACY_KEY_V1);
       const legacyTopics = localStorage.getItem(LEGACY_TOPICS_KEY);
       if (v1) {
@@ -113,7 +113,7 @@ class LocalProgressRepository {
         return migrated;
       }
 
-      // — Fresh start (keep in memory until user makes a real mutation so cold boot never clobbers cloud sync) —
+      // - Fresh start (keep in memory until user makes a real mutation so cold boot never clobbers cloud sync) -
       const fresh = { ...DEFAULT_USER_PROGRESS };
       let shouldPersist = false;
       if (legacyTopics) {
@@ -327,13 +327,9 @@ class LocalProgressRepository {
 
   // ─── Mock Exams ─────────────────────────────────────────────────────────────
 
-  async saveMockExamResult(result: {
-    examId: string;
-    examTitle: string;
-    examType: 'ielts' | 'toefl';
-    bandOrScore: string;
-    sectionBreakdown: Record<string, number>;
-  }): Promise<UserProgress> {
+  async saveMockExamResult(
+    result: Omit<MockExamResult, 'id' | 'completedAt'>,
+  ): Promise<UserProgress> {
     const data = this.getLocalData();
     data.mockExamResults.unshift({
       id: 'mock_' + Date.now(),

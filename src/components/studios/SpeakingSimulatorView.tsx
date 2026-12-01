@@ -10,6 +10,7 @@ import {
   Sparkles,
   Square,
   Timer,
+  Volume2,
 } from "lucide-react";
 import {
   SPEAKING_PROMPTS,
@@ -20,7 +21,15 @@ import {
   type SpeakingDiagnosticReport,
 } from "../../services/speakingEvaluator";
 import { BrowserAudioRecorder } from "../../services/audio-recorder";
-import { Toefl2026SpeakingPanel } from "./Toefl2026SpeakingPanel";
+import {
+  getPreferredDialect,
+  playTextToSpeech,
+  stopTextToSpeech,
+} from "../../services/speech";
+import {
+  ObservableSpeakingChecklist,
+  Toefl2026SpeakingPanel,
+} from "./Toefl2026SpeakingPanel";
 import type { AttemptRecord } from "../../types";
 
 type Phase = "idle" | "prep" | "recording" | "review";
@@ -111,6 +120,7 @@ export const SpeakingSimulatorView: React.FC<SpeakingSimulatorViewProps> = ({
 
   const startRecordingNow = useCallback(async () => {
     clearTimersAndCapture();
+    stopTextToSpeech();
     setMicStatus(null);
     setReport(null);
     setRecordedUrl(null);
@@ -158,6 +168,7 @@ export const SpeakingSimulatorView: React.FC<SpeakingSimulatorViewProps> = ({
 
   const startPrepPhase = useCallback(() => {
     clearTimersAndCapture();
+    stopTextToSpeech();
     setReport(null);
     setRecordedUrl(null);
     setMicStatus(null);
@@ -178,6 +189,7 @@ export const SpeakingSimulatorView: React.FC<SpeakingSimulatorViewProps> = ({
     (nextPrompt?: SpeakingPromptItem) => {
       const target = nextPrompt || prompt;
       clearTimersAndCapture();
+      stopTextToSpeech();
       recorderRef.current?.cleanup();
       setPhase("idle");
       setSecondsLeft(target.prepSeconds);
@@ -194,6 +206,7 @@ export const SpeakingSimulatorView: React.FC<SpeakingSimulatorViewProps> = ({
   useEffect(() => {
     return () => {
       clearTimersAndCapture();
+      stopTextToSpeech();
       recorderRef.current?.cleanup();
     };
   }, [clearTimersAndCapture]);
@@ -247,7 +260,7 @@ export const SpeakingSimulatorView: React.FC<SpeakingSimulatorViewProps> = ({
       </div>
 
       {studioMode === "toefl-2026" ? (
-        <Toefl2026SpeakingPanel />
+        <Toefl2026SpeakingPanel dialect={getPreferredDialect()} />
       ) : (
         <>
           {/* Prompt Selector Chips */}
@@ -276,6 +289,25 @@ export const SpeakingSimulatorView: React.FC<SpeakingSimulatorViewProps> = ({
           <span className="chip" style={{ fontSize: 10, padding: "4px 10px" }}>
             {prompt.badge} · {prompt.cefrTarget}
           </span>
+          <button
+            type="button"
+            className="chip"
+            onClick={() =>
+              playTextToSpeech(prompt.prompt, { lang: getPreferredDialect(), rate: 0.94 })
+            }
+            style={{
+              fontSize: 11,
+              padding: "5px 10px",
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 5,
+              border: "1px solid rgba(255,255,255,0.22)",
+              cursor: "pointer",
+            }}
+          >
+            <Volume2 style={{ width: 12, height: 12 }} />
+            <span>Dengar Soal</span>
+          </button>
         </div>
 
         <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, lineHeight: 1.3 }}>
@@ -485,8 +517,8 @@ export const SpeakingSimulatorView: React.FC<SpeakingSimulatorViewProps> = ({
         <div className="sol c-dune" style={{ padding: 16, borderRadius: 22, display: "grid", gap: 12 }}>
           <div className="between" style={{ alignItems: "center" }}>
             <div>
-              <span style={{ fontSize: 10.5, fontWeight: 700, textTransform: "uppercase", opacity: 0.8 }}>
-                Hasil Diagnostik Speaking
+              <span style={{ fontSize: 10.5, fontWeight: 700, textTransform: "uppercase", opacity: 0.85 }}>
+                Estimasi Struktural &amp; Rubrik Mandiri (Non-AI)
               </span>
               <div style={{ fontSize: 22, fontWeight: 700 }}>
                 Estimasi Heuristik Band {report.overallBand.toFixed(1)}
@@ -522,39 +554,67 @@ export const SpeakingSimulatorView: React.FC<SpeakingSimulatorViewProps> = ({
         </div>
       )}
 
+      {/* 12-Item (0-3) Observable IELTS Speaking Rubric Checklist (FC, LR, GRA, P) */}
+      <ObservableSpeakingChecklist key={prompt.id} scale="ielts" defaultExpanded={true} />
+
       {/* C1 Boosters & Model Band 8.5 */}
       <div className="sf" style={{ padding: 16, borderRadius: 22, display: "grid", gap: 10 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11.5, fontWeight: 700, color: "var(--t2)" }}>
-          <Sparkles style={{ width: 14, height: 14 }} /> FRASA TARGET C1
+          <Sparkles style={{ width: 14, height: 14 }} /> FRASA TARGET C1 (KETUK UNTUK DENGAR)
         </div>
         <div style={{ display: "grid", gap: 8 }}>
           {prompt.c1Boosters.map((b) => (
-            <div
+            <button
               key={b.phrase}
+              type="button"
+              onClick={() =>
+                playTextToSpeech(b.phrase, { lang: getPreferredDialect(), rate: 0.9 })
+              }
               style={{
                 padding: "10px 12px",
                 borderRadius: 14,
                 border: "1px solid var(--line)",
                 background: "var(--ctrl)",
+                textAlign: "left",
+                cursor: "pointer",
               }}
             >
-              <div style={{ fontSize: 13, fontWeight: 700, color: "var(--ink)" }}>{b.phrase}</div>
+              <div className="between" style={{ alignItems: "center", gap: 6 }}>
+                <span style={{ fontSize: 13, fontWeight: 700, color: "var(--ink)" }}>{b.phrase}</span>
+                <Volume2 className="mut" style={{ width: 13, height: 13, flex: "none" }} />
+              </div>
               <div className="mut" style={{ fontSize: 11.5 }}>{b.meaningId}</div>
-            </div>
+            </button>
           ))}
         </div>
 
-        <div className="between" style={{ paddingTop: 6, borderTop: "1px solid var(--line)" }}>
+        <div className="between" style={{ paddingTop: 6, borderTop: "1px solid var(--line)", gap: 8, flexWrap: "wrap" }}>
           <strong style={{ fontSize: 12.5 }}>Jawaban Model Band 8.5</strong>
-          <button
-            type="button"
-            className="chip-pill"
-            style={{ minHeight: 34, padding: "0 10px", fontSize: 11 }}
-            onClick={() => setShowModel((p) => !p)}
-          >
-            {showModel ? <EyeOff style={{ width: 12, height: 12, marginRight: 4 }} /> : <Eye style={{ width: 12, height: 12, marginRight: 4 }} />}
-            {showModel ? "Tutup" : "Lihat"}
-          </button>
+          <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+            <button
+              type="button"
+              className="chip-pill"
+              style={{ minHeight: 34, padding: "0 10px", fontSize: 11 }}
+              onClick={() =>
+                playTextToSpeech(prompt.modelBand85Answer, {
+                  lang: getPreferredDialect(),
+                  rate: 0.95,
+                })
+              }
+            >
+              <Play style={{ width: 11, height: 11, marginRight: 4 }} />
+              Putar
+            </button>
+            <button
+              type="button"
+              className="chip-pill"
+              style={{ minHeight: 34, padding: "0 10px", fontSize: 11 }}
+              onClick={() => setShowModel((p) => !p)}
+            >
+              {showModel ? <EyeOff style={{ width: 12, height: 12, marginRight: 4 }} /> : <Eye style={{ width: 12, height: 12, marginRight: 4 }} />}
+              {showModel ? "Tutup" : "Lihat"}
+            </button>
+          </div>
         </div>
         {showModel && (
           <p className="mut" style={{ margin: 0, fontSize: 13, lineHeight: 1.55 }}>

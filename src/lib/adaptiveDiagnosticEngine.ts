@@ -1,3 +1,9 @@
+import {
+  calculateOfficialIeltsOverall as calculateOfficialIeltsOverallFromBands,
+  mapCefrToOfficialIelts,
+  mapCefrToToefl2026,
+} from "./examScoring";
+
 export type CefrBand = "A1" | "A2" | "B1" | "B2" | "C1";
 
 export const CEFR_ORDER: CefrBand[] = ["A1", "A2", "B1", "B2", "C1"];
@@ -49,6 +55,7 @@ export function pickNextAdaptiveQuestion(
   pool: AdaptiveQuestion[],
   usedIds: Set<string>,
   targetDifficultyIndex: number,
+  rng: () => number = Math.random,
 ): AdaptiveQuestion | null {
   const remaining = pool.filter((q) => !usedIds.has(q.id));
   if (remaining.length === 0) return null;
@@ -59,14 +66,23 @@ export function pickNextAdaptiveQuestion(
       return Math.abs(idx - targetDifficultyIndex) === delta;
     });
     if (candidates.length > 0) {
-      return candidates[Math.floor(Math.random() * candidates.length)];
+      return candidates[Math.floor(rng() * candidates.length)];
     }
   }
   return remaining[0];
 }
 
+const SUMMARY_BY_BAND: Record<CefrBand, string> = {
+  A1: "Fokus bangun fondasi alfabet fonetik, urutan kata benda-sifat, dan tenses dasar melalui Jalur Fondasi 30 Hari.",
+  A2: "Dasar kalimat sudah terbentuk; perkuat 16 tenses, modal auxiliaries, dan kosakata Oxford 3000 A2-B1.",
+  B1: "Kamu siap melompat ke struktur akademis: fokus pada klausa kompleks, passive voice, dan kolokasi esai.",
+  B2: "Kompetensi kuat untuk IELTS/TOEFL! Tajamkan hedging akademis, nominalisasi, dan ketepatan bacaan TFNG.",
+  C1: "Penguasaan mahir! Pertahankan ketajaman pada subjunctive, inversi formal, nuansa diksi C1, dan simulasi berwaktu.",
+};
+
 /**
- * Computes calibrated CEFR placement from adaptive trajectory + weighted accuracy.
+ * Computes calibrated CEFR placement from adaptive trajectory + weighted accuracy
+ * using official IELTS and ETS 2026 TOEFL concordance mappings.
  */
 export function evaluateAdaptivePlacement(
   records: AdaptiveAnswerRecord[],
@@ -75,7 +91,6 @@ export function evaluateAdaptivePlacement(
   const correctCount = records.filter((r) => r.isCorrect).length;
   const scorePct = Math.round((correctCount / total) * 100);
 
-  // Weighted score gives higher credit to correct answers at harder CEFR bands
   let weightedSum = 0;
   let weightTotal = 0;
   const wrongByCategory = new Map<string, number>();
@@ -107,57 +122,21 @@ export function evaluateAdaptivePlacement(
     .slice(0, 3)
     .map(([cat]) => cat);
 
-  const metaByBand: Record<
-    CefrBand,
-    { ielts: string; toefl: string; summary: string }
-  > = {
-    A1: {
-      ielts: "Band 4.0 – 4.5",
-      toefl: "Skor 30 – 45",
-      summary:
-        "Fokus bangun fondasi alfabet fonetik, urutan kata benda-sifat, dan tenses dasar melalui Jalur Fondasi 30 Hari.",
-    },
-    A2: {
-      ielts: "Band 5.0 – 5.5",
-      toefl: "Skor 46 – 64",
-      summary:
-        "Dasar kalimat sudah terbentuk; perkuat 16 tenses, modal auxiliaries, dan kosakata Oxford 3000 A2–B1.",
-    },
-    B1: {
-      ielts: "Band 6.0 – 6.5",
-      toefl: "Skor 65 – 84",
-      summary:
-        "Kamu siap melompat ke struktur akademis: fokus pada klausa kompleks, passive voice, dan kolokasi esai.",
-    },
-    B2: {
-      ielts: "Band 7.0 – 7.5",
-      toefl: "Skor 85 – 104",
-      summary:
-        "Kompetensi kuat untuk IELTS/TOEFL! Tajamkan hedging akademis, nominalisasi, dan ketepatan bacaan TFNG.",
-    },
-    C1: {
-      ielts: "Band 8.0 – 9.0",
-      toefl: "Skor 105 – 120",
-      summary:
-        "Penguasaan mahir! Pertahankan ketajaman pada subjunctive, inversi formal, nuansa diksi C1, dan simulasi berwaktu.",
-    },
-  };
-
   return {
     cefrLevel,
     scorePct,
     correctCount,
     totalQuestions: records.length,
-    estimatedIeltsBand: metaByBand[cefrLevel].ielts,
-    estimatedToeflRange: metaByBand[cefrLevel].toefl,
+    estimatedIeltsBand: `Band ${mapCefrToOfficialIelts(cefrLevel)}`,
+    estimatedToeflRange: `TOEFL 2026 Band ${mapCefrToToefl2026(cefrLevel)}`,
     weakCategories,
-    summaryId: metaByBand[cefrLevel].summary,
+    summaryId: SUMMARY_BY_BAND[cefrLevel],
   };
 }
 
 /**
- * Official Cambridge IELTS overall band calculation:
- * Average of 4 skills rounded to nearest 0.5 (.25 -> .5, .75 -> next whole band).
+ * Official IELTS overall band calculation (backward-compatible 4-arg wrapper
+ * for Upword-app callers, delegating to examScoring.ts).
  */
 export function calculateOfficialIeltsOverall(
   listening: number,
@@ -165,8 +144,7 @@ export function calculateOfficialIeltsOverall(
   writing: number,
   speaking: number,
 ): number {
-  const avg = (listening + reading + writing + speaking) / 4;
-  return Math.round(avg * 2) / 2;
+  return calculateOfficialIeltsOverallFromBands([listening, reading, writing, speaking]);
 }
 
 /**

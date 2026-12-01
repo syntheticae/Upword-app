@@ -40,27 +40,38 @@ export interface VaultItem {
   nextReviewAt?: string; // ISO date string for SRS scheduling
 }
 
+export type MockExamResultType = 'ielts' | 'toefl' | 'toefl-ibt-2026' | 'toefl-itp';
+
+export interface MockExamResult {
+  id: string;
+  examId: string;
+  examTitle: string;
+  examType: MockExamResultType;
+  bandOrScore: string;
+  completedAt: string;
+  sectionBreakdown: Record<string, number>;
+  mode?: 'timed' | 'section' | 'drill';
+  band1to6?: number;
+  legacyScore120?: number;
+  itpTotal?: number;
+  questionTypeAccuracy?: Record<string, { correct: number; total: number }>;
+  avgSecPerQuestion?: number;
+  adaptivePath?: 'upper' | 'lower';
+}
+
 export interface UserProgress {
   userId: string;
   displayName: string;
   level: string;
   completedLessons: string[];  // lesson ids (for /learn tracks)
   completedTopics: string[];   // topic ids (for /modules 40-bab core curriculum)
-  lastViewedTopicId?: string;  // last module topic user was reading — for resume
+  lastViewedTopicId?: string;  // last module topic user was reading - for resume
   bookmarkedLessons: string[];
   quizAttempts: Record<string, QuizAttemptRecord>; // key is lessonId
   streak: StreakData;
   writingSubmissions: WritingSubmission[];
   vaultItems: VaultItem[];     // unified mistake vault
-  mockExamResults: Array<{
-    id: string;
-    examId: string;
-    examTitle: string;
-    examType: 'ielts' | 'toefl';
-    bandOrScore: string;
-    completedAt: string;
-    sectionBreakdown: Record<string, number>;
-  }>;
+  mockExamResults: MockExamResult[];
   stats: {
     totalMinutesStudied: number;
     totalExercisesCompleted: number;

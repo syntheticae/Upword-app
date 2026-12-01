@@ -11,7 +11,7 @@ export interface NavigationOrigin {
   learnSegment?: LearnSegment;
   learnMode?: "hub" | "modules" | "lesson";
   labTool?: string;
-  examMode?: "hub" | "diagnostic" | "mock-ielts" | "mock-toefl" | "blueprint";
+  examMode?: "hub" | "diagnostic" | "mock-ielts" | "mock-toefl" | "mock-toefl-itp" | "blueprint";
 }
 
 export type EnglishGoal =
@@ -94,7 +94,7 @@ export interface QuizSessionConfig {
   isDailySprint?: boolean;
   isDiagnostic?: boolean;
   isMistakeDrill?: boolean;
-  examType?: "ielts" | "toefl";
+  examType?: "ielts" | "toefl" | "toefl-itp";
   examId?: string;
   topicId?: string;
   batteryId?: string;

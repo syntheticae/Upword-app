@@ -59,15 +59,33 @@ export function isProductionEligible(question: {
   return /^[a-zA-Z0-9\s'-]+$/.test(ans);
 }
 
+export interface ProductionSlotOptions {
+  isOfficialMcqAssessment?: boolean;
+  assessmentId?: string;
+}
+
+const OFFICIAL_MCQ_ASSESSMENT_IDS = new Set(["assess-toefl-swe"]);
+
 /**
  * Ensures at least 50% of eligible items use active typed production recall
- * (50% interleaved in Assessments; ~67% in Topic/Unit Exercises).
+ * (50% interleaved in Assessments; ~67% in Topic/Unit Exercises), while
+ * allowing official MCQ-only assessments (e.g. TOEFL ITP SWE) to opt out.
  */
 export function shouldUseProductionSlot(
   question: { question: string; correctAnswer: string },
   index: number,
   isAssessmentMode: boolean,
+  options?: boolean | ProductionSlotOptions,
 ): boolean {
+  if (typeof options === "boolean") {
+    if (options) return false;
+  } else if (options) {
+    if (options.isOfficialMcqAssessment) return false;
+    if (options.assessmentId && OFFICIAL_MCQ_ASSESSMENT_IDS.has(options.assessmentId)) {
+      return false;
+    }
+  }
+
   if (!isProductionEligible(question)) return false;
   if (isAssessmentMode) {
     return index % 2 === 0;

@@ -1,3 +1,5 @@
+import { calculateOfficialIeltsOverall, UK_US_SPELLING_PAIRS } from '../lib/examScoring';
+
 export interface LintIssue {
   id: string;
   type: 'l1-error' | 'weak-word' | 'grammar' | 'style';
@@ -24,7 +26,7 @@ const COMMON_STOP_WORDS = new Set([
   'of', 'is', 'are', 'was', 'were', 'be', 'been', 'being', 'have', 'has', 'had',
   'do', 'does', 'did', 'that', 'this', 'these', 'those', 'it', 'its', 'they', 'them',
   'their', 'we', 'us', 'our', 'you', 'your', 'he', 'him', 'his', 'she', 'her',
-  'as', 'if', 'when', 'than', 'so', 'can', 'will', 'would', 'could', 'should'
+  'as', 'if', 'when', 'than', 'so', 'can', 'will', 'would', 'could', 'should',
 ]);
 
 const L1_RULES: Array<{
@@ -138,7 +140,7 @@ const L1_RULES: Array<{
     replacement: 'every student / each individual',
     rationale: '"Every" dan "Each" selalu bersubjek singular concord.',
     type: 'grammar',
-  }
+  },
 ];
 
 const WEAK_WORDS_MAP: Record<string, { alternatives: string[]; note: string }> = {
@@ -153,6 +155,55 @@ const WEAK_WORDS_MAP: Record<string, { alternatives: string[]; note: string }> =
   'good': { alternatives: ['beneficial', 'advantageous', 'favorable', 'constructive'], note: 'Tingkatkan register penulisan.' },
   'get': { alternatives: ['acquire', 'obtain', 'secure', 'derive', 'procure'], note: '"Get" bernada lisan/percakapan sehari-hari.' },
 };
+
+const UK_SPELLING_WORDS = new Set(UK_US_SPELLING_PAIRS.map(([uk]) => uk));
+const US_SPELLING_WORDS = new Set(UK_US_SPELLING_PAIRS.map(([, us]) => us));
+
+function detectMixedUkUsSpelling(text: string): {
+  ukHits: string[];
+  usHits: string[];
+  warning: string;
+} | null {
+  const tokens = text.toLowerCase().match(/[a-z'-]+/g) ?? [];
+  const ukSet = new Set<string>();
+  const usSet = new Set<string>();
+
+  for (const tok of tokens) {
+    if (UK_SPELLING_WORDS.has(tok)) ukSet.add(tok);
+    if (US_SPELLING_WORDS.has(tok)) usSet.add(tok);
+  }
+
+  if (ukSet.size === 0 || usSet.size === 0) return null;
+  const ukHits = Array.from(ukSet);
+  const usHits = Array.from(usSet);
+  return {
+    ukHits,
+    usHits,
+    warning: `Konsistensi ejaan: terdeteksi campuran UK (${ukHits.slice(0, 2).join(', ')}) dan US (${usHits.slice(0, 2).join(', ')}). Pilih satu standar secara konsisten.`,
+  };
+}
+
+function countCopiedPromptWords(essayTokens: string[], promptText?: string): number {
+  if (!promptText) return 0;
+  const promptTokens = promptText.toLowerCase().match(/[a-z0-9'-]+/g) ?? [];
+  if (promptTokens.length < 5 || essayTokens.length < 5) return 0;
+
+  const promptFiveGrams = new Set<string>();
+  for (let i = 0; i <= promptTokens.length - 5; i += 1) {
+    promptFiveGrams.add(promptTokens.slice(i, i + 5).join(' '));
+  }
+
+  const copiedIndices = new Set<number>();
+  for (let i = 0; i <= essayTokens.length - 5; i += 1) {
+    const ngram = essayTokens.slice(i, i + 5).join(' ');
+    if (promptFiveGrams.has(ngram)) {
+      for (let offset = 0; offset < 5; offset += 1) {
+        copiedIndices.add(i + offset);
+      }
+    }
+  }
+  return copiedIndices.size;
+}
 
 export function analyzeAcademicText(text: string): WritingMetrics {
   const trimmed = text.trim();
@@ -241,6 +292,25 @@ export function analyzeAcademicText(text: string): WritingMetrics {
     }
   });
 
+  // UK/US spelling consistency scan
+  const mixedSpelling = detectMixedUkUsSpelling(trimmed);
+  if (mixedSpelling) {
+    const firstVariant = mixedSpelling.usHits[0] || mixedSpelling.ukHits[0];
+    const startPos = Math.max(0, trimmed.toLowerCase().indexOf(firstVariant));
+    issues.push({
+      id: 'style-uk-us-consistency',
+      type: 'style',
+      severity: 'warning',
+      phrase: `${mixedSpelling.ukHits[0]} / ${mixedSpelling.usHits[0]}`,
+      startPos,
+      endPos: startPos + firstVariant.length,
+      message: mixedSpelling.warning,
+      replacementSuggestion: 'Gunakan satu ragam ejaan (UK atau US) sepanjang esai.',
+      linguisticRationale:
+        'IELTS dan TOEFL menerima ejaan UK maupun US, tetapi mencampur keduanya dalam satu tulisan menurunkan konsistensi Lexical Resource.',
+    });
+  }
+
   return {
     wordCount,
     sentenceCount,
@@ -276,6 +346,9 @@ export interface EssayBandEvaluation {
   recommendedTermsUsed: string[];
   longSentencesCount: number;
   upgradeSuggestions: EssayUpgradeSuggestion[];
+  effectiveWordCount: number;
+  copiedPromptWordCount: number;
+  spellingConsistencyWarning?: string;
 }
 
 const COHESIVE_DEVICES = [
@@ -318,22 +391,46 @@ const INFORMAL_CONTRACTIONS: Array<{ pattern: RegExp; original: string; replacem
   { pattern: /\bit's\b/i, original: "it's", replacement: 'it is', reason: 'Hindari kontraksi informal dalam IELTS/TOEFL Writing.' },
 ];
 
-function clampHalfBand(value: number): number {
-  return Math.max(4.5, Math.min(8.5, Math.round(value * 2) / 2));
+function clampHalfBand(value: number, min = 1.0, max = 8.5): number {
+  return Math.max(min, Math.min(max, Math.round(value * 2) / 2));
 }
+
+/**
+ * Maps an IELTS Writing band (1.0..9.0) cleanly onto the TOEFL 0.5..5.0 rubric scale in 0.5 steps.
+ */
+export function convertBandToToefl5Scale(band: number): number {
+  if (!Number.isFinite(band) || band <= 0) return 0;
+  const clamped = Math.max(1.0, Math.min(9.0, band));
+  const scaled = 0.5 + ((clamped - 1.0) / 8.0) * 4.5;
+  return Math.max(0.5, Math.min(5.0, Math.round(scaled * 2) / 2));
+}
+
+const TASK1_OVERVIEW_PATTERN =
+  /\b(overall|in general|broadly|summary|in summary|to summarize|generally speaking)\b/i;
+const TASK1_PERSONAL_OPINION_PATTERN =
+  /\b(i believe|in my opinion|i think|in my view|personally)\b/i;
 
 export function evaluateEssayBand(
   text: string,
   options?: {
     minWordCount?: number;
     recommendedTerms?: string[];
+    promptText?: string;
+    taskType?: 'task1' | 'task2' | string;
   },
 ): EssayBandEvaluation {
   const trimmed = text.trim();
   const minWordCount = options?.minWordCount ?? 250;
   const recommendedTerms = options?.recommendedTerms ?? [];
+  const isTask1 = Boolean(options?.taskType && /task\s*1|task1/i.test(options.taskType));
   const metrics = analyzeAcademicText(trimmed);
   const lower = trimmed.toLowerCase();
+
+  const words: string[] = trimmed.match(/[a-zA-Z0-9'-]+/g) ?? [];
+  const lowerTokens = words.map((w) => w.toLowerCase());
+  const copiedPromptWordCount = countCopiedPromptWords(lowerTokens, options?.promptText);
+  const effectiveWordCount = Math.max(0, metrics.wordCount - copiedPromptWordCount);
+  const mixedSpelling = detectMixedUkUsSpelling(trimmed);
 
   const paragraphs = trimmed
     .split(/\n\s*\n+/)
@@ -356,24 +453,64 @@ export function evaluateEssayBand(
     return lower.includes(tLow) || (firstWord.length >= 5 && lower.includes(firstWord));
   });
 
+  // May 2023 IELTS Writing rule: <= 20 effective words (after discounting copied prompt n-grams) -> Band 1.0
+  if (effectiveWordCount <= 20) {
+    const copiedClause =
+      copiedPromptWordCount > 0
+        ? ` (${copiedPromptWordCount} kata terdeteksi menyalin langsung dari prompt dan didiskon).`
+        : '.';
+    const shortNote = `Jumlah kata efektif (${effectiveWordCount} kata) tidak melebihi batas minimum 20 kata sesuai aturan IELTS Mei 2023${copiedClause}`;
+    return {
+      overallBand: 1.0,
+      scores: { tr: 1.0, cc: 1.0, lr: 1.0, gra: 1.0 },
+      criterionNotes: {
+        tr: shortNote,
+        cc: shortNote,
+        lr: mixedSpelling ? `${shortNote} ${mixedSpelling.warning}` : shortNote,
+        gra: shortNote,
+      },
+      paragraphCount,
+      cohesiveDevicesFound,
+      recommendedTermsUsed,
+      longSentencesCount,
+      upgradeSuggestions: [],
+      effectiveWordCount,
+      copiedPromptWordCount,
+      spellingConsistencyWarning: mixedSpelling?.warning,
+    };
+  }
+
   const grammarAndL1Errors = metrics.issues.filter(
     (i) => i.type === 'grammar' || i.type === 'l1-error',
   );
   const weakWordIssues = metrics.issues.filter((i) => i.type === 'weak-word');
   const complexPatternHits = COMPLEX_GRAMMAR_PATTERNS.filter((re) => re.test(trimmed)).length;
 
-  // 1. Task Response (TR)
-  const wordRatio = metrics.wordCount / Math.max(100, minWordCount);
+  // 1. Task Response / Task Achievement (TR/TA)
+  const wordRatio = effectiveWordCount / Math.max(100, minWordCount);
   let tr = 5.0;
   if (wordRatio >= 0.55) tr += 0.5;
   if (wordRatio >= 0.85) tr += 1.0;
   if (wordRatio >= 1.0) tr += 0.5;
   if (paragraphCount >= 3) tr += 0.5;
   if (paragraphCount >= 4) tr += 0.5;
-  if (/\b(in my view|i believe|in conclusion|to summarize|to conclude|argue that)\b/i.test(trimmed)) {
+
+  const task1HasOverview = isTask1 ? TASK1_OVERVIEW_PATTERN.test(trimmed) : true;
+  const task1HasOpinion = isTask1 ? TASK1_PERSONAL_OPINION_PATTERN.test(trimmed) : false;
+
+  if (isTask1) {
+    if (task1HasOverview) {
+      tr += 0.5;
+    } else {
+      tr = Math.min(5.5, tr - 1.0);
+    }
+    if (task1HasOpinion) {
+      tr -= 1.0;
+    }
+  } else if (/\b(in my view|i believe|in conclusion|to summarize|to conclude|argue that)\b/i.test(trimmed)) {
     tr += 0.5;
   }
-  if (metrics.wordCount < 60) tr = Math.min(tr, 5.0);
+  if (effectiveWordCount < 60) tr = Math.min(tr, 4.5);
 
   // 2. Coherence & Cohesion (CC)
   let cc = 5.0;
@@ -383,11 +520,10 @@ export function evaluateEssayBand(
   if (cohesiveDevicesFound.length >= 4) cc += 0.5;
   if (cohesiveDevicesFound.length >= 6) cc += 0.5;
   if (metrics.avgSentenceLength >= 13 && metrics.avgSentenceLength <= 26) cc += 0.5;
-  if (paragraphCount <= 1 && metrics.wordCount >= 120) cc -= 0.5;
-  if (metrics.wordCount < 60) cc = Math.min(cc, 5.0);
+  if (paragraphCount <= 1 && effectiveWordCount >= 120) cc -= 0.5;
+  if (effectiveWordCount < 60) cc = Math.min(cc, 4.5);
 
   // 3. Lexical Resource (LR)
-  const words: string[] = trimmed.match(/[a-zA-Z0-9'-]+/g) ?? [];
   const academicLenWords = words.filter((w) => w.length >= 7).length;
   const academicRatio = words.length > 0 ? academicLenWords / words.length : 0;
   let lr = 5.0;
@@ -399,7 +535,8 @@ export function evaluateEssayBand(
   if (recommendedTermsUsed.length >= 2) lr += 0.5;
   if (weakWordIssues.length >= 2) lr -= 0.5;
   if (metrics.repetitiveWords.length >= 2) lr -= 0.5;
-  if (metrics.wordCount < 60) lr = Math.min(lr, 5.0);
+  if (mixedSpelling) lr -= 0.5;
+  if (effectiveWordCount < 60) lr = Math.min(lr, 4.5);
 
   // 4. Grammatical Range & Accuracy (GRA)
   let gra = 5.5;
@@ -410,7 +547,7 @@ export function evaluateEssayBand(
   if (grammarAndL1Errors.length >= 1) gra -= 0.5;
   if (grammarAndL1Errors.length >= 3) gra -= 1.0;
   if (longSentencesCount >= 2) gra -= 0.5;
-  if (metrics.wordCount < 60) gra = Math.min(gra, 5.0);
+  if (effectiveWordCount < 60) gra = Math.min(gra, 4.5);
 
   const scores = {
     tr: clampHalfBand(tr),
@@ -418,7 +555,12 @@ export function evaluateEssayBand(
     lr: clampHalfBand(lr),
     gra: clampHalfBand(gra),
   };
-  const overallBand = clampHalfBand((scores.tr + scores.cc + scores.lr + scores.gra) / 4);
+  const overallBand = calculateOfficialIeltsOverall([
+    scores.tr,
+    scores.cc,
+    scores.lr,
+    scores.gra,
+  ]);
 
   // Build 1-click upgrade suggestions
   const upgradeSuggestions: EssayUpgradeSuggestion[] = [];
@@ -426,6 +568,7 @@ export function evaluateEssayBand(
 
   for (const issue of metrics.issues) {
     if (!issue.replacementSuggestion) continue;
+    if (issue.type === 'style') continue;
     const key = issue.phrase.toLowerCase();
     if (seenOrig.has(key)) continue;
     const firstRep = issue.replacementSuggestion
@@ -453,21 +596,38 @@ export function evaluateEssayBand(
     }
   }
 
-  const criterionNotes = {
-    tr:
-      metrics.wordCount < minWordCount
-        ? `Jumlah kata (${metrics.wordCount}/${minWordCount}) masih di bawah target. Tambahkan contoh konkret & kalimat dampak di paragraf isi.`
+  const trNotesParts: string[] = [];
+  if (copiedPromptWordCount > 0) {
+    trNotesParts.push(`${copiedPromptWordCount} kata salinan langsung dari prompt didiskon (efektif ${effectiveWordCount} kata).`);
+  }
+  if (isTask1 && !task1HasOverview) {
+    trNotesParts.push('Task 1 wajib memiliki Overview eksplisit ("Overall,", "In general,", "Broadly,"), jika tidak Task Achievement tertahan maks Band 5.5.');
+  }
+  if (isTask1 && task1HasOpinion) {
+    trNotesParts.push('Hindari opini pribadi ("I believe", "In my opinion", "I think") pada laporan data objektif Task 1.');
+  }
+  if (trNotesParts.length === 0) {
+    trNotesParts.push(
+      effectiveWordCount < minWordCount
+        ? `Jumlah kata efektif (${effectiveWordCount}/${minWordCount}) masih di bawah target. Tambahkan contoh konkret & kalimat dampak di paragraf isi.`
         : paragraphCount < 3
-          ? `Target kata tercapai (${metrics.wordCount} kata), tetapi pisahkan menjadi 4 paragraf (Intro, Body 1, Body 2, Kesimpulan).`
-          : `Panjang esai (${metrics.wordCount} kata) dan struktur ${paragraphCount} paragraf sudah memenuhi ekspektasi Task Response.`,
+          ? `Target kata tercapai (${effectiveWordCount} kata), tetapi pisahkan menjadi 4 paragraf (Intro, Body 1, Body 2, Kesimpulan).`
+          : `Panjang esai (${effectiveWordCount} kata) dan struktur ${paragraphCount} paragraf sudah memenuhi ekspektasi ${isTask1 ? 'Task Achievement' : 'Task Response'}.`,
+    );
+  }
+
+  const baseLrNote =
+    weakWordIssues.length > 0
+      ? `Terdapat ${weakWordIssues.length} frasa informal. Terapkan upgrade C1 di bawah untuk mengangkat presisi leksikal (keragaman saat ini ${metrics.lexicalDiversityPercent}%).`
+      : `Keragaman kosakata ${metrics.lexicalDiversityPercent}% dengan ${recommendedTermsUsed.length} istilah high-yield terpakai.`;
+
+  const criterionNotes = {
+    tr: trNotesParts.join(' '),
     cc:
       cohesiveDevicesFound.length < 3
         ? `Baru terdeteksi ${cohesiveDevicesFound.length} penanda kohesi. Tambahkan variasi seperti "On the other hand,", "For instance,", dan "Consequently,". `
         : `Alur antarparagraf ditopang ${cohesiveDevicesFound.length} penanda kohesi akademis (${cohesiveDevicesFound.slice(0, 3).join(', ')}).`,
-    lr:
-      weakWordIssues.length > 0
-        ? `Terdapat ${weakWordIssues.length} frasa informal. Terapkan upgrade C1 di bawah untuk mengangkat presisi leksikal (keragaman saat ini ${metrics.lexicalDiversityPercent}%).`
-        : `Keragaman kosakata ${metrics.lexicalDiversityPercent}% dengan ${recommendedTermsUsed.length} istilah high-yield terpakai.`,
+    lr: mixedSpelling ? `${baseLrNote} ${mixedSpelling.warning}` : baseLrNote,
     gra:
       grammarAndL1Errors.length > 0
         ? `Terdeteksi ${grammarAndL1Errors.length} jebakan grammar/L1${longSentencesCount > 0 ? ` dan ${longSentencesCount} kalimat >36 kata` : ''}. Perbaiki dulu agar akurasi naik ke Band 7.5+.`
@@ -485,5 +645,8 @@ export function evaluateEssayBand(
     recommendedTermsUsed,
     longSentencesCount,
     upgradeSuggestions: upgradeSuggestions.slice(0, 6),
+    effectiveWordCount,
+    copiedPromptWordCount,
+    spellingConsistencyWarning: mixedSpelling?.warning,
   };
 }

@@ -19,6 +19,7 @@ import { WritingRubricExercise } from '@/types/exercise';
 import { progressRepository } from '@/services/storage';
 import {
   analyzeAcademicText,
+  convertBandToToefl5Scale,
   evaluateEssayBand,
   type EssayBandEvaluation,
   type WritingMetrics,
@@ -74,6 +75,7 @@ function snapToNearestDescriptorScore(
 interface Props {
   exercise: WritingRubricExercise;
   visualSlot?: React.ReactNode;
+  examMode?: boolean;
   onSubmitted?: (
     score: number,
     meta?: { wordCount: number; timeSpentSeconds: number; taskType: string },
@@ -94,7 +96,12 @@ function extractFirstReplacement(suggestion: string): string | null {
   return cleaned.length > 0 && cleaned.length <= 60 ? cleaned : null;
 }
 
-export function WritingRubric({ exercise, visualSlot, onSubmitted }: Props) {
+export function WritingRubric({
+  exercise,
+  visualSlot,
+  examMode = false,
+  onSubmitted,
+}: Props) {
   const [essayText, setEssayText] = useState('');
   const [timeLeftSec, setTimeLeftSec] = useState(exercise.suggestedTimeMin * 60);
   const [timerRunning, setTimerRunning] = useState(false);
@@ -112,11 +119,16 @@ export function WritingRubric({ exercise, visualSlot, onSubmitted }: Props) {
   const [isSaved, setIsSaved] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
   const [autoSavedAt, setAutoSavedAt] = useState<string | null>(null);
+  const [pairedIeltsBand, setPairedIeltsBand] = useState<number | null>(null);
 
+  const timerRef = useRef<number | null>(null);
   const essayTextRef = useRef(essayText);
   essayTextRef.current = essayText;
   const exerciseIdRef = useRef(exercise.id);
   exerciseIdRef.current = exercise.id;
+
+  const isToefl = exercise.taskType.startsWith('TOEFL');
+  const isIelts = exercise.taskType.startsWith('IELTS');
 
   const persistDraftNow = (id: string, text: string) => {
     try {
@@ -153,11 +165,24 @@ export function WritingRubric({ exercise, visualSlot, onSubmitted }: Props) {
     setIsSaved(false);
     setValidationError(null);
 
+    if (exercise.taskType.startsWith('IELTS')) {
+      const counterpartType =
+        exercise.taskType === 'IELTS-Task-1' ? 'IELTS-Task-2' : 'IELTS-Task-1';
+      void progressRepository.getProgress().then((prog) => {
+        const latestCounterpart = (prog.writingSubmissions || []).find(
+          (sub) => sub.taskType === counterpartType && sub.overallScore > 0,
+        );
+        setPairedIeltsBand(latestCounterpart ? latestCounterpart.overallScore : null);
+      });
+    } else {
+      setPairedIeltsBand(null);
+    }
+
     return () => {
       // Flush latest draft synchronously when switching prompts or unmounting
       persistDraftNow(exerciseIdRef.current, essayTextRef.current);
     };
-  }, [exercise.id, exercise.suggestedTimeMin]);
+  }, [exercise.id, exercise.suggestedTimeMin, exercise.taskType]);
 
   // Fast debounced autosave (2.5s after typing stops)
   useEffect(() => {
@@ -172,14 +197,10 @@ export function WritingRubric({ exercise, visualSlot, onSubmitted }: Props) {
     return () => window.clearTimeout(timeout);
   }, [essayText, exercise.id]);
 
-  // Countdown timer that cleanly halts at 0:00
+  // Stable countdown tick via ref (eliminates 1-second interval recreation churn)
   useEffect(() => {
     if (!timerRunning) return;
-    if (timeLeftSec <= 0) {
-      setTimerRunning(false);
-      return;
-    }
-    const interval = window.setInterval(() => {
+    timerRef.current = window.setInterval(() => {
       setTimeLeftSec((prev) => {
         if (prev <= 1) {
           setTimerRunning(false);
@@ -188,8 +209,13 @@ export function WritingRubric({ exercise, visualSlot, onSubmitted }: Props) {
         return prev - 1;
       });
     }, 1000);
-    return () => window.clearInterval(interval);
-  }, [timerRunning, timeLeftSec]);
+    return () => {
+      if (timerRef.current !== null) {
+        window.clearInterval(timerRef.current);
+        timerRef.current = null;
+      }
+    };
+  }, [timerRunning]);
 
   const metrics: WritingMetrics = useMemo(() => analyzeAcademicText(essayText), [essayText]);
   const wordCount = metrics.wordCount;
@@ -204,13 +230,26 @@ export function WritingRubric({ exercise, visualSlot, onSubmitted }: Props) {
   };
 
   const ratedCount = exercise.criteria.filter((c) => typeof criteriaScores[c.id] === 'number').length;
-  const allCriteriaRated = ratedCount === exercise.criteria.length;
-  const isIelts = exercise.taskType.startsWith('IELTS');
+  const allCriteriaRated = exercise.criteria.length > 0 && ratedCount === exercise.criteria.length;
 
   const computedScore = useMemo(() => {
     if (ratedCount === 0) return 0;
-    return calculateWeightedRubricScore(exercise.criteria, criteriaScores, isIelts);
-  }, [criteriaScores, exercise.criteria, isIelts, ratedCount]);
+    return calculateWeightedRubricScore(exercise.criteria, criteriaScores, true);
+  }, [criteriaScores, exercise.criteria, ratedCount]);
+
+  // Official IELTS Writing composite: Task 2 carries 2x weight vs Task 1 (2/3 vs 1/3), rounded to nearest 0.5
+  const ieltsWritingComposite =
+    isIelts && allCriteriaRated && pairedIeltsBand !== null
+      ? Math.floor(
+          (((exercise.taskType === 'IELTS-Task-2'
+            ? computedScore * 2 + pairedIeltsBand
+            : computedScore + pairedIeltsBand * 2) /
+            3) *
+            2) +
+            0.5 +
+            1e-9,
+        ) / 2
+      : null;
 
   const handleApplySuggestion = (phrase: string, replacementSuggestion: string) => {
     const replacement = extractFirstReplacement(replacementSuggestion);
@@ -235,6 +274,8 @@ export function WritingRubric({ exercise, visualSlot, onSubmitted }: Props) {
     const evaluation = evaluateEssayBand(targetText, {
       minWordCount: exercise.minWordCount,
       recommendedTerms: exercise.recommendedVocabulary?.map((v) => v.term) || [],
+      promptText: exercise.prompt,
+      taskType: exercise.taskType,
     });
     setAutoEval(evaluation);
 
@@ -256,8 +297,13 @@ export function WritingRubric({ exercise, visualSlot, onSubmitted }: Props) {
               ? evaluation.scores.lr
               : key === 'gra'
                 ? evaluation.scores.gra
-                : scoreOrder[idx % scoreOrder.length];
-      mapped[crit.id] = snapToNearestDescriptorScore(rawBand, crit.descriptors);
+                : key === 'dev'
+                  ? (evaluation.scores.tr + evaluation.scores.cc) / 2
+                  : key === 'lang'
+                    ? (evaluation.scores.lr + evaluation.scores.gra) / 2
+                    : scoreOrder[idx % scoreOrder.length];
+      const scaledTarget = isToefl ? convertBandToToefl5Scale(rawBand) : rawBand;
+      mapped[crit.id] = snapToNearestDescriptorScore(scaledTarget, crit.descriptors);
     });
     setCriteriaScores(mapped);
   };
@@ -489,6 +535,9 @@ export function WritingRubric({ exercise, visualSlot, onSubmitted }: Props) {
                   <textarea
                     rows={3}
                     value={peelDraft[sec.key]}
+                    spellCheck={!examMode}
+                    autoCorrect={examMode ? 'off' : 'on'}
+                    autoCapitalize={examMode ? 'off' : 'sentences'}
                     onFocus={() => setActivePeelKey(sec.key)}
                     onChange={(e) =>
                       setPeelDraft((prev) => ({ ...prev, [sec.key]: e.target.value }))
@@ -516,6 +565,10 @@ export function WritingRubric({ exercise, visualSlot, onSubmitted }: Props) {
               id="essay-input"
               aria-label="Editor teks esai"
               value={essayText}
+              spellCheck={!examMode}
+              autoCorrect={examMode ? 'off' : 'on'}
+              autoCapitalize={examMode ? 'off' : 'sentences'}
+              autoComplete="off"
               onChange={(e) => {
                 setEssayText(e.target.value);
                 setIsSaved(false);
@@ -530,7 +583,7 @@ export function WritingRubric({ exercise, visualSlot, onSubmitted }: Props) {
               onClick={() => handleRunAutoEvaluation()}
               className="w-full min-h-[44px] rounded-2xl bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
             >
-              <Award className="w-4 h-4" /> Evaluasi Band Otomatis
+              <Award className="w-4 h-4" /> Evaluasi Struktural Otomatis (4 Kriteria)
             </button>
           </>
         )}
@@ -540,28 +593,49 @@ export function WritingRubric({ exercise, visualSlot, onSubmitted }: Props) {
           <div className="sol c-dune p-4 rounded-3xl space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <div className="text-[10px] font-bold uppercase tracking-wider opacity-80">
-                  Evaluasi Band Otomatis (4 Kriteria)
+                <div className="text-[10px] font-bold uppercase tracking-wider opacity-85">
+                  Estimasi Struktural &amp; Rubrik Mandiri (Non-AI)
                 </div>
                 <div className="text-xl font-bold mt-0.5">
-                  Estimasi Heuristik Band {autoEval.overallBand.toFixed(1)}
+                  {isToefl
+                    ? `Estimasi TOEFL Score ${convertBandToToefl5Scale(autoEval.overallBand).toFixed(1)} / 5.0`
+                    : `Estimasi Struktural Band ${autoEval.overallBand.toFixed(1)}`}
                 </div>
+                {autoEval.copiedPromptWordCount > 0 && (
+                  <div className="text-[11px] font-semibold opacity-85 mt-0.5">
+                    Kata efektif: {autoEval.effectiveWordCount} ({autoEval.copiedPromptWordCount} kata salinan prompt didiskon).
+                  </div>
+                )}
               </div>
               <div className="flex flex-wrap gap-1.5 text-[11px] font-bold">
                 {(
                   [
-                    ['TR', autoEval.scores.tr],
+                    [exercise.taskType === 'IELTS-Task-1' ? 'TA' : 'TR', autoEval.scores.tr],
                     ['CC', autoEval.scores.cc],
                     ['LR', autoEval.scores.lr],
                     ['GRA', autoEval.scores.gra],
                   ] as const
                 ).map(([label, score]) => (
                   <span key={label} className="chip" style={{ fontSize: 11, padding: '3px 9px' }}>
-                    {label} {score.toFixed(1)}
+                    {label} {(isToefl ? convertBandToToefl5Scale(score) : score).toFixed(1)}
                   </span>
                 ))}
               </div>
             </div>
+
+            {autoEval.spellingConsistencyWarning && (
+              <div
+                style={{
+                  padding: '8px 10px',
+                  borderRadius: 12,
+                  background: 'rgba(0,0,0,0.16)',
+                  fontSize: 11.5,
+                  fontWeight: 600,
+                }}
+              >
+                {autoEval.spellingConsistencyWarning}
+              </div>
+            )}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs leading-relaxed">
               {(
@@ -788,15 +862,18 @@ export function WritingRubric({ exercise, visualSlot, onSubmitted }: Props) {
         </div>
       )}
 
-      {/* Official Cambridge / ETS Weighted Self-Evaluation Rubric */}
+      {/* Weighted Self-Evaluation Rubric (Independent Structural & Rubric Guide) */}
       <div className="space-y-4 pt-4 border-t border-[var(--line)]">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h4 className="text-base font-sans font-bold text-[var(--text-primary)]">
-              Evaluasi Mandiri Berbasis Rubrik Resmi
+            <span className="eyebrow block">
+              Estimasi Struktural &amp; Rubrik Mandiri (Non-AI)
+            </span>
+            <h4 className="text-base font-sans font-bold text-[var(--text-primary)] m-0">
+              Evaluasi Mandiri Berbasis Rubrik
             </h4>
-            <p className="text-xs text-[var(--text-secondary)]">
-              Nilai seluruh {exercise.criteria.length} kriteria ({ratedCount}/{exercise.criteria.length} dipilih) untuk skor berbobot akurat.
+            <p className="text-xs text-[var(--text-secondary)] m-0">
+              Nilai seluruh {exercise.criteria.length} kriteria ({ratedCount}/{exercise.criteria.length} dipilih) sebelum menyimpan esai.
             </p>
           </div>
           <div className="px-3.5 py-2 rounded-2xl apple-sub-box border border-[var(--line)] flex items-center gap-2 font-mono text-xs shrink-0">
@@ -804,11 +881,28 @@ export function WritingRubric({ exercise, visualSlot, onSubmitted }: Props) {
             <span className="text-[var(--text-secondary)]">
               Estimasi {isIelts ? 'Band' : 'Skor'}:{' '}
               <strong className="text-sm text-[var(--text-primary)]">
-                {ratedCount > 0 ? computedScore.toFixed(1) : '-'}
+                {allCriteriaRated
+                  ? isToefl
+                    ? `${computedScore.toFixed(1)}/5.0`
+                    : computedScore.toFixed(1)
+                  : `${ratedCount}/${exercise.criteria.length}`}
               </strong>
             </span>
           </div>
         </div>
+
+        {isIelts && (
+          <div className="px-3.5 py-2.5 rounded-2xl apple-sub-box border border-[var(--line)] text-[11.5px] text-[var(--text-secondary)] flex flex-wrap items-center justify-between gap-2">
+            <span>
+              Bobot IELTS Writing: Task 2 = 2x Task 1 (2/3 vs 1/3) · Pembulatan 0.5 resmi.
+            </span>
+            {ieltsWritingComposite !== null && (
+              <strong className="text-[var(--text-primary)] font-mono">
+                Gabungan T1+T2: Band {ieltsWritingComposite.toFixed(1)}
+              </strong>
+            )}
+          </div>
+        )}
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {exercise.criteria.map((crit) => {

@@ -160,16 +160,17 @@ describe("Mobile UI/UX reform, CSS cascade hygiene & unified mistake sync", () =
     }
   });
 
-  it("maintains 1:1 iOS parity for 6 reading packs, 6 listening tracks, 8 speaking prompts, essay band grader, daily vocab & remedial engine", async () => {
-    expect(SAMPLE_MOCK_EXAMS).toHaveLength(6);
+  it("maintains 1:1 iOS parity for 8 mock exam packs (193 Qs), 6 listening tracks, 8 speaking prompts, essay band grader, daily vocab & remedial engine", async () => {
+    expect(SAMPLE_MOCK_EXAMS).toHaveLength(8);
     expect(getMockExamsByType("ielts")).toHaveLength(3);
     expect(getMockExamsByType("toefl")).toHaveLength(3);
+    expect(getMockExamsByType("toefl-itp")).toHaveLength(2);
     expect(
       SAMPLE_MOCK_EXAMS.reduce(
         (s, ex) => s + ex.sections.reduce((ss, sec) => ss + sec.questions.length, 0),
         0,
       ),
-    ).toBe(48);
+    ).toBe(193);
 
     expect(DAILY_VOCAB_CURATED.length).toBeGreaterThanOrEqual(30);
     const entry = await lookupWordDefinitionAsync("essential");
@@ -384,6 +385,8 @@ describe("Mobile UI/UX reform, CSS cascade hygiene & unified mistake sync", () =
       "src/components/studios/InteractivePassageReader.tsx",
       "src/components/studios/FlashcardsView.tsx",
       "src/components/studios/PhoneticsView.tsx",
+      "src/components/studios/SpeakingSimulatorView.tsx",
+      "src/components/studios/Toefl2026SpeakingPanel.tsx",
     ]);
     const speechSrc = fs.readFileSync(path.join(APP_ROOT, "src/services/speech.ts"), "utf8");
     expect(speechSrc).toContain('registerPlugin<UpwordSpeechPlugin>("UpwordSpeech")');
@@ -453,6 +456,8 @@ describe("Mobile UI/UX reform, CSS cascade hygiene & unified mistake sync", () =
       "src/components/studios/InteractivePassageReader.tsx",
       "src/components/studios/FlashcardsView.tsx",
       "src/components/studios/PhoneticsView.tsx",
+      "src/components/studios/SpeakingSimulatorView.tsx",
+      "src/components/studios/Toefl2026SpeakingPanel.tsx",
       "src/components/studios/VocabLevelTestPanel.tsx",
       "src/components/studios/QuickUsageDrillView.tsx",
     ]);

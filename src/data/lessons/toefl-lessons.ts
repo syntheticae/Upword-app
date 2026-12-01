@@ -346,4 +346,371 @@ Kamu bisa langsung melatih format **Write an Email** di tab *Fondasi Paragraf & 
   },
 ];
 
-export const toeflExercises: Record<string, Exercise[]> = {};
+export const toeflExercises: Record<string, Exercise[]> = {
+  'toefl-01': [
+    {
+      id: 'ex-toefl01-1',
+      lessonId: 'toefl-01',
+      type: 'multiple-choice',
+      title: 'Membedakan TOEFL iBT 2026 dan TOEFL ITP',
+      instruction: 'Pilih pernyataan yang paling tepat mengenai perbedaan jalur TOEFL iBT 2026 dan TOEFL ITP.',
+      question: 'Seorang pelamar CPNS dan beasiswa pascasarjana domestik melihat syarat "TOEFL ITP minimal 500". Bagaimana format resmi tes tersebut dibandingkan TOEFL iBT 2026?',
+      options: [
+        {
+          id: 'a',
+          text: 'TOEFL ITP menguji 4 seksi adaptif termasuk Speaking wawancara dengan skala Band 1.0-6.0.',
+          explanation: 'Itu adalah format TOEFL iBT 2026, bukan TOEFL ITP.',
+        },
+        {
+          id: 'b',
+          text: 'TOEFL ITP berskala 310-677 dan menguji 3 seksi pilihan ganda (Listening, Structure & Written Expression, Reading), sedangkan TOEFL iBT 2026 berskala Band 1.0-6.0 dengan 4 seksi adaptif.',
+          explanation: 'Tepat! Keduanya memiliki struktur, rentang skor, dan tujuan pemakaian yang terpisah.',
+        },
+        {
+          id: 'c',
+          text: 'TOEFL ITP sudah tidak lagi memiliki seksi Structure & Written Expression sejak 2026.',
+          explanation: 'Structure & Written Expression justru tetap menjadi seksi inti TOEFL ITP.',
+        },
+        {
+          id: 'd',
+          text: 'Skor TOEFL ITP 500 otomatis setara dengan Band 6.0 pada TOEFL iBT 2026.',
+          explanation: 'Band 6.0 setara level C2 (114-120 iBT), jauh di atas ITP 500 (level B1).',
+        },
+      ],
+      correctAnswerId: 'b',
+      grammarTip: 'Gunakan simulasi TOEFL ITP untuk target 450-677 domestik, dan TOEFL iBT 2026 untuk target Band 4.5-6.0 internasional.',
+      points: 10,
+    },
+    {
+      id: 'ex-toefl01-2',
+      lessonId: 'toefl-01',
+      type: 'matching',
+      title: 'Keselarasan Skala TOEFL iBT 2026, Transisi 0-120 & CEFR',
+      instruction: 'Pasangkan rentang skala TOEFL iBT 2026 dengan ekuivalensi CEFR dan skor transisinya.',
+      pairs: [
+        { id: 't1m1', left: 'TOEFL iBT Band 6.0', right: 'CEFR C2 (Skor transisi 114-120)' },
+        { id: 't1m2', left: 'TOEFL iBT Band 5.0', right: 'CEFR C1 (Skor transisi 95-106)' },
+        { id: 't1m3', left: 'TOEFL iBT Band 4.0', right: 'CEFR B2 (Skor transisi 72-85)' },
+        { id: 't1m4', left: 'TOEFL ITP Level 1', right: 'Skala 310-677 (Listening, SWE, Reading)' },
+      ],
+      explanation: 'Memahami ekuivalensi skala membantu kamu menetapkan target skor realistis untuk universitas maupun beasiswa.',
+      points: 15,
+    },
+  ],
+  'toefl-02': [
+    {
+      id: 'ex-toefl02-1',
+      lessonId: 'toefl-02',
+      type: 'multiple-choice',
+      title: 'Kualitas Kontribusi di Write for an Academic Discussion',
+      instruction: 'Pilih strategi terbaik agar respons 10 menitmu menembus Band 5.5-6.0.',
+      question: 'Dalam diskusi kelas daring tentang jam kerja empat hari, dua mahasiswa sudah membahas kelelahan karyawan dan biaya operasional. Langkah mana yang paling kuat untuk responsmu?',
+      options: [
+        {
+          id: 'a',
+          text: 'Mengulang seluruh poin kedua mahasiswa dengan kata-kata yang hampir sama agar panjang teks mencapai 200 kata.',
+          explanation: 'Sekadar mengulang pendapat teman tanpa sudut pandang baru tidak menambah bobot kontribusi ide.',
+        },
+        {
+          id: 'b',
+          text: 'Mengakui singkat argumen rekan, lalu menambahkan sudut pandang baru (misalnya dampak terhadap retensi talenta) disertai contoh spesifik dan 90 detik proofreading.',
+          explanation: 'Tepat! Kontribusi ide baru, contoh konkret, serta bebas kesalahan SVA dan kontraksi informal adalah kunci skor puncak.',
+        },
+        {
+          id: 'c',
+          text: 'Menggunakan pola "Although shorter weeks help, but companies lose money" agar kalimat terasa kompleks.',
+          explanation: 'Although dan but tidak boleh dipakai bersamaan dalam satu kalimat (double conjunction).',
+        },
+        {
+          id: 'd',
+          text: 'Menulis banyak singkatan santai seperti "don\'t" dan "can\'t" agar terdengar seperti obrolan forum internet.',
+          explanation: 'Register diskusi kampus tetap menuntut bahasa akademik rapi tanpa kontraksi informal.',
+        },
+      ],
+      correctAnswerId: 'b',
+      grammarTip: 'Formula 10 menit: 1.5 menit baca + 7 menit tulis 115-145 kata + 1.5 menit cek SVA, artikel, dan ejaan.',
+      points: 10,
+    },
+    {
+      id: 'ex-toefl02-2',
+      lessonId: 'toefl-02',
+      type: 'writing-rubric',
+      title: 'Simulasi 10 Menit: Write for an Academic Discussion',
+      instruction: 'Tulis kontribusi diskusi akademik (target 115-145 kata) menanggapi pertanyaan profesor di bawah ini, lalu evaluasi dengan rubrik.',
+      taskType: 'TOEFL-Academic',
+      prompt: 'Professor Lin asks: "Should universities require every undergraduate student, including humanities and arts majors, to complete a foundational course in quantitative data literacy before graduation? Respond to the discussion by contributing your own clear perspective and supporting example."',
+      suggestedTimeMin: 10,
+      minWordCount: 100,
+      maxWordCount: 165,
+      criteria: [
+        {
+          id: 't-content',
+          name: 'Contribution & Relevance',
+          weightPercent: 40,
+          descriptors: [
+            { score: 5, label: 'Band 5.5-6.0', description: 'Menyajikan posisi tegas dengan sudut pandang orisinal dan contoh spesifik yang sangat relevan.' },
+            { score: 4, label: 'Band 4.5-5.0', description: 'Menjawab pertanyaan dengan alasan jelas, meski pengembangan contoh masih bisa dipertajam.' },
+            { score: 3, label: 'Band 3.5-4.0', description: 'Ide masih umum atau terlalu dekat mengulang poin pembicara lain.' },
+          ],
+        },
+        {
+          id: 't-org',
+          name: 'Cohesion & Register',
+          weightPercent: 30,
+          descriptors: [
+            { score: 5, label: 'Band 5.5-6.0', description: 'Alur 3 langkah (Acknowledge, Unique Angle, Wrap-Up) mulus dengan diksi akademik alami.' },
+            { score: 4, label: 'Band 4.5-5.0', description: 'Struktur mudah diikuti dengan transisi standar yang cukup akurat.' },
+            { score: 3, label: 'Band 3.5-4.0', description: 'Lompatan ide terasa mendadak atau register terlalu kasual.' },
+          ],
+        },
+        {
+          id: 't-lang',
+          name: 'Grammar & Vocabulary Precision',
+          weightPercent: 30,
+          descriptors: [
+            { score: 5, label: 'Band 5.5-6.0', description: 'Variasi klausa kompleks rapi, nyaris tanpa kesalahan SVA, ejaan, atau kolokasi.' },
+            { score: 4, label: 'Band 4.5-5.0', description: 'Struktur umumnya benar dengan sesekali kesalahan kecil yang tidak mengganggu makna.' },
+            { score: 3, label: 'Band 3.5-4.0', description: 'Kesalahan tenses, SVA, atau pilihan kata muncul berulang.' },
+          ],
+        },
+      ],
+      modelAnswer: {
+        bandOrScore: 'TOEFL Band 5.5 - 6.0 Model',
+        text: 'While some classmates worry that adding a mandatory data course might crowd out creative electives, I strongly believe every undergraduate should complete a foundational data-literacy seminar. Beyond preparing graduates for technical jobs, basic statistical literacy equips citizens to evaluate public claims critically. In journalism, history, and public arts funding, for instance, professionals routinely interpret survey margins, demographic shifts, and institutional budgets. Without understanding how sample bias or misleading chart scales work, even eloquent writers risk amplifying flawed conclusions. Rather than teaching abstract calculus, universities can design applied modules tailored to real civic datasets. Ultimately, equipping all students to question numbers rigorously strengthens both their career adaptability and informed civic participation.',
+        analysis: [
+          'Opens with a concise concession ("While some classmates worry...") followed by a direct stance.',
+          'Introduces a distinct angle: critical civic evaluation in non-STEM fields like journalism and arts funding.',
+          'Avoids informal contractions and maintains crisp lexical variety ("sample bias", "flawed conclusions", "civic datasets").',
+        ],
+      },
+      recommendedVocabulary: [
+        {
+          term: 'statistical literacy',
+          definition: 'Kemampuan memahami dan mengevaluasi data statistik secara kritis',
+          example: 'Statistical literacy helps readers spot misleading headlines immediately.',
+        },
+        {
+          term: 'sample bias',
+          definition: 'Bias akibat sampel penelitian tidak mewakili populasi sebenarnya',
+          example: 'Recognizing sample bias prevents researchers from drawing premature conclusions.',
+        },
+        {
+          term: 'applied modules',
+          definition: 'Modul pembelajaran terapan berbasis kasus nyata',
+          example: 'Applied modules connect quantitative methods directly to everyday policy debates.',
+        },
+      ],
+      points: 20,
+    },
+  ],
+  'toefl-03': [
+    {
+      id: 'ex-toefl03-1',
+      lessonId: 'toefl-03',
+      type: 'multiple-choice',
+      title: 'Build a Sentence: Jebakan Embedded Question',
+      instruction: 'Pilih susunan kalimat yang 100% gramatikal untuk tugas TOEFL 2026 Build a Sentence.',
+      question: 'Konteks: Seorang mahasiswa bertanya kepada staf perpustakaan tentang jadwal ruang arsip. Susunan manakah yang benar?',
+      options: [
+        {
+          id: 'a',
+          text: 'Could you tell me what time does the archival reading room close today?',
+          explanation: 'Salah: setelah "Could you tell me", klausa tanya terselip tidak boleh memakai inversi "does ... close".',
+        },
+        {
+          id: 'b',
+          text: 'Could you tell me what time the archival reading room closes today?',
+          explanation: 'Tepat! Embedded question wajib memakai urutan pernyataan: QW + Subject + Verb ("what time the archival reading room closes").',
+        },
+        {
+          id: 'c',
+          text: 'Could you tell me what time closes the archival reading room today?',
+          explanation: 'Salah: verb tidak boleh mendahului subjek dalam noun clause.',
+        },
+        {
+          id: 'd',
+          text: 'Could you tell me does the archival reading room close what time today?',
+          explanation: 'Salah: urutan kata tanya dan auxiliary tidak sesuai kaidah sintaksis bahasa Inggris.',
+        },
+      ],
+      correctAnswerId: 'b',
+      grammarTip: 'Setelah "Could you tell me / Do you know / I wonder", selalu gunakan pola QW + S + V tanpa do/does/did.',
+      points: 10,
+    },
+    {
+      id: 'ex-toefl03-2',
+      lessonId: 'toefl-03',
+      type: 'fill-blank',
+      title: 'Write an Email: Kolokasi Formal & Gerund setelah "to"',
+      instruction: 'Lengkapi kalimat penutup email akademik yang sopan di bawah ini dengan bentuk kata kerja yang tepat.',
+      sentence: 'Thank you for reviewing my seminar schedule request. I look forward to [___] from your office soon.',
+      targets: [
+        {
+          index: 0,
+          correctAnswers: ['hearing', 'receiving a reply'],
+          hint: 'Setelah preposisi "to" pada "look forward to", gunakan bentuk V-ing',
+        },
+      ],
+      wordBank: ['hearing', 'hear', 'heard', 'to hear'],
+      explanation: 'Kata "to" dalam "look forward to" adalah preposisi, bukan penanda infinitive, sehingga wajib diikuti Gerund (V-ing): "look forward to hearing".',
+      points: 10,
+    },
+  ],
+  'toefl-04': [
+    {
+      id: 'ex-toefl04-1',
+      lessonId: 'toefl-04',
+      type: 'shadowing',
+      title: 'Listen and Repeat: Konsonan Akhir & Chunking',
+      instruction: 'Ucapkan kalimat akademik berikut dalam 3 blok frasa (chunk) dengan konsonan akhir (-s, -ed, -ts) yang jelas.',
+      textToShadow: 'All laboratory assistants must submit their revised safety checklists before the Friday workshop begins.',
+      ipaPhonetic: '/ɔːl ˈlæbrətɔːri əˈsɪstənts mʌst səbˈmɪt ðer rɪˈvaɪzd ˈseɪfti ˈtʃeklɪsts bɪˈfɔːr ðə ˈfraɪdeɪ ˈwɜːrkʃɑːp bɪˈɡɪnz/',
+      translation: 'Semua asisten laboratorium harus menyerahkan daftar periksa keselamatan yang telah direvisi sebelum lokakarya hari Jumat dimulai.',
+      audioVoice: 'en-US',
+      keyIntonationPoints: [
+        'Chunk 1: "All laboratory assistants" (jaga bunyi akhir /ts/ pada assistants).',
+        'Chunk 2: "must submit their revised safety checklists" (ucapkan jelas akhiran /d/ pada revised dan /sts/ pada checklists).',
+        'Chunk 3: "before the Friday workshop begins" (turunkan intonasi pada begins dengan bunyi /z/ jelas).',
+      ],
+      tips: 'Fokus menangkap frasa per blok daripada menghafal kata satu per satu agar memori kerja tidak penuh.',
+      points: 15,
+    },
+    {
+      id: 'ex-toefl04-2',
+      lessonId: 'toefl-04',
+      type: 'matching',
+      title: 'Take an Interview: Struktur Respons P-R-E',
+      instruction: 'Pasangkan potongan jawaban wawancara dengan fungsi strukturalnya dalam formula P-R-E.',
+      pairs: [
+        {
+          id: 't4m1',
+          left: '"I definitely prefer collaborative seminars over purely self-paced modules."',
+          right: 'Position (Sikap langsung di 5 detik pertama)',
+        },
+        {
+          id: 't4m2',
+          left: '"Mainly because live questions force me to test my reasoning on the spot."',
+          right: 'Reason (Alasan inti yang logis)',
+        },
+        {
+          id: 't4m3',
+          left: '"Last term, a classmate spotted a flaw in my survey method during group critique."',
+          right: 'Example (Ilustrasi konkret pengalaman nyata)',
+        },
+        {
+          id: 't4m4',
+          left: 'Menghindari jeda "um/uh" berulang dan menjaga ritme frasa stabil',
+          right: 'Delivery Fluency (Kefasihan penyampaian)',
+        },
+      ],
+      explanation: 'Pola Position-Reason-Example membantu jawaban 30-45 detik terdengar terstruktur tanpa menghafal skrip kaku.',
+      points: 15,
+    },
+  ],
+  'toefl-05': [
+    {
+      id: 'ex-toefl05-1',
+      lessonId: 'toefl-05',
+      type: 'multiple-choice',
+      title: 'Listen and Choose a Response: Maksud Pragmatis',
+      instruction: 'Pilih respons yang paling alami dan logis untuk ujaran kampus berikut.',
+      question: 'Ujaran staf lab: "I would love to calibrate your spectrometer right now, except the optical bench is booked straight through three o\'clock." Respons mahasiswa manakah yang paling tepat?',
+      options: [
+        {
+          id: 'a',
+          text: 'Great, I will bring the machine over in five minutes then.',
+          explanation: 'Salah: staf baru saja menjelaskan meja optik penuh sampai pukul tiga.',
+        },
+        {
+          id: 'b',
+          text: 'No problem at all. Would stopping by around three fifteen work better for you?',
+          explanation: 'Tepat! Mahasiswa menangkap penolakan halus beserta jendela waktu yang tersedia setelah pukul tiga.',
+        },
+        {
+          id: 'c',
+          text: 'I already bought a new wooden bench for the library yesterday.',
+          explanation: 'Salah: jebakan kata mirip ("bench") yang keluar konteks percakapan.',
+        },
+        {
+          id: 'd',
+          text: 'Yes, three o\'clock is when the cafeteria serves soup.',
+          explanation: 'Salah: tidak menanggapi persoalan kalibrasi alat.',
+        },
+      ],
+      correctAnswerId: 'b',
+      grammarTip: 'Pada Listen and Choose a Response, waspadai pengecoh yang mengulang satu kata kunci dari audio namun gagal menjawab maksud pembicara.',
+      points: 10,
+    },
+    {
+      id: 'ex-toefl05-2',
+      lessonId: 'toefl-05',
+      type: 'fill-blank',
+      title: 'Mendeteksi Signpost Perubahan Arah pada Academic Talk',
+      instruction: 'Lengkapi prinsip pencatatan saat mendengar frasa transisi di kuliah singkat TOEFL.',
+      sentence: 'Ketika pembicara tiba-tiba mengucapkan "Wait, actually..." atau "However, recent data challenge that view," peserta harus segera mencatat informasi sesudahnya karena frasa tersebut menandakan [___] dari gagasan sebelumnya.',
+      targets: [
+        {
+          index: 0,
+          correctAnswers: ['koreksi atau kontras', 'perubahan arah', 'kontras', 'koreksi'],
+          hint: 'Sinyal revisi atau pertentangan informasi',
+        },
+      ],
+      wordBank: ['koreksi atau kontras', 'akhir rekaman', 'contoh tambahan yang sama', 'salam penutup'],
+      explanation: 'Signpost seperti "actually" dan "however" hampir selalu mengantar detail kunci yang diujikan pada soal TOEFL Listening.',
+      points: 10,
+    },
+  ],
+  'toefl-06': [
+    {
+      id: 'ex-toefl06-1',
+      lessonId: 'toefl-06',
+      type: 'fill-blank',
+      title: 'Complete the Words (C-Test): Analisis Kelas Kata & Akhiran',
+      instruction: 'Ketik kata lengkap yang benar dari petunjuk huruf awal pada kalimat akademik berikut (perhatikan tenses masa lampau).',
+      sentence: 'During the winter field survey, marine biologists col[___] water samples from twelve coastal estuaries.',
+      targets: [
+        {
+          index: 0,
+          correctAnswers: ['lected', 'collected'],
+          hint: 'Bentuk lampau dari kata kerja "collect" (ketik sisa huruf "lected" atau kata utuh "collected")',
+        },
+      ],
+      wordBank: ['lected', 'lecting', 'lection', 'lector'],
+      explanation: 'Subjek "marine biologists" membutuhkan finite verb bentuk past tense ("collected") agar cocok dengan keterangan waktu "During the winter field survey".',
+      points: 10,
+    },
+    {
+      id: 'ex-toefl06-2',
+      lessonId: 'toefl-06',
+      type: 'multiple-choice',
+      title: 'Read in Daily Life: Scanning Syarat & Pengecualian',
+      instruction: 'Baca pengumuman kampus singkat di bawah ini lalu pilih kesimpulan yang didukung teks.',
+      question: 'Notice: "Student ID renewals are processed at Hall B from Monday to Thursday, 09:00-15:00. Graduate researchers needing after-hours lab access must bring a signed supervisor form; standard library renewals require only a photo ID."\n\nApa syarat bagi mahasiswa S1 yang hanya ingin memperpanjang akses perpustakaan?',
+      options: [
+        {
+          id: 'a',
+          text: 'Wajib membawa formulir bertanda tangan dosen pembimbing dan datang hari Jumat.',
+          explanation: 'Salah: formulir pembimbing hanya untuk akses lab di luar jam kerja, dan loket hanya buka Senin-Kamis.',
+        },
+        {
+          id: 'b',
+          text: 'Cukup membawa kartu identitas berfoto ke Hall B pada hari Senin hingga Kamis pukul 09:00-15:00.',
+          explanation: 'Tepat! "standard library renewals require only a photo ID" di Hall B pada jam layanan Senin-Kamis.',
+        },
+        {
+          id: 'c',
+          text: 'Harus mendaftar ulang sebagai peneliti pascasarjana terlebih dahulu.',
+          explanation: 'Salah: pengumuman membedakan syarat peneliti pascasarjana dan perpanjangan perpustakaan standar.',
+        },
+        {
+          id: 'd',
+          text: 'Bisa datang setiap akhir pekan selama membawa kartu mahasiswa lama.',
+          explanation: 'Salah: layanan tidak buka di akhir pekan.',
+        },
+      ],
+      correctAnswerId: 'b',
+      grammarTip: 'Pada Read in Daily Life, selalu tandai kata pembatas seperti "only", "must", "except", dan rentang hari/jam.',
+      points: 10,
+    },
+  ],
+};

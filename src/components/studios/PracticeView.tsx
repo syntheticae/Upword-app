@@ -23,6 +23,7 @@ import {
   IELTSPassage,
   IELTSQuestionType,
 } from '@/data/ielts-reading-practice';
+import { gradeIeltsGapFill } from '@/lib/examScoring';
 import { progressRepository } from '@/services/storage';
 import { recordMistakes } from '@/lib/mistakeBankService';
 import { ConfirmSheetModal } from '@/components/ConfirmSheetModal';
@@ -111,6 +112,8 @@ export function PracticeView({
   const [ieltsIndex, setIeltsIndex] = useState(0);
   const [ieltsAnswers, setIeltsAnswers] = useState<Record<string, string>>({});
   const [ieltsSubmitted, setIeltsSubmitted] = useState<Record<string, boolean>>({});
+  const [ieltsCorrectMap, setIeltsCorrectMap] = useState<Record<string, boolean>>({});
+  const [ieltsWordLimitExceededMap, setIeltsWordLimitExceededMap] = useState<Record<string, boolean>>({});
   const [ieltsScore, setIeltsScore] = useState({ correct: 0, total: 0 });
   const [ieltsTextInput, setIeltsTextInput] = useState<Record<string, string>>({});
   const [mobilePassageOpen, setMobilePassageOpen] = useState(false);
@@ -211,11 +214,28 @@ export function PracticeView({
     const q = IELTS_READING_QUESTIONS.find((item) => item.id === questionId);
     if (!q) return;
     const cleaned = answer.trim();
-    const isCorrect = cleaned.toLowerCase() === q.correctAnswer.trim().toLowerCase();
+    const isGapFill = !q.options || q.options.length === 0;
+    let isCorrect = false;
+    let wordCountExceeded = false;
+
+    if (isGapFill) {
+      const accepted =
+        q.acceptedAnswers && q.acceptedAnswers.length > 0
+          ? q.acceptedAnswers
+          : [q.correctAnswer];
+      const graded = gradeIeltsGapFill(cleaned, accepted, q.maxWords ?? 3);
+      isCorrect = graded.isCorrect;
+      wordCountExceeded = graded.wordCountExceeded;
+    } else {
+      isCorrect = cleaned.toLowerCase() === q.correctAnswer.trim().toLowerCase();
+    }
+
     const nextCorrect = isCorrect ? ieltsScore.correct + 1 : ieltsScore.correct;
     const nextTotal = ieltsScore.total + 1;
     setIeltsAnswers((prev) => ({ ...prev, [questionId]: cleaned }));
     setIeltsSubmitted((prev) => ({ ...prev, [questionId]: true }));
+    setIeltsCorrectMap((prev) => ({ ...prev, [questionId]: isCorrect }));
+    setIeltsWordLimitExceededMap((prev) => ({ ...prev, [questionId]: wordCountExceeded }));
     setIeltsScore({ correct: nextCorrect, total: nextTotal });
 
     void progressRepository.recordPracticeScore(isCorrect ? 1 : 0, 1);
@@ -247,7 +267,11 @@ export function PracticeView({
           ruleCategory: `IELTS Reading · ${q.type}`,
         },
       ]);
-      upwordToast.vault(`Soal ${q.type} tersimpan ke Mistake Review.`);
+      if (wordCountExceeded) {
+        upwordToast.vault(`Melebihi batas ${q.maxWords ?? 3} kata · Tersimpan ke Mistake Review.`);
+      } else {
+        upwordToast.vault(`Soal ${q.type} tersimpan ke Mistake Review.`);
+      }
     }
   };
 
@@ -603,10 +627,14 @@ export function PracticeView({
               const passage = passageMap[currentIeltsQ.passageId];
               const isSubmitted = ieltsSubmitted[currentIeltsQ.id];
               const userAnswer = ieltsAnswers[currentIeltsQ.id];
-              const isCorrect =
-                userAnswer?.trim().toLowerCase() ===
-                currentIeltsQ.correctAnswer.trim().toLowerCase();
+              const isCorrect = Boolean(ieltsCorrectMap[currentIeltsQ.id]);
+              const isWordLimitExceeded = Boolean(ieltsWordLimitExceededMap[currentIeltsQ.id]);
               const hasOptions = !!currentIeltsQ.options && currentIeltsQ.options.length > 0;
+              const maxWordsLimit = currentIeltsQ.maxWords ?? 3;
+              const liveGapFillText = ieltsTextInput[currentIeltsQ.id] ?? '';
+              const liveWordCount = liveGapFillText.trim()
+                ? liveGapFillText.trim().split(/\s+/).filter(Boolean).length
+                : 0;
 
               return (
                 <div className="space-y-4">
@@ -749,14 +777,29 @@ export function PracticeView({
 
                       {!hasOptions && !isSubmitted && (
                         <div className="space-y-3">
+                          <div className="flex items-center justify-between gap-2 text-[11px]">
+                            <span className="text-[var(--text-tertiary)] font-semibold">
+                              Batas resmi: maks. {maxWordsLimit} kata (ejaan UK/US diterima)
+                            </span>
+                            <span
+                              className={clsx(
+                                'px-2 py-0.5 rounded-full font-bold tabular-nums shrink-0',
+                                liveWordCount > maxWordsLimit
+                                  ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400'
+                                  : 'apple-sub-box text-[var(--text-secondary)]',
+                              )}
+                            >
+                              {liveWordCount}/{maxWordsLimit} kata
+                            </span>
+                          </div>
                           <input
                             type="text"
                             autoCapitalize="none"
                             autoCorrect="off"
                             spellCheck={false}
-                            placeholder="Ketik jawaban dari passage (maks. 3 kata)..."
+                            placeholder={`Ketik jawaban dari passage (maks. ${maxWordsLimit} kata)...`}
                             aria-label="Jawaban soal IELTS"
-                            value={ieltsTextInput[currentIeltsQ.id] ?? ''}
+                            value={liveGapFillText}
                             onChange={(e) =>
                               setIeltsTextInput((prev) => ({
                                 ...prev,
@@ -769,7 +812,10 @@ export function PracticeView({
                                 if (val) handleIeltsAnswer(currentIeltsQ.id, val);
                               }
                             }}
-                            className="glass-input text-base"
+                            className={clsx(
+                              'glass-input text-base',
+                              liveWordCount > maxWordsLimit && 'border-rose-500',
+                            )}
                           />
                           <button
                             type="button"
@@ -786,18 +832,30 @@ export function PracticeView({
                       )}
 
                       {!hasOptions && isSubmitted && (
-                        <div className="p-4 rounded-2xl apple-sub-box text-sm">
-                          <span className="text-[var(--text-tertiary)]">Jawaban Anda: </span>
-                          <strong style={{ color: isCorrect ? 'var(--ok)' : 'var(--bad)' }}>
-                            &ldquo;{userAnswer}&rdquo;
-                          </strong>
-                          {!isCorrect && (
-                            <span className="text-[var(--text-tertiary)]">
-                              {' '}→ Benar:{' '}
-                              <strong style={{ color: 'var(--ok)' }}>
-                                &ldquo;{currentIeltsQ.correctAnswer}&rdquo;
-                              </strong>
-                            </span>
+                        <div className="p-4 rounded-2xl apple-sub-box text-sm space-y-1.5">
+                          <div>
+                            <span className="text-[var(--text-tertiary)]">Jawaban Anda: </span>
+                            <strong style={{ color: isCorrect ? 'var(--ok)' : 'var(--bad)' }}>
+                              &ldquo;{userAnswer}&rdquo;
+                            </strong>
+                            {!isCorrect && (
+                              <span className="text-[var(--text-tertiary)]">
+                                {' '}→ Benar:{' '}
+                                <strong style={{ color: 'var(--ok)' }}>
+                                  &ldquo;
+                                  {currentIeltsQ.acceptedAnswers &&
+                                  currentIeltsQ.acceptedAnswers.length > 1
+                                    ? currentIeltsQ.acceptedAnswers.join(' / ')
+                                    : currentIeltsQ.correctAnswer}
+                                  &rdquo;
+                                </strong>
+                              </span>
+                            )}
+                          </div>
+                          {isWordLimitExceeded && (
+                            <p className="text-xs font-semibold m-0" style={{ color: 'var(--bad)' }}>
+                              Jawaban melebihi batas maksimal {maxWordsLimit} kata (otomatis dianggap salah sesuai aturan IELTS).
+                            </p>
                           )}
                         </div>
                       )}
@@ -883,6 +941,8 @@ export function PracticeView({
           } else if (resetTarget === 'ielts') {
             setIeltsAnswers({});
             setIeltsSubmitted({});
+            setIeltsCorrectMap({});
+            setIeltsWordLimitExceededMap({});
             setIeltsScore({ correct: 0, total: 0 });
             setIeltsTextInput({});
           }

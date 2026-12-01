@@ -1,4 +1,11 @@
 import type { AttemptRecord } from "../types";
+import {
+  calculateToeflItpTotal,
+  convertIeltsRawToBand,
+  convertToeflItpSection,
+  getIeltsBandCefr,
+  getToeflSweCefr,
+} from "../lib/examScoring";
 
 export type ExerciseDomainId =
   | "zero_foundation"
@@ -1689,7 +1696,7 @@ export function computeBatteryScoreMap(
 }
 
 /**
- * Converts Structure & Written Expression accuracy to official ETS-style Section 2 (31-68) & ITP equivalent.
+ * Converts Structure & Written Expression accuracy to official ETS Level 1 Section 2 (31-68) & ITP equivalent (310-677).
  */
 export function estimateToeflSweScaledScore(correct: number, total: number): {
   sectionScore: number;
@@ -1697,11 +1704,9 @@ export function estimateToeflSweScaledScore(correct: number, total: number): {
   cefr: string;
   label: string;
 } {
-  const ratio = total > 0 ? Math.max(0, Math.min(1, correct / total)) : 0;
-  const sectionScore = Math.round(31 + ratio * 37);
-  const itpEquivalent = Math.round((sectionScore * 10) / 5) * 5;
-  const cefr =
-    sectionScore >= 62 ? "C1" : sectionScore >= 54 ? "B2" : sectionScore >= 46 ? "B1" : "A2";
+  const sectionScore = convertToeflItpSection(correct, total, "swe");
+  const itpEquivalent = calculateToeflItpTotal(sectionScore, sectionScore, sectionScore).total;
+  const cefr = getToeflSweCefr(sectionScore);
   return {
     sectionScore,
     itpEquivalent,
@@ -1715,13 +1720,15 @@ export function estimateIeltsGrammarBand(scorePct: number): {
   cefr: string;
   label: string;
 } {
-  if (scorePct >= 95) return { band: "8.5", cefr: "C2", label: "IELTS GRA Band 8.5" };
-  if (scorePct >= 88) return { band: "8.0", cefr: "C1+", label: "IELTS GRA Band 8.0" };
-  if (scorePct >= 80) return { band: "7.5", cefr: "C1", label: "IELTS GRA Band 7.5" };
-  if (scorePct >= 70) return { band: "7.0", cefr: "B2+", label: "IELTS GRA Band 7.0" };
-  if (scorePct >= 60) return { band: "6.5", cefr: "B2", label: "IELTS GRA Band 6.5" };
-  if (scorePct >= 50) return { band: "6.0", cefr: "B1+", label: "IELTS GRA Band 6.0" };
-  return { band: "5.5", cefr: "B1", label: "IELTS GRA Band 5.5" };
+  const safePct = Number.isFinite(scorePct) ? Math.max(0, Math.min(100, scorePct)) : 0;
+  const bandValue = convertIeltsRawToBand(safePct, 100);
+  const band = bandValue.toFixed(1);
+  const cefr = getIeltsBandCefr(bandValue);
+  return {
+    band,
+    cefr,
+    label: `IELTS GRA Band ${band}`,
+  };
 }
 
 export function estimateCefrFromScore(scorePct: number, batteryCefrBand: string): string {

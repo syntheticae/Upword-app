@@ -1,4 +1,27 @@
-export type ExamType = 'ielts' | 'toefl';
+export type ExamType = 'ielts' | 'toefl' | 'toefl-itp';
+
+export type MockItemFormat =
+  | 'mcq-single'
+  | 'mcq-multi'
+  | 'tfng'
+  | 'ynng'
+  | 'gap-fill'
+  | 'matching'
+  | 'complete-words'
+  | 'build-sentence';
+
+export type ToeflModuleStage = 'm1' | 'm2-lower' | 'm2-upper';
+
+/**
+ * Single half-masked word blank for TOEFL iBT 2026 "Complete the Words" (C-Test).
+ * `cTestParagraph` uses `{{<id>}}` placeholders where the UI renders `prefix`
+ * immediately followed by an inline text input graded case-insensitively against `answers`.
+ */
+export interface CTestBlank {
+  id: string;
+  prefix: string;
+  answers: string[];
+}
 
 export interface ExamQuestionOption {
   id: string;
@@ -7,8 +30,17 @@ export interface ExamQuestionOption {
 
 export interface ExamQuestion {
   id: string;
-  section: 'listening' | 'reading' | 'writing' | 'speaking';
-  type: 'multiple-choice' | 'true-false-not-given' | 'matching-headings' | 'sentence-completion' | 'integrated-summary';
+  section: 'listening' | 'reading' | 'writing' | 'speaking' | 'structure';
+  type:
+    | 'multiple-choice'
+    | 'true-false-not-given'
+    | 'yes-no-not-given'
+    | 'matching-headings'
+    | 'sentence-completion'
+    | 'integrated-summary'
+    | 'complete-words'
+    | 'build-sentence'
+    | 'structure-written-expression';
   questionNumber: number;
   prompt: string;
   contextPassage?: string;
@@ -17,6 +49,17 @@ export interface ExamQuestion {
   correctAnswer: string | string[];
   explanation: string;
   skillTested: string;
+  itemFormat?: MockItemFormat;
+  questionTypeLabel?: string;
+  acceptedAnswers?: string[];
+  maxWords?: number;
+  multiCorrectIndices?: number[];
+  wordTiles?: string[];
+  acceptedSentence?: string;
+  cTestParagraph?: string;
+  cTestBlanks?: CTestBlank[];
+  evidenceQuote?: string;
+  moduleStage?: ToeflModuleStage;
 }
 
 export interface MockExamSection {
@@ -24,6 +67,7 @@ export interface MockExamSection {
   sectionName: string;
   timeLimitMinutes: number;
   instructions: string;
+  moduleStage?: ToeflModuleStage;
   passage?: {
     title: string;
     text: string;
@@ -44,9 +88,12 @@ export interface MockExam {
   sections: MockExamSection[];
 }
 
+export type MockQuestion = ExamQuestion;
+export type MockSection = MockExamSection;
+
 export interface ScoreBandConversion {
   rawScoreRange: [number, number];
   bandScore: number;
-  cefrLevel: 'B1' | 'B2' | 'C1' | 'C2';
+  cefrLevel: 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2';
   description: string;
 }

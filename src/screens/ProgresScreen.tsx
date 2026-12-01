@@ -662,18 +662,55 @@ export const ProgresScreen: React.FC<ProgresScreenProps> = ({
                 </p>
               ) : (
                 <div className="sf list" style={{ maxHeight: "55vh", overflowY: "auto" }}>
-                  {analytics.mockHistory.map((m) => (
-                    <div key={m.id} className="it">
-                      <div style={{ flex: 1, minWidth: 0 }}>
-                        <b>{m.examTitle}</b>
-                        <small>
-                          {m.examType.toUpperCase()} ·{" "}
-                          {new Date(m.completedAt).toLocaleDateString("id-ID")}
-                        </small>
+                  {analytics.mockHistory.map((m) => {
+                    const trackLabel =
+                      m.examType === "toefl-itp"
+                        ? "TOEFL ITP Level 1"
+                        : m.examType === "toefl-ibt-2026"
+                          ? "TOEFL iBT 2026"
+                          : m.examType === "toefl"
+                            ? "TOEFL iBT"
+                            : "IELTS Academic";
+                    const primaryScore =
+                      typeof m.band1to6 === "number"
+                        ? typeof m.legacyScore120 === "number"
+                          ? `Band ${m.band1to6.toFixed(1)} (~${m.legacyScore120}/120)`
+                          : `Band ${m.band1to6.toFixed(1)}/6.0`
+                        : typeof m.itpTotal === "number"
+                          ? `ITP ${m.itpTotal}`
+                          : m.bandOrScore;
+                    const metaBits = [
+                      trackLabel,
+                      new Date(m.completedAt).toLocaleDateString("id-ID"),
+                      m.adaptivePath
+                        ? m.adaptivePath === "upper"
+                          ? "Upper M2"
+                          : "Lower M2"
+                        : null,
+                      typeof m.avgSecPerQuestion === "number"
+                        ? `~${m.avgSecPerQuestion}d/soal`
+                        : null,
+                    ].filter(Boolean);
+
+                    return (
+                      <div key={m.id} className="it">
+                        <div style={{ flex: 1, minWidth: 0 }}>
+                          <b>{m.examTitle}</b>
+                          <small>{metaBits.join(" · ")}</small>
+                        </div>
+                        <strong
+                          style={{
+                            fontSize: 14,
+                            fontVariantNumeric: "tabular-nums",
+                            textAlign: "right",
+                            flexShrink: 0,
+                          }}
+                        >
+                          {primaryScore}
+                        </strong>
                       </div>
-                      <strong style={{ fontSize: 15 }}>{m.bandOrScore}</strong>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </div>
