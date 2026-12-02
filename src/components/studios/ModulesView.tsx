@@ -21,7 +21,7 @@ import {
   type ErrorCorrectionTask,
   type LearningTopic,
 } from "@/data/upword-curriculum";
-import { resolveModuleId } from "@/data/curriculumMeta";
+import { normalizeActiveCompletedTopics, resolveModuleId } from "@/data/curriculumMeta";
 import { progressRepository } from "@/services/storage";
 import { completeDailyMissionByAction } from "@/lib/dailyMissions";
 import { inferErrorTagFromCategory, recordMistakes } from "@/lib/mistakeBankService";
@@ -55,6 +55,36 @@ interface StoredFreeProduction {
 }
 
 const STAGE_PALETTE = ["c-rose", "c-dune", "c-mauve", "c-graphite", "c-crimson"] as const;
+const REV_ACK_STORAGE_KEY = "upword_curriculum_rev_ack_v1";
+
+function readRevisionAckMap(): Record<string, number> {
+  if (typeof window === "undefined" || !window.localStorage) return {};
+  try {
+    const raw = window.localStorage.getItem(REV_ACK_STORAGE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as unknown;
+    if (!parsed || typeof parsed !== "object") return {};
+    const out: Record<string, number> = {};
+    for (const [k, v] of Object.entries(parsed as Record<string, unknown>)) {
+      if (typeof v === "number" && Number.isFinite(v)) out[k] = v;
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+function writeRevisionAck(topicId: string, revision: number): Record<string, number> {
+  const next = { ...readRevisionAckMap(), [topicId]: revision };
+  if (typeof window !== "undefined" && window.localStorage) {
+    try {
+      window.localStorage.setItem(REV_ACK_STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // ignore storage quota errors
+    }
+  }
+  return next;
+}
 
 function getFreeProdStorageKey(topicId: string): string {
   return `upword_free_prod_${topicId}`;
@@ -149,18 +179,11 @@ export function ModulesView({
     false,
   ]);
   const [attemptSeed, setAttemptSeed] = useState<number>(() => Date.now());
+  const [revAckMap, setRevAckMap] = useState<Record<string, number>>(() => readRevisionAckMap());
 
-  const activeTopicIdSet = useMemo(() => new Set(UPWORD_CURRICULUM.map((t) => t.id)), []);
   const filterActiveCompletedIds = useCallback(
-    (ids: string[] | undefined) =>
-      Array.from(
-        new Set(
-          (ids ?? [])
-            .map((id) => resolveModuleId(id))
-            .filter((id) => activeTopicIdSet.has(id)),
-        ),
-      ),
-    [activeTopicIdSet],
+    (ids: string[] | undefined) => normalizeActiveCompletedTopics(ids),
+    [],
   );
 
   const setLastViewedTopicId = useAppStore((s) => s.setLastViewedTopicId);
@@ -547,6 +570,25 @@ export function ModulesView({
             <p className="mt-1 text-xs leading-relaxed line-clamp-2 m-0 text-white/85">
               {currentTopic.subtitle}
             </p>
+            {currentTopic.usedInExams && currentTopic.usedInExams.length > 0 && (
+              <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-white/80 mr-0.5">
+                  Dipakai di:
+                </span>
+                {currentTopic.usedInExams.map((examLabel) => (
+                  <span
+                    key={examLabel}
+                    className="px-2.5 py-0.5 rounded-full border text-[10.5px] font-semibold text-white"
+                    style={{
+                      background: "var(--card-pill-bg, rgba(0, 0, 0, 0.25))",
+                      borderColor: "var(--card-pill-border, rgba(255, 255, 255, 0.18))",
+                    }}
+                  >
+                    {examLabel}
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
 
           {currentTopic.goldenRules && currentTopic.goldenRules.length > 0 && (
@@ -580,6 +622,43 @@ export function ModulesView({
             </div>
           )}
         </article>
+
+        {/* Non-destructive Content Revision Review Banner */}
+        {isCurrentCompleted &&
+          (currentTopic.contentRevision ?? 1) >= 2 &&
+          (revAckMap[currentTopic.id] ?? 0) < (currentTopic.contentRevision ?? 1) && (
+            <div
+              role="status"
+              className="p-3.5 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+              style={{
+                background: "rgba(245, 158, 11, 0.12)",
+                borderColor: "rgba(245, 158, 11, 0.35)",
+              }}
+            >
+              <div className="flex items-start gap-2.5 text-xs text-[var(--ink)] leading-relaxed">
+                <AlertTriangle
+                  className="w-4 h-4 shrink-0 mt-0.5"
+                  style={{ color: "#d97706" }}
+                />
+                <span>
+                  <strong className="font-bold">Materi Diperbarui:</strong> Materi modul ini baru diperbarui agar 100% selaras dengan judul dan latihan. Progres selesai kamu tetap tersimpan, namun sangat disarankan meninjau ulang materi terbaru.
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  void triggerSelectionHaptic();
+                  setRevAckMap(
+                    writeRevisionAck(currentTopic.id, currentTopic.contentRevision ?? 2),
+                  );
+                }}
+                className="px-3.5 min-h-[36px] rounded-full text-xs font-bold text-white shrink-0"
+                style={{ background: "#d97706" }}
+              >
+                Tandai Sudah Ditinjau
+              </button>
+            </div>
+          )}
 
         {/* 3-Way Segmented Switch */}
         <div

@@ -526,13 +526,26 @@ Menggeser kata yang ditekan mengubah fokus kontras kalimat:
 1. **Permintaan Sopan (*Would you mind + V-ing*):**
    - *"Would you mind sending over the revised slides?"* -> Jika **BERSEDIA**, jawab **"Not at all! / Sure, happy to!"** (JANGAN jawab *"Yes"*, karena *"Yes, I mind"* berarti *"Ya, saya keberatan"*!).
 2. **Sanggahan Profesional (*Agree in Part + Softened Pivot*):**
-   - ❌ *"Your timeline won't work."* -> ✅ *"I see the value in launching early, **though I'm slightly hesitant about** skipping the security audit."*`,
+   - ❌ *"Your timeline won't work."* -> ✅ *"I see the value in launching early, **though I'm slightly hesitant about** skipping the security audit."*
+
+### Jebakan Sapaan L1 Indonesia: *Good evening* vs *Good night*
+Di bahasa Indonesia, *"Selamat malam"* dipakai sekaligus saat bertemu maupun saat berpisah. Dalam bahasa Inggris, keduanya dipisahkan tegas berdasarkan **momen pertemuan vs perpisahan**:
+
+| Situasi Komunikasi | Ungkapan yang Tepat | Contoh Alami | Kesalahan L1 yang Harus Dihindari |
+|---|---|---|---|
+| **Sapaan Malam (Saat Bertemu / Memulai Sesi)** | **Good evening** (sekitar 18.00 ke atas) | *"Good evening, everyone. Thank you for joining tonight's panel."* | ❌ Menyapa penguji/tamu saat baru bertemu dengan *"Good night!"* |
+| **Perpisahan Malam / Sebelum Tidur** | **Good night** (HANYA saat menutup percakapan malam / mau tidur) | *"Thank you for the session. Have a safe trip home, and good night!"* | ❌ Memakai *"Good evening"* saat berpamitan pulang tengah malam |`,
         ruleBox: {
           formula: 'Circumlocution: [General Category Noun] + that / which + [Function / Purpose]  |  Would you mind + V-ing -> "Not at all!"',
           explanation:
             'Circumlocution mengubah momen lupa kata menjadi bukti penguasaan Relative Clause (Band 7+ Grammatical Range)!',
           pitfall:
             'Hindari berkata "What is the English word for..." kepada penguji ujian karena penguji dilarang membantu kosakata kandidat.',
+        },
+        callout: {
+          type: 'warning',
+          title: 'Watch Out! Good evening (Saat Bertemu) vs Good night (Hanya Perpisahan/Tidur)',
+          text: 'Bila wawancara daring atau acara makan malam berlangsung pukul 19.00-22.00, buka sapaan dengan "Good evening, Professor / everyone", bukan "Good night". "Good night" hanya dipakai saat mengakhiri pertemuan malam atau sebelum tidur.',
         },
       },
     ],

@@ -1,12 +1,17 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { UPWORD_CURRICULUM } from "../../data/upword-curriculum";
+import { UPWORD_CURRICULUM, type CurriculumErrorTag } from "../../data/upword-curriculum";
 import {
   CURRICULUM_META,
+  LEGACY_MODULE_CREDIT_ALIASES,
+  LEGACY_MODULE_REDIRECT_ONLY,
   OPTIONAL_ENRICHMENT_COUNT,
+  RELOCATED_MODULE_TO_LESSON_SLUG,
   REQUIRED_CURRICULUM_META,
   ROADMAP_PHASES,
+  normalizeActiveCompletedLessons,
+  normalizeActiveCompletedTopics,
   resolveModuleId,
 } from "../../data/curriculumMeta";
 import { ALL_EXERCISES, TRACKS, getLessonBySlug, getTrackBySlug } from "../../data/tracks";
@@ -59,9 +64,9 @@ function assertBalancedFourSlotCounts(label: string, indices: number[], minShare
 
 describe("Curriculum Architecture, Answer-Slot Balance, Score Parity & Dead-Link Integrity", () => {
   it("enforces >= 20% A/B/C/D answer-slot balance across all 6 question banks and zero single-index modules/tracks", () => {
-    expect(UPWORD_CURRICULUM).toHaveLength(47);
-    expect(CURRICULUM_META).toHaveLength(47);
-    expect(REQUIRED_CURRICULUM_META).toHaveLength(44);
+    expect(UPWORD_CURRICULUM).toHaveLength(48);
+    expect(CURRICULUM_META).toHaveLength(48);
+    expect(REQUIRED_CURRICULUM_META).toHaveLength(45);
     expect(OPTIONAL_ENRICHMENT_COUNT).toBe(3);
     expect(TRACKS).toHaveLength(6);
 
@@ -407,30 +412,37 @@ describe("Curriculum Architecture, Answer-Slot Balance, Score Parity & Dead-Link
     }
   });
 
-  it("Wave 2 Spiral Curriculum, A1-A2 De-Jargonization & Roadmap v2->v3 Reconciliation Guard", () => {
-    expect(UPWORD_CURRICULUM).toHaveLength(47);
-    expect(CURRICULUM_META).toHaveLength(47);
-    expect(REQUIRED_CURRICULUM_META).toHaveLength(44);
+  it("Wave 2 Spiral Curriculum, A1-A2 De-Jargonization & Roadmap v2/v3->v4 Reconciliation Guard", () => {
+    expect(UPWORD_CURRICULUM).toHaveLength(48);
+    expect(CURRICULUM_META).toHaveLength(48);
+    expect(REQUIRED_CURRICULUM_META).toHaveLength(45);
+    expect(OPTIONAL_ENRICHMENT_COUNT).toBe(3);
+    expect(ROADMAP_PHASES.map((p) => p.moduleIds.length)).toEqual([10, 12, 9, 10, 7]);
 
-    const optionalIds = UPWORD_CURRICULUM.filter((m) => m.isOptionalEnrichment)
-      .map((m) => m.id)
-      .sort();
+    const optionalMods = UPWORD_CURRICULUM.filter((m) => m.isOptionalEnrichment);
+    const optionalIds = optionalMods.map((m) => m.id).sort();
     const expectedOptionalIds = [
-      "modul-06-noun-types",
-      "modul-11-core-verb-types",
-      "modul-16-royal-order-adjectives",
+      "modul-34-subjunctive-and-inversion",
+      "modul-c1-causatives-clefts",
+      "modul-c1-absolute-register",
     ].sort();
     expect(optionalIds).toEqual(expectedOptionalIds);
-    expect(UPWORD_CURRICULUM.filter((m) => !m.isOptionalEnrichment)).toHaveLength(44);
+    expect(optionalMods.every((m) => m.stageNumber === 5)).toBe(true);
+    expect(UPWORD_CURRICULUM.filter((m) => !m.isOptionalEnrichment)).toHaveLength(45);
     expect(
       CURRICULUM_META.filter((m) => m.isOptionalEnrichment)
         .map((m) => m.id)
         .sort(),
     ).toEqual(expectedOptionalIds);
+    expect(
+      CURRICULUM_META.filter((m) => m.isOptionalEnrichment).every((m) => m.cefrBand === "C1"),
+    ).toBe(true);
 
-    // Spiral prerequisite order: Have/Has/Had comes strictly before Present Dimensions
+    // Spiral prerequisite order: Prologs open A1, and Have/Has/Had comes strictly before Present Dimensions
     const curriculumIds = UPWORD_CURRICULUM.map((m) => m.id);
     const metaIds = CURRICULUM_META.map((m) => m.id);
+    expect(curriculumIds[0]).toBe("modul-a1-prolog-grammar-map");
+    expect(curriculumIds[1]).toBe("modul-a1-prolog-tenses-map");
     expect(curriculumIds.indexOf("modul-03-have-has-had-mastery")).toBeGreaterThanOrEqual(0);
     expect(curriculumIds.indexOf("modul-03-have-has-had-mastery")).toBeLessThan(
       curriculumIds.indexOf("modul-26-present-dimensions"),
@@ -457,12 +469,12 @@ describe("Curriculum Architecture, Answer-Slot Balance, Score Parity & Dead-Link
     }
     expect(jargonHits).toEqual([]);
 
-    // Non-destructive v2 -> v3 roadmap reconciliation preserves currentDayIndex and completed days
-    expect(CURRENT_ROADMAP_VERSION).toBe(3);
+    // Non-destructive v2/v3 -> v4 roadmap reconciliation preserves currentDayIndex and completed days
+    expect(CURRENT_ROADMAP_VERSION).toBe(4);
     const generated = generateRoadmap("foundation-30", "A1");
-    const legacyV2: VersionedUserRoadmapProgress = {
+    const legacyV3: VersionedUserRoadmapProgress = {
       ...generated,
-      roadmapVersion: 2,
+      roadmapVersion: 3,
       currentDayIndex: 4,
       days: generated.days.map((d, idx) => ({
         ...d,
@@ -473,8 +485,8 @@ describe("Curriculum Architecture, Answer-Slot Balance, Score Parity & Dead-Link
       })),
     };
 
-    const reconciled = reconcilePersistedRoadmap(legacyV2);
-    expect(reconciled.roadmapVersion).toBe(3);
+    const reconciled = reconcilePersistedRoadmap(legacyV3);
+    expect(reconciled.roadmapVersion).toBe(4);
     expect(reconciled.currentDayIndex).toBe(4);
     expect(reconciled.days[4].isCurrentDay).toBe(true);
     for (let i = 0; i < 4; i += 1) {
@@ -527,6 +539,262 @@ describe("Curriculum Architecture, Answer-Slot Balance, Score Parity & Dead-Link
     }
   });
 
+  it("enforces Semantic Alignment Gate v2: 16 repaired + 8 new modules match topic semantics, 48/48 carry usedInExams >= 2, zero TOEFL ITP leaks, and every module covers its question errorTags", () => {
+    const REPAIRED_SEMANTIC_RULES: Record<string, { mustMatch: RegExp; mustNotMatch: RegExp }> = {
+      "modul-12-stative-vs-dynamic-verbs": {
+        mustMatch: /stative|stativity|linking|keadaan|persepsi/i,
+        mustNotMatch: /ablaut pattern/i,
+      },
+      "modul-14-modals-auxiliaries": {
+        mustMatch: /modal|needn't|semi-modal|used to|deontik|epistemik/i,
+        mustNotMatch: /ciri semantis verba keadaan/i,
+      },
+      "modul-17-participle-adjectives": {
+        mustMatch: /participle|-ed|-ing|compound/i,
+        mustNotMatch: /FANBOYS/i,
+      },
+      "modul-18-comparative-superlative": {
+        mustMatch: /comparative|komparatif|equative|that of/i,
+        mustNotMatch: /verbal noun/i,
+      },
+      "modul-19-adverbs-placement": {
+        mustMatch: /adverb|adverbia|flat adverb|stance|split infinitive/i,
+        mustNotMatch: /separable phrasal verbs/i,
+      },
+      "modul-21-dependent-prepositions": {
+        mustMatch: /dependent preposition|preposisi terikat|tanpa preposisi|capable of/i,
+        mustNotMatch: /5 pola dasar/i,
+      },
+      "modul-22-clause-anatomy": {
+        mustMatch: /clause|klausa|finite|complement|adjunct/i,
+        mustNotMatch: /3 waktu x 4 aspek/i,
+      },
+      "modul-23-five-sentence-patterns": {
+        mustMatch: /5 pola|S-V-O|S-V-IO-DO|S-V-O-OC|ditransitive/i,
+        mustNotMatch: /jembatan waktu masa lalu ke masa kini/i,
+      },
+      "modul-24-subject-verb-agreement-advanced": {
+        mustMatch: /intervening|as well as|one of the|proximity|collective/i,
+        mustNotMatch: /transformasi aktif ke pasif/i,
+      },
+      "modul-25-sentence-errors-elimination": {
+        mustMatch: /fragment|run-on|comma splice|semicolon|dangling/i,
+        mustNotMatch: /zero & first conditionals/i,
+      },
+      "modul-29-passive-voice": {
+        mustMatch: /passive|pasif|to be \+ v3|intransitif/i,
+        mustNotMatch: /defining relative clauses/i,
+      },
+      "modul-30-conditionals-logic": {
+        mustMatch: /conditional|kondisional|mixed|inversi kondisional/i,
+        mustNotMatch: /negative & limiting adverbials/i,
+      },
+      "modul-31-conjunctions-transitions": {
+        mustMatch: /FANBOYS|correlative|subordinat|conjunctive adverb|double conjunction/i,
+        mustNotMatch: /teori theme and rheme/i,
+      },
+      "modul-32-relative-clauses": {
+        mustMatch: /non-defining|whom|reduced relative|pied-piping/i,
+        mustNotMatch: /zombie nouns/i,
+      },
+      "modul-33-noun-clauses-embedded-questions": {
+        mustMatch: /noun clause|embedded question|what.*that|subject complement/i,
+        mustNotMatch: /it-cleft/i,
+      },
+      "modul-34-subjunctive-and-inversion": {
+        mustMatch: /subjunctive|inversi|inversion|not until|mandative/i,
+        mustNotMatch: /kaidah paralelisme/i,
+      },
+    };
+
+    const NEW_2026_SEMANTIC_RULES: Record<string, RegExp> = {
+      "modul-a1-prolog-grammar-map": /noun|verb|adjective|adverb|s-v-o/i,
+      "modul-a1-prolog-tenses-map": /3 waktu x 4 lensa|v1|v2|v3|v-ing/i,
+      "modul-a2-spelling-word-formation": /infleksi|-ies|-tion|-ment|complete the words/i,
+      "modul-b1-conditionals-basic": /zero conditional|first conditional|second conditional/i,
+      "modul-b1-defining-relative-clauses": /defining relative|contact clause|who|which|whose/i,
+      "modul-c1-parallelism-syntax": /parallelism|paralelisme|not only.*but also|broken parallelism/i,
+      "modul-b2-discourse-cohesion": /theme-rheme|given-to-new|substitusi|do so|lexical chains/i,
+      "modul-c1-absolute-register": /absolute structure|nominative absolute|with-absolutes|register/i,
+    };
+
+    const metaById = new Map(CURRICULUM_META.map((m) => [m.id, m]));
+    for (const [id, rule] of Object.entries(REPAIRED_SEMANTIC_RULES)) {
+      const mod = UPWORD_CURRICULUM.find((m) => m.id === id);
+      expect(mod, `Missing repaired module ${id}`).toBeDefined();
+      expect(mod!.contentRevision, `${id} must set contentRevision=2`).toBe(2);
+      expect(metaById.get(id)?.contentRevision, `${id} meta must set contentRevision=2`).toBe(2);
+
+      const surface = [
+        mod!.coreConceptSummary,
+        ...mod!.sections.map((s) => `${s.title ?? ""} ${s.formula ?? ""} ${s.explanation}`),
+      ].join(" ");
+      expect(surface, `${id} sections/summary must match topic keywords`).toMatch(rule.mustMatch);
+      expect(surface, `${id} sections/summary must not retain shifted topic text`).not.toMatch(
+        rule.mustNotMatch,
+      );
+    }
+
+    for (const [id, mustMatch] of Object.entries(NEW_2026_SEMANTIC_RULES)) {
+      const mod = UPWORD_CURRICULUM.find((m) => m.id === id);
+      expect(mod, `Missing new 2026+ module ${id}`).toBeDefined();
+      expect(metaById.get(id), `Missing curriculumMeta entry for ${id}`).toBeDefined();
+      const surface = [
+        mod!.coreConceptSummary,
+        ...mod!.sections.map((s) => `${s.title ?? ""} ${s.formula ?? ""} ${s.explanation}`),
+      ].join(" ");
+      expect(surface, `${id} sections/summary must match topic keywords`).toMatch(mustMatch);
+    }
+
+    // 48/48 modules carry usedInExams (>= 2) with 1:1 curriculumMeta parity and zero legacy TOEFL ITP references
+    for (const mod of UPWORD_CURRICULUM) {
+      expect(
+        Array.isArray(mod.usedInExams) && mod.usedInExams.length >= 2,
+        `Module ${mod.id} must declare at least 2 usedInExams entries`,
+      ).toBe(true);
+      const meta = metaById.get(mod.id);
+      expect(meta?.usedInExams, `Module ${mod.id} usedInExams must match curriculumMeta 1:1`).toEqual(
+        mod.usedInExams,
+      );
+      const serialized = JSON.stringify(mod);
+      expect(
+        /\bTOEFL\s*ITP\b|\bITP\b|\bSWE\b/i.test(serialized),
+        `Module ${mod.id} still contains a legacy TOEFL ITP / SWE reference`,
+      ).toBe(false);
+    }
+
+    const ERROR_TAG_TEACHING_KEYWORDS: Record<CurriculumErrorTag, RegExp> = {
+      "SUBJ-MISSING": /subjek|subject|dummy|there is|there are|it is/i,
+      "CASE-SUBJ-OBJ": /subject pronoun|object pronoun|kata ganti|possessive|reflexive|reciprocal|\bme\b|\bhim\b|\bher\b/i,
+      "TOBE-PLUS-VERB": /to be|am,\s*is,\s*are|was,\s*were|nominal|kata kerja bantu/i,
+      "SVA-BASIC": /tunggal|jamak|singular|plural|-s\/-es|\bhas\b|\bis\b|\bare\b|agreement|kesesuaian/i,
+      "SVA-INTERVENING": /intervening|sisipan|di tengah|each|every|neither|either|as well as|one of|subjek tunggal|agreement|\bhas\b/i,
+      "DO-DOUBLE-MARK": /\bdo\b|\bdoes\b|\bdid\b|don't|v1 polos|penandaan ganda|bare infinitive/i,
+      "ARTICLE-PLURAL": /article|artikel|countable|uncountable|jamak|plural|singular|quantifier|partitif|collective|objek/i,
+      "PP-VS-PS": /present perfect|past simple|simple past|past perfect|have\/has|had \+ v3|\bv2\b|\bv3\b|since|\bfor\b|already|yet/i,
+      "VERB-PATTERN": /verb|verba|kata kerja|gerund|infinitive|v-ing|to[- ]v1|modal|stative|causative|conditional|subjunctive|participle|phrasal/i,
+      "FRAGMENT-RUNON": /fragment|run-on|comma splice|klausa|clause|konjungsi|penghubung|semicolon|titik koma|dangling|participle/i,
+      "PASSIVE-VOICE": /passive|pasif|be \+ v3|intransitif|intransitive|participle|-ed\b/i,
+      "CLAUSE-ORDER": /clause|klausa|inversion|inversi|urutan|posisi|order|question|pertanyaan|relative|conditional|subjunctive|cleft|reported|\bwhen\b|\bwhile\b|there is|pola|S-V/i,
+      "WORD-FORM": /adjective|adjektiva|kata sifat|adverb|adverbia|preposition|preposisi|noun|nomina|participle|comparative|superlative|ordinal|cardinal|salam|kapital|possessive|\bits\b|suffix|hedging|collocation|kolokasi|linking/i,
+      "PARALLELISM": /parallel|paralel|correlative|korelatif|comparative|komparatif|konjungsi|fanboys|that of|those of|the more/i,
+    };
+
+    for (const mod of UPWORD_CURRICULUM) {
+      const tags = new Set<CurriculumErrorTag>();
+      for (const q of mod.questions) {
+        if (q.errorTag) tags.add(q.errorTag);
+      }
+      for (const task of mod.errorCorrectionTasks) {
+        if (task.errorTag) tags.add(task.errorTag);
+      }
+      const teachingCorpus = [
+        mod.coreConceptSummary,
+        ...(mod.goldenRules ?? []),
+        ...mod.sections.flatMap((s) => [
+          s.title ?? "",
+          s.explanation,
+          s.formula ?? "",
+          s.commonPitfall ?? "",
+          s.contrastiveAnalysis?.linguisticReason ?? "",
+        ]),
+      ].join(" ");
+
+      for (const tag of tags) {
+        expect(
+          teachingCorpus,
+          `Module ${mod.id} tests errorTag ${tag} without matching teaching coverage in sections/summary/goldenRules`,
+        ).toMatch(ERROR_TAG_TEACHING_KEYWORDS[tag]);
+      }
+    }
+  });
+
+  it("Anti-False-Credit Migration Gate: splits true credit merges from redirect-only legacy fallbacks and maps relocated modules to Tracks", () => {
+    // Redirect-only retired modules NEVER transfer completion credit
+    expect(
+      normalizeActiveCompletedTopics([
+        "modul-06-noun-types",
+        "modul-11-core-verb-types",
+        "modul-16-royal-order-adjectives",
+      ]),
+    ).toEqual([]);
+
+    // True 1:1 merged modules cleanly transfer completion credit
+    expect(
+      normalizeActiveCompletedTopics([
+        "modul-15-semi-modals-phrasals",
+        "modul-13-linking-verbs",
+      ]),
+    ).toEqual(["modul-14-modals-auxiliaries", "modul-12-stative-vs-dynamic-verbs"]);
+
+    // Legacy URL resolution still smoothly navigates without 404s
+    expect(resolveModuleId("modul-11-core-verb-types")).toBe("modul-29-passive-voice");
+    expect(resolveModuleId("modul-06-noun-types")).toBe("modul-24-subject-verb-agreement-advanced");
+    expect(resolveModuleId("modul-16-royal-order-adjectives")).toBe(
+      "modul-a1-imperatives-basic-connectors",
+    );
+    expect(Object.keys(LEGACY_MODULE_CREDIT_ALIASES).sort()).toEqual([
+      "modul-00e-to-be-present-foundations",
+      "modul-13-linking-verbs",
+      "modul-15-semi-modals-phrasals",
+    ]);
+    expect(Object.keys(LEGACY_MODULE_REDIRECT_ONLY).sort()).toEqual([
+      "modul-06-noun-types",
+      "modul-11-core-verb-types",
+      "modul-16-royal-order-adjectives",
+    ]);
+
+    // Relocated A1 dictation & pragmatics modules map to pronunciation-speaking track units
+    expect(RELOCATED_MODULE_TO_LESSON_SLUG["modul-00b-numbers-colors-time"]).toBe(
+      "spelling-numbers-dictation-survival",
+    );
+    expect(RELOCATED_MODULE_TO_LESSON_SLUG["modul-00c-greetings-social-expressions"]).toBe(
+      "spoken-pragmatics-repair-and-circumlocution",
+    );
+    expect(
+      normalizeActiveCompletedLessons([], [
+        "modul-00b-numbers-colors-time",
+        "modul-00c-greetings-social-expressions",
+      ]).sort(),
+    ).toEqual(["pron-01", "pron-05"]);
+  });
+
+  it("Interleaved Track Scheduling Gate: foundation-30 interleaves mandatory beginner tracks and ielts-60/toefl-60 schedule tracks within Week 1", () => {
+    const f30 = generateRoadmap("foundation-30", "A1");
+    expect(f30.roadmapVersion).toBe(4);
+    expect(f30.days).toHaveLength(30);
+
+    const f30TrackSlugs = f30.days
+      .flatMap((d) => d.tasks)
+      .filter((t) => t.targetTab === "tracks")
+      .map((t) => t.targetOptions?.lessonSlug);
+    expect(f30TrackSlugs).toContain("spelling-numbers-dictation-survival");
+    expect(f30TrackSlugs).toContain("word-formation-prefixes-suffixes");
+    expect(f30TrackSlugs).toContain("spoken-pragmatics-repair-and-circumlocution");
+
+    const activeIds = new Set(CURRICULUM_META.map((m) => m.id));
+    for (const day of f30.days) {
+      const modTask = day.tasks.find((t) => t.targetTab === "modules");
+      if (modTask?.targetOptions?.topicId) {
+        expect(activeIds.has(modTask.targetOptions.topicId)).toBe(true);
+      }
+    }
+
+    const ielts60 = generateRoadmap("ielts-60", "B1");
+    expect(ielts60.days).toHaveLength(60);
+    expect(
+      ielts60.days.slice(0, 7).some((d) => d.tasks.some((t) => t.targetTab === "tracks")),
+      "ielts-60 must schedule a tracks task within the first 7 days",
+    ).toBe(true);
+
+    const toefl60 = generateRoadmap("toefl-60", "B1");
+    expect(toefl60.days).toHaveLength(60);
+    expect(
+      toefl60.days.slice(0, 7).some((d) => d.tasks.some((t) => t.targetTab === "tracks")),
+      "toefl-60 must schedule a tracks task within the first 7 days",
+    ).toBe(true);
+  });
+
   it("contains ZERO em dashes (U+2014) or en dashes (U+2013) across curriculum, engine, lesson, and core UI files", () => {
     const appRoot = path.resolve(__dirname, "../../..");
     const lessonsDir = path.join(appRoot, "src/data/lessons");
@@ -541,7 +809,12 @@ describe("Curriculum Architecture, Answer-Slot Balance, Score Parity & Dead-Link
       "src/lib/roadmapEngine.ts",
       "src/lib/mistakeBankService.ts",
       "src/lib/adaptiveDiagnosticEngine.ts",
+      "src/services/storage.ts",
+      "src/stores/useAppStore.ts",
       "src/components/studios/LessonView.tsx",
+      "src/components/studios/ModulesView.tsx",
+      "src/components/studios/VaultView.tsx",
+      "src/components/studios/DiagnosticView.tsx",
       "src/screens/HomeScreen.tsx",
       "src/screens/LearnScreen.tsx",
       "src/screens/QuizScreen.tsx",

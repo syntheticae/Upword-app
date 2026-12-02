@@ -82,6 +82,24 @@ const TOP_SEGMENTS: Array<{ id: LearnSegment; label: string }> = [
 ];
 
 const CEFR_FILTERS = ["all", "A1", "A2", "B1", "B2", "C1"] as const;
+const REV_ACK_STORAGE_KEY = "upword_curriculum_rev_ack_v1";
+
+function readRevisionAckMap(): Record<string, number> {
+  if (typeof window === "undefined" || !window.localStorage) return {};
+  try {
+    const raw = window.localStorage.getItem(REV_ACK_STORAGE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as unknown;
+    if (!parsed || typeof parsed !== "object") return {};
+    const out: Record<string, number> = {};
+    for (const [k, v] of Object.entries(parsed as Record<string, unknown>)) {
+      if (typeof v === "number" && Number.isFinite(v)) out[k] = v;
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
 
 export const LearnScreen: React.FC<LearnScreenProps> = ({
   segment,
@@ -110,6 +128,7 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
   const [moduleQuery, setModuleQuery] = useState("");
   const [collapsedPhases, setCollapsedPhases] = useState<Record<number, boolean>>({});
   const [expandedOptionalPhases, setExpandedOptionalPhases] = useState<Record<number, boolean>>({});
+  const [revAckMap, setRevAckMap] = useState<Record<string, number>>(() => readRevisionAckMap());
 
   useEffect(() => {
     if (activeCompletedTopics) {
@@ -118,6 +137,7 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
   }, [activeCompletedTopics]);
 
   useEffect(() => {
+    setRevAckMap(readRevisionAckMap());
     progressRepository.getProgress().then((p) => {
       setCompletedTopicIds(normalizeActiveCompletedTopics(p.completedTopics));
     });
@@ -150,7 +170,8 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
         m.title.toLowerCase().includes(q) ||
         m.subtitle.toLowerCase().includes(q) ||
         String(m.moduleNumber).toLowerCase().includes(q) ||
-        phase.fullName.toLowerCase().includes(q)
+        phase.fullName.toLowerCase().includes(q) ||
+        m.usedInExams.some((exam) => exam.toLowerCase().includes(q))
       );
     };
 
@@ -215,7 +236,7 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
   if (subMode !== "hub") {
     const subTitle =
       subMode === "modules"
-        ? `Roadmap (${CURRICULUM_MODULE_COUNT} Modul)`
+        ? `Roadmap (${CURRICULUM_MODULE_COUNT} Modul Wajib)`
         : "Materi Spesialisasi";
 
     return (
@@ -267,6 +288,10 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
 
   const renderModuleRow = (mod: CurriculumModuleMeta, phase: RoadmapPhaseMeta) => {
     const isDone = completedSet.has(mod.id);
+    const needsRevisionReview =
+      isDone &&
+      (mod.contentRevision ?? 1) >= 2 &&
+      (revAckMap[mod.id] ?? 0) < (mod.contentRevision ?? 1);
     return (
       <button
         key={mod.id}
@@ -323,13 +348,69 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
           >
             {mod.title}
           </b>
-          <small style={{ display: "flex", alignItems: "center", gap: 6 }}>
+          <small style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 6 }}>
             <span>{mod.cefrBand}</span>
             <span>·</span>
             <span style={{ display: "inline-flex", alignItems: "center", gap: 3 }}>
               <Clock style={{ width: 11, height: 11 }} /> ~{mod.estimatedMinutes || 15} mnt
             </span>
+            {needsRevisionReview && (
+              <span
+                className="text-amber-700 dark:text-amber-300"
+                style={{
+                  fontSize: 9.5,
+                  fontWeight: 700,
+                  padding: "1px 7px",
+                  borderRadius: 999,
+                  background: "rgba(245, 158, 11, 0.14)",
+                  border: "1px solid rgba(245, 158, 11, 0.35)",
+                  lineHeight: 1.4,
+                }}
+              >
+                Materi Diperbarui
+              </span>
+            )}
           </small>
+          {mod.usedInExams && mod.usedInExams.length > 0 && (
+            <span
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                alignItems: "center",
+                gap: 4,
+                marginTop: 4,
+              }}
+            >
+              <span
+                className="mut"
+                style={{
+                  fontSize: 9.5,
+                  fontWeight: 700,
+                  textTransform: "uppercase",
+                  letterSpacing: "0.04em",
+                }}
+              >
+                Dipakai di:
+              </span>
+              {mod.usedInExams.slice(0, 3).map((examLabel) => (
+                <span
+                  key={examLabel}
+                  style={{
+                    fontSize: 9.5,
+                    fontWeight: 600,
+                    padding: "1px 7px",
+                    borderRadius: 999,
+                    background: "var(--ctrl)",
+                    border: "1px solid var(--line)",
+                    color: "var(--mut)",
+                    lineHeight: 1.4,
+                  }}
+                >
+                  {examLabel}
+                </span>
+              ))}
+            </span>
+          )}
         </span>
         <ArrowRight className="i mut" style={{ width: 16, height: 16, flex: "none" }} />
       </button>
@@ -743,7 +824,11 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
                                 }}
                               >
                                 <Layers style={{ width: 13.5, height: 13.5, opacity: 0.75 }} />
-                                <span>Pengayaan Opsional ({optionalModules.length} Modul)</span>
+                                <span>
+                                  {phase.cefr === "C1"
+                                    ? "Pengayaan C1 (Target Band 8.0+ / TOEFL 5.5-6.0)"
+                                    : `Pengayaan Opsional (${optionalModules.length} Modul)`}
+                                </span>
                               </span>
                               {isOptionalExpanded ? (
                                 <ChevronUp className="mut" style={{ width: 15, height: 15 }} />

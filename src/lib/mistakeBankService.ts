@@ -165,6 +165,14 @@ const MODULE_ID_TO_ERROR_TAG: Record<string, ErrorTagId> = {
   "modul-21-dependent-prepositions": "WORD-FORM",
   "modul-31-conjunctions-transitions": "PARALLELISM",
   "modul-35-participle-clauses-register-mastery": "PARALLELISM",
+  "modul-a1-prolog-grammar-map": "CLAUSE-ORDER",
+  "modul-a1-prolog-tenses-map": "PP-VS-PS",
+  "modul-a2-spelling-word-formation": "WORD-FORM",
+  "modul-b1-conditionals-basic": "CLAUSE-ORDER",
+  "modul-b1-defining-relative-clauses": "CLAUSE-ORDER",
+  "modul-c1-parallelism-syntax": "PARALLELISM",
+  "modul-b2-discourse-cohesion": "PARALLELISM",
+  "modul-c1-absolute-register": "PARALLELISM",
 };
 
 const CATEGORY_KEYWORD_RULES: ReadonlyArray<readonly [RegExp, ErrorTagId]> = [

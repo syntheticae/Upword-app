@@ -14,6 +14,7 @@ import {
 import {
   ACTIVE_CURRICULUM_ID_SET,
   CURRICULUM_META,
+  LEGACY_MODULE_CREDIT_ALIASES,
   RELOCATED_MODULE_TO_LESSON_SLUG,
   TRACK_PREVIEWS,
   resolveModuleId,
@@ -21,7 +22,7 @@ import {
 } from '@/data/curriculumMeta';
 import { getLessonBySlug } from '@/data/tracks';
 
-export const CURRENT_ROADMAP_VERSION = 3;
+export const CURRENT_ROADMAP_VERSION = 4;
 
 export type VersionedUserRoadmapProgress = UserRoadmapProgress & {
   roadmapVersion?: number;
@@ -117,11 +118,14 @@ export const ROADMAP_PRESETS: RoadmapPresetMeta[] = [
 ];
 
 /**
- * Curated 30-day Foundation sequence aligned with spiral CEFR progression:
- * 30 unique active required Core Roadmap modules (have+V3 strictly before tenses, zero optional enrichment).
+ * Curated 27-module Foundation core sequence aligned with the 2026+ spiral CEFR progression
+ * (paired with 3 interleaved mandatory Track lessons on Days 6, 16, and 24 for 30 total days;
+ * Prolog Grammar & Tenses open Fase 1, Have/Has/Had sits strictly before Tenses, zero optional enrichment).
  */
 export const FOUNDATION_30_MODULE_IDS: string[] = [
-  // Phase 1 (Days 1-10): A1 Core Sentence Architecture
+  // Phase 1 (10 A1 modules): Prolog Grammar & Tenses + Core Sentence Architecture
+  'modul-a1-prolog-grammar-map',
+  'modul-a1-prolog-tenses-map',
   'modul-01-subject-pronouns',
   'modul-01b-object-pronouns',
   'modul-01c-dummy-it-there',
@@ -129,10 +133,8 @@ export const FOUNDATION_30_MODULE_IDS: string[] = [
   'modul-05-subject-verb-agreement-fundamental',
   'modul-04-do-does-did-operator',
   'modul-00d-5w1h-basic-questions',
-  'modul-00b-numbers-colors-time',
   'modul-a1-imperatives-basic-connectors',
-  'modul-00c-greetings-social-expressions',
-  // Phase 2 (Days 11-21): A2 Nouns, Articles, Prepositions, Have/Has/Had BEFORE Tenses & Core Verb Patterns
+  // Phase 2 (12 A2 modules): Nouns, Articles, Prepositions, Have/Has/Had BEFORE Tenses, Core Verbs & Word Formation
   'modul-07-countable-uncountable',
   'modul-08-articles-system',
   'modul-10-quantifiers-distributives',
@@ -144,17 +146,64 @@ export const FOUNDATION_30_MODULE_IDS: string[] = [
   'modul-a2-past-simple-vs-present-perfect',
   'modul-28-future-dimensions',
   'modul-a2-core-verb-patterns-and-clauses',
-  // Phase 3 (Days 22-30): B1 Core Verbs, Modals, Adjectives/Adverbs & B2 Clause Bridge
+  'modul-a2-spelling-word-formation',
+  // Phase 3 (5 B1 bridge modules): Stative/Linking, Gerunds, Modals, Early Conditionals & Defining Relative Clauses
   'modul-12-stative-vs-dynamic-verbs',
-  'modul-13-linking-verbs',
   'modul-b1-gerunds-infinitives',
   'modul-14-modals-auxiliaries',
-  'modul-15-semi-modals-phrasals',
-  'modul-17-participle-adjectives',
-  'modul-18-comparative-superlative',
-  'modul-19-adverbs-placement',
-  'modul-22-clause-anatomy',
+  'modul-b1-conditionals-basic',
+  'modul-b1-defining-relative-clauses',
 ];
+
+type FoundationDaySlot =
+  | { kind: 'module'; moduleId: string }
+  | { kind: 'track'; trackSlug: string; lessonSlug: string };
+
+const FOUNDATION_30_TRACK_INTERLEAVES: Readonly<
+  Record<number, { trackSlug: string; lessonSlug: string }>
+> = {
+  6: {
+    trackSlug: 'pronunciation-speaking',
+    lessonSlug: 'spelling-numbers-dictation-survival',
+  },
+  16: {
+    trackSlug: 'vocabulary-mastery',
+    lessonSlug: 'word-formation-prefixes-suffixes',
+  },
+  24: {
+    trackSlug: 'pronunciation-speaking',
+    lessonSlug: 'spoken-pragmatics-repair-and-circumlocution',
+  },
+};
+
+function buildFoundation30Slots(cefrLevel?: string): FoundationDaySlot[] {
+  const startOffset =
+    cefrLevel && /\b(B1|B2|C1|C2)\b/i.test(cefrLevel) ? 10 : 0;
+  const sequence = [
+    ...FOUNDATION_30_MODULE_IDS.slice(startOffset),
+    ...FOUNDATION_30_MODULE_IDS.slice(0, startOffset),
+  ];
+
+  const slots: FoundationDaySlot[] = [];
+  let coreCursor = 0;
+  for (let day = 1; day <= 30; day++) {
+    const interleave = FOUNDATION_30_TRACK_INTERLEAVES[day];
+    if (interleave) {
+      slots.push({
+        kind: 'track',
+        trackSlug: interleave.trackSlug,
+        lessonSlug: interleave.lessonSlug,
+      });
+    } else {
+      slots.push({
+        kind: 'module',
+        moduleId: sequence[coreCursor % sequence.length],
+      });
+      coreCursor += 1;
+    }
+  }
+  return slots;
+}
 
 const WRITING_30_MODULE_IDS: string[] = [
   'modul-07-countable-uncountable',
@@ -166,21 +215,21 @@ const WRITING_30_MODULE_IDS: string[] = [
   'modul-a2-past-simple-vs-present-perfect',
   'modul-28-future-dimensions',
   'modul-a2-core-verb-patterns-and-clauses',
+  'modul-a2-spelling-word-formation',
   'modul-12-stative-vs-dynamic-verbs',
-  'modul-13-linking-verbs',
+  'modul-b1-gerunds-infinitives',
   'modul-14-modals-auxiliaries',
   'modul-18-comparative-superlative',
-  'modul-19-adverbs-placement',
+  'modul-b1-conditionals-basic',
+  'modul-b1-defining-relative-clauses',
+  'modul-29-passive-voice',
   'modul-b2-perfect-continuous-future-perfect',
-  'modul-21-dependent-prepositions',
   'modul-22-clause-anatomy',
-  'modul-23-five-sentence-patterns',
   'modul-24-subject-verb-agreement-advanced',
   'modul-25-sentence-errors-elimination',
-  'modul-29-passive-voice',
-  'modul-30-conditionals-logic',
   'modul-31-conjunctions-transitions',
-  'modul-32-relative-clauses',
+  'modul-c1-parallelism-syntax',
+  'modul-b2-discourse-cohesion',
   'modul-35-participle-clauses-register-mastery',
 ];
 
@@ -213,14 +262,23 @@ function resolveMatchedLabForModule(
   subtitle: string;
   targetOptions?: RoadmapTask['targetOptions'];
 } {
-  if (moduleId.includes('greetings')) {
+  if (
+    moduleId.includes('greetings') ||
+    moduleId.includes('spelling-numbers') ||
+    moduleId.includes('spoken-pragmatics')
+  ) {
     return {
       targetTab: 'phonetics',
       title: 'Lab Fonetik IPA & Prioritas Bunyi Indonesia',
       subtitle: 'Latih vokal pendek/panjang, konsonan akhir, word stress & shadowing mic',
     };
   }
-  if (moduleId.includes('preposition') || moduleId.includes('countable') || moduleId.includes('articles')) {
+  if (
+    moduleId.includes('preposition') ||
+    moduleId.includes('countable') ||
+    moduleId.includes('articles') ||
+    moduleId.includes('word-formation')
+  ) {
     return {
       targetTab: 'collocations',
       title: 'Latihan Preposisi & Kolokasi Akademis',
@@ -338,27 +396,48 @@ export function generateRoadmap(
   const cefrStartIdx = getCefrStartModuleIndex(cefrLevel);
 
   if (targetId === 'foundation-30') {
-    const startOffset =
-      cefrLevel && /\b(B1|B2|C1|C2)\b/i.test(cefrLevel) ? 10 : 0;
-    const sequence = [
-      ...FOUNDATION_30_MODULE_IDS.slice(startOffset),
-      ...FOUNDATION_30_MODULE_IDS.slice(0, startOffset),
-    ];
+    const slots = buildFoundation30Slots(cefrLevel);
 
     for (let day = 1; day <= totalDays; day++) {
       const phase = day <= 10 ? 1 : day <= 20 ? 2 : 3;
       const phaseName =
         phase === 1
-          ? 'Fase 1: Kalimat Inti, Pronoun & Dimensi Waktu Dasar'
+          ? 'Fase 1: Prolog Peta Grammar/Tenses, Kalimat Inti & Dikte Dasar'
           : phase === 2
-            ? 'Fase 2: Nomina, Artikel, Preposisi, Modals & Gerund'
-            : 'Fase 3: Pola Kalimat, SVA & Jembatan B1-B2';
+            ? 'Fase 2: Nomina, Artikel, Preposisi, Have/Has/Had & Tenses Inti'
+            : 'Fase 3: Word Formation, Pola Kata Kerja, Modals & Jembatan B1';
 
-      const curMod = getModuleById(sequence[(day - 1) % sequence.length]);
-      const matchedLab = resolveMatchedLabForModule(curMod.id, targetId, day);
+      const slot = slots[(day - 1) % slots.length];
+      let step1Task: RoadmapTask;
+      let daySubjectTitle: string;
+      let labHintKey: string;
 
-      const tasks: RoadmapTask[] = [
-        {
+      if (slot.kind === 'track') {
+        const resolvedLesson = getLessonBySlug(slot.trackSlug, slot.lessonSlug);
+        daySubjectTitle = resolvedLesson
+          ? `${resolvedLesson.track.title}: ${resolvedLesson.lesson.title}`
+          : slot.lessonSlug;
+        labHintKey = slot.lessonSlug;
+        step1Task = {
+          id: `task_d${day}_theory`,
+          type: 'module',
+          title: daySubjectTitle,
+          subtitle:
+            resolvedLesson?.lesson.summary ||
+            'Unit spesialisasi wajib untuk memperkuat dikte, ejaan, dan komunikasi praktis',
+          estimatedMinutes: 9,
+          targetTab: 'tracks',
+          targetOptions: {
+            trackSlug: resolvedLesson?.track.slug || slot.trackSlug,
+            lessonSlug: resolvedLesson?.lesson.slug || slot.lessonSlug,
+          },
+          completed: false,
+        };
+      } else {
+        const curMod = getModuleById(slot.moduleId);
+        daySubjectTitle = curMod.title;
+        labHintKey = curMod.id;
+        step1Task = {
           id: `task_d${day}_theory`,
           type: 'module',
           title: `Bab ${String(curMod.moduleNumber).padStart(2, '0')}: ${curMod.title}`,
@@ -367,7 +446,13 @@ export function generateRoadmap(
           targetTab: 'modules',
           targetOptions: { topicId: curMod.id },
           completed: false,
-        },
+        };
+      }
+
+      const matchedLab = resolveMatchedLabForModule(labHintKey, targetId, day);
+
+      const tasks: RoadmapTask[] = [
+        step1Task,
         {
           id: `task_d${day}_lab`,
           type: 'lab',
@@ -394,7 +479,7 @@ export function generateRoadmap(
 
       days.push({
         dayNumber: day,
-        themeTitle: `Hari ${day}: ${curMod.title}`,
+        themeTitle: `Hari ${day}: ${daySubjectTitle}`,
         phase,
         phaseName,
         tasks,
@@ -417,6 +502,9 @@ export function generateRoadmap(
       true,
     );
 
+    let coreCursor = 0;
+    let trackCursor = 0;
+
     for (let day = 1; day <= totalDays; day++) {
       const phase = day <= 20 ? 1 : day <= 40 ? 2 : 3;
       const phaseName = isIelts
@@ -431,11 +519,11 @@ export function generateRoadmap(
             ? 'Fase 2: Format TOEFL iBT 2026 (Adaptive & New Tasks)'
             : 'Fase 3: Simulasi Penuh 4-Skill & Kalibrasi Band 1-6';
 
-      const coreIndex = day - 1;
-      const useCoreModule = coreIndex < remainingCoreModules.length;
-      const curMod = useCoreModule ? remainingCoreModules[coreIndex] : null;
+      const isScheduledTrackDay = day % 4 === 0;
+      const useCoreModule = !isScheduledTrackDay && coreCursor < remainingCoreModules.length;
+      const curMod = useCoreModule ? remainingCoreModules[coreCursor++] : null;
       const trackLesson = !useCoreModule
-        ? examTrackPool[(coreIndex - remainingCoreModules.length) % Math.max(1, examTrackPool.length)]
+        ? examTrackPool[trackCursor++ % Math.max(1, examTrackPool.length)]
         : null;
 
       const step1Task: RoadmapTask = curMod
@@ -595,10 +683,10 @@ export function generateRoadmap(
 }
 
 /**
- * Pure non-destructive reconciler (`roadmapVersion: 3`) for persisted roadmaps in localStorage / Supabase vault.
- * Cleans up retired pronunciation module IDs, stale `"Bab 0A"` / `"Declension"` / legacy score titles,
- * legacy `conversation-english` track slugs, and outdated prereq ordering (`have+V3` before tenses)
- * while preserving `currentDayIndex` and every completed `dayNumber` / `completed` flag.
+ * Pure non-destructive reconciler (`roadmapVersion: 4`) for persisted roadmaps in localStorage / Supabase vault.
+ * Upgrades v1/v2/v3 roadmaps to v4: cleans up retired/relocated module IDs, resolves merged credit aliases
+ * and redirect-only legacy IDs, aligns foundation-30 to the 27+3 interleaved Track schedule, and enforces
+ * `have+V3` before tenses while preserving `currentDayIndex` and every completed `dayNumber` / `completed` flag.
  */
 export function reconcilePersistedRoadmap(
   roadmap: UserRoadmapProgress,
@@ -608,6 +696,10 @@ export function reconcilePersistedRoadmap(
   const currentVersion = (roadmap as VersionedUserRoadmapProgress).roadmapVersion ?? 0;
   const needsUpgrade = currentVersion < CURRENT_ROADMAP_VERSION;
   let mutated = currentVersion !== CURRENT_ROADMAP_VERSION;
+  const foundationV4Slots =
+    roadmap.targetId === 'foundation-30' && needsUpgrade
+      ? buildFoundation30Slots(roadmap.diagnosticLevelAtStart)
+      : null;
 
   const updatedDays: RoadmapDayPlan[] = roadmap.days.map((dayPlan) => {
     let dayMutated = false;
@@ -622,6 +714,86 @@ export function reconcilePersistedRoadmap(
         /^Bab\s+0[A-E]\b/i.test(task.title) || /\bSistem 26 Alfabet\b/i.test(task.title);
       const hasStaleCopyTitle =
         /\bDeclension\b|\bTOEFL\s*110\+|\bIELTS\s*8\.5\+/i.test(task.title);
+
+      // 0. On legacy (< v4) foundation-30 roadmaps, align each day's primary theory slot to the v4 27+3 schedule
+      const isPrimaryTheoryTask =
+        task.id.endsWith('_theory') ||
+        task.targetTab === 'modules' ||
+        task.targetTab === 'tracks' ||
+        Boolean(rawTopicId) ||
+        Boolean(rawTrackSlug) ||
+        hasLegacyBabTitle ||
+        hasStaleCopyTitle;
+
+      if (foundationV4Slots && isPrimaryTheoryTask) {
+        const slot =
+          foundationV4Slots[Math.max(0, dayPlan.dayNumber - 1) % foundationV4Slots.length];
+        if (slot.kind === 'track') {
+          const resolvedLesson = getLessonBySlug(slot.trackSlug, slot.lessonSlug);
+          const nextTrackSlug = resolvedLesson?.track.slug || slot.trackSlug;
+          const nextLessonSlug = resolvedLesson?.lesson.slug || slot.lessonSlug;
+          const nextTitle = resolvedLesson
+            ? `${resolvedLesson.track.title}: ${resolvedLesson.lesson.title}`
+            : nextLessonSlug;
+          const nextSubtitle =
+            resolvedLesson?.lesson.summary ||
+            'Unit spesialisasi wajib untuk memperkuat dikte, ejaan, dan komunikasi praktis';
+          if (!primarySubjectFallback) primarySubjectFallback = nextTitle;
+          if (
+            task.targetTab !== 'tracks' ||
+            rawTrackSlug !== nextTrackSlug ||
+            rawLessonSlug !== nextLessonSlug ||
+            task.title !== nextTitle ||
+            Boolean(rawTopicId)
+          ) {
+            dayMutated = true;
+            nextThemeSubject = nextTitle;
+            const restOpts = { ...(task.targetOptions || {}) };
+            delete restOpts.topicId;
+            return {
+              ...task,
+              title: nextTitle,
+              subtitle: nextSubtitle,
+              targetTab: 'tracks',
+              targetOptions: {
+                ...restOpts,
+                trackSlug: nextTrackSlug,
+                lessonSlug: nextLessonSlug,
+              },
+            };
+          }
+          return task;
+        }
+
+        const mod = getModuleById(slot.moduleId);
+        const nextTitle = `Bab ${String(mod.moduleNumber).padStart(2, '0')}: ${mod.title}`;
+        if (!primarySubjectFallback) primarySubjectFallback = mod.title;
+        if (
+          task.targetTab !== 'modules' ||
+          rawTopicId !== mod.id ||
+          task.title !== nextTitle ||
+          task.subtitle !== mod.subtitle ||
+          Boolean(rawTrackSlug) ||
+          Boolean(rawLessonSlug)
+        ) {
+          dayMutated = true;
+          nextThemeSubject = mod.title;
+          const restOpts = { ...(task.targetOptions || {}) };
+          delete restOpts.trackSlug;
+          delete restOpts.lessonSlug;
+          return {
+            ...task,
+            title: nextTitle,
+            subtitle: mod.subtitle,
+            targetTab: 'modules',
+            targetOptions: {
+              ...restOpts,
+              topicId: mod.id,
+            },
+          };
+        }
+        return task;
+      }
 
       // 1. Reconcile Track tasks (including legacy 'conversation-english' or aliased lesson slugs)
       if (task.targetTab === 'tracks' || rawTrackSlug) {
@@ -655,50 +827,18 @@ export function reconcilePersistedRoadmap(
 
       // 2. Reconcile Module tasks
       if (task.targetTab === 'modules' || rawTopicId || hasLegacyBabTitle || hasStaleCopyTitle) {
+        const creditAliasedId = rawTopicId ? LEGACY_MODULE_CREDIT_ALIASES[rawTopicId] : undefined;
         const resolvedTopicId = rawTopicId ? resolveModuleId(rawTopicId) : undefined;
-        const isRetiredPronunciation =
-          Boolean(rawTopicId && RELOCATED_MODULE_TO_LESSON_SLUG[rawTopicId]) ||
+        const relocatedSlug = rawTopicId ? RELOCATED_MODULE_TO_LESSON_SLUG[rawTopicId] : undefined;
+        const isRetiredOrRelocated =
+          Boolean(relocatedSlug) ||
           hasLegacyBabTitle ||
           Boolean(resolvedTopicId && !ACTIVE_CURRICULUM_ID_SET.has(resolvedTopicId));
 
-        if (isRetiredPronunciation) {
-          // On foundation-30 (or A1 opening days), upgrade directly to the active Fase 1 Core Roadmap sequence
-          if (
-            roadmap.targetId === 'foundation-30' ||
-            rawTopicId === 'modul-00a-alphabet-phonetics' ||
-            rawTopicId === 'modul-01b-core-pronunciation-id' ||
-            hasLegacyBabTitle
-          ) {
-            const fallbackId =
-              roadmap.targetId === 'foundation-30'
-                ? FOUNDATION_30_MODULE_IDS[
-                    Math.max(0, dayPlan.dayNumber - 1) % FOUNDATION_30_MODULE_IDS.length
-                  ]
-                : rawTopicId === 'modul-01b-core-pronunciation-id'
-                  ? 'modul-02-to-be-foundations'
-                  : CURRICULUM_META[0].id;
-            const mod = getModuleById(fallbackId);
-            const nextTitle = `Bab ${String(mod.moduleNumber).padStart(2, '0')}: ${mod.title}`;
-            dayMutated = true;
-            nextThemeSubject = mod.title;
-            primarySubjectFallback = mod.title;
-            return {
-              ...task,
-              title: nextTitle,
-              subtitle: mod.subtitle,
-              targetTab: 'modules',
-              targetOptions: {
-                ...task.targetOptions,
-                topicId: mod.id,
-              },
-            };
-          }
-
-          // Relocated B1 prosody module (`modul-b1-stress-connected-speech`) on exam/other roadmaps -> pronunciation-speaking track
-          const relocatedSlug =
-            (rawTopicId && RELOCATED_MODULE_TO_LESSON_SLUG[rawTopicId]) ||
-            'word-stress-endings-and-weak-forms';
-          const resolvedLesson = getLessonBySlug('pronunciation-speaking', relocatedSlug);
+        if (isRetiredOrRelocated) {
+          // Relocated pronunciation, dictation, and spoken-pragmatics modules -> pronunciation-speaking track
+          const targetRelocatedSlug = relocatedSlug || 'spelling-numbers-dictation-survival';
+          const resolvedLesson = getLessonBySlug('pronunciation-speaking', targetRelocatedSlug);
           if (resolvedLesson) {
             const nextTitle = `${resolvedLesson.track.title}: ${resolvedLesson.lesson.title}`;
             dayMutated = true;
@@ -720,38 +860,10 @@ export function reconcilePersistedRoadmap(
           }
         }
 
-        // On legacy (< v3) foundation-30 roadmaps, align all 30 module slots to the spiral v3 sequence
-        if (roadmap.targetId === 'foundation-30' && needsUpgrade) {
-          const seqId =
-            FOUNDATION_30_MODULE_IDS[
-              Math.max(0, dayPlan.dayNumber - 1) % FOUNDATION_30_MODULE_IDS.length
-            ];
-          const mod = getModuleById(seqId);
-          const nextTitle = `Bab ${String(mod.moduleNumber).padStart(2, '0')}: ${mod.title}`;
-          if (!primarySubjectFallback) primarySubjectFallback = mod.title;
-          if (
-            rawTopicId !== mod.id ||
-            task.title !== nextTitle ||
-            task.subtitle !== mod.subtitle
-          ) {
-            dayMutated = true;
-            nextThemeSubject = mod.title;
-            return {
-              ...task,
-              title: nextTitle,
-              subtitle: mod.subtitle,
-              targetTab: 'modules',
-              targetOptions: {
-                ...task.targetOptions,
-                topicId: mod.id,
-              },
-            };
-          }
-        }
-
-        // Sync active module's Bab number, title & subtitle if alias, numbering, or copy changed
-        if (resolvedTopicId && ACTIVE_CURRICULUM_ID_SET.has(resolvedTopicId)) {
-          const mod = getModuleById(resolvedTopicId);
+        // Sync active module's Bab number, title & subtitle if credit alias, redirect fallback, numbering, or copy changed
+        const targetActiveId = creditAliasedId || resolvedTopicId;
+        if (targetActiveId && ACTIVE_CURRICULUM_ID_SET.has(targetActiveId)) {
+          const mod = getModuleById(targetActiveId);
           const nextTitle = `Bab ${String(mod.moduleNumber).padStart(2, '0')}: ${mod.title}`;
           if (!primarySubjectFallback) primarySubjectFallback = mod.title;
           if (
@@ -964,7 +1076,9 @@ export function syncRoadmapWithExternalActivity(
   const base = reconcilePersistedRoadmap(roadmap);
   if (!opts.topicId && !opts.practiceDone && !opts.flashcardDone) return base;
 
-  const resolvedOptTopic = opts.topicId ? resolveModuleId(opts.topicId) : undefined;
+  const resolvedOptTopic = opts.topicId
+    ? LEGACY_MODULE_CREDIT_ALIASES[opts.topicId] || opts.topicId
+    : undefined;
   let hasChanged = false;
   const updatedDays = base.days.map((dayPlan) => {
     const updatedTasks = dayPlan.tasks.map((task) => {

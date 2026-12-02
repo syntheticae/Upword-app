@@ -586,10 +586,19 @@ Jangan memilih arti harfiah kalimatnya! Tanyakan: **Apa tujuan pembicara menguca
    - *Would it be possible to reschedule our review session for Wednesday afternoon?*
    - *I would greatly appreciate it if you could confirm whether digital scans are permitted.*
 4. **Penutup Profesional**:
-   *Thank you very much for your time and guidance. Sincerely, [Nama].*`,
+   *Thank you very much for your time and guidance. Sincerely, [Nama].*
+
+### Referensi Cepat Register Email & Surat (TOEFL 2026 Write an Email & IELTS GT Letter):
+| Elemen Korespondensi | Register Formal (Dosen, Dekan, Editor, Institusi) | Register Semi-Formal (Rekan Kerja, Teman Sekelas, Koordinator Klub) |
+|---|---|---|
+| **Pembuka (*Opening*)** | *Dear Professor Lin,* / *Dear Sir or Madam,* / *Dear Admissions Committee,* | *Dear Nadia,* / *Hi Alex,* / *Hello Campus Lab Team,* |
+| **Kalimat Tujuan** | *I am writing to inquire about...* / *I am writing regarding...* | *I'm writing to let you know about...* / *I wanted to follow up on...* |
+| **Permintaan Sopan (*Polite Requests*)** | *I would appreciate it if you could + V1...* / *Would it be possible to + V1...?* | *Could you + V1...?* / *Would you mind + V-ing...?* |
+| **Penutup (*Closing*)** | *Sincerely,* / *Kind regards,* / *Yours faithfully,* (bila nama penerima tidak diketahui) | *Best regards,* / *Warm regards,* / *Thanks again,* |
+| **Kontras Sapaan Malam (Email/Sesi Daring)** | **Sapaan saat bertemu/membuka:** *Good evening, Professor...* | **Hanya perpisahan malam/sebelum tidur:** *Good night!* (JANGAN dipakai sebagai pembuka email atau sapaan awal!) |`,
         ruleBox: {
           formula:
-            'Write an Email (7 Mnt): Salam Formal -> Kalimat Tujuan -> Bullet 1 & 2 (Detail Jelas) -> Bullet 3 (Permintaan Sopan: Would it be possible...) -> Penutup',
+            'Write an Email (7 Mnt): Salam Formal -> Kalimat Tujuan -> Bullet 1 & 2 (Detail Jelas) -> Bullet 3 (Permintaan Sopan: Could you / Would you mind + V-ing / I would appreciate it if...) -> Penutup',
           explanation:
             'Melewatkan satu saja dari 3 bullet instruksi atau memakai nada memerintah kasar ("Send me the file today") langsung memotong skor Task Completion dan Register.',
         },

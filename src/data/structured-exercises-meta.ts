@@ -268,10 +268,10 @@ export const EXERCISE_TOPICS: ExerciseTopicMeta[] = [
     defaultQuestionCount: 10,
     recommendedMinutes: 8,
     curriculumModuleIds: [
+      "modul-a1-prolog-grammar-map",
+      "modul-a1-prolog-tenses-map",
       "modul-00d-5w1h-basic-questions",
-      "modul-00b-numbers-colors-time",
       "modul-a1-imperatives-basic-connectors",
-      "modul-00c-greetings-social-expressions",
     ],
     cheatSheet: {
       coreFormula: [
@@ -327,7 +327,6 @@ export const EXERCISE_TOPICS: ExerciseTopicMeta[] = [
     defaultQuestionCount: 10,
     recommendedMinutes: 9,
     curriculumModuleIds: [
-      "modul-06-noun-types",
       "modul-07-countable-uncountable",
       "modul-08-articles-system",
       "modul-10-quantifiers-distributives",
@@ -441,9 +440,7 @@ export const EXERCISE_TOPICS: ExerciseTopicMeta[] = [
     curriculumModuleIds: [
       "modul-a2-core-verb-patterns-and-clauses",
       "modul-b1-gerunds-infinitives",
-      "modul-11-core-verb-types",
       "modul-12-stative-vs-dynamic-verbs",
-      "modul-13-linking-verbs",
     ],
     cheatSheet: {
       coreFormula: [
@@ -499,7 +496,6 @@ export const EXERCISE_TOPICS: ExerciseTopicMeta[] = [
     recommendedMinutes: 9,
     curriculumModuleIds: [
       "modul-14-modals-auxiliaries",
-      "modul-15-semi-modals-phrasals",
     ],
     cheatSheet: {
       coreFormula: [
@@ -554,7 +550,7 @@ export const EXERCISE_TOPICS: ExerciseTopicMeta[] = [
     defaultQuestionCount: 10,
     recommendedMinutes: 9,
     curriculumModuleIds: [
-      "modul-16-royal-order-adjectives",
+      "modul-a2-spelling-word-formation",
       "modul-17-participle-adjectives",
       "modul-19-adverbs-placement",
     ],

@@ -36,7 +36,7 @@ interface PlanComparisonRow {
 }
 
 const COMPARISON_ROWS: PlanComparisonRow[] = [
-  { feature: "44 Modul Wajib & 6 Jalur Spesialisasi & Ujian", starter: "Terbuka", pro: "Terbuka", freeForever: true },
+  { feature: "45 Modul Wajib & 6 Jalur Spesialisasi & Ujian", starter: "Terbuka", pro: "Terbuka", freeForever: true },
   { feature: "Latihan Harian & Exercises", starter: "3x / hari", pro: "Tanpa Batas" },
   { feature: "Assessment IELTS & TOEFL", starter: "1x / hari", pro: "Tanpa Batas" },
   { feature: "Vocabulary & Phonetics", starter: "100% Gratis", pro: "100% Gratis", freeForever: true },
@@ -219,7 +219,7 @@ export const PaywallSheetModal: React.FC<PaywallSheetModalProps> = ({
                     : `Sisa Kuota Gratis Hari Ini: ${quotaStatus?.exerciseRemaining ?? 3}/3 Latihan · ${quotaStatus?.assessmentRemaining ?? 1}/1 Simulasi`}
               </strong>
               <span className="mut" style={{ fontSize: 12, lineHeight: 1.4 }}>
-                44 Modul Wajib Roadmap, 6 Jalur Spesialisasi &amp; Ujian, Vocabulary, Writing Pad, Phonetics IPA, &amp; Mistake Review tetap 100% gratis.
+                45 Modul Wajib Roadmap, 6 Jalur Spesialisasi &amp; Ujian, Vocabulary, Writing Pad, Phonetics IPA, &amp; Mistake Review tetap 100% gratis.
               </span>
             </>
           )}

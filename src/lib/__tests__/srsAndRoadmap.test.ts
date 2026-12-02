@@ -22,11 +22,11 @@ describe("SRS Engine, Smart Roadmap & Exam Calculators", () => {
     expect(getSrsIntervalLabel(5)).toContain("30 hari");
   });
 
-  it("generates deterministic v3 30-day and 60-day spiral study roadmaps with have/has/had before tenses", () => {
-    expect(CURRENT_ROADMAP_VERSION).toBe(3);
+  it("generates deterministic v4 30-day and 60-day spiral study roadmaps with have/has/had before tenses", () => {
+    expect(CURRENT_ROADMAP_VERSION).toBe(4);
     const foundation = generateRoadmap("foundation-30");
     const ielts = generateRoadmap("ielts-60");
-    expect(foundation.roadmapVersion).toBe(3);
+    expect(foundation.roadmapVersion).toBe(4);
     expect(foundation.days.length).toBe(30);
     expect(ielts.days.length).toBe(60);
     expect(ielts.days[0].tasks.length).toBeGreaterThan(0);
@@ -36,9 +36,9 @@ describe("SRS Engine, Smart Roadmap & Exam Calculators", () => {
     expect(haveIdx).toBeGreaterThanOrEqual(0);
     expect(presentIdx).toBeGreaterThan(haveIdx);
 
-    const legacyV2: VersionedUserRoadmapProgress = {
+    const legacyV3: VersionedUserRoadmapProgress = {
       ...foundation,
-      roadmapVersion: 2,
+      roadmapVersion: 3,
       currentDayIndex: 2,
       days: foundation.days.map((d, idx) => ({
         ...d,
@@ -48,8 +48,8 @@ describe("SRS Engine, Smart Roadmap & Exam Calculators", () => {
         tasks: d.tasks.map((t) => ({ ...t, completed: idx < 2 })),
       })),
     };
-    const reconciled = reconcilePersistedRoadmap(legacyV2);
-    expect(reconciled.roadmapVersion).toBe(3);
+    const reconciled = reconcilePersistedRoadmap(legacyV3);
+    expect(reconciled.roadmapVersion).toBe(4);
     expect(reconciled.currentDayIndex).toBe(2);
     expect(reconciled.days[0].isCompleted).toBe(true);
     expect(reconciled.days[1].isCompleted).toBe(true);

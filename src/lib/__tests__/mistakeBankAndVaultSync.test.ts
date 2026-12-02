@@ -200,6 +200,6 @@ describe("Unified Mistake Bank, Cloud Vault Merge & Session Teardown", () => {
     expect(localStorage.getItem("upword_writing_autosave_wp-1")).toBeNull();
     expect(localStorage.getItem(UPWORD_STORAGE_KEYS.theme)).toBe("dark");
     expect(localStorage.getItem(UPWORD_STORAGE_KEYS.reviewPrompt)).toBe('{"promptedAt":"2026-05-01"}');
-    expect(useAppStore.getState().lastViewedTopicId).toBe("modul-01-subject-pronouns");
+    expect(useAppStore.getState().lastViewedTopicId).toBe("modul-a1-prolog-grammar-map");
   });
 });

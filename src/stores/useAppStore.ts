@@ -18,7 +18,7 @@ interface AppState {
 export const useAppStore = create<AppState>()(
   persist(
     (set) => ({
-      lastViewedTopicId: "modul-01-subject-pronouns",
+      lastViewedTopicId: "modul-a1-prolog-grammar-map",
       setLastViewedTopicId: (id) => set({ lastViewedTopicId: id }),
 
       vaultDirty: false,
@@ -30,7 +30,7 @@ export const useAppStore = create<AppState>()(
 
       resetStore: () =>
         set({
-          lastViewedTopicId: "modul-01-subject-pronouns",
+          lastViewedTopicId: "modul-a1-prolog-grammar-map",
           vaultDirty: false,
           hasCompletedOnboarding: false,
         }),

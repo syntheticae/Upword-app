@@ -1195,8 +1195,9 @@ export function App() {
       } else {
         const storedLast = useAppStore.getState().lastViewedTopicId;
         if (storedLast && RELOCATED_MODULE_TO_LESSON_SLUG[storedLast]) {
-          setLearnTopicId("modul-01-subject-pronouns");
-          setLastViewedTopicId("modul-01-subject-pronouns");
+          const defaultModId = resolveModuleId(undefined);
+          setLearnTopicId(defaultModId);
+          setLastViewedTopicId(defaultModId);
         }
       }
       setLearnMode("modules");

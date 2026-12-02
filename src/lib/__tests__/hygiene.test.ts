@@ -77,6 +77,7 @@ describe("Upword-app repository hygiene & secret scan", () => {
       "src/components/AuthSheetModal.tsx",
       "src/components/PaywallSheetModal.tsx",
       "src/components/search/SpotlightSearch.tsx",
+      "src/components/studios/ModulesView.tsx",
     ];
     const dashViolations: string[] = [];
     for (const rel of coreUiFiles) {

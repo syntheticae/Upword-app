@@ -144,7 +144,7 @@ export function SpotlightSearch({
           onClose();
         },
       },
-      // 44 Required + 3 Optional Unified Roadmap Modules (lightweight metadata)
+      // 45 Required + 3 Optional C1 Unified Roadmap Modules (lightweight metadata)
       ...CURRICULUM_META.map((mod) => ({
         id: `mod-${mod.id}`,
         title: `${mod.moduleNumber}. ${mod.title}`,
@@ -152,7 +152,7 @@ export function SpotlightSearch({
         category: 'Modul Kurikulum' as const,
         icon: BookOpen,
         badge: mod.cefrBand,
-        keywords: [mod.title, mod.subtitle, mod.levelBadge, mod.cefrBand],
+        keywords: [mod.title, mod.subtitle, mod.levelBadge, mod.cefrBand, ...mod.usedInExams],
         action: () => {
           if (onSelectTopic) {
             onSelectTopic(mod.id);

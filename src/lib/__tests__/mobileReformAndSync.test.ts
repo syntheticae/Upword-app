@@ -499,30 +499,38 @@ describe("Mobile UI/UX reform, CSS cascade hygiene & unified mistake sync", () =
     expect(profileSrc).toContain('requireKeyword="hapus"');
   });
 
-  it("enforces Upword-web Wave 0-3 UI/UX parity: 47-module (44 required + 3 optional) 5-phase spiral CEFR Roadmap, 6 Specializations, 4 Studio tabs, 5 Assessment categories, inline VocabLevelTestPanel, frosted dark input & humanized labels", () => {
-    // 1. Unified 5-Phase Spiral CEFR Roadmap Data (44 required + 3 optional enrichment = 47)
+  it("enforces Upword-web Wave 0-3 & 2026+ UI/UX parity: 48-module (45 required + 3 optional C1) 5-phase spiral CEFR Roadmap, 6 Specializations, 4 Studio tabs, 5 Assessment categories, inline VocabLevelTestPanel, frosted dark input & humanized labels", () => {
+    // 1. Unified 5-Phase Spiral CEFR Roadmap Data (45 required + 3 optional C1 enrichment = 48)
     expect(ROADMAP_PHASES).toHaveLength(5);
-    expect(CURRICULUM_META).toHaveLength(47);
-    expect(REQUIRED_CURRICULUM_META).toHaveLength(44);
-    expect(CURRICULUM_MODULE_COUNT).toBe(44);
+    expect(CURRICULUM_META).toHaveLength(48);
+    expect(REQUIRED_CURRICULUM_META).toHaveLength(45);
+    expect(CURRICULUM_MODULE_COUNT).toBe(45);
     expect(OPTIONAL_ENRICHMENT_COUNT).toBe(3);
-    expect(CURRICULUM_META[0].id).toBe("modul-01-subject-pronouns");
-    expect(CURRICULUM_META[1].id).toBe("modul-01b-object-pronouns");
-    expect(CURRICULUM_META[2].id).toBe("modul-01c-dummy-it-there");
-    expect(CURRICULUM_META[3].id).toBe("modul-02-to-be-foundations");
+    expect(CURRICULUM_META[0].id).toBe("modul-a1-prolog-grammar-map");
+    expect(CURRICULUM_META[1].id).toBe("modul-a1-prolog-tenses-map");
+    expect(CURRICULUM_META[2].id).toBe("modul-01-subject-pronouns");
+    expect(CURRICULUM_META[3].id).toBe("modul-01b-object-pronouns");
+    expect(CURRICULUM_META[4].id).toBe("modul-01c-dummy-it-there");
+    expect(CURRICULUM_META[5].id).toBe("modul-02-to-be-foundations");
     expect(resolveModuleId("modul-00e-to-be-present-foundations")).toBe(
       "modul-02-to-be-foundations",
     );
     expect(CURRICULUM_META.some((m) => m.id === "modul-00a-alphabet-phonetics")).toBe(false);
+    expect(CURRICULUM_META.some((m) => m.id === "modul-00b-numbers-colors-time")).toBe(false);
+    expect(CURRICULUM_META.some((m) => m.id === "modul-00c-greetings-social-expressions")).toBe(false);
     expect(CURRICULUM_META.some((m) => m.id === "modul-01b-core-pronunciation-id")).toBe(false);
     expect(TRACKS).toHaveLength(6);
 
-    // Wave 2/3 Roadmap UX Parity in LearnScreen & HomeScreen
+    // Wave 2/3 & 2026+ Roadmap UX Parity in LearnScreen & HomeScreen
     const learnWaveSrc = fs.readFileSync(path.join(APP_ROOT, "src/screens/LearnScreen.tsx"), "utf8");
     expect(learnWaveSrc).toContain("phaseDurationLabel");
     expect(learnWaveSrc).toContain("Latihan Skill Paralel");
     expect(learnWaveSrc).toContain("Lewati Fase (Pre-Test)");
     expect(learnWaveSrc).toContain("Pengayaan Opsional");
+    expect(learnWaveSrc).toContain("Pengayaan C1 (Target Band 8.0+ / TOEFL 5.5-6.0)");
+    expect(learnWaveSrc).toContain("Dipakai di:");
+    expect(learnWaveSrc).toContain("Materi Diperbarui");
+    expect(learnWaveSrc).toContain("upword_curriculum_rev_ack_v1");
     expect(learnWaveSrc).not.toContain("tanpa pengulangan");
 
     // 2. 4-Studio Practice Split
@@ -613,6 +621,11 @@ describe("Mobile UI/UX reform, CSS cascade hygiene & unified mistake sync", () =
     expect(modSrc).not.toContain("bg-emerald-500");
     expect(modSrc).not.toContain("bg-rose-500");
     expect(modSrc).toContain("Prolog Modul");
+    expect(modSrc).toContain("Dipakai di:");
+    expect(modSrc).toContain("Materi Diperbarui");
+    expect(modSrc).toContain("Tandai Sudah Ditinjau");
+    expect(modSrc).toContain("upword_curriculum_rev_ack_v1");
+    expect(modSrc).toContain("normalizeActiveCompletedTopics");
     expect(modSrc).not.toContain("showModuleOverview");
   });
 
@@ -693,6 +706,12 @@ describe("Mobile UI/UX reform, CSS cascade hygiene & unified mistake sync", () =
       expect(src).not.toContain("Bank Khilaf");
       expect(src).not.toContain("40 Modul Inti");
       expect(src).not.toContain("41 Modul Inti");
+      expect(src).not.toMatch(/44\s*modul/i);
     }
+    expect(authSrc).toContain("45 Modul Wajib");
+    expect(paywallSrc).toContain("45 Modul Wajib");
+    expect(onboardSrc).toContain("45 Modul Wajib");
+    expect(onboardSrc).toContain("44 Fonem IPA");
+    expect(authSrc).toContain("44 IPA");
   });
 });
