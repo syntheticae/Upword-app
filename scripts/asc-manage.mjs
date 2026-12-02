@@ -539,7 +539,7 @@ async function updateAndSubmit(
     "Thank you for reviewing Upword.",
     "",
     "1. Guideline 4 & Universal Responsive Layout:",
-    `In build ${marketingVersion} (${buildNumber}), Upword renders as a native full-bleed Liquid Glass layout across iPhone, iPad Air 11-inch, and iPad Pro 13-inch in both Portrait and Landscape orientations. Core features include 40 CEFR A1-C1 grammar modules, 8 specialization tracks, Adaptive 15-question CEFR placement diagnostic, IELTS Academic & TOEFL iBT mock simulations, Oxford 3000 spaced repetition flashcards, PEEL Academic Writing studio, IPA Phonetics & Shadowing lab, and unified Mistake Bank SRS synced to iCloud/Supabase and Home/Lock Screen WidgetKit.`,
+    `In build ${marketingVersion} (${buildNumber}), Upword renders as a native full-bleed Liquid Glass layout across iPhone, iPad Air 11-inch, and iPad Pro 13-inch in both Portrait and Landscape orientations. What is updated in ${marketingVersion}: frameless floating frosted-glass top/bottom module controls, unified Liquid Glass accent states, 45 core CEFR A1-C1 grammar modules plus 3 C1 enrichment modules (48 total) with Fase 1 jargon-free prologs and IELTS/TOEFL iBT 2026 exam mapping, 6 specialization tracks interleaved in Study Plan, multi-skill Adaptive CEFR Placement Diagnostic (Grammar, Reading, Listening, Writing), 164 Verb Forms drills, Oxford 3000 SRS flashcards, PEEL Academic Writing studio, IPA Phonetics & Shadowing lab, and unified 4-layer Mistake Bank SRS synced to Supabase/iCloud and Home/Lock Screen WidgetKit.`,
     "",
     "2. Demo & Guest Access:",
     "No login is required to explore the core experience. Tap 'Lanjutkan Mode Tamu' on the welcome screen to enter Guest Mode directly and test Beranda, Latihan, Ujian, Progres (Roadmap, Statistik, Bank Khilaf), and Lab Bahasa. Sign in with Apple, Email, plus permanent self-service in-app Account Deletion are available in Profil.",
@@ -689,7 +689,7 @@ async function main() {
   const cancelActiveReview = env("ASC_CANCEL_ACTIVE_REVIEW", "false") === "true";
   const whatsNewText = env(
     "ASC_WHATS_NEW",
-    "Rilis perdana Upword untuk iPhone dan iPad menghadirkan 40 modul kurikulum CEFR A1-C1, tes penempatan adaptif, simulasi IELTS/TOEFL, Oxford 3000 SRS, Studio Writing PEEL, Lab Fonetik IPA, Bank Khilaf terpadu, serta Widget iOS.",
+    "Pembaruan besar Upword 1.0.4:\n- Kurikulum 2026+ baru: 45 modul inti CEFR A1-C1 + 3 pengayaan C1, 2 modul prolog dasar tanpa jargon, pemetaan langsung ke tugas IELTS & TOEFL iBT 2026, serta 6 Track spesialisasi terintegrasi di Study Plan.\n- Tes Penempatan Multi-Skill (Grammar, Reading, Listening, Writing), Bank Khilaf 4 lapis dengan SRS, dan 164 latihan Verb Forms.\n- Tampilan baru lebih minimalis dan modern: tombol melayang frameless di halaman modul serta palet Liquid Glass terpadu yang nyaman di mata.",
   );
 
   if (!keyId || !issuerId || !rawKey) {
