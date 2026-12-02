@@ -692,7 +692,7 @@ export function WritingRubric({
         {validationError && (
           <div
             role="alert"
-            className="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/35 text-xs font-mono text-rose-700 dark:text-rose-300"
+            className="p-3.5 rounded-2xl glass-state-wrong text-xs font-mono text-[var(--ink)]"
           >
             {validationError}
           </div>
@@ -740,7 +740,7 @@ export function WritingRubric({
               className={clsx(
                 'font-mono text-[11px] px-2.5 py-0.5 rounded-full font-bold',
                 metrics.issues.length === 0
-                  ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/35'
+                  ? 'glass-state-ok'
                   : 'bg-[var(--ctrl)] text-[var(--text-primary)] border border-[var(--line)]',
               )}
             >
@@ -820,12 +820,12 @@ export function WritingRubric({
         </div>
       )}
 
-      {/* Recommended Vocabulary Chips with Live Green Highlight */}
+      {/* Recommended Vocabulary Chips with Live Highlight */}
       {exercise.recommendedVocabulary && exercise.recommendedVocabulary.length > 0 && (
         <div className="p-5 rounded-3xl apple-sub-box border border-[var(--line)] space-y-3">
           <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[var(--text-primary)] font-bold">
             <Sparkles className="w-3.5 h-3.5" />
-            <span>Target Kosakata Akademis (Otomatis Hijau Saat Dipakai):</span>
+            <span>Target Kosakata Akademis (Otomatis Tertanda Saat Dipakai):</span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
             {exercise.recommendedVocabulary.map((item) => {
@@ -840,7 +840,7 @@ export function WritingRubric({
                   className={clsx(
                     'p-3.5 rounded-2xl border space-y-1 transition-all',
                     isUsed
-                      ? 'bg-emerald-500/15 border-emerald-500/45'
+                      ? 'glass-state-ok'
                       : 'apple-card border-[var(--line)]',
                   )}
                 >
@@ -849,7 +849,7 @@ export function WritingRubric({
                       {item.term}
                     </span>
                     {isUsed && (
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                      <CheckCircle2 className="w-4 h-4 text-[var(--ink)] shrink-0" />
                     )}
                   </div>
                   <p className="text-[11px] text-[var(--text-secondary)] leading-snug">
@@ -994,9 +994,9 @@ export function WritingRubric({
       {isSaved && (
         <div
           role="status"
-          className="p-4 rounded-2xl bg-emerald-500/15 border border-emerald-500/35 flex items-center gap-2 text-[var(--text-primary)] text-xs font-semibold"
+          className="p-4 rounded-2xl glass-state-ok flex items-center gap-2 text-[var(--text-primary)] text-xs font-semibold"
         >
-          <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+          <Check className="w-4 h-4 text-[var(--ink)] shrink-0" />
           <span>Esai dan skor rubrik berhasil tersimpan ke Portofolio Progresmu!</span>
         </div>
       )}

@@ -36,8 +36,8 @@
   --onacc: #ffffff;
   --surf: #ffffff;
   --sb: rgba(15, 23, 42, 0.06);
-  --ok: #1b8f5f;
-  --bad: #c93c3c;
+  --ok: #14111a;
+  --bad: #52525b;
   --red: #8f110c;
   --navy: #3b2350;
   --scrim: rgba(15, 23, 42, 0.42);
@@ -51,8 +51,8 @@
   --text-tertiary: rgba(15, 23, 42, 0.66);
   --t2: var(--text-secondary);
   --t3: var(--text-tertiary);
-  --ao-error-bg: rgba(201, 60, 60, 0.10);
-  --ao-error-border: rgba(201, 60, 60, 0.28);
+  --ao-error-bg: rgba(15, 23, 42, 0.05);
+  --ao-error-border: rgba(15, 23, 42, 0.24);
   --accent: var(--cta);
   --accent-ink: var(--ctat);
   --glass-border: var(--gbd);
@@ -95,8 +95,8 @@ html[data-quiz-font="lg"] {
   --onacc: #09090b;
   --surf: #131316;
   --sb: rgba(255, 255, 255, 0.08);
-  --ok: #27a770;
-  --bad: #e05252;
+  --ok: #f4f4f5;
+  --bad: #a1a1aa;
   --red: #b91c1c;
   --navy: #7e4ca2;
   --gcard: #131316;
@@ -108,8 +108,8 @@ html[data-quiz-font="lg"] {
   --text-tertiary: #a1a1aa;
   --t2: var(--text-secondary);
   --t3: var(--text-tertiary);
-  --ao-error-bg: rgba(224, 82, 82, 0.16);
-  --ao-error-border: rgba(224, 82, 82, 0.34);
+  --ao-error-bg: rgba(255, 255, 255, 0.06);
+  --ao-error-border: rgba(255, 255, 255, 0.24);
   --accent: var(--cta);
   --accent-ink: var(--ctat);
   --glass-border: var(--gbd);
@@ -536,29 +536,81 @@ button.sol:active {
 }
 
 .glass-opt-btn.is-correct {
-  background: rgba(39, 167, 112, 0.34);
-  border-color: rgba(110, 231, 183, 0.85);
+  background: rgba(255, 255, 255, 0.24);
+  border-color: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.28), 0 8px 18px -10px rgba(0, 0, 0, 0.32);
 }
 
 .glass-opt-btn.is-correct .glass-opt-key {
-  background: #27a770;
-  border-color: #6ee7b7;
-  color: #ffffff;
+  background: #ffffff;
+  border-color: transparent;
+  color: #121018;
 }
 
 .glass-opt-btn.is-wrong {
-  background: rgba(224, 82, 82, 0.34);
-  border-color: rgba(252, 165, 165, 0.85);
+  background: rgba(0, 0, 0, 0.30);
+  border: 1px dashed rgba(255, 255, 255, 0.32);
+  opacity: 0.78;
 }
 
 .glass-opt-btn.is-wrong .glass-opt-key {
-  background: #e05252;
-  border-color: #fca5a5;
+  background: rgba(0, 0, 0, 0.45);
+  border-color: rgba(255, 255, 255, 0.32);
   color: #ffffff;
 }
 
 .glass-opt-btn.is-dim {
   opacity: 0.56;
+}
+
+/* Unified Liquid Glass Semantic State Utilities (Zero Traffic-Light Green/Red/Yellow) */
+.glass-state-ok {
+  background: var(--phase-soft, rgba(15, 23, 42, 0.06));
+  border: 1.5px solid var(--phase-border, rgba(15, 23, 42, 0.28));
+  color: var(--ink);
+  box-shadow: 0 4px 14px -8px var(--gsh);
+}
+
+:root[data-theme="dark"] .glass-state-ok {
+  background: var(--phase-soft, rgba(255, 255, 255, 0.11));
+  border-color: var(--phase-border, rgba(255, 255, 255, 0.34));
+  color: var(--ink);
+}
+
+.glass-state-wrong {
+  background: rgba(15, 23, 42, 0.035);
+  border: 1.5px dashed rgba(15, 23, 42, 0.28);
+  color: var(--mut);
+}
+
+:root[data-theme="dark"] .glass-state-wrong {
+  background: rgba(0, 0, 0, 0.30);
+  border: 1.5px dashed rgba(255, 255, 255, 0.26);
+  color: var(--mut);
+}
+
+.glass-state-notice {
+  background: var(--phase-soft, var(--ctrl));
+  border: 1px solid var(--phase-border, var(--line-strong));
+  color: var(--ink);
+}
+
+:is(.sol, .glass-stage-card) .glass-state-ok {
+  background: rgba(255, 255, 255, 0.22);
+  border: 1.5px solid rgba(255, 255, 255, 0.72);
+  color: #ffffff;
+}
+
+:is(.sol, .glass-stage-card) .glass-state-wrong {
+  background: rgba(0, 0, 0, 0.30);
+  border: 1.5px dashed rgba(255, 255, 255, 0.30);
+  color: rgba(255, 255, 255, 0.82);
+}
+
+:is(.sol, .glass-stage-card) .glass-state-notice {
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #ffffff;
 }
 
 .glass-input {
@@ -1469,39 +1521,42 @@ svg.i {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #e05252;
+  background: var(--ink);
   box-shadow: 0 0 0 2px var(--surf);
   pointer-events: none;
 }
 
-/* Compact Sticky Studio Chrome (Full-Screen Push Mode, zero top gradient/shadow band) */
+/* Frameless Floating Liquid Glass Studio Controls (Top & Bottom) */
 .studio-topbar-wrap {
   position: sticky;
   top: 0;
   z-index: 26;
   margin: calc(max(calc(env(safe-area-inset-top, 0px) + 14px), 20px) * -1) calc(var(--screen-px, 18px) * -1) 12px;
   padding: max(calc(env(safe-area-inset-top, 0px) + 6px), 10px) var(--screen-px, 18px) 8px;
-  background: var(--stage);
+  background: transparent;
   border-bottom: none;
+  pointer-events: none;
 }
 
 .studio-topbar {
   position: relative;
-  min-height: 48px;
-  padding: 4px 6px;
-  border-radius: 999px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  background: var(--surf);
-  border: 1px solid var(--gbd);
+  background: transparent;
+  border: none;
   box-shadow: none;
+  pointer-events: none;
 }
 
 :root:not([data-theme="dark"]) .studio-topbar {
-  background: #ffffff;
-  border-color: rgba(15, 23, 42, 0.08);
+  background: transparent;
+  border: none;
+  box-shadow: none;
 }
 
 .studio-topbar__back {
@@ -1511,10 +1566,20 @@ svg.i {
   display: grid;
   place-items: center;
   flex: none;
-  background: var(--ctrl);
-  border: 1px solid var(--line);
+  pointer-events: auto;
+  background: rgba(26, 26, 32, 0.76);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.55);
   color: var(--ink);
   transition: transform 0.14s ease, background 0.14s ease;
+}
+
+:root:not([data-theme="dark"]) .studio-topbar__back {
+  background: rgba(255, 255, 255, 0.80);
+  border: 1px solid rgba(15, 23, 42, 0.09);
+  box-shadow: 0 8px 22px -10px rgba(15, 23, 42, 0.22);
 }
 
 .studio-topbar__back:active {
@@ -1527,9 +1592,31 @@ svg.i {
   display: flex;
   align-items: center;
   justify-content: center;
+  pointer-events: none;
+}
+
+.studio-topbar__center > * {
+  pointer-events: auto;
+  background: rgba(26, 26, 32, 0.76);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.55);
+}
+
+:root:not([data-theme="dark"]) .studio-topbar__center > * {
+  background: rgba(255, 255, 255, 0.80);
+  border: 1px solid rgba(15, 23, 42, 0.09);
+  box-shadow: 0 8px 22px -10px rgba(15, 23, 42, 0.22);
 }
 
 .studio-topbar__title {
+  padding: 0 14px;
+  min-height: 36px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
   font-size: 13.5px;
   font-weight: 700;
   letter-spacing: -0.015em;
@@ -1544,6 +1631,28 @@ svg.i {
   align-items: center;
   gap: 6px;
   flex: none;
+  pointer-events: none;
+}
+
+.studio-topbar__right > :not([aria-hidden="true"]) {
+  pointer-events: auto;
+  box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.45);
+}
+
+:root:not([data-theme="dark"]) .studio-topbar__right > :not([aria-hidden="true"]) {
+  box-shadow: 0 8px 22px -10px rgba(15, 23, 42, 0.22);
+}
+
+.studio-topbar__right > :not([aria-hidden="true"]):not(.gm-done-btn):not(.studio-topbar__cta) {
+  background: rgba(26, 26, 32, 0.76);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+:root:not([data-theme="dark"]) .studio-topbar__right > :not([aria-hidden="true"]):not(.gm-done-btn):not(.studio-topbar__cta) {
+  background: rgba(255, 255, 255, 0.80);
+  border: 1px solid rgba(15, 23, 42, 0.09);
 }
 
 .studio-bottombar {
@@ -1556,13 +1665,39 @@ svg.i {
   display: flex;
   align-items: center;
   gap: 8px;
-  background: var(--stage);
-  border-top: 1px solid var(--line);
+  background: transparent;
+  border-top: none;
+  box-shadow: none;
+  pointer-events: none;
 }
 
 :root:not([data-theme="dark"]) .studio-bottombar {
-  background: var(--stage);
-  border-top-color: rgba(15, 23, 42, 0.08);
+  background: transparent;
+  border-top: none;
+  box-shadow: none;
+}
+
+.studio-bottombar > * {
+  pointer-events: auto;
+  box-shadow: 0 10px 26px -12px rgba(0, 0, 0, 0.34);
+}
+
+.studio-bottombar > .apple-sub-box,
+.studio-bottombar > .cta-soft {
+  background: rgba(26, 26, 32, 0.78);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 10px 26px -12px rgba(0, 0, 0, 0.48);
+}
+
+:root:not([data-theme="dark"]) .studio-bottombar > .apple-sub-box,
+:root:not([data-theme="dark"]) .studio-bottombar > .cta-soft {
+  background: rgba(255, 255, 255, 0.84);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  border: 1px solid rgba(15, 23, 42, 0.10);
+  box-shadow: 0 10px 26px -12px rgba(15, 23, 42, 0.24);
 }
 
 /* Stats & Charts */
@@ -1708,6 +1843,20 @@ svg.i {
   justify-content: space-between;
   align-items: center;
   margin-bottom: 18px;
+}
+
+.qtop > .sf {
+  background: rgba(26, 26, 32, 0.76);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.55);
+}
+
+:root:not([data-theme="dark"]) .qtop > .sf {
+  background: rgba(255, 255, 255, 0.80);
+  border: 1px solid rgba(15, 23, 42, 0.09);
+  box-shadow: 0 8px 22px -10px rgba(15, 23, 42, 0.22);
 }
 
 .pill {
@@ -1893,27 +2042,29 @@ svg.i {
 }
 
 .opt.ok {
-  background: color-mix(in srgb, var(--ok) 16%, transparent);
+  background: color-mix(in srgb, var(--ok) 12%, var(--surf));
   color: var(--ink);
-  border: 1.5px solid color-mix(in srgb, var(--ok) 55%, transparent);
+  border: 1.5px solid color-mix(in srgb, var(--ok) 60%, transparent);
+  box-shadow: 0 4px 14px -8px var(--gsh);
 }
 
 .opt.ok span.badge {
-  background: var(--ok);
-  border-color: var(--ok);
-  color: #ffffff;
+  background: var(--cta);
+  border-color: var(--cta);
+  color: var(--ctat);
 }
 
 .opt.no {
-  background: color-mix(in srgb, var(--bad) 14%, transparent);
-  color: var(--ink);
-  border: 1.5px solid color-mix(in srgb, var(--bad) 55%, transparent);
+  background: var(--ctrl);
+  color: var(--mut);
+  border: 1.5px dashed var(--line-strong);
+  opacity: 0.84;
 }
 
 .opt.no span.badge {
-  background: var(--bad);
-  border-color: var(--bad);
-  color: #ffffff;
+  background: transparent;
+  border: 1px dashed var(--line-strong);
+  color: var(--mut);
 }
 
 .expl {
@@ -2046,10 +2197,10 @@ svg.i {
 }
 
 .quiz-status-glass.is-green {
-  --status-top: rgba(58, 117, 99, 0.97);
-  --status-bottom: rgba(28, 70, 60, 0.97);
-  --status-edge: rgba(159, 221, 202, 0.55);
-  --status-light: rgba(197, 243, 226, 0.34);
+  --status-top: rgba(79, 45, 110, 0.96);
+  --status-bottom: rgba(45, 24, 65, 0.98);
+  --status-edge: rgba(238, 214, 251, 0.52);
+  --status-light: rgba(238, 214, 251, 0.28);
 }
 
 .quiz-status-dot {
@@ -2062,7 +2213,8 @@ svg.i {
 
 .quiz-flag-dot,
 .grid-num .flg::after {
-  background: #e9b54f;
+  background: #eed6fb;
+  box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.28);
   border-radius: 50%;
 }
 
@@ -2749,15 +2901,15 @@ input.field-input[type="time"] {
 }
 
 .res-status-pill.ok {
-  background: color-mix(in srgb, var(--ok) 16%, transparent);
+  background: color-mix(in srgb, var(--ok) 12%, transparent);
   color: var(--ok);
-  border: 1px solid color-mix(in srgb, var(--ok) 45%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ok) 42%, transparent);
 }
 
 .res-status-pill.no {
-  background: color-mix(in srgb, var(--bad) 15%, transparent);
+  background: var(--ctrl);
   color: var(--bad);
-  border: 1px solid color-mix(in srgb, var(--bad) 45%, transparent);
+  border: 1px dashed var(--line-strong);
 }
 
 .res-status-pill.skip {
@@ -3702,9 +3854,9 @@ input.field-input[type="time"] {
   border-radius: 99px;
   font-size: 11px;
   font-weight: 600;
-  background: color-mix(in srgb, var(--bad) 13%, transparent);
+  background: var(--ctrl);
   color: var(--bad);
-  border: 1px solid color-mix(in srgb, var(--bad) 36%, transparent);
+  border: 1px dashed var(--line-strong);
 }
 
 .mb-expand-btn {
@@ -3855,15 +4007,15 @@ input.field-input[type="time"] {
 }
 
 .rm-status-pill.ok {
-  background: color-mix(in srgb, var(--ok) 14%, transparent);
+  background: color-mix(in srgb, var(--ok) 12%, transparent);
   color: var(--ok);
   border-color: color-mix(in srgb, var(--ok) 38%, transparent);
 }
 
 .rm-status-pill.warn {
-  background: color-mix(in srgb, var(--bad) 13%, transparent);
+  background: var(--ctrl);
   color: var(--bad);
-  border-color: color-mix(in srgb, var(--bad) 36%, transparent);
+  border: 1px dashed var(--line-strong);
 }
 
 .rm-status-pill.next {
@@ -3881,16 +4033,16 @@ input.field-input[type="time"] {
 
 .c-pearl .rm-status-pill.warn,
 .c-navy .rm-status-pill.warn {
-  background: rgba(239, 68, 68, 0.22);
-  color: #fecaca;
-  border-color: rgba(254, 202, 202, 0.36);
+  background: rgba(0, 0, 0, 0.28);
+  color: rgba(255, 255, 255, 0.84);
+  border: 1px dashed rgba(255, 255, 255, 0.34);
 }
 
 .c-pearl .rm-status-pill.ok,
 .c-navy .rm-status-pill.ok {
-  background: rgba(34, 197, 94, 0.2);
-  color: #bbf7d0;
-  border-color: rgba(187, 247, 208, 0.34);
+  background: rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.52);
 }
 
 .c-pearl .rm-status-pill.next,
@@ -4153,7 +4305,9 @@ input.field-input[type="time"] {
 }
 
 .subs-banner.is-limit {
-  background: color-mix(in srgb, var(--red) 12%, var(--ctrl));
+  background: var(--ctrl);
+  border-style: dashed;
+  border-color: var(--line-strong);
 }
 
 .subs-table-wrap {
@@ -4219,12 +4373,12 @@ input.field-input[type="time"] {
 
 .subs-cell-free-gift {
   text-align: center;
-  font-weight: 600;
-  color: #15803d;
+  font-weight: 700;
+  color: var(--ink);
 }
 
 [data-theme="dark"] .subs-cell-free-gift {
-  color: #4ade80;
+  color: var(--ink);
 }
 
 .subs-plan-badge {

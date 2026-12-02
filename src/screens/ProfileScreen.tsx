@@ -707,7 +707,11 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             <button
               type="button"
               className="cta-soft"
-              style={{ color: "var(--bad)" }}
+              style={{
+                color: "var(--ink)",
+                borderStyle: "dashed",
+                borderColor: "var(--line-strong)",
+              }}
               onClick={() => setDeleteOpen(true)}
             >
               <span className="row" style={{ gap: 6, justifyContent: "center" }}>

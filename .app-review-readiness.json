@@ -1,5 +1,5 @@
 {
-  "build": "1.0.3 (25)",
+  "build": "1.0.4 (26)",
   "checked_on": "2026-12-02",
   "enforce": false,
   "checks": {
@@ -12,12 +12,12 @@
     "iap_reachable_by_reviewer": "todo"
   },
   "notes": {
-    "demo_account": "Awaiting fresh Build 25 (v1.0.3) sign-in verification with the production demo account listed in App Store Connect App Review Information.",
+    "demo_account": "Awaiting fresh Build 26 (v1.0.4) sign-in verification with the production demo account listed in App Store Connect App Review Information.",
     "live_backend": "Verified HTTP 200 on 2026-12-02 for production Supabase Auth (qzgztpmidwbkvukmsdsf.supabase.co/auth/v1/health) and Upword legal/support pages (/privacy, /terms, /support on upword-web.upword-web.workers.dev).",
-    "review_notes": "App Review Details notes and walkthrough remain on ASC after v1.0 (Build 22) approval; awaiting Build 25 (v1.0.3) release notes covering the Stage 1 + Stage 2 2026+ Curriculum Overhaul: 45 required Core Roadmap modules plus 3 C1 Enrichment modules (2 Fase 1 Grammar & Tenses Prolog modules, 16 repaired B1-C1 modules with contentRevision=2), usedInExams exam alignment badges, anti-false-credit safe alias split, Interleaved Smart Roadmap v4 (27+3 Foundation & every-4th-day exam Track lessons), and Good evening vs Good night + Email Register tables.",
-    "screenshots_match_build": "Awaiting App Store Connect screenshot confirmation against Build 25 (v1.0.3) across iPhone and iPad.",
-    "account_deletion_device_test": "In-app delete_user_account RPC and account-deletion Edge Function (Apple grant revocation + avatar storage cleanup) verified in code; awaiting end-to-end real-device check on Build 25.",
+    "review_notes": "App Review Details notes and walkthrough remain on ASC after v1.0 (Build 22) approval; awaiting Build 26 (v1.0.4) release notes covering frameless floating Liquid Glass top/bottom studio controls across all learning studios and the unified monochrome/Jewel Liquid Glass accent system (removing traffic-light green/red/yellow UI chrome) on top of the 45+3 2026+ Curriculum Overhaul.",
+    "screenshots_match_build": "Awaiting App Store Connect screenshot confirmation against Build 26 (v1.0.4) across iPhone and iPad.",
+    "account_deletion_device_test": "In-app delete_user_account RPC and account-deletion Edge Function (Apple grant revocation + avatar storage cleanup) verified in code; awaiting end-to-end real-device check on Build 26.",
     "privacy_labels_match_runtime": "ios/App/App/PrivacyInfo.xcprivacy validated cleanly via validate-privacy-manifest.py (NSPrivacyTracking=false, 7 collected data types matching Supabase Auth, RevenueCat StoreKit 2, avatar uploads, and study vault; required-reason APIs CA92.1, 1C8F.1, C617.1, 35F9.1).",
-    "iap_reachable_by_reviewer": "PaywallSheetModal and RevenueCat StoreKit 2 products (upword_pro_monthly, upword_pro_yearly, upword_pro_lifetime) verified in code; awaiting Sandbox verification on Build 25."
+    "iap_reachable_by_reviewer": "PaywallSheetModal and RevenueCat StoreKit 2 products (upword_pro_monthly, upword_pro_yearly, upword_pro_lifetime) verified in code; awaiting Sandbox verification on Build 26."
   }
 }

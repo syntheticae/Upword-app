@@ -431,7 +431,7 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({
                   ? "1px solid rgba(251,113,133,0.65)"
                   : "1px solid rgba(255,255,255,0.24)",
               background:
-                cbtReviewSecLeft <= 30 ? "rgba(225,29,72,0.28)" : "rgba(0,0,0,0.24)",
+                cbtReviewSecLeft <= 30 ? "rgba(255,255,255,0.22)" : "rgba(0,0,0,0.24)",
               display: "flex",
               alignItems: "center",
               justifyContent: "space-between",

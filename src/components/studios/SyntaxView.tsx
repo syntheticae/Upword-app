@@ -322,7 +322,7 @@ export function SyntaxView() {
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-bold text-[var(--text-primary)] flex items-center gap-1.5">
                       {evaluation.hasStructuralSignal ? (
-                        <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                        <CheckCircle2 className="w-4 h-4 text-[var(--ink)]" />
                       ) : (
                         <Sparkles className="w-4 h-4 text-[var(--text-primary)]" />
                       )}
@@ -339,7 +339,7 @@ export function SyntaxView() {
               )}
 
               <div className="space-y-1.5">
-                <span className="font-bold text-emerald-700 dark:text-emerald-400 block">
+                <span className="font-bold text-[var(--ink)] block">
                   ✓ Model Parafrase Akademis
                 </span>
                 <div className="p-3 rounded-xl apple-card text-sm font-bold text-[var(--text-primary)]">

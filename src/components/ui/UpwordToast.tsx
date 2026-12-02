@@ -22,11 +22,11 @@ export function UpwordToast() {
 
 function ToastCard({ toast, onClose }: { toast: ToastItem; onClose: () => void }) {
   const icons = {
-    success: <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />,
-    info: <Info className="w-4 h-4 text-sky-500 shrink-0" />,
-    warning: <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0" />,
-    error: <AlertCircle className="w-4 h-4 text-rose-500 shrink-0" />,
-    vault: <Bookmark className="w-4 h-4 text-fuchsia-400 shrink-0" />,
+    success: <CheckCircle2 className="w-4 h-4 text-[var(--ink)] shrink-0" />,
+    info: <Info className="w-4 h-4 text-[var(--ink)] shrink-0" />,
+    warning: <AlertTriangle className="w-4 h-4 text-[var(--ink)] shrink-0" />,
+    error: <AlertCircle className="w-4 h-4 text-[var(--mut)] shrink-0" />,
+    vault: <Bookmark className="w-4 h-4 text-[var(--ink)] shrink-0" />,
   };
 
   return (

@@ -401,8 +401,8 @@ export function CollocationsView() {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div className="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/35 space-y-1">
-            <span className="font-mono text-[10px] text-rose-700 dark:text-rose-300 uppercase block font-semibold">
+          <div className="p-4 rounded-2xl glass-state-wrong space-y-1">
+            <span className="font-mono text-[10px] text-[var(--mut)] uppercase block font-semibold">
               Terjemahan Kaku (SALAH):
             </span>
             <p className="font-serif text-sm font-semibold text-[var(--text-primary)] line-through">
@@ -410,8 +410,8 @@ export function CollocationsView() {
             </p>
           </div>
 
-          <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/35 space-y-1">
-            <span className="font-mono text-[10px] text-emerald-700 dark:text-emerald-300 uppercase font-semibold block">
+          <div className="p-4 rounded-2xl glass-state-ok space-y-1">
+            <span className="font-mono text-[10px] text-[var(--ink)] uppercase font-semibold block">
               Diksi Native On-Point:
             </span>
             <p className="text-sm font-bold text-[var(--text-primary)]">
@@ -450,9 +450,9 @@ export function CollocationsView() {
               let btnStyle = 'apple-card border-[var(--line)] text-[var(--text-primary)]';
               if (trapSelected) {
                 if (isCorrect) {
-                  btnStyle = 'bg-emerald-500/15 border-emerald-600 text-[var(--text-primary)] font-bold';
+                  btnStyle = 'glass-state-ok font-bold';
                 } else if (isSelected && !isCorrect) {
-                  btnStyle = 'bg-rose-500/15 border-rose-500 text-rose-700 dark:text-rose-300';
+                  btnStyle = 'glass-state-wrong opacity-85';
                 } else {
                   btnStyle = 'opacity-45 apple-sub-box border-transparent text-[var(--text-tertiary)]';
                 }
@@ -847,9 +847,9 @@ export function CollocationsView() {
                       let btnStyle = 'apple-card border-[var(--line)] text-[var(--text-primary)]';
                       if (confusableSelected) {
                         if (isCorrect) {
-                          btnStyle = 'bg-emerald-500/15 border-emerald-600 text-[var(--text-primary)] font-bold';
+                          btnStyle = 'glass-state-ok font-bold';
                         } else if (isSelected && !isCorrect) {
-                          btnStyle = 'bg-rose-500/15 border-rose-500 text-rose-700 dark:text-rose-300';
+                          btnStyle = 'glass-state-wrong opacity-85';
                         } else {
                           btnStyle = 'opacity-45 apple-sub-box border-transparent text-[var(--text-tertiary)]';
                         }
@@ -972,7 +972,7 @@ export function CollocationsView() {
                           'p-2.5 rounded-xl border',
                           isSelected
                             ? 'bg-black/15 border-white/20'
-                            : 'bg-rose-500/10 border-rose-500/30 text-rose-700 dark:text-rose-300',
+                            : 'glass-state-wrong',
                         )}
                       >
                         <span className="font-mono text-[10px] uppercase block font-semibold opacity-80">Kaku:</span>
@@ -983,7 +983,7 @@ export function CollocationsView() {
                           'p-2.5 rounded-xl border',
                           isSelected
                             ? 'bg-black/20 border-white/25'
-                            : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300',
+                            : 'glass-state-ok',
                         )}
                       >
                         <span className="font-mono text-[10px] uppercase block font-semibold opacity-80">Native:</span>

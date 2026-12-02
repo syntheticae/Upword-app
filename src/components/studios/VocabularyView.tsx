@@ -136,7 +136,7 @@ export function VocabularyView() {
                 className={clsx(
                   'min-h-[280px] p-5 sm:p-6 rounded-3xl border transition-all duration-300 flex flex-col justify-between shadow-xs',
                   isMastered
-                    ? 'apple-sub-box border-2 border-emerald-500/45'
+                    ? 'glass-state-ok'
                     : 'apple-card border-[var(--line)] hover:border-[var(--accent)]/50',
                 )}
               >
@@ -188,7 +188,7 @@ export function VocabularyView() {
                         className={clsx(
                           'px-3 py-1.5 min-h-[36px] rounded-xl text-[11px] font-mono flex items-center gap-1 transition-colors cursor-pointer shrink-0',
                           isMastered
-                            ? 'bg-emerald-600 text-white font-bold'
+                            ? 'bg-[var(--cta)] text-[var(--ctat)] font-bold'
                             : 'apple-sub-box text-[var(--text-primary)] border border-[var(--line)]',
                         )}
                       >

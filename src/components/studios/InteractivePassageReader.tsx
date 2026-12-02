@@ -489,7 +489,7 @@ export const InteractivePassageReader: React.FC<InteractivePassageReaderProps> =
                 className={cn(
                   "min-h-[38px] px-3 rounded-full text-[11.5px] font-semibold inline-flex items-center gap-1 cursor-pointer transition",
                   showNotesPanel
-                    ? "bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/40"
+                    ? "glass-state-notice font-bold"
                     : "apple-sub-box text-[var(--text-secondary)] hover:text-[var(--text-primary)]",
                 )}
               >
@@ -527,8 +527,8 @@ export const InteractivePassageReader: React.FC<InteractivePassageReaderProps> =
 
         {/* Active Locate & Explain Banner */}
         {focusedEvidenceQuote && (
-          <div className="rounded-2xl border border-emerald-500/40 bg-emerald-500/12 px-3 py-2 flex items-center gap-2 text-xs text-emerald-800 dark:text-emerald-200 animate-in fade-in duration-150">
-            <SearchCheck className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+          <div className="rounded-2xl glass-state-ok px-3 py-2 flex items-center gap-2 text-xs animate-in fade-in duration-150">
+            <SearchCheck className="w-4 h-4 shrink-0 text-[var(--ink)]" />
             <span className="truncate">
               <strong>Bukti Jawaban Disorot:</strong> "{focusedEvidenceQuote}"
             </span>
@@ -537,7 +537,7 @@ export const InteractivePassageReader: React.FC<InteractivePassageReaderProps> =
 
         {/* Free Text-Selection Action Bar (Highlight / Sticky Note) */}
         {pendingSelection && (
-          <div className="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-3 space-y-2 animate-in fade-in duration-150">
+          <div className="rounded-2xl glass-state-notice p-3 space-y-2 animate-in fade-in duration-150">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs text-[var(--text-primary)] truncate max-w-full">
                 Frasa terpilih:{" "}
@@ -549,7 +549,7 @@ export const InteractivePassageReader: React.FC<InteractivePassageReaderProps> =
                 <button
                   type="button"
                   onClick={handleConfirmHighlightOnly}
-                  className="min-h-[38px] px-3 rounded-full bg-amber-500 text-black text-xs font-bold inline-flex items-center gap-1 cursor-pointer hover:opacity-90"
+                  className="min-h-[38px] px-3 rounded-full bg-[var(--cta)] text-[var(--ctat)] text-xs font-bold inline-flex items-center gap-1 cursor-pointer hover:opacity-90"
                 >
                   <Highlighter className="w-3.5 h-3.5" />
                   <span>Stabilo</span>
@@ -620,7 +620,7 @@ export const InteractivePassageReader: React.FC<InteractivePassageReaderProps> =
                   className="rounded-xl border border-[var(--line)] bg-[var(--surf)] px-2.5 py-2 flex items-start justify-between gap-2 text-xs"
                 >
                   <div className="min-w-0 space-y-0.5">
-                    <div className="text-[11px] font-semibold text-amber-700 dark:text-amber-300 truncate">
+                    <div className="text-[11px] font-semibold text-[var(--ink)] truncate">
                       "{item.snippet}"
                     </div>
                     <p className="text-[var(--text-primary)] m-0 leading-snug">{item.note}</p>
@@ -629,7 +629,7 @@ export const InteractivePassageReader: React.FC<InteractivePassageReaderProps> =
                     type="button"
                     onClick={() => handleDeleteStickyNote(item.id)}
                     aria-label="Hapus catatan"
-                    className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--text-tertiary)] hover:text-rose-500 cursor-pointer shrink-0"
+                    className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--text-tertiary)] hover:text-[var(--ink)] cursor-pointer shrink-0"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -750,7 +750,7 @@ export const InteractivePassageReader: React.FC<InteractivePassageReaderProps> =
                       key={`ev-${pIdx}-${segIdx}`}
                       ref={shouldAttachRef ? evidenceMarkRef : undefined}
                       data-evidence-focus="true"
-                      className="rounded px-1 py-0.5 bg-emerald-400/35 dark:bg-emerald-400/30 text-inherit ring-2 ring-emerald-500/70 font-semibold transition-colors"
+                      className="rounded px-1 py-0.5 glass-state-ok text-inherit font-semibold transition-colors"
                     >
                       {seg.text}
                     </mark>
@@ -761,7 +761,7 @@ export const InteractivePassageReader: React.FC<InteractivePassageReaderProps> =
                   return (
                     <mark
                       key={`hl-${pIdx}-${segIdx}`}
-                      className="rounded px-0.5 bg-amber-300/50 dark:bg-amber-400/35 text-inherit"
+                      className="rounded px-0.5 bg-[var(--ctrl)] border-b-2 border-[var(--line-strong)] text-inherit"
                     >
                       {seg.text}
                     </mark>
@@ -792,8 +792,8 @@ export const InteractivePassageReader: React.FC<InteractivePassageReaderProps> =
                             className={cn(
                               "cursor-pointer rounded px-0.5 transition-colors",
                               isHighlighted
-                                ? "bg-amber-300/45 dark:bg-amber-400/30"
-                                : "hover:bg-amber-200/25 dark:hover:bg-amber-400/15",
+                                ? "bg-[var(--ctrl)] border-b-2 border-[var(--line-strong)]"
+                                : "hover:bg-[var(--ctrl)]",
                             )}
                           >
                             {sentence}
@@ -808,7 +808,7 @@ export const InteractivePassageReader: React.FC<InteractivePassageReaderProps> =
                           key={key}
                           className={cn(
                             "rounded px-0.5",
-                            isHighlighted && "bg-amber-300/45 dark:bg-amber-400/30",
+                            isHighlighted && "bg-[var(--ctrl)] border-b-2 border-[var(--line-strong)]",
                           )}
                         >
                           {tokens.map((tok, tIdx) => {

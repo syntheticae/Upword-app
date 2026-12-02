@@ -168,20 +168,20 @@ export const ScoreReportCard: React.FC<ScoreReportCardProps> = ({
     if (report.avgSecPerQuestion > report.targetSecPerQuestion * 1.15) {
       return {
         label: "Perlu Percepatan",
-        tone: "text-amber-600 dark:text-amber-400",
+        tone: "text-[var(--mut)]",
         note: `Rata-rata ${report.avgSecPerQuestion} dtk/soal melebihi anggaran target ${report.targetSecPerQuestion} dtk/soal.`,
       };
     }
     if (report.avgSecPerQuestion < report.targetSecPerQuestion * 0.45 && accuracyPct < 70) {
       return {
         label: "Terlalu Cepat",
-        tone: "text-rose-600 dark:text-rose-400",
+        tone: "text-[var(--mut)]",
         note: `Rata-rata ${report.avgSecPerQuestion} dtk/soal tergolong terburu-buru dengan akurasi ${accuracyPct}%.`,
       };
     }
     return {
       label: "Ritme Optimal",
-      tone: "text-emerald-600 dark:text-emerald-400",
+      tone: "text-[var(--ink)]",
       note: `Rata-rata ${report.avgSecPerQuestion} dtk/soal selaras dengan target ${report.targetSecPerQuestion} dtk/soal.`,
     };
   }, [report.avgSecPerQuestion, report.targetSecPerQuestion, accuracyPct]);
@@ -302,8 +302,8 @@ export const ScoreReportCard: React.FC<ScoreReportCardProps> = ({
                 className={clsx(
                   "px-2.5 py-0.5 rounded-full text-[10px] font-bold text-center border",
                   report.adaptivePath === "upper"
-                    ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-700 dark:text-emerald-300"
-                    : "bg-amber-500/15 border-amber-500/40 text-amber-700 dark:text-amber-300",
+                    ? "glass-state-ok"
+                    : "glass-state-notice",
                 )}
               >
                 {report.adaptivePath === "upper"
@@ -348,7 +348,7 @@ export const ScoreReportCard: React.FC<ScoreReportCardProps> = ({
                 className={clsx(
                   "px-2 py-1.5 rounded-xl border text-[11px] flex items-center justify-between gap-1",
                   m.met
-                    ? "bg-emerald-500/12 border-emerald-500/35 text-emerald-700 dark:text-emerald-300 font-semibold"
+                    ? "glass-state-ok font-semibold"
                     : "border-[var(--line)] text-[var(--text-tertiary)]",
                 )}
               >
@@ -401,10 +401,10 @@ export const ScoreReportCard: React.FC<ScoreReportCardProps> = ({
                       className={clsx(
                         "h-full rounded-full transition-all duration-300",
                         item.pct >= 80
-                          ? "bg-emerald-500"
+                          ? "bg-[var(--cta)]"
                           : item.pct >= 50
-                            ? "bg-amber-500"
-                            : "bg-rose-500",
+                            ? "bg-[var(--ink)]/55"
+                            : "bg-[var(--mut)]/45",
                       )}
                       style={{ width: `${Math.max(4, item.pct)}%` }}
                     />
@@ -425,7 +425,7 @@ export const ScoreReportCard: React.FC<ScoreReportCardProps> = ({
               className={clsx(
                 "print-hide w-full min-h-[44px] px-3 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 transition cursor-pointer tactile-btn",
                 activeTypeFilter === weakestType.label
-                  ? "bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40"
+                  ? "glass-state-ok"
                   : "bg-[var(--accent)] text-[var(--accent-ink)] hover:opacity-90",
               )}
             >

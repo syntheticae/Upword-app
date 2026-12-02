@@ -255,7 +255,7 @@ export function ExamView({ onStartMock, onOpenLesson }: ExamViewProps = {}) {
           <div className="p-5 rounded-3xl apple-card space-y-4">
             <div className="between" style={{ alignItems: 'center', gap: 8 }}>
               <strong className="text-sm">IELTS 4-Skill Overall</strong>
-              <span className="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
+              <span className="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold glass-state-ok">
                 {ieltsLpdpBadge}
               </span>
             </div>
@@ -336,7 +336,7 @@ export function ExamView({ onStartMock, onOpenLesson }: ExamViewProps = {}) {
           <div className="p-5 rounded-3xl apple-card space-y-4">
             <div className="between" style={{ alignItems: 'center', gap: 8 }}>
               <strong className="text-sm">TOEFL iBT 2026 Dual Score</strong>
-              <span className="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300">
+              <span className="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold glass-state-notice">
                 {toeflLpdpBadge}
               </span>
             </div>

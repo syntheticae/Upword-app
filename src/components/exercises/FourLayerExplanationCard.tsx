@@ -197,19 +197,22 @@ export const FourLayerExplanationCard: React.FC<FourLayerExplanationCardProps> =
                 return (
                   <div
                     key={`m-opt-${letter}-${item.option}`}
+                    className={
+                      item.isCorrect
+                        ? "glass-state-ok"
+                        : isWrongPick
+                          ? "glass-state-wrong"
+                          : undefined
+                    }
                     style={{
                       padding: "8px 10px",
                       borderRadius: 12,
-                      border: item.isCorrect
-                        ? "1px solid rgba(16, 185, 129, 0.45)"
-                        : isWrongPick
-                          ? "1px solid rgba(225, 29, 72, 0.42)"
-                          : "1px solid var(--line)",
-                      background: item.isCorrect
-                        ? "rgba(16, 185, 129, 0.08)"
-                        : isWrongPick
-                          ? "rgba(225, 29, 72, 0.08)"
-                          : "transparent",
+                      border:
+                        !item.isCorrect && !isWrongPick
+                          ? "1px solid var(--line)"
+                          : undefined,
+                      background:
+                        !item.isCorrect && !isWrongPick ? "transparent" : undefined,
                       display: "flex",
                       gap: 8,
                       alignItems: "flex-start",
@@ -221,11 +224,16 @@ export const FourLayerExplanationCard: React.FC<FourLayerExplanationCardProps> =
                         height: 20,
                         borderRadius: 999,
                         background: item.isCorrect
-                          ? "var(--ok)"
+                          ? "var(--cta)"
+                          : "var(--ctrl)",
+                        border: isWrongPick
+                          ? "1px dashed var(--line-strong)"
+                          : "none",
+                        color: item.isCorrect
+                          ? "var(--ctat)"
                           : isWrongPick
-                            ? "var(--bad)"
-                            : "var(--ctrl)",
-                        color: item.isCorrect || isWrongPick ? "#ffffff" : "var(--ink)",
+                            ? "var(--mut)"
+                            : "var(--ink)",
                         fontSize: 10.5,
                         fontWeight: 700,
                         display: "grid",

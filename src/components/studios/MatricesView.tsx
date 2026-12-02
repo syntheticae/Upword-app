@@ -378,7 +378,7 @@ export function MatricesView() {
                   Contoh: "{n.exampleSentence}"
                 </div>
                 {n.commonPitfall && (
-                  <p className="text-[11px] text-rose-700 dark:text-rose-400 font-mono font-medium">
+                  <p className="text-[11px] text-[var(--ink)] font-mono font-medium">
                     ⚠️ Jebakan Umum: {renderInlineMarkdown(n.commonPitfall)}
                   </p>
                 )}

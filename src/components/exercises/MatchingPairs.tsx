@@ -127,8 +127,8 @@ export function MatchingPairs({ exercise, onAnswerChecked }: Props) {
                   'w-full p-2.5 sm:p-3 rounded-2xl border transition-all text-xs sm:text-sm flex items-center justify-between gap-2',
                   isSubmitted
                     ? isCorrect
-                      ? 'bg-emerald-500/15 border-2 border-emerald-600 text-[var(--text-primary)] font-bold'
-                      : 'bg-rose-500/15 border-2 border-rose-500 text-rose-700 dark:text-rose-300 font-semibold'
+                      ? 'glass-state-ok font-bold'
+                      : 'glass-state-wrong font-semibold opacity-85'
                     : isSelected
                       ? 'bg-[var(--accent)] text-[var(--accent-ink)] shadow-xs font-bold border-transparent'
                       : hasMatch
@@ -261,22 +261,22 @@ export function MatchingPairs({ exercise, onAnswerChecked }: Props) {
           role="status"
           aria-live="polite"
           className={clsx(
-            'p-5 rounded-2xl border transition-all space-y-3',
+            'p-5 rounded-2xl transition-all space-y-3',
             allCorrect
-              ? 'bg-emerald-500/10 border-emerald-500/40 text-[var(--text-primary)]'
-              : 'bg-rose-500/10 border-rose-500/35 text-[var(--text-primary)]',
+              ? 'glass-state-ok'
+              : 'glass-state-wrong',
           )}
         >
           <div className="flex items-center gap-2 font-bold text-sm">
             {allCorrect ? (
               <>
-                <Check className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                <Check className="w-5 h-5 text-[var(--ink)] shrink-0" />
                 <span>Semua pasangan cocok dengan tepat! (+{exercise.points} Poin)</span>
               </>
             ) : (
               <>
-                <XCircle className="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0" />
-                <span className="text-rose-700 dark:text-rose-300">
+                <XCircle className="w-5 h-5 text-[var(--mut)] shrink-0" />
+                <span className="text-[var(--ink)]">
                   Beberapa pasangan belum tepat. Periksa kunci pasangan baku di bawah:
                 </span>
               </>

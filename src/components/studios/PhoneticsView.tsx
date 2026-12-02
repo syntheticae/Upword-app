@@ -375,7 +375,7 @@ export function PhoneticsView() {
                 className={clsx(
                   'w-full px-4 py-2.5 min-h-[44px] rounded-full text-xs font-bold flex items-center justify-center gap-2 transition-all',
                   isRecording
-                    ? 'bg-rose-600 text-white'
+                    ? 'glass-state-ok ring-2 ring-[var(--accent)]/35'
                     : 'bg-[var(--cta)] text-[var(--ctat)]',
                 )}
               >

@@ -476,7 +476,7 @@ export const Toefl2026SpeakingPanel: React.FC<Toefl2026SpeakingPanelProps> = ({ 
             <button
               type="button"
               onClick={() => void stopRecording()}
-              className="min-h-[44px] px-5 rounded-full bg-rose-600 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+              className="min-h-[44px] px-5 rounded-full glass-state-ok ring-2 ring-[var(--accent)]/35 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
             >
               <Square className="w-3.5 h-3.5 fill-current" />
               <span>Hentikan Rekaman</span>
@@ -514,7 +514,7 @@ export const Toefl2026SpeakingPanel: React.FC<Toefl2026SpeakingPanelProps> = ({ 
 
         {showSample && (
           <div className="apple-sub-box p-4 rounded-2xl space-y-1.5">
-            <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+            <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--ink)]">
               Contoh Respons Target Band 5.5-6.0
             </div>
             <p className="text-xs sm:text-sm text-[var(--text-primary)] leading-relaxed m-0">
@@ -538,7 +538,7 @@ export const Toefl2026SpeakingPanel: React.FC<Toefl2026SpeakingPanelProps> = ({ 
                   onClick={() => setSelfChecks((prev) => ({ ...prev, [label]: !prev[label] }))}
                   className={`w-full text-left px-3 py-2.5 min-h-[42px] rounded-xl border text-xs font-semibold flex items-center gap-2 cursor-pointer transition ${
                     checked
-                      ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-700 dark:text-emerald-300"
+                      ? "glass-state-ok"
                       : "apple-sub-box text-[var(--text-secondary)]"
                   }`}
                 >

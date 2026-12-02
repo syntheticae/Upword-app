@@ -226,7 +226,7 @@ export const QuickUsageDrillView: React.FC<QuickUsageDrillViewProps> = ({
                         <span className="font-bold text-white">{item.ruleTag}</span>
                         <span className="text-[10px] text-white/65">{item.cefr}</span>
                       </div>
-                      <div className="text-emerald-200 font-semibold">{item.rightExample}</div>
+                      <div className="text-white font-semibold">{item.rightExample}</div>
                       <div className="text-white/80 leading-relaxed">{item.formula}</div>
                     </div>
                   ))}
@@ -234,7 +234,7 @@ export const QuickUsageDrillView: React.FC<QuickUsageDrillViewProps> = ({
               </div>
             ) : (
               <div className="glass-subpanel p-4 text-center space-y-1">
-                <CheckCircle2 className="w-7 h-7 text-emerald-200 mx-auto" />
+                <CheckCircle2 className="w-7 h-7 text-white mx-auto" />
                 <div className="text-sm font-bold text-white">Mantap, semua kaidah tepat!</div>
                 <p className="text-xs text-white/80 m-0">
                   Coba tambah jumlah soal ke 20 atau 30 untuk menguji ketahanan pola.
@@ -340,10 +340,10 @@ export const QuickUsageDrillView: React.FC<QuickUsageDrillViewProps> = ({
                       {opt}
                     </span>
                     {picked !== null && isCorrectOpt && (
-                      <CheckCircle2 className="w-4 h-4 text-emerald-200 shrink-0" />
+                      <CheckCircle2 className="w-4 h-4 text-white shrink-0" />
                     )}
                     {picked !== null && isPicked && !isCorrectOpt && (
-                      <XCircle className="w-4 h-4 text-rose-200 shrink-0" />
+                      <XCircle className="w-4 h-4 text-white/75 shrink-0" />
                     )}
                   </button>
                 );
@@ -355,13 +355,13 @@ export const QuickUsageDrillView: React.FC<QuickUsageDrillViewProps> = ({
                 <div className="flex items-center gap-1.5 text-xs font-bold">
                   {picked === current.correctAnswer ? (
                     <>
-                      <CheckCircle2 className="w-4 h-4 text-emerald-300 shrink-0" />
-                      <span className="text-emerald-200">Tepat!</span>
+                      <CheckCircle2 className="w-4 h-4 text-white shrink-0" />
+                      <span className="text-white">Tepat!</span>
                     </>
                   ) : (
                     <>
-                      <XCircle className="w-4 h-4 text-rose-300 shrink-0" />
-                      <span className="text-rose-200">
+                      <XCircle className="w-4 h-4 text-white/75 shrink-0" />
+                      <span className="text-white/85">
                         Jawaban tepat: <strong className="text-white">{current.correctAnswer}</strong>
                       </span>
                     </>
@@ -378,10 +378,10 @@ export const QuickUsageDrillView: React.FC<QuickUsageDrillViewProps> = ({
                 <p className="text-xs text-white/90 leading-relaxed m-0">{current.whyRight}</p>
 
                 <div className="pt-1.5 border-t border-white/15 space-y-1 text-[11px]">
-                  <div className="text-rose-200">
+                  <div className="text-white/70">
                     ✗ <span className="line-through opacity-85">{current.wrongExample}</span>
                   </div>
-                  <div className="text-emerald-200 font-semibold">✓ {current.rightExample}</div>
+                  <div className="text-white font-semibold">✓ {current.rightExample}</div>
                 </div>
               </div>
             )}

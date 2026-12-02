@@ -143,7 +143,7 @@ export const VocabLevelTestPanel: React.FC<VocabLevelTestPanelProps> = ({
                     <div className="min-w-0">
                       <span className="font-bold text-white capitalize">{m.word}</span>
                       <span className="text-[10px] text-white/60 ml-1.5">{m.band}</span>
-                      <div className="text-[11px] text-emerald-200 font-semibold mt-0.5">
+                      <div className="text-[11px] text-white/90 font-semibold mt-0.5">
                         Arti tepat: {m.correct}
                       </div>
                     </div>
@@ -324,10 +324,10 @@ export const VocabLevelTestPanel: React.FC<VocabLevelTestPanelProps> = ({
                   {opt}
                 </span>
                 {pickedOption !== null && isCorrectOpt && (
-                  <CheckCircle2 className="w-4 h-4 text-emerald-200 shrink-0" />
+                  <CheckCircle2 className="w-4 h-4 text-white shrink-0" />
                 )}
                 {pickedOption !== null && isPicked && !isCorrectOpt && (
-                  <XCircle className="w-4 h-4 text-rose-200 shrink-0" />
+                  <XCircle className="w-4 h-4 text-white/75 shrink-0" />
                 )}
               </button>
             );

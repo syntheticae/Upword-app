@@ -572,7 +572,7 @@ export function VaultView({
                                 setItems(removeMistakeItem(item.id));
                                 setConfirmDeleteId(null);
                               }}
-                              className="min-h-[40px] px-3 rounded-xl bg-rose-600 text-white text-xs font-mono font-bold cursor-pointer"
+                              className="min-h-[40px] px-3 rounded-xl bg-[var(--cta)] text-[var(--ctat)] text-xs font-mono font-bold cursor-pointer"
                             >
                               Hapus
                             </button>

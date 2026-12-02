@@ -146,7 +146,7 @@ export const ScaffoldedWritingPanel: React.FC = () => {
                 <span
                   className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold amount ${
                     wordInTarget
-                      ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"
+                      ? "glass-state-ok"
                       : "apple-sub-box text-[var(--text-secondary)]"
                   }`}
                 >
@@ -190,7 +190,7 @@ export const ScaffoldedWritingPanel: React.FC = () => {
                   key={item.label}
                   className={`px-3 py-2 rounded-xl border text-xs font-semibold flex items-center gap-2 ${
                     item.passed
-                      ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-700 dark:text-emerald-300"
+                      ? "glass-state-ok"
                       : "apple-sub-box text-[var(--text-secondary)]"
                   }`}
                 >
@@ -203,14 +203,14 @@ export const ScaffoldedWritingPanel: React.FC = () => {
 
           {/* Indonesian L1 Error Linter */}
           {l1Warnings.length > 0 && (
-            <div className="rounded-2xl p-4 bg-rose-500/10 border border-rose-500/35 space-y-2">
-              <div className="text-xs font-bold text-rose-700 dark:text-rose-300 inline-flex items-center gap-1.5">
+            <div className="rounded-2xl p-4 glass-state-wrong space-y-2">
+              <div className="text-xs font-bold text-[var(--ink)] inline-flex items-center gap-1.5">
                 <AlertTriangle className="w-4 h-4" />
                 <span>Peringatan Jebakan Penutur Indonesia ({l1Warnings.length})</span>
               </div>
               {l1Warnings.map((w, i) => (
                 <div key={i} className="apple-card p-3 space-y-0.5 text-xs">
-                  <div className="font-bold text-rose-600 dark:text-rose-400">
+                  <div className="font-bold text-[var(--ink)]">
                     {w.rule}: "{w.excerpt}"
                   </div>
                   <p className="text-[var(--text-secondary)]">{w.fixHint}</p>

@@ -817,7 +817,7 @@ export function FlashcardsView({ initialTab, onRecordAttempt }: FlashcardsViewPr
                           <span className="text-[10.5px] text-white/65 ml-1.5">
                             {w.cefr} · {w.ipa}
                           </span>
-                          <div className="text-[11.5px] text-emerald-200 font-semibold mt-0.5">
+                          <div className="text-[11.5px] text-white/90 font-semibold mt-0.5">
                             {w.meaningId}
                           </div>
                         </div>
@@ -836,7 +836,7 @@ export function FlashcardsView({ initialTab, onRecordAttempt }: FlashcardsViewPr
                 </div>
               ) : (
                 <div className="glass-subpanel p-4 text-center space-y-1">
-                  <CheckCircle2 className="w-7 h-7 text-emerald-200 mx-auto" />
+                  <CheckCircle2 className="w-7 h-7 text-white mx-auto" />
                   <div className="text-sm font-bold text-white">Sempurna tanpa kesalahan!</div>
                   <p className="text-xs text-white/80 m-0">
                     Semua kata di sesi ini naik level jadwal Spaced Repetition.
@@ -977,10 +977,10 @@ export function FlashcardsView({ initialTab, onRecordAttempt }: FlashcardsViewPr
                         {opt}
                       </span>
                       {quizPicked !== null && isCorrectOpt && (
-                        <CheckCircle2 className="w-4 h-4 text-emerald-200 shrink-0" />
+                        <CheckCircle2 className="w-4 h-4 text-white shrink-0" />
                       )}
                       {quizPicked !== null && isPicked && !isCorrectOpt && (
-                        <XCircle className="w-4 h-4 text-rose-200 shrink-0" />
+                        <XCircle className="w-4 h-4 text-white/75 shrink-0" />
                       )}
                     </button>
                   );
@@ -993,13 +993,13 @@ export function FlashcardsView({ initialTab, onRecordAttempt }: FlashcardsViewPr
                     <div className="text-xs font-bold text-white flex items-center gap-1.5">
                       {quizPicked === currentQuizItem.correctOption ? (
                         <>
-                          <CheckCircle2 className="w-4 h-4 text-emerald-300 shrink-0" />
-                          <span className="text-emerald-200">Tepat! Jadwal SRS naik level.</span>
+                          <CheckCircle2 className="w-4 h-4 text-white shrink-0" />
+                          <span className="text-white">Tepat! Jadwal SRS naik level.</span>
                         </>
                       ) : (
                         <>
-                          <XCircle className="w-4 h-4 text-rose-300 shrink-0" />
-                          <span className="text-rose-200">Perlu diulang · masuk antrean SRS.</span>
+                          <XCircle className="w-4 h-4 text-white/75 shrink-0" />
+                          <span className="text-white/80">Perlu diulang · masuk antrean SRS.</span>
                         </>
                       )}
                     </div>
@@ -1192,11 +1192,11 @@ export function FlashcardsView({ initialTab, onRecordAttempt }: FlashcardsViewPr
           >
             {sessionMode === 'sprint' && sprintCompleted ? (
               <div className="c-mauve glass-stage-card flex-1 p-6 flex flex-col items-center justify-center text-center gap-4">
-                <div className="glass-subpanel w-14 h-14 rounded-2xl flex items-center justify-center text-emerald-200">
+                <div className="glass-subpanel w-14 h-14 rounded-2xl flex items-center justify-center text-white">
                   <CheckCircle2 className="w-8 h-8" />
                 </div>
                 <div className="space-y-1">
-                  <span className="text-xs uppercase tracking-wider font-bold text-emerald-200">
+                  <span className="text-xs uppercase tracking-wider font-bold text-white/85">
                     Sprint Harian Selesai
                   </span>
                   <h2 className="text-2xl font-bold text-white">
@@ -1387,15 +1387,15 @@ export function FlashcardsView({ initialTab, onRecordAttempt }: FlashcardsViewPr
                         <div className="flex items-center gap-2 text-xs font-semibold">
                           {meaningFeedback.isCorrect ? (
                             <>
-                              <CheckCircle2 className="w-4 h-4 text-emerald-300 shrink-0" />
-                              <span className="text-emerald-200">
+                              <CheckCircle2 className="w-4 h-4 text-white shrink-0" />
+                              <span className="text-white">
                                 Tepat! Kata ini naik ke jadwal ulang berikutnya.
                               </span>
                             </>
                           ) : (
                             <>
-                              <HelpCircle className="w-4 h-4 text-amber-200 shrink-0" />
-                              <span className="text-amber-100">
+                              <HelpCircle className="w-4 h-4 text-white/80 shrink-0" />
+                              <span className="text-white/85">
                                 Kurang tepat. Lihat arti baku di bawah:
                               </span>
                             </>
@@ -1434,11 +1434,9 @@ export function FlashcardsView({ initialTab, onRecordAttempt }: FlashcardsViewPr
                         <button
                           type="button"
                           onClick={() => handleRateAndAdvance(currentOxfordWord.id, 1)}
-                          className="py-2.5 px-2 min-h-[40px] rounded-xl text-[11.5px] border font-bold cursor-pointer"
+                          className="py-2.5 px-2 min-h-[40px] rounded-xl text-[11.5px] font-bold cursor-pointer glass-state-wrong"
                           style={{
-                            background: 'rgba(224, 82, 82, 0.28)',
-                            borderColor: 'rgba(252, 165, 165, 0.5)',
-                            color: '#fecaca',
+                            color: 'rgba(255, 255, 255, 0.86)',
                           }}
                         >
                           Lupa
@@ -1458,11 +1456,9 @@ export function FlashcardsView({ initialTab, onRecordAttempt }: FlashcardsViewPr
                         <button
                           type="button"
                           onClick={() => handleRateAndAdvance(currentOxfordWord.id, 4)}
-                          className="py-2.5 px-2 min-h-[40px] rounded-xl text-[11.5px] border font-bold cursor-pointer"
+                          className="py-2.5 px-2 min-h-[40px] rounded-xl text-[11.5px] font-bold cursor-pointer glass-state-ok"
                           style={{
-                            background: 'rgba(39, 167, 112, 0.32)',
-                            borderColor: 'rgba(110, 231, 183, 0.6)',
-                            color: '#d1fae5',
+                            color: '#ffffff',
                           }}
                         >
                           Mantap

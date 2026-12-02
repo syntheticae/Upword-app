@@ -485,10 +485,10 @@ export function LessonView({
                             />
                           )}
                           {section.ruleBox.pitfall && (
-                            <div className="p-3 rounded-xl bg-[var(--ao-error-bg)] border border-[var(--ao-error-border)] flex items-start gap-2.5 text-xs text-[var(--ink)]">
-                              <AlertTriangle className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
+                            <div className="p-3 rounded-xl glass-state-wrong flex items-start gap-2.5 text-xs text-[var(--ink)]">
+                              <AlertTriangle className="w-4 h-4 text-[var(--ink)] shrink-0 mt-0.5" />
                               <div className="space-y-0.5 min-w-0">
-                                <span className="font-bold text-rose-600 dark:text-rose-400 uppercase tracking-wider text-[10.5px] block">
+                                <span className="font-bold text-[var(--ink)] uppercase tracking-wider text-[10.5px] block">
                                   Watch Out! Jebakan Umum
                                 </span>
                                 <RichMarkdown
@@ -552,7 +552,7 @@ export function LessonView({
                           )}
                         >
                           {section.callout.type === "warning" ? (
-                            <AlertTriangle className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
+                            <AlertTriangle className="w-4 h-4 text-[var(--ink)] shrink-0 mt-0.5" />
                           ) : section.callout.type === "exam-tip" ? (
                             <Award className="w-4 h-4 gm-accent-text shrink-0 mt-0.5" />
                           ) : section.callout.type === "tip" ? (

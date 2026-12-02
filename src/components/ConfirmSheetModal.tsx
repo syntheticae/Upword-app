@@ -109,8 +109,9 @@ export const ConfirmSheetModal: React.FC<ConfirmSheetModalProps> = ({
             className="cta"
             style={{
               marginTop: 0,
-              background: isDestructive ? "var(--bad)" : "var(--cta)",
-              color: isDestructive ? "#ffffff" : "var(--ctat)",
+              background: "var(--cta)",
+              color: "var(--ctat)",
+              border: isDestructive ? "1px solid var(--line-strong)" : undefined,
             }}
             disabled={!keywordValid || loading}
             onClick={onConfirm}

@@ -71,8 +71,8 @@ export const IndonesianProsodyPanel: React.FC<ProsodyProps> = () => {
                   <span
                     className={`px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
                       item.priorityTag === "Kritis"
-                        ? "bg-rose-500/15 text-rose-600 dark:text-rose-400"
-                        : "bg-amber-500/15 text-amber-700 dark:text-amber-300"
+                        ? "glass-state-wrong text-[var(--ink)]"
+                        : "glass-state-notice"
                     }`}
                   >
                     {item.priorityTag}
@@ -151,7 +151,7 @@ export const IndonesianProsodyPanel: React.FC<ProsodyProps> = () => {
                     <div className="text-[10px] font-bold text-[var(--text-tertiary)] uppercase">
                       Terdengar Alami
                     </div>
-                    <div className="font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">
+                    <div className="font-bold text-[var(--ink)] mt-0.5">
                       {pat.naturalSound}
                     </div>
                   </div>
@@ -360,7 +360,7 @@ export const Fluency432Panel: React.FC = () => {
             <button
               type="button"
               onClick={() => void stopTimerAndRec(true)}
-              className="h-10 px-5 rounded-full bg-rose-600 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+              className="h-10 px-5 rounded-full glass-state-ok ring-2 ring-[var(--accent)]/35 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
             >
               <Square className="w-3.5 h-3.5 fill-current" />
               <span>Selesai Ronde {currentRound.round}</span>
@@ -380,7 +380,7 @@ export const Fluency432Panel: React.FC = () => {
             <button
               type="button"
               onClick={() => void handleSelectRound(roundIdx + 1)}
-              className="h-10 px-4 rounded-full bg-emerald-600 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+              className="h-10 px-4 rounded-full bg-[var(--cta)] text-[var(--ctat)] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
             >
               <Play className="w-3.5 h-3.5 fill-current" />
               <span>Lanjut ke Ronde {roundIdx + 2} (Lebih Cepat!)</span>

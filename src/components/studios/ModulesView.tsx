@@ -629,16 +629,11 @@ export function ModulesView({
           (revAckMap[currentTopic.id] ?? 0) < (currentTopic.contentRevision ?? 1) && (
             <div
               role="status"
-              className="p-3.5 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-              style={{
-                background: "rgba(245, 158, 11, 0.12)",
-                borderColor: "rgba(245, 158, 11, 0.35)",
-              }}
+              className="p-3.5 rounded-2xl glass-state-notice flex flex-col sm:flex-row sm:items-center justify-between gap-3"
             >
               <div className="flex items-start gap-2.5 text-xs text-[var(--ink)] leading-relaxed">
                 <AlertTriangle
-                  className="w-4 h-4 shrink-0 mt-0.5"
-                  style={{ color: "#d97706" }}
+                  className="w-4 h-4 shrink-0 mt-0.5 text-[var(--ink)]"
                 />
                 <span>
                   <strong className="font-bold">Materi Diperbarui:</strong> Materi modul ini baru diperbarui agar 100% selaras dengan judul dan latihan. Progres selesai kamu tetap tersimpan, namun sangat disarankan meninjau ulang materi terbaru.
@@ -652,8 +647,7 @@ export function ModulesView({
                     writeRevisionAck(currentTopic.id, currentTopic.contentRevision ?? 2),
                   );
                 }}
-                className="px-3.5 min-h-[36px] rounded-full text-xs font-bold text-white shrink-0"
-                style={{ background: "#d97706" }}
+                className="px-3.5 min-h-[36px] rounded-full text-xs font-bold gm-cta-grad shrink-0"
               >
                 Tandai Sudah Ditinjau
               </button>

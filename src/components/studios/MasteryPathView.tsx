@@ -438,18 +438,31 @@ export const MasteryUnitDetailView: React.FC<MasteryUnitDetailViewProps> = ({
           unitProg?.passed ? (
             <span
               style={{
-                padding: "5px 10px",
+                padding: "0 12px",
+                minHeight: 34,
                 borderRadius: 999,
+                display: "inline-flex",
+                alignItems: "center",
                 fontSize: 11,
                 fontWeight: 700,
-                background: "color-mix(in srgb, var(--ok) 16%, transparent)",
-                color: "var(--ok)",
+                color: "var(--ink)",
               }}
             >
               Lulus
             </span>
           ) : (
-            <span className="mut" style={{ fontSize: 11.5, fontWeight: 600 }}>
+            <span
+              className="mut"
+              style={{
+                padding: "0 12px",
+                minHeight: 34,
+                borderRadius: 999,
+                display: "inline-flex",
+                alignItems: "center",
+                fontSize: 11.5,
+                fontWeight: 600,
+              }}
+            >
               ~{unit.estimatedMinutes}m
             </span>
           )

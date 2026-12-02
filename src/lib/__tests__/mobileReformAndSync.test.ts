@@ -714,4 +714,57 @@ describe("Mobile UI/UX reform, CSS cascade hygiene & unified mistake sync", () =
     expect(onboardSrc).toContain("44 Fonem IPA");
     expect(authSrc).toContain("44 IPA");
   });
+
+  it("enforces v1.0.4 frameless floating studio controls and unified Liquid Glass accent palette (zero traffic-light green/red/yellow)", () => {
+    const css = fs.readFileSync(path.join(APP_ROOT, "src/index.css"), "utf8");
+
+    // 1. Frameless floating top & bottom studio controls
+    expect(css).toMatch(/\.studio-topbar-wrap\s*\{[\s\S]*?background:\s*transparent;/);
+    expect(css).toMatch(/\.studio-topbar-wrap\s*\{[\s\S]*?border-bottom:\s*none;/);
+    expect(css).toMatch(/\.studio-topbar\s*\{[\s\S]*?background:\s*transparent;/);
+    expect(css).toMatch(/\.studio-bottombar\s*\{[\s\S]*?background:\s*transparent;/);
+    expect(css).toMatch(/\.studio-bottombar\s*\{[\s\S]*?border-top:\s*none;/);
+
+    // 2. Unified Liquid Glass state utilities & zero legacy traffic-light hex tokens in index.css
+    expect(css).toContain(".glass-state-ok");
+    expect(css).toContain(".glass-state-wrong");
+    expect(css).toContain(".glass-state-notice");
+    for (const forbiddenHex of ["#1b8f5f", "#27a770", "#c93c3c", "#e05252", "#16a34a", "#dc2626"]) {
+      expect(css.toLowerCase(), `index.css must not contain ${forbiddenHex}`).not.toContain(
+        forbiddenHex,
+      );
+    }
+
+    // 3. Zero Tailwind traffic-light utility classes across all src/components & src/screens TSX files
+    const collectTsx = (dir: string): string[] => {
+      const out: string[] = [];
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) {
+          if (entry.name === "__tests__") continue;
+          out.push(...collectTsx(full));
+        } else if (entry.isFile() && entry.name.endsWith(".tsx")) {
+          out.push(full);
+        }
+      }
+      return out;
+    };
+
+    const trafficLightRe =
+      /\b(bg|text|border|ring|from|to|via)-(emerald|green|rose|red|amber|yellow|lime|teal)-/;
+    const uiFiles = [
+      ...collectTsx(path.join(APP_ROOT, "src/components")),
+      ...collectTsx(path.join(APP_ROOT, "src/screens")),
+    ];
+    expect(uiFiles.length).toBeGreaterThan(25);
+    const violations: string[] = [];
+    for (const filePath of uiFiles) {
+      const src = fs.readFileSync(filePath, "utf8");
+      const m = src.match(trafficLightRe);
+      if (m) {
+        violations.push(`${path.relative(APP_ROOT, filePath).replace(/\\/g, "/")} -> ${m[0]}`);
+      }
+    }
+    expect(violations).toEqual([]);
+  });
 });

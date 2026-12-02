@@ -371,9 +371,9 @@ export const SpeakingSimulatorView: React.FC<SpeakingSimulatorViewProps> = ({
               style={{
                 minHeight: 46,
                 borderRadius: 14,
-                border: "none",
-                background: "#dc2626",
-                color: "#fff",
+                border: "1px solid var(--line-strong)",
+                background: "var(--cta)",
+                color: "var(--ctat)",
                 fontWeight: 700,
                 fontSize: 13,
                 display: "inline-flex",

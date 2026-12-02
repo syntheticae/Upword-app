@@ -50,7 +50,7 @@ function renderHighlightedParagraph(paragraph: string, keyword?: string): React.
     part.toLowerCase() === keyword.trim().toLowerCase() ? (
       <mark
         key={idx}
-        className="px-1 rounded bg-amber-300/45 dark:bg-amber-400/30 text-[var(--text-primary)] font-semibold"
+        className="px-1 rounded glass-state-notice font-semibold"
       >
         {part}
       </mark>
@@ -393,11 +393,9 @@ export function PracticeView({
                   let style = 'apple-sub-box border-[var(--line)] text-[var(--text-primary)]';
                   if (isAnswered) {
                     if (isCorrect) {
-                      style =
-                        'bg-emerald-500/15 border-emerald-600 dark:border-emerald-400 text-emerald-950 dark:text-emerald-200 font-bold';
+                      style = 'glass-state-ok font-bold';
                     } else if (isSelected) {
-                      style =
-                        'bg-rose-500/15 border-rose-600 dark:border-rose-400 text-rose-950 dark:text-rose-200';
+                      style = 'glass-state-wrong opacity-85';
                     } else {
                       style = 'opacity-45 apple-sub-box border-[var(--line)]';
                     }
@@ -417,8 +415,8 @@ export function PracticeView({
                       )}
                     >
                       <span>{opt}</span>
-                      {isAnswered && isCorrect && <Check className="w-4 h-4 text-emerald-500 shrink-0" />}
-                      {isAnswered && isSelected && !isCorrect && <X className="w-4 h-4 text-rose-500 shrink-0" />}
+                      {isAnswered && isCorrect && <Check className="w-4 h-4 text-[var(--ink)] shrink-0" />}
+                      {isAnswered && isSelected && !isCorrect && <X className="w-4 h-4 text-[var(--mut)] shrink-0" />}
                     </button>
                   );
                 })}
@@ -792,7 +790,7 @@ export function PracticeView({
                               className={clsx(
                                 'px-2 py-0.5 rounded-full font-bold tabular-nums shrink-0',
                                 liveWordCount > maxWordsLimit
-                                  ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400'
+                                  ? 'glass-state-wrong text-[var(--ink)]'
                                   : 'apple-sub-box text-[var(--text-secondary)]',
                               )}
                             >
@@ -821,7 +819,7 @@ export function PracticeView({
                             }}
                             className={clsx(
                               'glass-input text-base',
-                              liveWordCount > maxWordsLimit && 'border-rose-500',
+                              liveWordCount > maxWordsLimit && 'border-[var(--line-strong)] border-dashed',
                             )}
                           />
                           <button

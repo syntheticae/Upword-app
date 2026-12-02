@@ -356,14 +356,12 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
             </span>
             {needsRevisionReview && (
               <span
-                className="text-amber-700 dark:text-amber-300"
+                className="glass-state-notice"
                 style={{
                   fontSize: 9.5,
                   fontWeight: 700,
                   padding: "1px 7px",
                   borderRadius: 999,
-                  background: "rgba(245, 158, 11, 0.14)",
-                  border: "1px solid rgba(245, 158, 11, 0.35)",
                   lineHeight: 1.4,
                 }}
               >

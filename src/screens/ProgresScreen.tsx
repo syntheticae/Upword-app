@@ -458,8 +458,8 @@ export const ProgresScreen: React.FC<ProgresScreenProps> = ({
                         fontWeight: 700,
                         padding: "2px 6px",
                         borderRadius: 99,
-                        background: passed ? "rgba(16,185,129,0.16)" : "var(--track)",
-                        color: passed ? "var(--ok)" : "var(--ink)",
+                        background: passed ? "var(--cta)" : "var(--track)",
+                        color: passed ? "var(--ctat)" : "var(--ink)",
                       }}
                     >
                       {stat ? `${stat.bestScore}%` : "Belum"}

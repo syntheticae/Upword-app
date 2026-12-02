@@ -137,7 +137,9 @@ export function ShadowingPlayer({ exercise, onCompleted }: Props) {
             onClick={handleToggleRecord}
             className={clsx(
               "px-4 min-h-[44px] rounded-full text-xs font-bold flex items-center gap-2 tactile-btn",
-              isRecording ? "bg-rose-600 text-white" : "bg-[var(--cta)] text-[var(--ctat)]",
+              isRecording
+                ? "glass-state-ok ring-2 ring-[var(--accent)]/40"
+                : "bg-[var(--cta)] text-[var(--ctat)]",
             )}
           >
             {isRecording ? (

@@ -472,9 +472,9 @@ export const RichMarkdown: React.FC<RichMarkdownProps> = ({ text, className }) =
                 >
                   <span
                     data-contrast-side="wrong"
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[var(--ao-error-bg)] border border-[var(--ao-error-border)] text-xs text-[var(--text-secondary)]"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg glass-state-wrong text-xs text-[var(--text-secondary)]"
                   >
-                    <span className="font-bold text-rose-500 text-[10px] uppercase tracking-wider shrink-0">
+                    <span className="font-bold text-[var(--mut)] text-[10px] uppercase tracking-wider shrink-0">
                       Salah
                     </span>
                     <span className="line-through">
@@ -489,9 +489,9 @@ export const RichMarkdown: React.FC<RichMarkdownProps> = ({ text, className }) =
                   </span>
                   <span
                     data-contrast-side="right"
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-xs font-semibold text-[var(--text-primary)]"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg glass-state-ok text-xs font-semibold text-[var(--text-primary)]"
                   >
-                    <span className="font-bold text-emerald-600 dark:text-emerald-400 text-[10px] uppercase tracking-wider shrink-0">
+                    <span className="font-bold text-[var(--ink)] text-[10px] uppercase tracking-wider shrink-0">
                       Benar
                     </span>
                     <span>{renderInlineMarkdown(contrastMatch[2].trim())}</span>
