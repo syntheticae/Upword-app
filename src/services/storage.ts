@@ -202,6 +202,36 @@ class LocalProgressRepository {
     return Promise.resolve(data);
   }
 
+  async markTopicsCompleteBatch(topicIds: string[]): Promise<UserProgress> {
+    const data = this.getLocalData();
+    const existing = new Set(data.completedTopics);
+    const addedIds: string[] = [];
+
+    for (const rawId of topicIds) {
+      if (typeof rawId !== 'string') continue;
+      const trimmed = rawId.trim();
+      if (!trimmed || existing.has(trimmed)) continue;
+      existing.add(trimmed);
+      addedIds.push(trimmed);
+    }
+
+    if (addedIds.length > 0) {
+      data.completedTopics = [...data.completedTopics, ...addedIds];
+      data.stats.totalExercisesCompleted += addedIds.length;
+      if (data.roadmap) {
+        let nextRoadmap = data.roadmap;
+        for (const topicId of addedIds) {
+          nextRoadmap = syncRoadmapWithExternalActivity(nextRoadmap, { topicId });
+        }
+        data.roadmap = nextRoadmap;
+      }
+      this.updateStreakInternal(data);
+      this.saveLocalData(data);
+    }
+
+    return Promise.resolve(data);
+  }
+
   async unmarkTopicComplete(topicId: string): Promise<UserProgress> {
     const data = this.getLocalData();
     data.completedTopics = data.completedTopics.filter((id) => id !== topicId);
@@ -547,3 +577,7 @@ class LocalProgressRepository {
 }
 
 export const progressRepository = new LocalProgressRepository();
+
+export async function markTopicsCompleteBatchLocal(topicIds: string[]): Promise<UserProgress> {
+  return progressRepository.markTopicsCompleteBatch(topicIds);
+}

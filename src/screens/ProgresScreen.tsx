@@ -2,8 +2,8 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Archive, ArrowRight, Award, CalendarDays, FileText, Target, X } from "lucide-react";
 import { SheetPortal } from "../components/SheetPortal";
 import {
-  CURRICULUM_META,
   CURRICULUM_MODULE_COUNT,
+  REQUIRED_CURRICULUM_ID_SET,
   ROADMAP_PHASES,
   TRACK_PREVIEWS,
   normalizeActiveCompletedLessons,
@@ -136,7 +136,9 @@ export const ProgresScreen: React.FC<ProgresScreenProps> = ({
         )
       : normalizeActiveCompletedLessons(activeCompletedLessons);
     const doneSet = new Set(normalizedTopics);
-    const completedTopicsCount = CURRICULUM_META.filter((m) => doneSet.has(m.id)).length;
+    const completedTopicsCount = normalizedTopics.filter((id) =>
+      REQUIRED_CURRICULUM_ID_SET.has(id),
+    ).length;
     const modulePct = Math.min(
       100,
       Math.round((completedTopicsCount / Math.max(1, CURRICULUM_MODULE_COUNT)) * 100),
@@ -149,8 +151,9 @@ export const ProgresScreen: React.FC<ProgresScreenProps> = ({
     );
 
     const stages = ROADMAP_PHASES.map((phase) => {
-      const done = phase.moduleIds.filter((id) => doneSet.has(id)).length;
-      const total = phase.moduleIds.length;
+      const requiredIds = phase.moduleIds.filter((id) => REQUIRED_CURRICULUM_ID_SET.has(id));
+      const done = requiredIds.filter((id) => doneSet.has(id)).length;
+      const total = requiredIds.length;
       return {
         stageName: `Fase ${phase.phaseNumber} · ${phase.title}`,
         done,
@@ -193,7 +196,7 @@ export const ProgresScreen: React.FC<ProgresScreenProps> = ({
                 Roadmap Inti (5 Fase CEFR)
               </span>
               <strong style={{ fontSize: 14, display: "block" }}>
-                {analytics.completedTopicsCount}/{CURRICULUM_MODULE_COUNT} Modul ({analytics.modulePct}%)
+                {analytics.completedTopicsCount}/{CURRICULUM_MODULE_COUNT} Modul Wajib ({analytics.modulePct}%)
               </strong>
               <span className="mut" style={{ fontSize: 11.5 }}>
                 {analytics.completedLessonsCount}/{analytics.totalTrackLessons} Unit Spesialisasi ({analytics.lessonPct}%)

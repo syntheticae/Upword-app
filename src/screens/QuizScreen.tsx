@@ -115,7 +115,7 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
     () => new Set(initialDraft?.flagged ?? []),
   );
   const [instantCoach, setInstantCoach] = useState<boolean>(
-    session.source !== "assessment",
+    session.source !== "assessment" && !session.isPhasePreTest,
   );
   const [productionEnabled, setProductionEnabled] = useState<boolean>(true);
   const [productionDraft, setProductionDraft] = useState<string>("");
@@ -185,6 +185,7 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
         fourLayer: q.fourLayer,
         category: q.category || session.category,
         topicId: q.topicId || session.topicId,
+        ...(q.errorTag ? { errorTag: q.errorTag } : {}),
       });
 
       if (isRight) {
@@ -200,6 +201,7 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
           fourLayer: q.fourLayer,
           category: q.category || session.category,
           topicId: q.topicId || session.topicId,
+          ...(q.errorTag ? { errorTag: q.errorTag } : {}),
         });
       }
     }
@@ -222,9 +224,15 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
       } else {
         bandOrCefr = estimateCefrFromScore(score, battery.cefrBand);
       }
+    } else if (session.isPhasePreTest && session.phasePreTestCefr) {
+      bandOrCefr = `CEFR ${session.phasePreTestCefr}`;
     } else if (session.topicId) {
       bandOrCefr = getExerciseTopicById(session.topicId)?.cefrLevel;
     }
+
+    const phasePreTestPassed = session.isPhasePreTest
+      ? score >= (session.passingScore ?? 80)
+      : undefined;
 
     onFinish({
       source: session.source,
@@ -238,6 +246,11 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
       isDailySprint: session.isDailySprint,
       isDiagnostic: session.isDiagnostic,
       isMistakeDrill: session.isMistakeDrill,
+      isPhasePreTest: session.isPhasePreTest,
+      phasePreTestPassed,
+      phasePreTestNumber: session.phasePreTestNumber,
+      phasePreTestCefr: session.phasePreTestCefr,
+      phasePreTestModuleIds: session.phasePreTestModuleIds,
       topicId: session.topicId,
       batteryId: session.batteryId,
       passingScore: session.passingScore,
@@ -293,12 +306,13 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
   const answeredCount = Object.keys(answers).length;
   const isCorrectNow =
     selected !== undefined && checkProductionAnswer(selected, current.correctAnswer);
+  const isExamLocked = session.source === "assessment" || Boolean(session.isPhasePreTest);
   const isOfficialMcqAssessment = session.batteryId === "assess-toefl-swe";
   const isProductionQuestion = Boolean(
     productionEnabled &&
       !isOfficialMcqAssessment &&
       !revealedOptionsMap[current.id] &&
-      shouldUseProductionSlot(current, idx, session.source === "assessment", {
+      shouldUseProductionSlot(current, idx, isExamLocked, {
         isOfficialMcqAssessment,
         assessmentId: session.batteryId,
       }),
@@ -343,6 +357,8 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
       userAnswer: selected || "",
       explanation: current.explanation,
       ruleCategory: current.category || session.category,
+      errorTag: current.errorTag,
+      moduleId: current.topicId || session.topicId,
     });
     setBookmarkTick((t) => t + 1);
   };
@@ -380,7 +396,7 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
         className="between"
         style={{ alignItems: "center", gap: 8, marginBottom: 12, flexWrap: "wrap" }}
       >
-        {session.source !== "assessment" ? (
+        {!isExamLocked ? (
           <div className="row" style={{ gap: 6, flexWrap: "wrap" }}>
             <button
               type="button"
@@ -414,7 +430,9 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
           </div>
         ) : (
           <span className="mut" style={{ fontSize: 12, fontWeight: 600 }}>
-            Simulasi CBT Resmi{session.passingScore ? ` · PG ${session.passingScore}%` : ""}
+            {session.isPhasePreTest
+              ? `Pre-Test Lewati Fase ${session.phasePreTestCefr || ""} · Target >= ${session.passingScore ?? 80}%`
+              : `Simulasi CBT Resmi${session.passingScore ? ` · PG ${session.passingScore}%` : ""}`}
           </span>
         )}
       </div>
@@ -551,9 +569,9 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
                   disabled={!productionDraft.trim()}
                   style={{ marginTop: 0, flex: 1, minHeight: 44, borderRadius: 14 }}
                 >
-                  {session.source === "assessment" ? "Simpan Jawaban" : "Kunci Jawaban"}
+                  {isExamLocked ? "Simpan Jawaban" : "Kunci Jawaban"}
                 </button>
-                {session.source !== "assessment" && (
+                {!isExamLocked && (
                   <button
                     type="button"
                     className="cta-soft"

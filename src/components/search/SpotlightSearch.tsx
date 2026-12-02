@@ -94,8 +94,8 @@ export function SpotlightSearch({
       },
       {
         id: 'diagnostic-cefr',
-        title: 'Tes Diagnostik CEFR Adaptif (15 Soal)',
-        subtitle: 'Kalibrasi cepat level A1–C1 dan pemetaan kelemahan personal',
+        title: 'Tes Diagnostik CEFR Adaptif (4-Skill)',
+        subtitle: 'Kalibrasi cepat level A1-C1 (Grammar, Vocab, Reading, Listening)',
         category: 'Simulasi Ujian',
         icon: Sparkles,
         badge: 'CEFR CAT',
@@ -125,7 +125,7 @@ export function SpotlightSearch({
         category: 'Kurikulum Inti',
         icon: Archive,
         badge: 'Mistake Review',
-        keywords: ['mistake review', 'bank khilaf', 'mistake', 'salah', 'review', 'bookmark', 'vault'],
+        keywords: ['mistake review', 'mistake', 'salah', 'review', 'bookmark', 'vault'],
         action: () => {
           onNavigateTab?.('vault');
           onClose();
@@ -144,7 +144,7 @@ export function SpotlightSearch({
           onClose();
         },
       },
-      // 44 Unified Roadmap Modules (lightweight metadata)
+      // 44 Required + 3 Optional Unified Roadmap Modules (lightweight metadata)
       ...CURRICULUM_META.map((mod) => ({
         id: `mod-${mod.id}`,
         title: `${mod.moduleNumber}. ${mod.title}`,
@@ -179,7 +179,7 @@ export function SpotlightSearch({
       {
         id: 'matrix-irregular',
         title: 'Katalog 200+ Irregular Verbs + Tes Hafalan',
-        subtitle: 'Pola V1–V2–V3 (A-B-C, A-B-B), IPA, audio, dan mode sembunyikan V2/V3',
+        subtitle: 'Pola V1-V2-V3 (A-B-C, A-B-B), IPA, audio, dan mode sembunyikan V2/V3',
         category: 'Matriks Fondasi',
         icon: Table,
         badge: '200+ Verbs',
@@ -232,8 +232,8 @@ export function SpotlightSearch({
       },
       {
         id: 'exam-toefl-hub',
-        title: 'TOEFL iBT Hub & Kalkulator Skor 120',
-        subtitle: 'Format 2 jam ringkas, Academic Discussion Task, dan simulasi soal',
+        title: 'TOEFL iBT Hub & Kalkulator Band 2026',
+        subtitle: 'Format adaptif 2026 (Band 1.0-6.0), Academic Discussion, & simulasi CBT',
         category: 'Simulasi Ujian',
         icon: Award,
         badge: 'TOEFL',

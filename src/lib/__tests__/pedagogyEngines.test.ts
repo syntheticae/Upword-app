@@ -6,6 +6,7 @@ import {
   calculateOfficialIeltsOverall,
   calculateWeightedRubricScore,
   evaluateAdaptivePlacement,
+  evaluateMultiSkillPlacement,
   nextAdaptiveDifficultyIndex,
   pickNextAdaptiveQuestion,
 } from "../adaptiveDiagnosticEngine";
@@ -100,5 +101,32 @@ describe("Adaptive CEFR Diagnostic, IELTS Overall & Weighted Rubric Engines", ()
     expect(
       calculateWeightedRubricScore(weightedToefl, { dev: 5, lang: 3 }, false),
     ).toBe(4.2); // 5*0.6 + 3*0.4 = 4.2
+  });
+
+  it("evaluates 4-skill placement cleanly without penalizing skipped audio dimensions", () => {
+    const grammarRecords: AdaptiveAnswerRecord[] = Array.from({ length: 8 }, (_, i) => ({
+      question: makeQuestion(`ms-g-${i}`, "B2", "Clauses"),
+      userAnswer: "A",
+      isCorrect: i < 7,
+      difficultyIndex: 3,
+    }));
+    const res = evaluateMultiSkillPlacement(
+      [
+        { dimension: "vocabulary", isCorrect: true, cefrBand: "B2" },
+        { dimension: "vocabulary", isCorrect: true, cefrBand: "B2" },
+        { dimension: "vocabulary", isCorrect: true, cefrBand: "B2" },
+        { dimension: "vocabulary", isCorrect: false, cefrBand: "C1" },
+        { dimension: "reading", isCorrect: true, cefrBand: "B2" },
+        { dimension: "reading", isCorrect: true, cefrBand: "B2" },
+        { dimension: "reading", isCorrect: true, cefrBand: "B2" },
+      ],
+      grammarRecords,
+      { goalTrack: "toefl-ibt-2026", skippedDimensions: ["listening"] },
+    );
+
+    expect(["B2", "C1"]).toContain(res.overallCefr);
+    expect(res.dimensions.find((d) => d.dimension === "listening")?.skipped).toBe(true);
+    expect(res.recommendedTrackSlug).toBe("toefl-prep");
+    expect(res.disclaimer).toMatch(/Non-Resmi/i);
   });
 });

@@ -42,7 +42,7 @@ const GOAL_CARDS = [
   {
     id: "TOEFL iBT",
     title: "TOEFL iBT",
-    desc: "Skor 90 - 110 · Academic English",
+    desc: "Band 4.5 - 6.0 · Format 2026",
     icon: GraduationCap,
   },
   {
@@ -54,7 +54,7 @@ const GOAL_CARDS = [
   {
     id: "General Fluency C1",
     title: "Fluency & Grammar",
-    desc: "41 Modul Roadmap & 16 Tenses",
+    desc: "44 Modul Wajib & 16 Tenses",
     icon: BookOpen,
   },
   {
@@ -156,7 +156,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
             Pilih fokus <span className="trouv-headline-em">bahasamu.</span>
           </h1>
           <p className="mut" style={{ fontSize: 14, lineHeight: 1.5, margin: "10px 0 0" }}>
-            Upword menyusun roadmap harian, 41 modul inti, 6 jalur spesialisasi &amp; ujian, dan latihan agar selaras dengan target belajarmu.
+            Upword menyusun roadmap harian, 44 modul wajib, 6 jalur spesialisasi &amp; ujian, dan latihan agar selaras dengan target belajarmu.
           </p>
 
           <div className="onboard-grid" role="radiogroup" aria-label="Pilihan fokus bahasa Inggris">

@@ -25,6 +25,7 @@ import {
   getDueMistakes,
   getMistakeCount,
   MISTAKES_UPDATED_EVENT,
+  type ErrorTagId,
 } from "../lib/mistakeBankService";
 import {
   computeTopicAccuracyMap,
@@ -134,6 +135,8 @@ interface LanguageLabScreenProps {
   activeTool: LabToolId;
   initialGradedPassageId?: string;
   initialFlashcardsTab?: "sprint" | "quiz" | "catalog" | "level-test";
+  initialErrorTag?: ErrorTagId | null;
+  onClearInitialErrorTag?: () => void;
   onSelectTool: (
     tool: LabToolId,
     opts?: { flashcardsTab?: "sprint" | "quiz" | "catalog" | "level-test" },
@@ -321,6 +324,8 @@ export const LanguageLabScreen: React.FC<LanguageLabScreenProps> = ({
   activeTool,
   initialGradedPassageId,
   initialFlashcardsTab,
+  initialErrorTag,
+  onClearInitialErrorTag,
   onSelectTool,
   onBackFromTool,
   onStartDailySprint,
@@ -398,7 +403,13 @@ export const LanguageLabScreen: React.FC<LanguageLabScreenProps> = ({
           {activeTool === "quick-usage" && (
             <QuickUsageDrillView onRecordAttempt={onRecordAttempt} />
           )}
-          {activeTool === "vault" && <VaultView onStartMistakeDrill={onStartMistakeDrill} />}
+          {activeTool === "vault" && (
+            <VaultView
+              onStartMistakeDrill={onStartMistakeDrill}
+              initialErrorTag={initialErrorTag}
+              onClearInitialErrorTag={onClearInitialErrorTag}
+            />
+          )}
           {activeTool === "doctor" && (
             <PracticeView
               initialMode="doctor"

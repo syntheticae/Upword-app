@@ -1,14 +1,21 @@
-import { describe, expect, it } from "vitest";
+// @vitest-environment jsdom
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   CEFR_ORDER,
   calculateWeightedRubricScore,
   evaluateAdaptivePlacement,
+  evaluateMultiSkillPlacement,
   nextAdaptiveDifficultyIndex,
   pickNextAdaptiveQuestion,
   type AdaptiveAnswerRecord,
   type AdaptiveQuestion,
   type CefrBand,
+  type ExamGoalTrack,
+  type MultiSkillItemRecord,
 } from "../adaptiveDiagnosticEngine";
+import { calculateToeflItpTotal } from "../examScoring";
+import { VAULT_DIRTY_EVENT } from "../storageKeys";
+import { markTopicsCompleteBatchLocal, progressRepository } from "../../services/storage";
 
 function makeQuestion(id: string, cefrBand: CefrBand, category = "Grammar"): AdaptiveQuestion {
   return {
@@ -95,5 +102,183 @@ describe("adaptiveDiagnosticEngine - 15-Q CAT adaptive diagnostic", () => {
       true,
     );
     expect(score).toBe(7.0);
+  });
+});
+
+function makeGrammarRecords(cefrIndex: number, allCorrect: boolean, count = 8): AdaptiveAnswerRecord[] {
+  const band = CEFR_ORDER[cefrIndex];
+  return Array.from({ length: count }, (_, idx) => ({
+    question: makeQuestion(`g-${idx}`, band, "Grammar"),
+    userAnswer: allCorrect ? "A" : "B",
+    isCorrect: allCorrect,
+    difficultyIndex: cefrIndex,
+  }));
+}
+
+describe("adaptiveDiagnosticEngine - Multi-Skill Placement (4 dimensions)", () => {
+  it("evaluates all 4 skill dimensions with official IELTS/TOEFL 2026/TOEFL ITP concordance and honest disclaimer", () => {
+    const grammarRecords: AdaptiveAnswerRecord[] = Array.from({ length: 8 }, (_, idx) => ({
+      question: makeQuestion(`b2-${idx}`, "B2", "Clauses"),
+      userAnswer: idx % 4 === 0 ? "B" : "A",
+      isCorrect: idx % 4 !== 0,
+      difficultyIndex: 3,
+    }));
+    const multiRecords: MultiSkillItemRecord[] = [
+      // Vocabulary: 3/4 = 75% -> B2
+      { dimension: "vocabulary", isCorrect: true },
+      { dimension: "vocabulary", isCorrect: true },
+      { dimension: "vocabulary", isCorrect: true },
+      { dimension: "vocabulary", isCorrect: false },
+      // Reading: 2/3 = 67% -> B1 (weakest!)
+      { dimension: "reading", isCorrect: true },
+      { dimension: "reading", isCorrect: true },
+      { dimension: "reading", isCorrect: false },
+      // Listening: 3/3 = 100% -> C1
+      { dimension: "listening", isCorrect: true },
+      { dimension: "listening", isCorrect: true },
+      { dimension: "listening", isCorrect: true },
+    ];
+
+    const res = evaluateMultiSkillPlacement(multiRecords, grammarRecords);
+    expect(res.dimensions).toHaveLength(4);
+    expect(res.dimensions.every((d) => !d.skipped)).toBe(true);
+
+    const byDim = new Map(res.dimensions.map((d) => [d.dimension, d]));
+    expect(byDim.get("grammar")?.estimatedCefr).toBe("B2");
+    expect(byDim.get("vocabulary")?.estimatedCefr).toBe("B2");
+    expect(byDim.get("reading")?.estimatedCefr).toBe("B1");
+    expect(byDim.get("listening")?.estimatedCefr).toBe("C1");
+
+    expect(res.overallCefr).toBe("B2");
+    expect(res.recommendedPhaseCefr).toBe("B2");
+    expect(res.weakestDimension).toBe("reading");
+    expect(res.recommendedTrackSlug).toBe("reading-writing-workshop");
+    expect(res.estimatedIeltsBand).toBe("Band 5.5-6.5");
+    expect(res.estimatedToefl2026).toContain("4.0-4.5 (72-94)");
+    expect(res.estimatedToeflItp).toBe("TOEFL ITP 543-626");
+    expect(calculateToeflItpTotal(58, 58, 58).cefr).toBe("B2");
+    expect(res.disclaimer).toContain("Estimasi Penempatan Awal (Non-Resmi)");
+    expect(res.disclaimer).not.toContain("\u2014");
+    expect(res.disclaimer).not.toContain("\u2013");
+  });
+
+  it("excludes skipped Listening gracefully without penalizing overall CEFR or picking it as weakest", () => {
+    const grammarRecords = makeGrammarRecords(4, true, 8); // C1, 100%
+    const recordsWithoutListening: MultiSkillItemRecord[] = [
+      // Vocabulary: 4/4 = 100% -> C1
+      { dimension: "vocabulary", isCorrect: true },
+      { dimension: "vocabulary", isCorrect: true },
+      { dimension: "vocabulary", isCorrect: true },
+      { dimension: "vocabulary", isCorrect: true },
+      // Reading: 2/3 = 67% -> B1
+      { dimension: "reading", isCorrect: true },
+      { dimension: "reading", isCorrect: true },
+      { dimension: "reading", isCorrect: false },
+    ];
+
+    const res = evaluateMultiSkillPlacement(recordsWithoutListening, grammarRecords, {
+      skippedDimensions: ["listening"],
+    });
+
+    const listening = res.dimensions.find((d) => d.dimension === "listening");
+    expect(listening?.skipped).toBe(true);
+    expect(listening?.totalCount).toBe(0);
+    expect(res.overallCefr).toBe("C1");
+    expect(res.overallScorePct).toBe(92);
+    expect(res.weakestDimension).toBe("reading");
+    expect(res.estimatedToeflItp).toBe("TOEFL ITP 627-677");
+  });
+
+  it("recommends goal-specific exam tracks when goalTrack is set and skill tracks otherwise", () => {
+    const grammarA2 = makeGrammarRecords(1, true, 8);
+    const records: MultiSkillItemRecord[] = [
+      { dimension: "vocabulary", isCorrect: false },
+      { dimension: "vocabulary", isCorrect: false },
+      { dimension: "vocabulary", isCorrect: true },
+      { dimension: "vocabulary", isCorrect: false },
+      { dimension: "reading", isCorrect: true },
+      { dimension: "reading", isCorrect: true },
+      { dimension: "reading", isCorrect: false },
+      { dimension: "listening", isCorrect: true },
+      { dimension: "listening", isCorrect: true },
+      { dimension: "listening", isCorrect: true },
+    ];
+
+    const ieltsGoal: ExamGoalTrack = "ielts-academic";
+    expect(
+      evaluateMultiSkillPlacement(records, grammarA2, { goalTrack: ieltsGoal })
+        .recommendedTrackSlug,
+    ).toBe("ielts-prep");
+    expect(
+      evaluateMultiSkillPlacement(records, grammarA2, { goalTrack: "ielts-gt" })
+        .recommendedTrackSlug,
+    ).toBe("ielts-prep");
+    expect(
+      evaluateMultiSkillPlacement(records, grammarA2, { goalTrack: "toefl-ibt-2026" })
+        .recommendedTrackSlug,
+    ).toBe("toefl-prep");
+    expect(
+      evaluateMultiSkillPlacement(records, grammarA2, { goalTrack: "toefl-itp" })
+        .recommendedTrackSlug,
+    ).toBe("toefl-itp-prep");
+
+    // Without goalTrack, routes to weakest tested dimension's skill track
+    expect(evaluateMultiSkillPlacement(records, grammarA2).recommendedTrackSlug).toBe(
+      "vocabulary-mastery",
+    );
+
+    // When listening is weakest and not skipped, routes to pronunciation-speaking
+    const weakListeningRecords: MultiSkillItemRecord[] = [
+      { dimension: "vocabulary", isCorrect: true },
+      { dimension: "vocabulary", isCorrect: true },
+      { dimension: "reading", isCorrect: true },
+      { dimension: "reading", isCorrect: true },
+      { dimension: "listening", isCorrect: false },
+      { dimension: "listening", isCorrect: false },
+      { dimension: "listening", isCorrect: false },
+    ];
+    expect(evaluateMultiSkillPlacement(weakListeningRecords, grammarA2).recommendedTrackSlug).toBe(
+      "pronunciation-speaking",
+    );
+  });
+});
+
+describe("progressRepository.markTopicsCompleteBatch - atomic phase completion", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    progressRepository.clearCache();
+  });
+
+  it("unions valid topic IDs in a single save and emits VAULT_DIRTY_EVENT exactly once", async () => {
+    await progressRepository.markTopicComplete("modul-01-subject-pronouns");
+
+    const dirtyHandler = vi.fn();
+    window.addEventListener(VAULT_DIRTY_EVENT, dirtyHandler);
+    try {
+      const updated = await markTopicsCompleteBatchLocal([
+        "modul-01-subject-pronouns",
+        "modul-02-to-be-foundations",
+        "modul-05-subject-verb-agreement-fundamental",
+        "modul-02-to-be-foundations",
+        "   ",
+        "",
+      ]);
+
+      expect(updated.completedTopics).toEqual([
+        "modul-01-subject-pronouns",
+        "modul-02-to-be-foundations",
+        "modul-05-subject-verb-agreement-fundamental",
+      ]);
+      expect(dirtyHandler).toHaveBeenCalledTimes(1);
+
+      // Re-running with already-completed IDs must be a clean no-op with 0 extra dirty events
+      await progressRepository.markTopicsCompleteBatch([
+        "modul-01-subject-pronouns",
+        "modul-02-to-be-foundations",
+      ]);
+      expect(dirtyHandler).toHaveBeenCalledTimes(1);
+    } finally {
+      window.removeEventListener(VAULT_DIRTY_EVENT, dirtyHandler);
+    }
   });
 });

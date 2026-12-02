@@ -21,7 +21,7 @@ import {
 } from '@/data/curriculumMeta';
 import { getLessonBySlug } from '@/data/tracks';
 
-export const CURRENT_ROADMAP_VERSION = 2;
+export const CURRENT_ROADMAP_VERSION = 3;
 
 export type VersionedUserRoadmapProgress = UserRoadmapProgress & {
   roadmapVersion?: number;
@@ -117,70 +117,70 @@ export const ROADMAP_PRESETS: RoadmapPresetMeta[] = [
 ];
 
 /**
- * Curated 30-day Foundation sequence aligned with adult communicative frequency:
- * 30 unique active Core Roadmap modules (zero duplicates, zero retired IDs).
+ * Curated 30-day Foundation sequence aligned with spiral CEFR progression:
+ * 30 unique active required Core Roadmap modules (have+V3 strictly before tenses, zero optional enrichment).
  */
 export const FOUNDATION_30_MODULE_IDS: string[] = [
-  // Phase 1 (Days 1-10): Core Sentence Architecture, Pronouns, To Be, Present/Past/Future early!
+  // Phase 1 (Days 1-10): A1 Core Sentence Architecture
   'modul-01-subject-pronouns',
+  'modul-01b-object-pronouns',
+  'modul-01c-dummy-it-there',
   'modul-02-to-be-foundations',
   'modul-05-subject-verb-agreement-fundamental',
   'modul-04-do-does-did-operator',
   'modul-00d-5w1h-basic-questions',
   'modul-00b-numbers-colors-time',
+  'modul-a1-imperatives-basic-connectors',
   'modul-00c-greetings-social-expressions',
-  'modul-26-present-dimensions',
-  'modul-27-past-dimensions',
-  'modul-28-future-dimensions',
-  // Phase 2 (Days 11-20): Nouns, Articles, Quantifiers, Pronouns, Prepositions, Have & Modals
-  'modul-06-noun-types',
+  // Phase 2 (Days 11-21): A2 Nouns, Articles, Prepositions, Have/Has/Had BEFORE Tenses & Core Verb Patterns
   'modul-07-countable-uncountable',
   'modul-08-articles-system',
   'modul-10-quantifiers-distributives',
   'modul-09-pronoun-declension-advanced',
   'modul-20-prepositions-hierarchy',
   'modul-03-have-has-had-mastery',
-  'modul-14-modals-auxiliaries',
-  'modul-15-semi-modals-phrasals',
-  'modul-b1-gerunds-infinitives',
-  // Phase 3 (Days 21-30): Core Verb Logic, Adjectives, Adverbs, Clauses, 5 Patterns & Passive
-  'modul-11-core-verb-types',
+  'modul-26-present-dimensions',
+  'modul-27-past-dimensions',
+  'modul-a2-past-simple-vs-present-perfect',
+  'modul-28-future-dimensions',
+  'modul-a2-core-verb-patterns-and-clauses',
+  // Phase 3 (Days 22-30): B1 Core Verbs, Modals, Adjectives/Adverbs & B2 Clause Bridge
   'modul-12-stative-vs-dynamic-verbs',
   'modul-13-linking-verbs',
-  'modul-16-royal-order-adjectives',
+  'modul-b1-gerunds-infinitives',
+  'modul-14-modals-auxiliaries',
+  'modul-15-semi-modals-phrasals',
   'modul-17-participle-adjectives',
   'modul-18-comparative-superlative',
   'modul-19-adverbs-placement',
   'modul-22-clause-anatomy',
-  'modul-23-five-sentence-patterns',
-  'modul-29-passive-voice',
 ];
 
 const WRITING_30_MODULE_IDS: string[] = [
   'modul-07-countable-uncountable',
   'modul-08-articles-system',
-  'modul-11-core-verb-types',
+  'modul-20-prepositions-hierarchy',
+  'modul-03-have-has-had-mastery',
+  'modul-26-present-dimensions',
+  'modul-27-past-dimensions',
+  'modul-a2-past-simple-vs-present-perfect',
+  'modul-28-future-dimensions',
+  'modul-a2-core-verb-patterns-and-clauses',
   'modul-12-stative-vs-dynamic-verbs',
   'modul-13-linking-verbs',
   'modul-14-modals-auxiliaries',
-  'modul-16-royal-order-adjectives',
   'modul-18-comparative-superlative',
   'modul-19-adverbs-placement',
-  'modul-20-prepositions-hierarchy',
+  'modul-b2-perfect-continuous-future-perfect',
   'modul-21-dependent-prepositions',
   'modul-22-clause-anatomy',
   'modul-23-five-sentence-patterns',
   'modul-24-subject-verb-agreement-advanced',
   'modul-25-sentence-errors-elimination',
-  'modul-26-present-dimensions',
-  'modul-27-past-dimensions',
-  'modul-28-future-dimensions',
   'modul-29-passive-voice',
   'modul-30-conditionals-logic',
   'modul-31-conjunctions-transitions',
   'modul-32-relative-clauses',
-  'modul-33-noun-clauses-embedded-questions',
-  'modul-34-subjunctive-and-inversion',
   'modul-35-participle-clauses-register-mastery',
 ];
 
@@ -339,7 +339,7 @@ export function generateRoadmap(
 
   if (targetId === 'foundation-30') {
     const startOffset =
-      cefrLevel && /\b(B1|B2|C1|C2)\b/i.test(cefrLevel) ? 7 : 0;
+      cefrLevel && /\b(B1|B2|C1|C2)\b/i.test(cefrLevel) ? 10 : 0;
     const sequence = [
       ...FOUNDATION_30_MODULE_IDS.slice(startOffset),
       ...FOUNDATION_30_MODULE_IDS.slice(0, startOffset),
@@ -407,7 +407,9 @@ export function generateRoadmap(
     const isIelts = targetId === 'ielts-60';
     const b1EntryIdx = findCefrBandStartIndex('B1');
     const examStartIdx = hasExplicitCefr ? cefrStartIdx : b1EntryIdx;
-    const remainingCoreModules = CURRICULUM_META.slice(examStartIdx);
+    const remainingCoreModules = CURRICULUM_META.slice(examStartIdx).filter(
+      (m) => !m.isOptionalEnrichment,
+    );
     const examTrackPool = collectTrackLessons(
       isIelts
         ? ['ielts-prep', 'reading-writing-workshop', 'vocabulary-mastery', 'pronunciation-speaking']
@@ -593,9 +595,9 @@ export function generateRoadmap(
 }
 
 /**
- * Pure non-destructive reconciler (`roadmapVersion: 2`) for persisted roadmaps in localStorage / Supabase vault.
- * Cleans up retired pronunciation module IDs (`modul-00a-alphabet-phonetics`, `modul-01b-core-pronunciation-id`,
- * `modul-b1-stress-connected-speech`), stale `"Bab 0A"` titles, and legacy `conversation-english` track slugs
+ * Pure non-destructive reconciler (`roadmapVersion: 3`) for persisted roadmaps in localStorage / Supabase vault.
+ * Cleans up retired pronunciation module IDs, stale `"Bab 0A"` / `"Declension"` / legacy score titles,
+ * legacy `conversation-english` track slugs, and outdated prereq ordering (`have+V3` before tenses)
  * while preserving `currentDayIndex` and every completed `dayNumber` / `completed` flag.
  */
 export function reconcilePersistedRoadmap(
@@ -603,18 +605,23 @@ export function reconcilePersistedRoadmap(
 ): VersionedUserRoadmapProgress {
   if (!roadmap || !Array.isArray(roadmap.days)) return roadmap;
 
-  const currentVersion = (roadmap as VersionedUserRoadmapProgress).roadmapVersion;
+  const currentVersion = (roadmap as VersionedUserRoadmapProgress).roadmapVersion ?? 0;
+  const needsUpgrade = currentVersion < CURRENT_ROADMAP_VERSION;
   let mutated = currentVersion !== CURRENT_ROADMAP_VERSION;
 
   const updatedDays: RoadmapDayPlan[] = roadmap.days.map((dayPlan) => {
     let dayMutated = false;
     let nextThemeSubject: string | null = null;
+    let primarySubjectFallback: string | null = null;
 
     const updatedTasks = dayPlan.tasks.map((task) => {
       const rawTopicId = task.targetOptions?.topicId;
       const rawTrackSlug = task.targetOptions?.trackSlug;
       const rawLessonSlug = task.targetOptions?.lessonSlug;
-      const hasLegacyBabTitle = /^Bab\s+0[A-E]\b/i.test(task.title) || /\bSistem 26 Alfabet\b/i.test(task.title);
+      const hasLegacyBabTitle =
+        /^Bab\s+0[A-E]\b/i.test(task.title) || /\bSistem 26 Alfabet\b/i.test(task.title);
+      const hasStaleCopyTitle =
+        /\bDeclension\b|\bTOEFL\s*110\+|\bIELTS\s*8\.5\+/i.test(task.title);
 
       // 1. Reconcile Track tasks (including legacy 'conversation-english' or aliased lesson slugs)
       if (task.targetTab === 'tracks' || rawTrackSlug) {
@@ -622,6 +629,7 @@ export function reconcilePersistedRoadmap(
         if (resolved) {
           const nextTitle = `${resolved.track.title}: ${resolved.lesson.title}`;
           const nextSubtitle = resolved.lesson.summary;
+          if (!primarySubjectFallback) primarySubjectFallback = nextTitle;
           if (
             rawTrackSlug !== resolved.track.slug ||
             rawLessonSlug !== resolved.lesson.slug ||
@@ -646,7 +654,7 @@ export function reconcilePersistedRoadmap(
       }
 
       // 2. Reconcile Module tasks
-      if (task.targetTab === 'modules' || rawTopicId || hasLegacyBabTitle) {
+      if (task.targetTab === 'modules' || rawTopicId || hasLegacyBabTitle || hasStaleCopyTitle) {
         const resolvedTopicId = rawTopicId ? resolveModuleId(rawTopicId) : undefined;
         const isRetiredPronunciation =
           Boolean(rawTopicId && RELOCATED_MODULE_TO_LESSON_SLUG[rawTopicId]) ||
@@ -673,6 +681,7 @@ export function reconcilePersistedRoadmap(
             const nextTitle = `Bab ${String(mod.moduleNumber).padStart(2, '0')}: ${mod.title}`;
             dayMutated = true;
             nextThemeSubject = mod.title;
+            primarySubjectFallback = mod.title;
             return {
               ...task,
               title: nextTitle,
@@ -694,6 +703,7 @@ export function reconcilePersistedRoadmap(
             const nextTitle = `${resolvedLesson.track.title}: ${resolvedLesson.lesson.title}`;
             dayMutated = true;
             nextThemeSubject = nextTitle;
+            primarySubjectFallback = nextTitle;
             const restOpts = { ...(task.targetOptions || {}) };
             delete restOpts.topicId;
             return {
@@ -710,14 +720,15 @@ export function reconcilePersistedRoadmap(
           }
         }
 
-        // On legacy v1 foundation-30 roadmaps, align all 30 module slots to the clean 30-day sequence so Days 1..7 don't duplicate Days 3..9
-        if (roadmap.targetId === 'foundation-30' && currentVersion !== CURRENT_ROADMAP_VERSION) {
+        // On legacy (< v3) foundation-30 roadmaps, align all 30 module slots to the spiral v3 sequence
+        if (roadmap.targetId === 'foundation-30' && needsUpgrade) {
           const seqId =
             FOUNDATION_30_MODULE_IDS[
               Math.max(0, dayPlan.dayNumber - 1) % FOUNDATION_30_MODULE_IDS.length
             ];
           const mod = getModuleById(seqId);
           const nextTitle = `Bab ${String(mod.moduleNumber).padStart(2, '0')}: ${mod.title}`;
+          if (!primarySubjectFallback) primarySubjectFallback = mod.title;
           if (
             rawTopicId !== mod.id ||
             task.title !== nextTitle ||
@@ -738,11 +749,17 @@ export function reconcilePersistedRoadmap(
           }
         }
 
-        // Sync active module's Bab number & title if alias or numbering changed
+        // Sync active module's Bab number, title & subtitle if alias, numbering, or copy changed
         if (resolvedTopicId && ACTIVE_CURRICULUM_ID_SET.has(resolvedTopicId)) {
           const mod = getModuleById(resolvedTopicId);
           const nextTitle = `Bab ${String(mod.moduleNumber).padStart(2, '0')}: ${mod.title}`;
-          if (rawTopicId !== mod.id || task.title !== nextTitle) {
+          if (!primarySubjectFallback) primarySubjectFallback = mod.title;
+          if (
+            rawTopicId !== mod.id ||
+            task.title !== nextTitle ||
+            task.subtitle !== mod.subtitle ||
+            hasStaleCopyTitle
+          ) {
             dayMutated = true;
             nextThemeSubject = mod.title;
             return {
@@ -762,12 +779,13 @@ export function reconcilePersistedRoadmap(
       return task;
     });
 
-    const staleAlphabetTheme = /\bSistem 26 Alfabet\b|\bBunyi Inti\b|\bPelafalan B1\b/i.test(
-      dayPlan.themeTitle,
-    );
+    const staleThemeTitle =
+      /\bSistem 26 Alfabet\b|\bBunyi Inti\b|\bPelafalan B1\b|\bDeclension\b|\bTOEFL\s*110\+|\bIELTS\s*8\.5\+/i.test(
+        dayPlan.themeTitle,
+      );
     const nextThemeTitle =
-      nextThemeSubject || staleAlphabetTheme
-        ? `Hari ${dayPlan.dayNumber}: ${nextThemeSubject || CURRICULUM_META[0].title}`
+      nextThemeSubject || staleThemeTitle
+        ? `Hari ${dayPlan.dayNumber}: ${nextThemeSubject || primarySubjectFallback || CURRICULUM_META[0].title}`
         : dayPlan.themeTitle;
 
     if (!dayMutated && nextThemeTitle === dayPlan.themeTitle) {
@@ -780,6 +798,46 @@ export function reconcilePersistedRoadmap(
       tasks: updatedTasks,
     };
   });
+
+  // For legacy (< v3) non-foundation roadmaps where Present Dimensions appeared before Have/Has/Had,
+  // swap those two module assignments while preserving dayNumber, completion flags, and currentDayIndex.
+  if (needsUpgrade && roadmap.targetId !== 'foundation-30') {
+    const presentDayIdx = updatedDays.findIndex((d) =>
+      d.tasks.some((t) => t.targetOptions?.topicId === 'modul-26-present-dimensions'),
+    );
+    const haveDayIdx = updatedDays.findIndex((d) =>
+      d.tasks.some((t) => t.targetOptions?.topicId === 'modul-03-have-has-had-mastery'),
+    );
+    if (presentDayIdx >= 0 && haveDayIdx > presentDayIdx) {
+      const applyModToDay = (day: RoadmapDayPlan, modId: string): RoadmapDayPlan => {
+        const mod = getModuleById(modId);
+        const nextTitle = `Bab ${String(mod.moduleNumber).padStart(2, '0')}: ${mod.title}`;
+        return {
+          ...day,
+          themeTitle: `Hari ${day.dayNumber}: ${mod.title}`,
+          tasks: day.tasks.map((t) =>
+            t.targetTab === 'modules' || t.targetOptions?.topicId
+              ? {
+                  ...t,
+                  title: nextTitle,
+                  subtitle: mod.subtitle,
+                  targetOptions: { ...t.targetOptions, topicId: mod.id },
+                }
+              : t,
+          ),
+        };
+      };
+      updatedDays[presentDayIdx] = applyModToDay(
+        updatedDays[presentDayIdx],
+        'modul-03-have-has-had-mastery',
+      );
+      updatedDays[haveDayIdx] = applyModToDay(
+        updatedDays[haveDayIdx],
+        'modul-26-present-dimensions',
+      );
+      mutated = true;
+    }
+  }
 
   if (!mutated) {
     return roadmap as VersionedUserRoadmapProgress;

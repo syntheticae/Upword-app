@@ -12,13 +12,18 @@ import {
 import { ConfirmSheetModal } from "../components/ConfirmSheetModal";
 import { StudioTopBar } from "../components/ui/StudioTopBar";
 import { canStartMeteredSession, type DailyQuotaStatus } from "../lib/tierAccess";
-import { ROADMAP_PHASES, normalizeActiveCompletedTopics } from "../data/curriculumMeta";
+import {
+  REQUIRED_CURRICULUM_ID_SET,
+  ROADMAP_PHASES,
+  normalizeActiveCompletedTopics,
+} from "../data/curriculumMeta";
 import {
   ASSESSMENT_BATTERIES,
   computeBatteryScoreMap,
   type AssessmentBatteryMeta,
 } from "../data/structured-exercises-meta";
 import { progressRepository } from "../services/storage";
+import type { RoadmapTargetId } from "../types/roadmap";
 import type { AttemptRecord } from "../types";
 
 const DiagnosticView = React.lazy(() =>
@@ -40,6 +45,17 @@ export type ExamSubMode =
   | "blueprint";
 type ExamFilter = "all" | "curriculum" | "toefl" | "ielts" | "other";
 
+export interface DiagnosticGoalUpdate {
+  englishGoal?: string;
+  targetBand?: string;
+  targetScore?: string;
+  examDate?: string;
+  dailyMinutesGoal?: number;
+  weeklyHours?: number;
+  weeklyGoal?: number;
+  roadmapTarget?: RoadmapTargetId | string;
+}
+
 interface ExamHubScreenProps {
   quotaStatus: DailyQuotaStatus;
   attempts: AttemptRecord[];
@@ -54,6 +70,8 @@ interface ExamHubScreenProps {
   onOpenLabTool?: (toolId: "doctor" | "writing-pad") => void;
   onRecordAttempt: (attempt: Omit<AttemptRecord, "id" | "created_at">) => void;
   onCalibrateCefr?: (cefrLevel: string) => void;
+  onUpdateGoal?: (goal: DiagnosticGoalUpdate) => void;
+  onTopicsBatchCompleted?: (arg?: string[] | number) => void;
   onOpenPaywall: (reason?: string) => void;
   onOpenAuth: () => void;
 }
@@ -72,6 +90,8 @@ export const ExamHubScreen: React.FC<ExamHubScreenProps> = ({
   onOpenLabTool,
   onRecordAttempt,
   onCalibrateCefr,
+  onUpdateGoal,
+  onTopicsBatchCompleted,
   onOpenPaywall,
   onOpenAuth,
 }) => {
@@ -115,13 +135,15 @@ export const ExamHubScreen: React.FC<ExamHubScreenProps> = ({
   const getRoadmapAlignmentLabel = (batteryId: string): string | null => {
     const phases = ROADMAP_PHASES.filter((p) => p.alignedBatteryIds.includes(batteryId));
     if (phases.length === 0) return null;
-    const allModuleIds = Array.from(new Set(phases.flatMap((p) => p.moduleIds)));
+    const allModuleIds = Array.from(
+      new Set(phases.flatMap((p) => p.moduleIds).filter((id) => REQUIRED_CURRICULUM_ID_SET.has(id))),
+    );
     const done = allModuleIds.filter((id) => completedSet.has(id)).length;
     const phaseLabel =
       phases.length === 1
         ? `Fase ${phases[0].phaseNumber}`
         : `Fase ${phases[0].phaseNumber}-${phases[phases.length - 1].phaseNumber}`;
-    return `Selaras Roadmap ${phaseLabel} · ${done}/${allModuleIds.length} Modul Tuntas`;
+    return `Selaras Roadmap ${phaseLabel} · ${done}/${allModuleIds.length} Modul Wajib`;
   };
 
   const handleStartMock = (examType: "ielts" | "toefl" | "toefl-itp") => {
@@ -187,6 +209,9 @@ export const ExamHubScreen: React.FC<ExamHubScreenProps> = ({
               onRecordAttempt={onRecordAttempt}
               onCalibrateCefr={onCalibrateCefr}
               onOpenRoadmap={onOpenRoadmap}
+              onOpenLesson={onOpenLesson}
+              onUpdateGoal={onUpdateGoal}
+              onTopicsBatchCompleted={onTopicsBatchCompleted}
             />
           )}
           {subMode === "blueprint" && (
@@ -260,9 +285,9 @@ export const ExamHubScreen: React.FC<ExamHubScreenProps> = ({
       id: "diagnostic",
       tab: "other",
       tone: "sol c-mauve",
-      badge: "Gratis · 4 Menit",
+      badge: "Gratis · 4-Skill",
       title: "Tes Diagnostik CEFR",
-      desc: "15 soal adaptif untuk memetakan level A1 hingga C1 secara instan.",
+      desc: "Diagnostik adaptif 4-skill (Grammar, Vocab, Reading, Listening) untuk memetakan level A1 hingga C1.",
       meta: "Penempatan Level · Tanpa Batas",
       locked: false,
       onClick: () => onChangeSubMode("diagnostic"),

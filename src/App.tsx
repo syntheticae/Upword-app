@@ -5,10 +5,13 @@ import type { User } from "@supabase/supabase-js";
 import {
   CURRICULUM_MODULE_COUNT,
   RELOCATED_MODULE_TO_LESSON_SLUG,
+  REQUIRED_CURRICULUM_ID_SET,
+  ROADMAP_PHASES,
   normalizeActiveCompletedLessons,
   normalizeActiveCompletedTopics,
   resolveModuleId,
   sampleCurriculumQuestionsAsync,
+  type RoadmapPhaseMeta,
 } from "./data/curriculumMeta";
 import { getLessonBySlug, getTrackBySlug } from "./data/tracks";
 import {
@@ -61,6 +64,7 @@ import {
   getMistakeCount,
   MISTAKES_UPDATED_EVENT,
   recordMistakes,
+  type ErrorTagId,
 } from "./lib/mistakeBankService";
 import {
   completeDailyMissionByAction,
@@ -88,7 +92,7 @@ import { syncDailyStudyReminder, syncSrsReviewNotification } from "./lib/notific
 import { triggerSelectionHaptic, triggerSuccessHaptic } from "./lib/haptics";
 import { maybeRequestReviewForMilestone } from "./lib/reviewPrompt";
 import type { LearnSubMode } from "./screens/LearnScreen";
-import type { ExamSubMode } from "./screens/ExamHubScreen";
+import type { DiagnosticGoalUpdate, ExamSubMode } from "./screens/ExamHubScreen";
 import type { LabToolId } from "./screens/LanguageLabScreen";
 import type { UpwordQuizPreference } from "./components/QuizSetupSheet";
 import type { RoadmapTargetId, RoadmapTask } from "./types/roadmap";
@@ -100,6 +104,7 @@ import type {
   NavigationOrigin,
   ProfileRecord,
   QuizFontSize,
+  QuizQuestionItem,
   QuizResultPayload,
   QuizSessionConfig,
   SmartDailyMission,
@@ -315,6 +320,7 @@ export function App() {
     "sprint" | "quiz" | "catalog" | "level-test"
   >("sprint");
   const [gradedPassageId, setGradedPassageId] = useState<string | undefined>(undefined);
+  const [vaultErrorTag, setVaultErrorTag] = useState<ErrorTagId | null>(null);
   const [dueMistakeCount, setDueMistakeCount] = useState<number>(() => getDueMistakes().length);
 
   const [quizSession, setQuizSession] = useState<QuizSessionConfig | null>(null);
@@ -768,6 +774,9 @@ export function App() {
       const doneMissions = missions.filter((m) => m.done).length;
       const mistakes = getMistakeCount();
       const activeTopics = normalizeActiveCompletedTopics(progress.completedTopics);
+      const requiredModulesDone = activeTopics.filter((id) =>
+        REQUIRED_CURRICULUM_ID_SET.has(id),
+      ).length;
       const snapshot = buildWidgetSnapshot({
         now: new Date(),
         examPlan,
@@ -775,7 +784,7 @@ export function App() {
         targetAccuracy: profile.target_accuracy,
         missionsDone: doneMissions,
         missionsTotal: missions.length,
-        modulesDone: activeTopics.length,
+        modulesDone: requiredModulesDone,
         modulesTotal: CURRICULUM_MODULE_COUNT,
         mistakeCount: mistakes,
       });
@@ -817,6 +826,7 @@ export function App() {
         setLearnMode("hub");
         setActiveView("learn");
       } else if (route === "mistakes") {
+        setVaultErrorTag(null);
         setLabTool("vault");
         setActiveView("lab");
       } else if (route === "learn") {
@@ -1024,6 +1034,64 @@ export function App() {
     [guardMeteredSession],
   );
 
+  const startPhasePreTestSession = useCallback(async (phase: RoadmapPhaseMeta) => {
+    void triggerSelectionHaptic();
+    const requiredIds = phase.moduleIds.filter((id) => REQUIRED_CURRICULUM_ID_SET.has(id));
+    const requiredSet = new Set(requiredIds);
+    const { UPWORD_CURRICULUM } = await import("./data/upword-curriculum");
+
+    const shuffle = <T,>(arr: T[]): T[] => {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    };
+
+    const primaryPick: QuizQuestionItem[] = [];
+    const overflowPool: QuizQuestionItem[] = [];
+
+    for (const mod of UPWORD_CURRICULUM) {
+      if (!requiredSet.has(mod.id)) continue;
+      const modQuestions: QuizQuestionItem[] = (mod.questions || []).map((q) => ({
+        id: q.id,
+        question: q.question,
+        options: q.options,
+        correctAnswer: q.correctAnswer,
+        explanation: q.explanation,
+        category: mod.title,
+        topicId: mod.id,
+        ...(q.errorTag ? { errorTag: q.errorTag } : {}),
+      }));
+      const shuffledMod = shuffle(modQuestions);
+      if (shuffledMod.length > 0) {
+        primaryPick.push(shuffledMod[0]);
+        overflowPool.push(...shuffledMod.slice(1));
+      }
+    }
+
+    const targetCount = 10;
+    const sampled = [...shuffle(primaryPick), ...shuffle(overflowPool)].slice(0, targetCount);
+    if (sampled.length === 0) return;
+
+    setQuizOriginView("learn");
+    setActiveDraft(null);
+    setQuizSession({
+      source: "diagnostic",
+      category: `Pre-Test Fase ${phase.phaseNumber} (${phase.cefr})`,
+      title: `Pre-Test Lewati Fase ${phase.cefr}`,
+      questions: sampled,
+      timeLimitMinutes: 8,
+      isPhasePreTest: true,
+      passingScore: 80,
+      phasePreTestNumber: phase.phaseNumber,
+      phasePreTestCefr: phase.cefr,
+      phasePreTestModuleIds: requiredIds,
+    });
+    setActiveView("quiz");
+  }, []);
+
   const handleFinishQuiz = async (result: QuizResultPayload) => {
     void triggerSuccessHaptic();
     setQuizResult(result);
@@ -1035,15 +1103,27 @@ export function App() {
       recordMistakes(
         result.wrongItems.map((wrong) => ({
           id: wrong.id,
-          sourceType: result.isDiagnostic ? "diagnostic" : "quiz",
+          sourceType: result.isDiagnostic || result.isPhasePreTest ? "diagnostic" : "quiz",
           question: wrong.question,
           options: wrong.options,
           correctAnswer: wrong.correctAnswer,
           userAnswer: wrong.userAnswer,
           explanation: wrong.explanation,
           ruleCategory: wrong.category || result.category,
+          errorTag: wrong.errorTag,
+          moduleId: wrong.topicId || result.topicId,
         })),
       );
+    }
+
+    if (result.isPhasePreTest && result.phasePreTestPassed && result.phasePreTestModuleIds?.length) {
+      const updated = await progressRepository.markTopicsCompleteBatch(result.phasePreTestModuleIds);
+      setActiveCompletedTopics(normalizeActiveCompletedTopics(updated.completedTopics));
+      setWidgetTick((t) => t + 1);
+      useToastStore.getState().addToast({
+        type: "success",
+        message: `Fase ${result.phasePreTestCefr || ""} berhasil dilewati! ${result.phasePreTestModuleIds.length} modul wajib ditandai selesai.`,
+      });
     }
 
     await recordAttempt({
@@ -1219,6 +1299,81 @@ export function App() {
     },
     [profile, userId],
   );
+
+  const handleDiagnosticGoalUpdate = useCallback(
+    async (goal: DiagnosticGoalUpdate) => {
+      const nextEnglishGoal = goal.englishGoal || profile.englishGoal;
+      const nextTargetBand =
+        goal.targetBand || goal.targetScore || mapGoalToDefaults(nextEnglishGoal).targetBand;
+      const nextProfile: ProfileRecord = {
+        ...profile,
+        englishGoal: nextEnglishGoal,
+        targetBand: nextTargetBand,
+      };
+      setProfile(nextProfile);
+
+      const derivedDailyMins =
+        typeof goal.dailyMinutesGoal === "number"
+          ? goal.dailyMinutesGoal
+          : typeof goal.weeklyHours === "number"
+            ? Math.max(15, Math.round((goal.weeklyHours * 60) / 7))
+            : examPlan.dailyMinutesGoal;
+      const derivedWeeklyGoal =
+        typeof goal.weeklyGoal === "number"
+          ? goal.weeklyGoal
+          : typeof goal.weeklyHours === "number"
+            ? Math.min(7, Math.max(3, Math.round(goal.weeklyHours)))
+            : examPlan.weeklyGoal;
+      const nextPlan: ExamPlan = {
+        ...examPlan,
+        examDate: goal.examDate || examPlan.examDate,
+        dailyMinutesGoal: derivedDailyMins,
+        weeklyGoal: derivedWeeklyGoal,
+      };
+      setExamPlan(nextPlan);
+      localStorage.setItem(UPWORD_STORAGE_KEYS.examPlan, JSON.stringify(nextPlan));
+
+      if (
+        goal.roadmapTarget === "foundation-30" ||
+        goal.roadmapTarget === "ielts-60" ||
+        goal.roadmapTarget === "toefl-60" ||
+        goal.roadmapTarget === "academic-writing-30"
+      ) {
+        await progressRepository.switchRoadmapTarget(goal.roadmapTarget);
+      }
+      await progressRepository.updateProfile({ dailyGoalMinutes: derivedDailyMins });
+      emitStudyVaultDirty();
+
+      if (!userId) {
+        localStorage.setItem(UPWORD_STORAGE_KEYS.guestProfile, JSON.stringify(nextProfile));
+      } else {
+        try {
+          await supabase
+            .from("profiles")
+            .update({
+              english_goal: nextEnglishGoal,
+              target_band: nextTargetBand,
+              updated_at: new Date().toISOString(),
+            })
+            .eq("id", userId);
+        } catch {
+          // ignore network hiccup
+        }
+      }
+    },
+    [examPlan, profile, userId],
+  );
+
+  const handleTopicsBatchCompleted = useCallback(() => {
+    progressRepository.clearCache();
+    void progressRepository.getProgress().then((progress) => {
+      setActiveCompletedTopics(normalizeActiveCompletedTopics(progress.completedTopics));
+      setActiveCompletedLessons(
+        normalizeActiveCompletedLessons(progress.completedLessons, progress.completedTopics),
+      );
+      setWidgetTick((t) => t + 1);
+    });
+  }, []);
 
   if (!authReady || authCallbackPending) {
     return (
@@ -1445,6 +1600,7 @@ export function App() {
                     setActiveView("learn");
                   } else if (m.action === "vault") {
                     navigateWithOrigin(() => {
+                      setVaultErrorTag(null);
                       setLabTool("vault");
                       setActiveView("lab");
                     });
@@ -1486,8 +1642,9 @@ export function App() {
                     setActiveView("lab");
                   });
                 }}
-                onOpenMistakeBank={() => {
+                onOpenMistakeBank={(tag) => {
                   navigateWithOrigin(() => {
+                    setVaultErrorTag(tag ?? null);
                     setLabTool("vault");
                     setActiveView("lab");
                   });
@@ -1566,6 +1723,17 @@ export function App() {
                 onRecordAttempt={(att) => {
                   void recordAttempt(att);
                 }}
+                onOpenLabTool={(toolId) => {
+                  navigateWithOrigin(() => {
+                    if (toolId === "flashcards") setFlashcardsInitialTab("sprint");
+                    if (toolId === "vault") setVaultErrorTag(null);
+                    setLabTool(toolId as LabToolId);
+                    setActiveView("lab");
+                  });
+                }}
+                onStartPhasePreTest={(phase) => {
+                  void startPhasePreTestSession(phase);
+                }}
               />
             )}
 
@@ -1618,6 +1786,10 @@ export function App() {
                 onCalibrateCefr={(lvl) => {
                   void handleCalibrateCefr(lvl);
                 }}
+                onUpdateGoal={(goal) => {
+                  void handleDiagnosticGoalUpdate(goal);
+                }}
+                onTopicsBatchCompleted={handleTopicsBatchCompleted}
                 onOpenPaywall={(reason) => {
                   setPaywallReason(reason);
                   setPaywallOpen(true);
@@ -1647,6 +1819,7 @@ export function App() {
                 }}
                 onOpenMistakeBank={() => {
                   navigateWithOrigin(() => {
+                    setVaultErrorTag(null);
                     setLabTool("vault");
                     setActiveView("lab");
                   });
@@ -1668,9 +1841,14 @@ export function App() {
                 activeTool={labTool}
                 initialGradedPassageId={gradedPassageId}
                 initialFlashcardsTab={flashcardsInitialTab}
+                initialErrorTag={vaultErrorTag}
+                onClearInitialErrorTag={() => setVaultErrorTag(null)}
                 onSelectTool={(tool, opts) => {
                   if (tool !== "hub" && labTool === "hub") {
                     setReturnOrigin(null);
+                  }
+                  if (tool === "vault") {
+                    setVaultErrorTag(null);
                   }
                   if (opts?.flashcardsTab) {
                     setFlashcardsInitialTab(opts.flashcardsTab);
@@ -1794,6 +1972,7 @@ export function App() {
                   setLearnMode("hub");
                   setExamMode("hub");
                   setLabTool("hub");
+                  setVaultErrorTag(null);
                   setReturnOrigin(null);
                   setPendingDraft(null);
                   setActiveView("home");
@@ -1817,6 +1996,7 @@ export function App() {
                   setLearnMode("hub");
                   setExamMode("hub");
                   setLabTool("hub");
+                  setVaultErrorTag(null);
                   setReturnOrigin(null);
                   setPendingDraft(null);
                   setActiveView("home");
@@ -1844,7 +2024,12 @@ export function App() {
                 onRetry={() => {
                   const retryTopic = getExerciseTopicById(quizResult.topicId);
                   const retryBattery = getAssessmentBatteryById(quizResult.batteryId);
-                  if (retryBattery) {
+                  const retryPhase = quizResult.isPhasePreTest
+                    ? ROADMAP_PHASES.find((p) => p.phaseNumber === quizResult.phasePreTestNumber)
+                    : undefined;
+                  if (retryPhase) {
+                    void startPhasePreTestSession(retryPhase);
+                  } else if (retryBattery) {
                     startAssessmentBatterySession(retryBattery);
                   } else if (retryTopic) {
                     startTopicExerciseSession(retryTopic);
@@ -1878,6 +2063,7 @@ export function App() {
                             fourLayer: w.fourLayer,
                             category: w.category || quizResult.category,
                             topicId: w.topicId || quizResult.topicId,
+                            ...(w.errorTag ? { errorTag: w.errorTag } : {}),
                           })),
                         });
                         setActiveView("quiz");
@@ -1954,6 +2140,7 @@ export function App() {
                   setActiveView("learn");
                 } else if (tabId === "vault") {
                   navigateWithOrigin(() => {
+                    setVaultErrorTag(null);
                     setLabTool("vault");
                     setActiveView("lab");
                   });

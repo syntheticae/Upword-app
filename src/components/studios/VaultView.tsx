@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import {
-  Archive,
   BarChart2,
   Bookmark,
   CheckCircle2,
@@ -13,14 +12,18 @@ import {
   StickyNote,
 } from 'lucide-react';
 import {
+  ERROR_TAG_META,
   MISTAKES_UPDATED_EVENT,
-  UnifiedMistakeItem,
   advanceMistakeReview,
   clearMistakeVault,
   getMistakeItems,
+  getTopErrorTags,
+  inferErrorTagFromCategory,
   removeMistakeItem,
   saveMistakeNote,
   toggleQuestionBookmark,
+  type ErrorTagId,
+  type UnifiedMistakeItem,
 } from '@/lib/mistakeBankService';
 import { isLocalDateDueOrPast } from '@/lib/dateUtils';
 import { ConfirmSheetModal } from '@/components/ConfirmSheetModal';
@@ -29,6 +32,8 @@ import { clsx } from 'clsx';
 
 export interface VaultViewProps {
   onStartMistakeDrill?: (config: QuizSessionConfig) => void;
+  initialErrorTag?: ErrorTagId | null;
+  onClearInitialErrorTag?: () => void;
 }
 
 const SOURCE_LABELS: Record<UnifiedMistakeItem['sourceType'], string> = {
@@ -42,9 +47,20 @@ const SOURCE_LABELS: Record<UnifiedMistakeItem['sourceType'], string> = {
   lesson: 'Latihan Jalur',
 };
 
-export function VaultView({ onStartMistakeDrill }: VaultViewProps) {
+function getItemErrorTag(item: UnifiedMistakeItem): ErrorTagId | undefined {
+  return item.errorTag ?? inferErrorTagFromCategory(item.ruleCategory);
+}
+
+export function VaultView({
+  onStartMistakeDrill,
+  initialErrorTag = null,
+  onClearInitialErrorTag,
+}: VaultViewProps) {
   const [items, setItems] = useState<UnifiedMistakeItem[]>(() => getMistakeItems());
   const [filterMode, setFilterMode] = useState<'all' | 'due' | 'bookmarked'>('all');
+  const [selectedErrorTag, setSelectedErrorTag] = useState<ErrorTagId | null>(
+    initialErrorTag ?? null,
+  );
   const [vaultReQuizId, setVaultReQuizId] = useState<string | null>(null);
   const [vaultReQuizAnswer, setVaultReQuizAnswer] = useState<string>('');
   const [vaultReQuizFeedback, setVaultReQuizFeedback] = useState<{
@@ -64,6 +80,10 @@ export function VaultView({ onStartMistakeDrill }: VaultViewProps) {
     return () => window.removeEventListener(MISTAKES_UPDATED_EVENT, sync);
   }, []);
 
+  useEffect(() => {
+    setSelectedErrorTag(initialErrorTag ?? null);
+  }, [initialErrorTag]);
+
   const mistakeItems = useMemo(() => items.filter((m) => m.isMistake), [items]);
   const dueItems = useMemo(
     () => mistakeItems.filter((m) => isLocalDateDueOrPast(m.nextReviewAt)),
@@ -71,11 +91,55 @@ export function VaultView({ onStartMistakeDrill }: VaultViewProps) {
   );
   const bookmarkedItems = useMemo(() => items.filter((m) => m.isBookmarked), [items]);
 
+  const tagChips = useMemo(() => {
+    const ranked = getTopErrorTags(items, 14);
+    if (!selectedErrorTag || ranked.some((t) => t.tag === selectedErrorTag)) {
+      return ranked;
+    }
+    const meta = ERROR_TAG_META[selectedErrorTag];
+    const matching = mistakeItems.filter((m) => getItemErrorTag(m) === selectedErrorTag);
+    const matchingDue = dueItems.filter((m) => getItemErrorTag(m) === selectedErrorTag);
+    return [
+      ...ranked,
+      {
+        tag: selectedErrorTag,
+        label: meta.label,
+        shortLabel: meta.shortLabel,
+        count: matching.reduce((sum, m) => sum + Math.max(1, Number(m.wrongCount) || 1), 0),
+        dueCount: matchingDue.length,
+        recommendedModuleId: meta.recommendedModuleId,
+      },
+    ];
+  }, [items, selectedErrorTag, mistakeItems, dueItems]);
+
+  useEffect(() => {
+    if (!selectedErrorTag) return;
+    const hasDue = dueItems.some((m) => getItemErrorTag(m) === selectedErrorTag);
+    const hasAny = items.some((m) => getItemErrorTag(m) === selectedErrorTag);
+    if (filterMode === 'due' && !hasDue && hasAny) {
+      setFilterMode('all');
+    }
+  }, [selectedErrorTag, dueItems, items, filterMode]);
+
+  const handleSelectErrorTag = (tag: ErrorTagId | null) => {
+    setSelectedErrorTag(tag);
+    if (tag === null) {
+      onClearInitialErrorTag?.();
+      return;
+    }
+    const hasDue = dueItems.some((m) => getItemErrorTag(m) === tag);
+    const hasAny = items.some((m) => getItemErrorTag(m) === tag);
+    if (filterMode === 'due' && !hasDue && hasAny) {
+      setFilterMode('all');
+    }
+  };
+
   const filteredItems = useMemo(() => {
-    if (filterMode === 'due') return dueItems;
-    if (filterMode === 'bookmarked') return bookmarkedItems;
-    return items;
-  }, [bookmarkedItems, dueItems, filterMode, items]);
+    const base =
+      filterMode === 'due' ? dueItems : filterMode === 'bookmarked' ? bookmarkedItems : items;
+    if (!selectedErrorTag) return base;
+    return base.filter((m) => getItemErrorTag(m) === selectedErrorTag);
+  }, [bookmarkedItems, dueItems, filterMode, items, selectedErrorTag]);
 
   // Distribution buckets across 4 distinct color families
   const stats = useMemo(() => {
@@ -103,19 +167,32 @@ export function VaultView({ onStartMistakeDrill }: VaultViewProps) {
   }, [mistakeItems]);
 
   const drillableItems = useMemo(() => {
-    const pool = dueItems.length > 0 ? dueItems : mistakeItems;
-    return pool.filter((m) => Array.isArray(m.options) && m.options.length >= 2);
-  }, [dueItems, mistakeItems]);
+    const scopedDue = selectedErrorTag
+      ? dueItems.filter((m) => getItemErrorTag(m) === selectedErrorTag)
+      : dueItems;
+    const scopedAll = selectedErrorTag
+      ? mistakeItems.filter((m) => getItemErrorTag(m) === selectedErrorTag)
+      : mistakeItems;
+    const dueWithOptions = scopedDue.filter((m) => Array.isArray(m.options) && m.options.length >= 2);
+    if (dueWithOptions.length > 0) return dueWithOptions;
+    return scopedAll.filter((m) => Array.isArray(m.options) && m.options.length >= 2);
+  }, [dueItems, mistakeItems, selectedErrorTag]);
 
   const handleLaunchDrill = () => {
     if (!onStartMistakeDrill || drillableItems.length === 0) return;
     const selected = drillableItems.slice(0, 10);
+    const activeTagMeta = selectedErrorTag ? ERROR_TAG_META[selectedErrorTag] : null;
     onStartMistakeDrill({
       source: 'exercise',
-      title: `Drill Mistake Review (${selected.length} Soal)`,
-      category: 'Mistake Review SRS',
+      title: activeTagMeta
+        ? `Drill ${activeTagMeta.shortLabel} (${selected.length} Soal)`
+        : `Drill Mistake Review (${selected.length} Soal)`,
+      category: activeTagMeta
+        ? `Mistake Review · ${activeTagMeta.shortLabel}`
+        : 'Mistake Review SRS',
       timeLimitMinutes: Math.max(5, selected.length * 2),
       isMistakeDrill: true,
+      errorTagFilter: selectedErrorTag || undefined,
       questions: selected.map((m) => ({
         id: m.id,
         question: m.question,
@@ -123,6 +200,7 @@ export function VaultView({ onStartMistakeDrill }: VaultViewProps) {
         correctAnswer: m.correctAnswer,
         explanation: m.explanation,
         category: m.ruleCategory,
+        errorTag: getItemErrorTag(m),
       })),
     });
   };
@@ -153,7 +231,7 @@ export function VaultView({ onStartMistakeDrill }: VaultViewProps) {
           <div className="space-y-1 min-w-0">
             <span className="eyebrow block">SRS 5-Tahap · {dueItems.length} Jatuh Tempo</span>
             <p className="text-xs text-[var(--text-secondary)] m-0 leading-relaxed">
-              Kesalahan dari Exercises, 41 Modul Roadmap, Grammar Doctor, &amp; Assessment otomatis terkumpul di sini.
+              Kesalahan dari Exercises, Modul Roadmap, Grammar Doctor, &amp; Assessment otomatis terkumpul di sini.
             </p>
           </div>
           {mistakeItems.length > 0 && (
@@ -179,7 +257,10 @@ export function VaultView({ onStartMistakeDrill }: VaultViewProps) {
             className="w-full min-h-[46px] px-4 rounded-2xl bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold inline-flex items-center justify-center gap-2 shadow-xs"
           >
             <Play className="w-3.5 h-3.5" />
-            <span>Latih Ulang {Math.min(10, drillableItems.length)} Soal Sekarang</span>
+            <span>
+              Latih Ulang {Math.min(10, drillableItems.length)} Soal
+              {selectedErrorTag ? ` · ${ERROR_TAG_META[selectedErrorTag].shortLabel}` : ' Sekarang'}
+            </span>
           </button>
         )}
       </div>
@@ -268,7 +349,7 @@ export function VaultView({ onStartMistakeDrill }: VaultViewProps) {
             </div>
           )}
 
-          {/* Filter Pills */}
+          {/* Status Filter Pills */}
           <div className="chips-scroll">
             <button
               type="button"
@@ -295,12 +376,59 @@ export function VaultView({ onStartMistakeDrill }: VaultViewProps) {
             </button>
           </div>
 
+          {/* Wave 1: Horizontal Scrollable ErrorTag Filter Chips */}
+          {tagChips.length > 0 && (
+            <div
+              className="chips-scroll"
+              role="group"
+              aria-label="Filter pola kesalahan"
+            >
+              <button
+                type="button"
+                aria-pressed={selectedErrorTag === null}
+                onClick={() => handleSelectErrorTag(null)}
+                className={clsx('chip-pill', selectedErrorTag === null && 'on')}
+              >
+                Semua Pola
+              </button>
+              {tagChips.map((chip) => {
+                const isSelected = selectedErrorTag === chip.tag;
+                return (
+                  <button
+                    key={chip.tag}
+                    type="button"
+                    aria-pressed={isSelected}
+                    title={chip.label}
+                    onClick={() => handleSelectErrorTag(isSelected ? null : chip.tag)}
+                    className={clsx('chip-pill gap-1.5', isSelected && 'on')}
+                  >
+                    <span>{chip.shortLabel}</span>
+                    <span className="opacity-75 text-[11px]">{chip.count}x</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
           {/* Empty Filtered State */}
           {filteredItems.length === 0 ? (
-            <div className="p-8 text-center rounded-3xl apple-card text-sm text-[var(--text-secondary)]">
-              {filterMode === 'due'
-                ? 'Hebat! Tidak ada kesalahan yang jatuh tempo hari ini.'
-                : 'Belum ada soal yang ditandai sebagai Bookmark.'}
+            <div className="p-8 text-center rounded-3xl apple-card text-sm text-[var(--text-secondary)] space-y-3">
+              <p className="m-0">
+                {selectedErrorTag
+                  ? `Tidak ada catatan pada pola ${ERROR_TAG_META[selectedErrorTag].shortLabel} di tab ini.`
+                  : filterMode === 'due'
+                    ? 'Hebat! Tidak ada kesalahan yang jatuh tempo hari ini.'
+                    : 'Belum ada soal yang ditandai sebagai Bookmark.'}
+              </p>
+              {selectedErrorTag && (
+                <button
+                  type="button"
+                  onClick={() => handleSelectErrorTag(null)}
+                  className="px-4 min-h-[38px] rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold"
+                >
+                  Tampilkan Semua Pola
+                </button>
+              )}
             </div>
           ) : (
             <div className="space-y-4">
@@ -308,6 +436,7 @@ export function VaultView({ onStartMistakeDrill }: VaultViewProps) {
                 const isReQuizzing = vaultReQuizId === item.id;
                 const isEditingNote = editingNoteId === item.id;
                 const isDue = item.isMistake && isLocalDateDueOrPast(item.nextReviewAt);
+                const itemTag = getItemErrorTag(item);
 
                 return (
                   <div key={item.id} className="p-5 sm:p-6 rounded-3xl apple-card space-y-4">
@@ -316,6 +445,24 @@ export function VaultView({ onStartMistakeDrill }: VaultViewProps) {
                         <span className="font-mono text-xs bg-[var(--ctrl)] text-[var(--text-primary)] px-3 py-1 rounded-full font-bold">
                           {SOURCE_LABELS[item.sourceType] || 'Latihan'}
                         </span>
+
+                        {itemTag && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleSelectErrorTag(selectedErrorTag === itemTag ? null : itemTag)
+                            }
+                            title={`Pola kesalahan: ${ERROR_TAG_META[itemTag].label}`}
+                            className={clsx(
+                              'font-mono text-[11px] px-2.5 py-0.5 rounded-full font-bold border transition',
+                              selectedErrorTag === itemTag
+                                ? 'bg-[var(--accent)] text-[var(--accent-ink)] border-transparent'
+                                : 'apple-sub-box border-[var(--line)] text-[var(--text-primary)]',
+                            )}
+                          >
+                            {ERROR_TAG_META[itemTag].shortLabel}
+                          </button>
+                        )}
 
                         {item.isMistake && (
                           <span
@@ -337,7 +484,14 @@ export function VaultView({ onStartMistakeDrill }: VaultViewProps) {
                         )}
 
                         {item.wrongCount > 1 && (
-                          <span className="font-mono text-[11px] bg-rose-500/15 text-rose-700 dark:text-rose-300 px-2.5 py-0.5 rounded-full font-bold">
+                          <span
+                            className="font-mono text-[11px] px-2.5 py-0.5 rounded-full font-bold border"
+                            style={{
+                              background: 'var(--ao-error-bg)',
+                              borderColor: 'var(--ao-error-border)',
+                              color: 'var(--bad)',
+                            }}
+                          >
                             Salah {item.wrongCount}x
                           </span>
                         )}
@@ -359,6 +513,7 @@ export function VaultView({ onStartMistakeDrill }: VaultViewProps) {
                               correctAnswer: item.correctAnswer,
                               explanation: item.explanation,
                               ruleCategory: item.ruleCategory,
+                              errorTag: itemTag,
                             });
                             setItems(getMistakeItems());
                           }}
@@ -433,7 +588,8 @@ export function VaultView({ onStartMistakeDrill }: VaultViewProps) {
                           <button
                             type="button"
                             onClick={() => setConfirmDeleteId(item.id)}
-                            className="min-h-[44px] px-3 rounded-xl text-xs font-mono text-emerald-700 dark:text-emerald-400 font-semibold flex items-center gap-1 cursor-pointer"
+                            className="min-h-[44px] px-3 rounded-xl text-xs font-mono font-semibold flex items-center gap-1 cursor-pointer"
+                            style={{ color: 'var(--ok)' }}
                           >
                             <Check className="w-3.5 h-3.5" />
                             <span>Paham</span>
@@ -544,17 +700,28 @@ export function VaultView({ onStartMistakeDrill }: VaultViewProps) {
 
                         {vaultReQuizFeedback && (
                           <div
-                            className={clsx(
-                              'p-3.5 rounded-xl border text-xs space-y-1.5',
+                            className="p-3.5 rounded-xl border text-xs space-y-1.5 font-medium"
+                            style={
                               vaultReQuizFeedback.isCorrect
-                                ? 'bg-emerald-500/10 border-emerald-500/40 text-[var(--text-primary)] font-medium'
-                                : 'bg-rose-500/10 border-rose-500/40 text-rose-700 dark:text-rose-300 font-medium',
-                            )}
+                                ? {
+                                    background: 'color-mix(in srgb, var(--ok) 12%, transparent)',
+                                    borderColor: 'color-mix(in srgb, var(--ok) 40%, transparent)',
+                                    color: 'var(--ink)',
+                                  }
+                                : {
+                                    background: 'var(--ao-error-bg)',
+                                    borderColor: 'var(--ao-error-border)',
+                                    color: 'var(--bad)',
+                                  }
+                            }
                           >
                             <div className="flex items-center gap-2 font-bold">
                               {vaultReQuizFeedback.isCorrect ? (
                                 <>
-                                  <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-300 shrink-0" />
+                                  <CheckCircle2
+                                    className="w-4 h-4 shrink-0"
+                                    style={{ color: 'var(--ok)' }}
+                                  />
                                   <span>
                                     {vaultReQuizFeedback.graduated
                                       ? 'Lulus Permanen dari Mistake Review!'
@@ -563,7 +730,10 @@ export function VaultView({ onStartMistakeDrill }: VaultViewProps) {
                                 </>
                               ) : (
                                 <>
-                                  <HelpCircle className="w-4 h-4 text-rose-500 shrink-0" />
+                                  <HelpCircle
+                                    className="w-4 h-4 shrink-0"
+                                    style={{ color: 'var(--bad)' }}
+                                  />
                                   <span>Belum tepat. Kunci baku: {item.correctAnswer}</span>
                                 </>
                               )}
@@ -574,7 +744,14 @@ export function VaultView({ onStartMistakeDrill }: VaultViewProps) {
                     ) : (
                       <div className="space-y-2">
                         {item.userAnswer && (
-                          <div className="p-3 rounded-2xl bg-rose-500/10 border border-rose-500/25 text-xs text-rose-700 dark:text-rose-300 font-medium">
+                          <div
+                            className="p-3 rounded-2xl border text-xs font-medium"
+                            style={{
+                              background: 'var(--ao-error-bg)',
+                              borderColor: 'var(--ao-error-border)',
+                              color: 'var(--bad)',
+                            }}
+                          >
                             Jawaban sebelumnya: "{item.userAnswer}"
                           </div>
                         )}

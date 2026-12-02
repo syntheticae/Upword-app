@@ -1,6 +1,6 @@
 {
-  "build": "1.0.1 (23)",
-  "checked_on": "2026-12-01",
+  "build": "1.0.2 (24)",
+  "checked_on": "2026-12-02",
   "enforce": false,
   "checks": {
     "demo_account": "todo",
@@ -12,12 +12,12 @@
     "iap_reachable_by_reviewer": "todo"
   },
   "notes": {
-    "demo_account": "Awaiting fresh Build 23 (v1.0.1) sign-in verification with the production demo account listed in App Store Connect App Review Information.",
-    "live_backend": "Verified HTTP 200 on 2026-12-01 for production Supabase Auth (qzgztpmidwbkvukmsdsf.supabase.co/auth/v1/health) and Upword legal/support pages (/privacy, /terms, /support on upword-web.upword-web.workers.dev).",
-    "review_notes": "App Review Details notes and walkthrough remain on ASC after v1.0 (Build 22) approval; awaiting Build 23 (v1.0.1) release notes covering the 41-module Core Roadmap, 6 specialization and exam tracks (including Speaking/Phonetics and TOEFL ITP Level 1), Liquid Glass LessonView, and seeded MCQ option shuffling.",
-    "screenshots_match_build": "Awaiting App Store Connect screenshot confirmation against Build 23 (v1.0.1) across iPhone and iPad.",
-    "account_deletion_device_test": "In-app delete_user_account RPC and account-deletion Edge Function (Apple grant revocation + avatar storage cleanup) verified in code; awaiting end-to-end real-device check on Build 23.",
+    "demo_account": "Awaiting fresh Build 24 (v1.0.2) sign-in verification with the production demo account listed in App Store Connect App Review Information.",
+    "live_backend": "Verified HTTP 200 on 2026-12-02 for production Supabase Auth (qzgztpmidwbkvukmsdsf.supabase.co/auth/v1/health) and Upword legal/support pages (/privacy, /terms, /support on upword-web.upword-web.workers.dev).",
+    "review_notes": "App Review Details notes and walkthrough remain on ASC after v1.0 (Build 22) approval; awaiting Build 24 (v1.0.2) release notes covering the Waves 0-3 pedagogical overhaul: 44 required plus 3 optional enrichment spiral Core Roadmap modules (v3 non-destructive migration), active typing Bedah Kalimat with 80% mastery gate and 3-point free production rubric, 14 canonical ErrorTag SRS tracking with Top-3 mistake priorities, parallel skills strip per CEFR phase, Phase Pre-Test skip gate, and 4-Dimension Multi-Skill Placement.",
+    "screenshots_match_build": "Awaiting App Store Connect screenshot confirmation against Build 24 (v1.0.2) across iPhone and iPad.",
+    "account_deletion_device_test": "In-app delete_user_account RPC and account-deletion Edge Function (Apple grant revocation + avatar storage cleanup) verified in code; awaiting end-to-end real-device check on Build 24.",
     "privacy_labels_match_runtime": "ios/App/App/PrivacyInfo.xcprivacy validated cleanly via validate-privacy-manifest.py (NSPrivacyTracking=false, 7 collected data types matching Supabase Auth, RevenueCat StoreKit 2, avatar uploads, and study vault; required-reason APIs CA92.1, 1C8F.1, C617.1, 35F9.1).",
-    "iap_reachable_by_reviewer": "PaywallSheetModal and RevenueCat StoreKit 2 products (upword_pro_monthly, upword_pro_yearly, upword_pro_lifetime) verified in code; awaiting Sandbox verification on Build 23."
+    "iap_reachable_by_reviewer": "PaywallSheetModal and RevenueCat StoreKit 2 products (upword_pro_monthly, upword_pro_yearly, upword_pro_lifetime) verified in code; awaiting Sandbox verification on Build 24."
   }
 }

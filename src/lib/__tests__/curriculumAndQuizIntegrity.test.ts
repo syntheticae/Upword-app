@@ -2,7 +2,13 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { UPWORD_CURRICULUM } from "../../data/upword-curriculum";
-import { CURRICULUM_META, resolveModuleId } from "../../data/curriculumMeta";
+import {
+  CURRICULUM_META,
+  OPTIONAL_ENRICHMENT_COUNT,
+  REQUIRED_CURRICULUM_META,
+  ROADMAP_PHASES,
+  resolveModuleId,
+} from "../../data/curriculumMeta";
 import { ALL_EXERCISES, TRACKS, getLessonBySlug, getTrackBySlug } from "../../data/tracks";
 import { STRUCTURED_BANK_PART1 } from "../../data/structured-exercises-bank-part1";
 import { STRUCTURED_BANK_PART2 } from "../../data/structured-exercises-bank-part2";
@@ -18,6 +24,13 @@ import { MASTERY_UNITS } from "../../data/mastery-units";
 import { ieltsLessons } from "../../data/lessons/ielts-lessons";
 import { toeflLessons } from "../../data/lessons/toefl-lessons";
 import { convertIeltsRawToBand, convertToefl2026ToDualScore } from "../examScoring";
+import { ERROR_TAG_META } from "../mistakeBankService";
+import {
+  CURRENT_ROADMAP_VERSION,
+  generateRoadmap,
+  reconcilePersistedRoadmap,
+  type VersionedUserRoadmapProgress,
+} from "../roadmapEngine";
 import {
   isOptionOrderLocked,
   shuffleLessonExerciseWithSeed,
@@ -46,8 +59,10 @@ function assertBalancedFourSlotCounts(label: string, indices: number[], minShare
 
 describe("Curriculum Architecture, Answer-Slot Balance, Score Parity & Dead-Link Integrity", () => {
   it("enforces >= 20% A/B/C/D answer-slot balance across all 6 question banks and zero single-index modules/tracks", () => {
-    expect(UPWORD_CURRICULUM).toHaveLength(41);
-    expect(CURRICULUM_META).toHaveLength(41);
+    expect(UPWORD_CURRICULUM).toHaveLength(47);
+    expect(CURRICULUM_META).toHaveLength(47);
+    expect(REQUIRED_CURRICULUM_META).toHaveLength(44);
+    expect(OPTIONAL_ENRICHMENT_COUNT).toBe(3);
     expect(TRACKS).toHaveLength(6);
 
     // 1. Core Roadmap (UPWORD_CURRICULUM)
@@ -308,7 +323,211 @@ describe("Curriculum Architecture, Answer-Slot Balance, Score Parity & Dead-Link
     ]);
   });
 
-  it("contains ZERO em dashes (U+2014) across upword-curriculum.ts, src/data/lessons/*.ts, and LessonView.tsx", () => {
+  it("Wave 0 Credibility Guard: contains ZERO inflated scoring claims, archaic titles, or misleading copy across curriculum and core screens", () => {
+    const appRoot = path.resolve(__dirname, "../../..");
+    const targets = [
+      "src/data/upword-curriculum.ts",
+      "src/data/curriculumMeta.ts",
+      "src/screens/LearnScreen.tsx",
+      "src/screens/HomeScreen.tsx",
+      "src/components/studios/ModulesView.tsx",
+    ];
+    const forbiddenPatterns: ReadonlyArray<{ label: string; regex: RegExp }> = [
+      { label: "syarat mutlak", regex: /syarat mutlak/i },
+      { label: "pemotongan ... band", regex: /pemotongan[^\n]{0,40}band/i },
+      { label: "Band 5.5", regex: /Band\s+5\.5/i },
+      { label: "Band 6.5 - 7.0", regex: /Band\s+6\.5\s*-\s*7\.0/i },
+      { label: "TOEFL 110/120 claim", regex: /TOEFL[^\n]{0,20}(110|120)/i },
+      { label: "primary investigator", regex: /primary investigator/i },
+      { label: "Pronoun Declension", regex: /Pronoun Declension/i },
+      { label: "tanpa pengulangan", regex: /tanpa pengulangan/i },
+    ];
+
+    const violations: string[] = [];
+    for (const rel of targets) {
+      const src = fs.readFileSync(path.join(appRoot, rel), "utf8");
+      for (const { label, regex } of forbiddenPatterns) {
+        const match = src.match(regex);
+        if (match) {
+          violations.push(`${rel}: matched "${label}" ("${match[0]}")`);
+        }
+      }
+    }
+
+    expect(violations).toEqual([]);
+  });
+
+  it("Wave 1 Production & ErrorTag Guard: enforces 100% valid errorTag, acceptedFixes, and 3-check freeProductionPrompt coverage", () => {
+    const validTags = new Set(Object.keys(ERROR_TAG_META));
+
+    for (const mod of UPWORD_CURRICULUM) {
+      expect(mod.freeProductionPrompt, `Missing freeProductionPrompt in ${mod.id}`).toBeDefined();
+      expect(
+        mod.freeProductionPrompt?.instruction.trim().length,
+        `Empty freeProductionPrompt.instruction in ${mod.id}`,
+      ).toBeGreaterThan(10);
+      expect(
+        mod.freeProductionPrompt?.exampleStarter.trim().length,
+        `Empty freeProductionPrompt.exampleStarter in ${mod.id}`,
+      ).toBeGreaterThan(3);
+      expect(
+        mod.freeProductionPrompt?.targetSentenceCount,
+        `Invalid targetSentenceCount in ${mod.id}`,
+      ).toBeGreaterThanOrEqual(1);
+      expect(
+        mod.freeProductionPrompt?.rubricChecks,
+        `freeProductionPrompt.rubricChecks must have exactly 3 items in ${mod.id}`,
+      ).toHaveLength(3);
+      for (const check of mod.freeProductionPrompt?.rubricChecks ?? []) {
+        expect(check.trim().length, `Empty rubric check in ${mod.id}`).toBeGreaterThan(5);
+      }
+
+      expect(mod.questions.length, `No questions in ${mod.id}`).toBeGreaterThan(0);
+      for (const q of mod.questions) {
+        expect(
+          Boolean(q.errorTag && validTags.has(q.errorTag)),
+          `Invalid or missing errorTag "${String(q.errorTag)}" in ${mod.id}/${q.id}`,
+        ).toBe(true);
+      }
+
+      expect(mod.errorCorrectionTasks.length, `No errorCorrectionTasks in ${mod.id}`).toBeGreaterThan(0);
+      for (const task of mod.errorCorrectionTasks) {
+        expect(
+          Boolean(task.errorTag && validTags.has(task.errorTag)),
+          `Invalid or missing errorTag "${String(task.errorTag)}" in ${mod.id}/${task.id}`,
+        ).toBe(true);
+        expect(
+          Array.isArray(task.acceptedFixes) && task.acceptedFixes.length > 0,
+          `Missing non-empty acceptedFixes in ${mod.id}/${task.id}`,
+        ).toBe(true);
+        for (const fix of task.acceptedFixes ?? []) {
+          expect(fix.trim().length, `Empty acceptedFix in ${mod.id}/${task.id}`).toBeGreaterThan(0);
+        }
+      }
+    }
+  });
+
+  it("Wave 2 Spiral Curriculum, A1-A2 De-Jargonization & Roadmap v2->v3 Reconciliation Guard", () => {
+    expect(UPWORD_CURRICULUM).toHaveLength(47);
+    expect(CURRICULUM_META).toHaveLength(47);
+    expect(REQUIRED_CURRICULUM_META).toHaveLength(44);
+
+    const optionalIds = UPWORD_CURRICULUM.filter((m) => m.isOptionalEnrichment)
+      .map((m) => m.id)
+      .sort();
+    const expectedOptionalIds = [
+      "modul-06-noun-types",
+      "modul-11-core-verb-types",
+      "modul-16-royal-order-adjectives",
+    ].sort();
+    expect(optionalIds).toEqual(expectedOptionalIds);
+    expect(UPWORD_CURRICULUM.filter((m) => !m.isOptionalEnrichment)).toHaveLength(44);
+    expect(
+      CURRICULUM_META.filter((m) => m.isOptionalEnrichment)
+        .map((m) => m.id)
+        .sort(),
+    ).toEqual(expectedOptionalIds);
+
+    // Spiral prerequisite order: Have/Has/Had comes strictly before Present Dimensions
+    const curriculumIds = UPWORD_CURRICULUM.map((m) => m.id);
+    const metaIds = CURRICULUM_META.map((m) => m.id);
+    expect(curriculumIds.indexOf("modul-03-have-has-had-mastery")).toBeGreaterThanOrEqual(0);
+    expect(curriculumIds.indexOf("modul-03-have-has-had-mastery")).toBeLessThan(
+      curriculumIds.indexOf("modul-26-present-dimensions"),
+    );
+    expect(metaIds.indexOf("modul-03-have-has-had-mastery")).toBeLessThan(
+      metaIds.indexOf("modul-26-present-dimensions"),
+    );
+
+    // A1-A2 De-Jargonization: zero research/linguistics jargon in body copy (excluding id & advancedTerminology)
+    const cefrById = new Map(CURRICULUM_META.map((m) => [m.id, m.cefrBand]));
+    const jargonRegex =
+      /telemetry|epidemiological|meta-analysis|Nominative|Accusative|Expletive|Anaphoric/i;
+    const jargonHits: string[] = [];
+
+    for (const mod of UPWORD_CURRICULUM) {
+      const band = cefrById.get(mod.id);
+      if (band !== "A1" && band !== "A2") continue;
+      const { id: _id, advancedTerminology: _adv, ...body } = mod;
+      const serializedBody = JSON.stringify(body);
+      const match = serializedBody.match(jargonRegex);
+      if (match) {
+        jargonHits.push(`${mod.id} (${band}): matched "${match[0]}"`);
+      }
+    }
+    expect(jargonHits).toEqual([]);
+
+    // Non-destructive v2 -> v3 roadmap reconciliation preserves currentDayIndex and completed days
+    expect(CURRENT_ROADMAP_VERSION).toBe(3);
+    const generated = generateRoadmap("foundation-30", "A1");
+    const legacyV2: VersionedUserRoadmapProgress = {
+      ...generated,
+      roadmapVersion: 2,
+      currentDayIndex: 4,
+      days: generated.days.map((d, idx) => ({
+        ...d,
+        isCurrentDay: idx === 4,
+        isUnlocked: idx <= 4,
+        isCompleted: idx < 4,
+        tasks: d.tasks.map((t) => ({ ...t, completed: idx < 4 })),
+      })),
+    };
+
+    const reconciled = reconcilePersistedRoadmap(legacyV2);
+    expect(reconciled.roadmapVersion).toBe(3);
+    expect(reconciled.currentDayIndex).toBe(4);
+    expect(reconciled.days[4].isCurrentDay).toBe(true);
+    for (let i = 0; i < 4; i += 1) {
+      expect(reconciled.days[i].isCompleted).toBe(true);
+      expect(reconciled.days[i].tasks.every((t) => t.completed)).toBe(true);
+    }
+  });
+
+  it("Wave 3 Parallel Skills & Honest Duration Guard: every pairedSkills link resolves cleanly on iOS", () => {
+    const validLabTools = new Set([
+      "exercises",
+      "quick-usage",
+      "vault",
+      "doctor",
+      "ielts",
+      "listening",
+      "speaking",
+      "graded-reading",
+      "flashcards",
+      "writing-pad",
+      "phonetics",
+      "syntax",
+      "matrices",
+      "collocations",
+      "vocabulary",
+    ]);
+
+    expect(ROADMAP_PHASES).toHaveLength(5);
+    for (const phase of ROADMAP_PHASES) {
+      expect(phase.phaseDurationLabel).toMatch(/^~\d+\.\d+ jam materi inti$/);
+      expect(phase.phaseDurationLabel).not.toMatch(/jam terbimbing/i);
+      expect(
+        phase.pairedSkills.length,
+        `Phase ${phase.cefr} must declare at least 1 pairedSkills entry`,
+      ).toBeGreaterThan(0);
+
+      for (const skill of phase.pairedSkills) {
+        if (skill.targetType === "lesson") {
+          expect(skill.trackSlug, `Missing trackSlug for ${skill.id}`).toBeTruthy();
+          expect(skill.lessonSlug, `Missing lessonSlug for ${skill.id}`).toBeTruthy();
+          const resolved = getLessonBySlug(skill.trackSlug!, skill.lessonSlug!);
+          expect(resolved, `Dead pairedSkills lesson link "${skill.id}" in ${phase.cefr}`).not.toBeNull();
+        } else {
+          expect(
+            Boolean(skill.labTool && validLabTools.has(skill.labTool)),
+            `Invalid pairedSkills labTool "${String(skill.labTool)}" in ${phase.cefr}`,
+          ).toBe(true);
+        }
+      }
+    }
+  });
+
+  it("contains ZERO em dashes (U+2014) or en dashes (U+2013) across curriculum, engine, lesson, and core UI files", () => {
     const appRoot = path.resolve(__dirname, "../../..");
     const lessonsDir = path.join(appRoot, "src/data/lessons");
     const lessonFiles = fs
@@ -318,7 +537,23 @@ describe("Curriculum Architecture, Answer-Slot Balance, Score Parity & Dead-Link
 
     const targets = [
       "src/data/upword-curriculum.ts",
+      "src/data/curriculumMeta.ts",
+      "src/lib/roadmapEngine.ts",
+      "src/lib/mistakeBankService.ts",
+      "src/lib/adaptiveDiagnosticEngine.ts",
       "src/components/studios/LessonView.tsx",
+      "src/screens/HomeScreen.tsx",
+      "src/screens/LearnScreen.tsx",
+      "src/screens/QuizScreen.tsx",
+      "src/screens/QuizResultsScreen.tsx",
+      "src/screens/LanguageLabScreen.tsx",
+      "src/screens/ExamHubScreen.tsx",
+      "src/screens/ProgresScreen.tsx",
+      "src/screens/OnboardingScreen.tsx",
+      "src/components/AuthSheetModal.tsx",
+      "src/components/PaywallSheetModal.tsx",
+      "src/components/search/SpotlightSearch.tsx",
+      "src/App.tsx",
       ...lessonFiles,
     ];
 
@@ -326,6 +561,7 @@ describe("Curriculum Architecture, Answer-Slot Balance, Score Parity & Dead-Link
       const fullPath = path.join(appRoot, rel);
       const src = fs.readFileSync(fullPath, "utf8");
       expect(src.includes("\u2014"), `Found em dash (U+2014) in ${rel}`).toBe(false);
+      expect(src.includes("\u2013"), `Found en dash (U+2013) in ${rel}`).toBe(false);
     }
   });
 });

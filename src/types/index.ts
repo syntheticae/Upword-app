@@ -1,4 +1,5 @@
 import type { UserRoadmapProgress } from "./roadmap";
+import type { ErrorTagId } from "../lib/mistakeBankService";
 
 export type ThemeMode = "light" | "dark";
 export type QuizFontSize = "sm" | "md" | "lg";
@@ -81,6 +82,7 @@ export interface QuizQuestionItem {
   fourLayer?: FourLayerExplanation;
   category?: string;
   topicId?: string;
+  errorTag?: ErrorTagId;
   passageTitle?: string;
   passageText?: string;
 }
@@ -94,6 +96,11 @@ export interface QuizSessionConfig {
   isDailySprint?: boolean;
   isDiagnostic?: boolean;
   isMistakeDrill?: boolean;
+  isPhasePreTest?: boolean;
+  phasePreTestNumber?: number;
+  phasePreTestCefr?: "A1" | "A2" | "B1" | "B2" | "C1";
+  phasePreTestModuleIds?: string[];
+  errorTagFilter?: ErrorTagId;
   examType?: "ielts" | "toefl" | "toefl-itp";
   examId?: string;
   topicId?: string;
@@ -112,6 +119,7 @@ export interface QuizResultReviewItem {
   fourLayer?: FourLayerExplanation;
   category?: string;
   topicId?: string;
+  errorTag?: ErrorTagId;
 }
 
 export interface QuizResultPayload {
@@ -126,6 +134,11 @@ export interface QuizResultPayload {
   isDailySprint?: boolean;
   isDiagnostic?: boolean;
   isMistakeDrill?: boolean;
+  isPhasePreTest?: boolean;
+  phasePreTestPassed?: boolean;
+  phasePreTestNumber?: number;
+  phasePreTestCefr?: "A1" | "A2" | "B1" | "B2" | "C1";
+  phasePreTestModuleIds?: string[];
   topicId?: string;
   batteryId?: string;
   passingScore?: number;
@@ -140,6 +153,7 @@ export interface QuizResultPayload {
     fourLayer?: FourLayerExplanation;
     category?: string;
     topicId?: string;
+    errorTag?: ErrorTagId;
   }>;
 }
 

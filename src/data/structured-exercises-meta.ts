@@ -159,6 +159,8 @@ export const EXERCISE_TOPICS: ExerciseTopicMeta[] = [
     recommendedMinutes: 8,
     curriculumModuleIds: [
       "modul-01-subject-pronouns",
+      "modul-01b-object-pronouns",
+      "modul-01c-dummy-it-there",
       "modul-02-to-be-foundations",
     ],
     cheatSheet: {
@@ -268,6 +270,7 @@ export const EXERCISE_TOPICS: ExerciseTopicMeta[] = [
     curriculumModuleIds: [
       "modul-00d-5w1h-basic-questions",
       "modul-00b-numbers-colors-time",
+      "modul-a1-imperatives-basic-connectors",
       "modul-00c-greetings-social-expressions",
     ],
     cheatSheet: {
@@ -381,6 +384,7 @@ export const EXERCISE_TOPICS: ExerciseTopicMeta[] = [
     curriculumModuleIds: [
       "modul-09-pronoun-declension-advanced",
       "modul-01-subject-pronouns",
+      "modul-01b-object-pronouns",
     ],
     cheatSheet: {
       coreFormula: [
@@ -435,6 +439,7 @@ export const EXERCISE_TOPICS: ExerciseTopicMeta[] = [
     defaultQuestionCount: 10,
     recommendedMinutes: 9,
     curriculumModuleIds: [
+      "modul-a2-core-verb-patterns-and-clauses",
       "modul-b1-gerunds-infinitives",
       "modul-11-core-verb-types",
       "modul-12-stative-vs-dynamic-verbs",
@@ -666,6 +671,7 @@ export const EXERCISE_TOPICS: ExerciseTopicMeta[] = [
     defaultQuestionCount: 10,
     recommendedMinutes: 9,
     curriculumModuleIds: [
+      "modul-a2-core-verb-patterns-and-clauses",
       "modul-22-clause-anatomy",
       "modul-23-five-sentence-patterns",
       "modul-25-sentence-errors-elimination",
@@ -887,7 +893,11 @@ export const EXERCISE_TOPICS: ExerciseTopicMeta[] = [
     focusRule: "Since/For + Durasi -> Present Perfect (bukan Simple)",
     defaultQuestionCount: 10,
     recommendedMinutes: 9,
-    curriculumModuleIds: ["modul-26-present-dimensions"],
+    curriculumModuleIds: [
+      "modul-26-present-dimensions",
+      "modul-a2-past-simple-vs-present-perfect",
+      "modul-b2-perfect-continuous-future-perfect",
+    ],
     cheatSheet: {
       coreFormula: [
         "Present Simple (rutinitas/fakta): S + V1 / V1+s/es (always, usually, every day)",
@@ -938,7 +948,11 @@ export const EXERCISE_TOPICS: ExerciseTopicMeta[] = [
     focusRule: "Kejadian Lebih Dulu = Had + V3 | Lebih Baru = V2",
     defaultQuestionCount: 10,
     recommendedMinutes: 9,
-    curriculumModuleIds: ["modul-27-past-dimensions"],
+    curriculumModuleIds: [
+      "modul-27-past-dimensions",
+      "modul-a2-past-simple-vs-present-perfect",
+      "modul-b2-perfect-continuous-future-perfect",
+    ],
     cheatSheet: {
       coreFormula: [
         "Simple Past (selesai di waktu lampau spesifik): S + V2 (yesterday, last week, in 2015, ago)",
@@ -989,7 +1003,10 @@ export const EXERCISE_TOPICS: ExerciseTopicMeta[] = [
     focusRule: "Klausa Waktu hindari 'Will' | By + Future = Will Have V3",
     defaultQuestionCount: 10,
     recommendedMinutes: 9,
-    curriculumModuleIds: ["modul-28-future-dimensions"],
+    curriculumModuleIds: [
+      "modul-28-future-dimensions",
+      "modul-b2-perfect-continuous-future-perfect",
+    ],
     cheatSheet: {
       coreFormula: [
         "Time Clause Future: When / After / Before / As soon as / Until + PRESENT SIMPLE (V1/s), S + will + V1",

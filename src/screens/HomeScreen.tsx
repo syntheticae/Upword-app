@@ -1,26 +1,20 @@
 import React, { useEffect, useMemo, useState } from "react";
-import {
-  Archive,
-  ArrowRight,
-  BookOpen,
-  CheckCircle2,
-  Circle,
-  Flame,
-  Layers,
-  Search,
-  X,
-  Zap,
-} from "lucide-react";
+import { Archive, ArrowRight, BookOpen, CheckCircle2, Circle, Flame, Layers, Search, X, Zap } from "lucide-react";
 import { progressRepository } from "../services/storage";
 import { UPWORD_STORAGE_KEYS } from "../lib/storageKeys";
 import {
   getDueMistakes,
   getMistakeCount,
+  getMistakeItems,
+  getTopErrorTags,
   MISTAKES_UPDATED_EVENT,
+  type ErrorTagId,
+  type ErrorTagSummary,
 } from "../lib/mistakeBankService";
 import {
   CURRICULUM_META,
   CURRICULUM_MODULE_COUNT,
+  REQUIRED_CURRICULUM_ID_SET,
   ROADMAP_PHASES,
   normalizeActiveCompletedTopics,
 } from "../data/curriculumMeta";
@@ -30,13 +24,7 @@ import { toLocalISO } from "../lib/widgetSnapshot";
 import { triggerSelectionHaptic, triggerSuccessHaptic } from "../lib/haptics";
 import type { UpwordQuizDraft } from "../lib/quizDraft";
 import type { RoadmapDayPlan, RoadmapTask } from "../types/roadmap";
-import type {
-  AttemptRecord,
-  ExamPlan,
-  ProfileRecord,
-  SmartDailyMission,
-  ThemeMode,
-} from "../types";
+import type { AttemptRecord, ExamPlan, ProfileRecord, SmartDailyMission, ThemeMode } from "../types";
 import "./homeCards.css";
 
 interface HomeScreenProps {
@@ -63,10 +51,8 @@ interface HomeScreenProps {
   onOpenRoadmap: () => void;
   onOpenMasteryPath?: () => void;
   onNavigateRoadmapTask: (tabId: string, options?: RoadmapTask["targetOptions"]) => void;
-  onOpenLabTool: (
-    toolId: "flashcards" | "writing-pad" | "exercises" | "listening" | "speaking" | "graded-reading",
-  ) => void;
-  onOpenMistakeBank: () => void;
+  onOpenLabTool: (toolId: "flashcards" | "writing-pad" | "exercises" | "listening" | "speaking" | "graded-reading") => void;
+  onOpenMistakeBank: (tag?: ErrorTagId) => void;
 }
 
 interface MicroChallenge {
@@ -220,6 +206,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   );
   const [mistakeCount, setMistakeCount] = useState(0);
   const [dueMistakesCount, setDueMistakesCount] = useState(0);
+  const [topErrorTags, setTopErrorTags] = useState<ErrorTagSummary[]>(() => getTopErrorTags(getMistakeItems(), 3));
   const [dueWordsCount, setDueWordsCount] = useState(10);
 
   const levelOrderedChallenges = useMemo(() => {
@@ -257,6 +244,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           setCompletedTopicIds(normalizeActiveCompletedTopics(progress.completedTopics));
           setMistakeCount(getMistakeCount());
           setDueMistakesCount(getDueMistakes().length);
+          setTopErrorTags(getTopErrorTags(getMistakeItems(), 3));
         },
       );
 
@@ -297,23 +285,18 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   const streakDays = useMemo(() => computeStreakDays(attempts), [attempts]);
   const completedSet = useMemo(() => new Set(completedTopicIds), [completedTopicIds]);
   const activeModule = useMemo(
-    () => CURRICULUM_META.find((m) => !completedSet.has(m.id)) || CURRICULUM_META[0],
+    () => CURRICULUM_META.find((m) => !m.isOptionalEnrichment && !completedSet.has(m.id)) || CURRICULUM_META[0],
     [completedSet],
   );
   const activePhase = useMemo(
-    () =>
-      ROADMAP_PHASES.find((p) => p.phaseNumber === activeModule.phaseNumber) ||
-      ROADMAP_PHASES[0],
+    () => ROADMAP_PHASES.find((p) => p.phaseNumber === activeModule.phaseNumber) || ROADMAP_PHASES[0],
     [activeModule],
   );
   const completedModulesCount = useMemo(
-    () => CURRICULUM_META.filter((m) => completedSet.has(m.id)).length,
-    [completedSet],
+    () => completedTopicIds.filter((id) => REQUIRED_CURRICULUM_ID_SET.has(id)).length,
+    [completedTopicIds],
   );
-  const roadmapPct = Math.min(
-    100,
-    Math.round((completedModulesCount / Math.max(1, CURRICULUM_MODULE_COUNT)) * 100),
-  );
+  const roadmapPct = Math.min(100, Math.round((completedModulesCount / Math.max(1, CURRICULUM_MODULE_COUNT)) * 100));
 
   const currentChallenge =
     levelOrderedChallenges[challengeIdx % levelOrderedChallenges.length];
@@ -435,8 +418,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       <article className="sol c-crimson home-hero">
         <div className="home-hero__top">
           <span className="chip">
-            Fase {activePhase.phaseNumber} ({activeModule.cefrBand}) · Modul{" "}
-            {activeModule.moduleNumber}/{CURRICULUM_MODULE_COUNT}
+            Fase {activePhase.phaseNumber} ({activeModule.cefrBand}) · Modul {String(activeModule.moduleNumber).padStart(2, "0")}
           </span>
           <button type="button" className="home-hero__link" onClick={onOpenRoadmap}>
             Roadmap · {roadmapTotalDays}h
@@ -445,8 +427,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
         <h2 className="home-hero__title">{activeModule.title}</h2>
         <p className="home-hero__meta">
-          {completedModulesCount}/{CURRICULUM_MODULE_COUNT} modul tuntas · Estimasi{" "}
-          {activeModule.estimatedMinutes || 15} menit
+          {completedModulesCount}/{CURRICULUM_MODULE_COUNT} modul wajib tuntas · Estimasi {activeModule.estimatedMinutes || 15} menit
         </p>
 
         <div className="hair home-hero__bar" aria-hidden="true">
@@ -514,27 +495,36 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           </span>
         </button>
 
-        <button
-          type="button"
-          className="sf home-tile home-action"
-          onClick={onOpenMistakeBank}
-        >
+        <button type="button" className="sf home-tile home-action" onClick={() => onOpenMistakeBank()}>
           <span className="home-tile__top">
             <Archive className="home-tile__ico" aria-hidden="true" />
-            {dueMistakesCount > 0 ? (
-              <span className="home-due-pill">{dueMistakesCount}</span>
-            ) : (
-              <ArrowRight className="home-tile__arrow" aria-hidden="true" />
-            )}
+            {dueMistakesCount > 0 ? <span className="home-due-pill">{dueMistakesCount}</span> : <ArrowRight className="home-tile__arrow" aria-hidden="true" />}
           </span>
           <span className="home-tile__copy">
             <strong>Mistake Review</strong>
-            <small className="mut">
-              {mistakeCount > 0 ? `${mistakeCount} soal tersimpan` : "Belum ada catatan"}
-            </small>
+            <small className="mut">{mistakeCount > 0 ? `${mistakeCount} soal tersimpan` : "Belum ada catatan"}</small>
           </span>
         </button>
       </div>
+
+      {topErrorTags.length > 0 && (
+        <div className="sf" style={{ padding: "12px 14px", borderRadius: 20, display: "grid", gap: 8 }}>
+          <div className="between" style={{ alignItems: "center", gap: 8 }}>
+            <strong style={{ fontSize: 12.5, color: "var(--ink)" }}>3 Pola Error Teratas</strong>
+            <button type="button" className="mut" style={{ background: "none", border: 0, fontSize: 11.5, fontWeight: 600 }} onClick={() => onOpenMistakeBank()}>
+              Semua
+            </button>
+          </div>
+          <div className="chips-scroll" style={{ margin: 0, paddingBottom: 0 }}>
+            {topErrorTags.map((item) => (
+              <button key={item.tag} type="button" className="chip-pill" style={{ minHeight: 36, padding: "0 12px", fontSize: 11.5 }} onClick={() => onOpenMistakeBank(item.tag)}>
+                <span>{item.shortLabel}</span>
+                <span className="mut" style={{ fontWeight: 700 }}>{item.count}x</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* 4. Minimal 1-Question Daily Warmup (Zero Audio Clutter) */}
       <div className="sf home-quiz-card">

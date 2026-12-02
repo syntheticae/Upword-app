@@ -7,16 +7,23 @@ import {
   ChevronDown,
   ChevronUp,
   Clock,
+  Compass,
   Dumbbell,
+  FastForward,
+  Headphones,
+  Layers,
   Search,
 } from "lucide-react";
 import {
   CURRICULUM_META,
   CURRICULUM_MODULE_COUNT,
+  REQUIRED_CURRICULUM_ID_SET,
+  REQUIRED_CURRICULUM_META,
   ROADMAP_PHASES,
   TRACK_COUNT,
   normalizeActiveCompletedTopics,
   type CurriculumModuleMeta,
+  type PairedSkillLink,
   type RoadmapPhaseMeta,
 } from "../data/curriculumMeta";
 import {
@@ -64,6 +71,8 @@ interface LearnScreenProps {
   onStartTopicExercise?: (topic: ExerciseTopicMeta) => void;
   onStartAssessmentBattery?: (battery: AssessmentBatteryMeta) => void;
   onRecordAttempt?: (attempt: Omit<AttemptRecord, "id" | "created_at">) => void;
+  onOpenLabTool?: (toolId: string) => void;
+  onStartPhasePreTest?: (phase: RoadmapPhaseMeta) => void;
 }
 
 const TOP_SEGMENTS: Array<{ id: LearnSegment; label: string }> = [
@@ -91,6 +100,8 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
   onStartTopicExercise,
   onStartAssessmentBattery,
   onRecordAttempt,
+  onOpenLabTool,
+  onStartPhasePreTest,
 }) => {
   const [completedTopicIds, setCompletedTopicIds] = useState<string[]>(
     () => normalizeActiveCompletedTopics(activeCompletedTopics),
@@ -98,6 +109,7 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
   const [cefrFilter, setCefrFilter] = useState<(typeof CEFR_FILTERS)[number]>("all");
   const [moduleQuery, setModuleQuery] = useState("");
   const [collapsedPhases, setCollapsedPhases] = useState<Record<number, boolean>>({});
+  const [expandedOptionalPhases, setExpandedOptionalPhases] = useState<Record<number, boolean>>({});
 
   useEffect(() => {
     if (activeCompletedTopics) {
@@ -119,7 +131,7 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
   }, []);
 
   const nextModule = useMemo(
-    () => CURRICULUM_META.find((m) => !completedSet.has(m.id)) || CURRICULUM_META[0],
+    () => REQUIRED_CURRICULUM_META.find((m) => !completedSet.has(m.id)) || REQUIRED_CURRICULUM_META[0],
     [completedSet],
   );
 
@@ -132,29 +144,56 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
 
   const filteredPhases = useMemo(() => {
     const q = moduleQuery.trim().toLowerCase();
+    const matchesQuery = (m: CurriculumModuleMeta, phase: RoadmapPhaseMeta): boolean => {
+      if (!q) return true;
+      return (
+        m.title.toLowerCase().includes(q) ||
+        m.subtitle.toLowerCase().includes(q) ||
+        String(m.moduleNumber).toLowerCase().includes(q) ||
+        phase.fullName.toLowerCase().includes(q)
+      );
+    };
+
     return ROADMAP_PHASES.filter(
       (phase) => cefrFilter === "all" || phase.cefr === cefrFilter,
     )
       .map((phase) => {
-        const modules = phase.moduleIds
+        const allPhaseModules = phase.moduleIds
           .map((id) => moduleById.get(id))
-          .filter((m): m is CurriculumModuleMeta => Boolean(m))
-          .filter((m) => {
-            if (!q) return true;
-            return (
-              m.title.toLowerCase().includes(q) ||
-              m.subtitle.toLowerCase().includes(q) ||
-              String(m.moduleNumber).toLowerCase().includes(q) ||
-              phase.fullName.toLowerCase().includes(q)
-            );
-          });
-        return { phase, modules };
+          .filter((m): m is CurriculumModuleMeta => Boolean(m));
+        const requiredAll = allPhaseModules.filter((m) => !m.isOptionalEnrichment);
+        const optionalAll = allPhaseModules.filter((m) => Boolean(m.isOptionalEnrichment));
+        const requiredTotal = requiredAll.length;
+        const requiredDone = requiredAll.filter((m) => completedSet.has(m.id)).length;
+        const requiredModules = requiredAll.filter((m) => matchesQuery(m, phase));
+        const optionalModules = optionalAll.filter((m) => matchesQuery(m, phase));
+        return {
+          phase,
+          requiredTotal,
+          requiredDone,
+          requiredModules,
+          optionalModules,
+        };
       })
-      .filter((entry) => entry.modules.length > 0);
-  }, [cefrFilter, moduleQuery, moduleById]);
+      .filter((entry) => entry.requiredModules.length > 0 || entry.optionalModules.length > 0);
+  }, [cefrFilter, moduleQuery, moduleById, completedSet]);
 
   const togglePhase = (phaseNumber: number) => {
     setCollapsedPhases((prev) => ({ ...prev, [phaseNumber]: !prev[phaseNumber] }));
+  };
+
+  const toggleOptionalPhase = (phaseNumber: number) => {
+    setExpandedOptionalPhases((prev) => ({ ...prev, [phaseNumber]: !prev[phaseNumber] }));
+  };
+
+  const handleOpenPairedSkill = (skill: PairedSkillLink) => {
+    if (skill.targetType === "lesson" && skill.trackSlug && skill.lessonSlug) {
+      onChangeSubMode("lesson", { trackSlug: skill.trackSlug, lessonSlug: skill.lessonSlug });
+      return;
+    }
+    if (skill.targetType === "labTool" && skill.labTool) {
+      onOpenLabTool?.(skill.labTool);
+    }
   };
 
   const launchPhaseExercise = (phase: RoadmapPhaseMeta) => {
@@ -217,7 +256,7 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
     0,
     TOP_SEGMENTS.findIndex((s) => s.id === segment),
   );
-  const completedCount = CURRICULUM_META.filter((m) => completedSet.has(m.id)).length;
+  const completedCount = completedTopicIds.filter((id) => REQUIRED_CURRICULUM_ID_SET.has(id)).length;
   const modulePct = Math.min(
     100,
     Math.round((completedCount / Math.max(1, CURRICULUM_MODULE_COUNT)) * 100),
@@ -226,12 +265,83 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
     moduleQuery.trim(),
   );
 
+  const renderModuleRow = (mod: CurriculumModuleMeta, phase: RoadmapPhaseMeta) => {
+    const isDone = completedSet.has(mod.id);
+    return (
+      <button
+        key={mod.id}
+        type="button"
+        className="it"
+        onClick={() => onChangeSubMode("modules", { topicId: mod.id })}
+      >
+        <span
+          data-phase-tone={isDone ? phase.tone : undefined}
+          className={isDone ? "gm-cta-grad" : undefined}
+          style={
+            isDone
+              ? {
+                  width: 36,
+                  height: 36,
+                  borderRadius: 12,
+                  display: "grid",
+                  placeItems: "center",
+                  flex: "none",
+                  padding: 0,
+                  color: "#ffffff",
+                  boxShadow: "none",
+                  border: "none",
+                }
+              : {
+                  width: 36,
+                  height: 36,
+                  borderRadius: 12,
+                  display: "grid",
+                  placeItems: "center",
+                  flex: "none",
+                  fontSize: 11.5,
+                  fontWeight: 700,
+                  background: "var(--ctrl)",
+                  color: "var(--ink)",
+                  border: "1px solid var(--line)",
+                }
+          }
+        >
+          {isDone ? (
+            <CheckCircle2 style={{ width: 17, height: 17 }} />
+          ) : (
+            String(mod.moduleNumber).padStart(2, "0")
+          )}
+        </span>
+        <span style={{ flex: 1, minWidth: 0 }}>
+          <b
+            style={{
+              display: "block",
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              whiteSpace: "nowrap",
+            }}
+          >
+            {mod.title}
+          </b>
+          <small style={{ display: "flex", alignItems: "center", gap: 6 }}>
+            <span>{mod.cefrBand}</span>
+            <span>·</span>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 3 }}>
+              <Clock style={{ width: 11, height: 11 }} /> ~{mod.estimatedMinutes || 15} mnt
+            </span>
+          </small>
+        </span>
+        <ArrowRight className="i mut" style={{ width: 16, height: 16, flex: "none" }} />
+      </button>
+    );
+  };
+
   return (
     <section className="screen" aria-label="Roadmap Kurikulum Upword">
       <div className="between page-actions" style={{ marginBottom: 4 }}>
         <div>
           <p className="mut" style={{ margin: "0 0 2px", fontSize: 12.5 }}>
-            5 Fase CEFR A1-C1 · {completedCount}/{CURRICULUM_MODULE_COUNT} Modul · {TRACK_COUNT} Jalur
+            5 Fase CEFR A1-C1 · {completedCount}/{CURRICULUM_MODULE_COUNT} Modul Wajib · {TRACK_COUNT} Jalur
           </p>
           <h1 className="page-title">Roadmap</h1>
         </div>
@@ -419,14 +529,16 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
                 </span>
               </div>
             ) : (
-              filteredPhases.map(({ phase, modules }) => {
-                const phaseDone = phase.moduleIds.filter((id) => completedSet.has(id)).length;
-                const phaseTotal = phase.moduleIds.length;
+              filteredPhases.map(({ phase, requiredTotal, requiredDone, requiredModules, optionalModules }) => {
                 const phasePct = Math.min(
                   100,
-                  Math.round((phaseDone / Math.max(1, phaseTotal)) * 100),
+                  Math.round((requiredDone / Math.max(1, requiredTotal)) * 100),
                 );
                 const isCollapsed = Boolean(collapsedPhases[phase.phaseNumber]) && !moduleQuery.trim();
+                const canPreTestSkip = phase.phaseNumber <= 4 && phasePct < 100 && Boolean(onStartPhasePreTest);
+                const isOptionalExpanded =
+                  Boolean(expandedOptionalPhases[phase.phaseNumber]) ||
+                  (moduleQuery.trim().length > 0 && optionalModules.length > 0);
 
                 return (
                   <div
@@ -443,8 +555,8 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
                       style={{ padding: "15px 16px 12px" }}
                     >
                       <div className="between" style={{ alignItems: "center", gap: 8 }}>
-                        <span className="eyebrow" style={{ margin: 0 }}>
-                          Fase {phase.phaseNumber} · CEFR {phase.cefr} · {phase.cambridgeHoursLabel}
+                        <span className="eyebrow" style={{ margin: 0 }} title={phase.cefrReferenceHint}>
+                          Fase {phase.phaseNumber} · CEFR {phase.cefr} · {phase.phaseDurationLabel}
                         </span>
                         <span
                           className="mut"
@@ -457,7 +569,7 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
                           }}
                         >
                           <span>
-                            {phaseDone}/{phaseTotal}
+                            {requiredDone}/{requiredTotal}
                           </span>
                           {isCollapsed ? (
                             <ChevronDown style={{ width: 15, height: 15 }} />
@@ -507,14 +619,14 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
                       </div>
                     </button>
 
-                    {/* Aligned Exercises & Assessment Quick Row */}
+                    {/* Aligned Exercises, Assessment, Pre-Test & Parallel Skills */}
                     {!isCollapsed && (
                       <>
                         <div
                           style={{
                             display: "flex",
                             gap: 8,
-                            padding: "0 16px 12px",
+                            padding: "0 16px 10px",
                             flexWrap: "wrap",
                           }}
                         >
@@ -540,87 +652,115 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
                               <span>Assessment {phase.cefr}</span>
                             </button>
                           )}
+                          {canPreTestSkip && onStartPhasePreTest && (
+                            <button
+                              type="button"
+                              onClick={() => onStartPhasePreTest(phase)}
+                              className="chip-pill on"
+                              style={{ minHeight: 34, padding: "0 12px", fontSize: 11.5 }}
+                            >
+                              <FastForward style={{ width: 12.5, height: 12.5 }} />
+                              <span>Lewati Fase (Pre-Test)</span>
+                            </button>
+                          )}
                         </div>
 
-                        <div
-                          className="list"
-                          style={{ borderTop: "1px solid var(--line)", padding: "4px 16px" }}
-                        >
-                          {modules.map((mod) => {
-                            const isDone = completedSet.has(mod.id);
-                            return (
-                              <button
-                                key={mod.id}
-                                type="button"
-                                className="it"
-                                onClick={() => onChangeSubMode("modules", { topicId: mod.id })}
-                              >
-                                <span
-                                  data-phase-tone={isDone ? phase.tone : undefined}
-                                  className={isDone ? "gm-cta-grad" : undefined}
-                                  style={
-                                    isDone
-                                      ? {
-                                          width: 36,
-                                          height: 36,
-                                          borderRadius: 12,
-                                          display: "grid",
-                                          placeItems: "center",
-                                          flex: "none",
-                                          padding: 0,
-                                          color: "#ffffff",
-                                          boxShadow: "none",
-                                          border: "none",
-                                        }
-                                      : {
-                                          width: 36,
-                                          height: 36,
-                                          borderRadius: 12,
-                                          display: "grid",
-                                          placeItems: "center",
-                                          flex: "none",
-                                          fontSize: 11.5,
-                                          fontWeight: 700,
-                                          background: "var(--ctrl)",
-                                          color: "var(--ink)",
-                                          border: "1px solid var(--line)",
-                                        }
-                                  }
+                        {phase.pairedSkills.length > 0 && (
+                          <div
+                            style={{
+                              padding: "0 16px 12px",
+                              display: "grid",
+                              gap: 6,
+                            }}
+                          >
+                            <span
+                              className="mut"
+                              style={{
+                                fontSize: 10.5,
+                                fontWeight: 700,
+                                textTransform: "uppercase",
+                                letterSpacing: "0.05em",
+                              }}
+                            >
+                              Latihan Skill Paralel
+                            </span>
+                            <div className="chips-scroll" style={{ margin: 0, paddingBottom: 0 }}>
+                              {phase.pairedSkills.map((skill) => (
+                                <button
+                                  key={skill.id}
+                                  type="button"
+                                  onClick={() => handleOpenPairedSkill(skill)}
+                                  className="chip-pill"
+                                  style={{ minHeight: 34, padding: "0 11px", fontSize: 11.5 }}
                                 >
-                                  {isDone ? (
-                                    <CheckCircle2 style={{ width: 17, height: 17 }} />
+                                  {skill.targetType === "lesson" ? (
+                                    <Compass style={{ width: 12, height: 12 }} />
                                   ) : (
-                                    String(mod.moduleNumber).padStart(2, "0")
+                                    <Headphones style={{ width: 12, height: 12 }} />
                                   )}
-                                </span>
-                                <span style={{ flex: 1, minWidth: 0 }}>
-                                  <b
-                                    style={{
-                                      display: "block",
-                                      overflow: "hidden",
-                                      textOverflow: "ellipsis",
-                                      whiteSpace: "nowrap",
-                                    }}
-                                  >
-                                    {mod.title}
-                                  </b>
-                                  <small style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                                    <span>{mod.cefrBand}</span>
-                                    <span>·</span>
-                                    <span style={{ display: "inline-flex", alignItems: "center", gap: 3 }}>
-                                      <Clock style={{ width: 11, height: 11 }} /> ~
-                                      {mod.estimatedMinutes || 15} mnt
-                                    </span>
-                                  </small>
-                                </span>
-                                <ArrowRight
-                                  className="i mut"
-                                  style={{ width: 16, height: 16, flex: "none" }}
-                                />
-                              </button>
-                            );
-                          })}
-                        </div>
+                                  <span>{skill.label}</span>
+                                  <span className="mut" style={{ fontSize: 10, fontWeight: 700 }}>
+                                    {skill.badge}
+                                  </span>
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+
+                        {requiredModules.length > 0 && (
+                          <div
+                            className="list"
+                            style={{ borderTop: "1px solid var(--line)", padding: "4px 16px" }}
+                          >
+                            {requiredModules.map((mod) => renderModuleRow(mod, phase))}
+                          </div>
+                        )}
+
+                        {optionalModules.length > 0 && (
+                          <div style={{ borderTop: "1px solid var(--line)" }}>
+                            <button
+                              type="button"
+                              aria-expanded={isOptionalExpanded}
+                              onClick={() => toggleOptionalPhase(phase.phaseNumber)}
+                              className="w-full text-left"
+                              style={{
+                                padding: "12px 16px",
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "space-between",
+                                gap: 10,
+                              }}
+                            >
+                              <span
+                                style={{
+                                  display: "inline-flex",
+                                  alignItems: "center",
+                                  gap: 7,
+                                  fontSize: 12,
+                                  fontWeight: 700,
+                                  color: "var(--ink)",
+                                }}
+                              >
+                                <Layers style={{ width: 13.5, height: 13.5, opacity: 0.75 }} />
+                                <span>Pengayaan Opsional ({optionalModules.length} Modul)</span>
+                              </span>
+                              {isOptionalExpanded ? (
+                                <ChevronUp className="mut" style={{ width: 15, height: 15 }} />
+                              ) : (
+                                <ChevronDown className="mut" style={{ width: 15, height: 15 }} />
+                              )}
+                            </button>
+                            {isOptionalExpanded && (
+                              <div
+                                className="list"
+                                style={{ borderTop: "1px solid var(--line)", padding: "4px 16px" }}
+                              >
+                                {optionalModules.map((mod) => renderModuleRow(mod, phase))}
+                              </div>
+                            )}
+                          </div>
+                        )}
                       </>
                     )}
                   </div>

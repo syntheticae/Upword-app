@@ -48,6 +48,9 @@ import {
 import { evaluateVocabSizeTest, VOCAB_SIZE_ITEMS } from "../../data/vocab-size-test";
 import {
   CURRICULUM_META,
+  CURRICULUM_MODULE_COUNT,
+  OPTIONAL_ENRICHMENT_COUNT,
+  REQUIRED_CURRICULUM_META,
   ROADMAP_PHASES,
   resolveModuleId,
 } from "../../data/curriculumMeta";
@@ -496,18 +499,31 @@ describe("Mobile UI/UX reform, CSS cascade hygiene & unified mistake sync", () =
     expect(profileSrc).toContain('requireKeyword="hapus"');
   });
 
-  it("enforces Upword-web UI/UX parity: 41-module 5-phase CEFR Roadmap, 6 Specializations, 4 Studio tabs, 5 Assessment categories, inline VocabLevelTestPanel, frosted dark input & humanized labels", () => {
-    // 1. Unified 5-Phase CEFR Roadmap Data
+  it("enforces Upword-web Wave 0-3 UI/UX parity: 47-module (44 required + 3 optional) 5-phase spiral CEFR Roadmap, 6 Specializations, 4 Studio tabs, 5 Assessment categories, inline VocabLevelTestPanel, frosted dark input & humanized labels", () => {
+    // 1. Unified 5-Phase Spiral CEFR Roadmap Data (44 required + 3 optional enrichment = 47)
     expect(ROADMAP_PHASES).toHaveLength(5);
-    expect(CURRICULUM_META).toHaveLength(41);
+    expect(CURRICULUM_META).toHaveLength(47);
+    expect(REQUIRED_CURRICULUM_META).toHaveLength(44);
+    expect(CURRICULUM_MODULE_COUNT).toBe(44);
+    expect(OPTIONAL_ENRICHMENT_COUNT).toBe(3);
     expect(CURRICULUM_META[0].id).toBe("modul-01-subject-pronouns");
-    expect(CURRICULUM_META[1].id).toBe("modul-02-to-be-foundations");
+    expect(CURRICULUM_META[1].id).toBe("modul-01b-object-pronouns");
+    expect(CURRICULUM_META[2].id).toBe("modul-01c-dummy-it-there");
+    expect(CURRICULUM_META[3].id).toBe("modul-02-to-be-foundations");
     expect(resolveModuleId("modul-00e-to-be-present-foundations")).toBe(
       "modul-02-to-be-foundations",
     );
     expect(CURRICULUM_META.some((m) => m.id === "modul-00a-alphabet-phonetics")).toBe(false);
     expect(CURRICULUM_META.some((m) => m.id === "modul-01b-core-pronunciation-id")).toBe(false);
     expect(TRACKS).toHaveLength(6);
+
+    // Wave 2/3 Roadmap UX Parity in LearnScreen & HomeScreen
+    const learnWaveSrc = fs.readFileSync(path.join(APP_ROOT, "src/screens/LearnScreen.tsx"), "utf8");
+    expect(learnWaveSrc).toContain("phaseDurationLabel");
+    expect(learnWaveSrc).toContain("Latihan Skill Paralel");
+    expect(learnWaveSrc).toContain("Lewati Fase (Pre-Test)");
+    expect(learnWaveSrc).toContain("Pengayaan Opsional");
+    expect(learnWaveSrc).not.toContain("tanpa pengulangan");
 
     // 2. 4-Studio Practice Split
     const labSrc = fs.readFileSync(
@@ -560,6 +576,8 @@ describe("Mobile UI/UX reform, CSS cascade hygiene & unified mistake sync", () =
     }
     expect(homeSrc).toContain("Mistake Review");
     expect(homeSrc).toContain("Vocabulary");
+    expect(homeSrc).toContain("3 Pola Error Teratas");
+    expect(homeSrc).toContain("REQUIRED_CURRICULUM_ID_SET");
     expect(progSrc).toContain("Tes Level Kosakata");
     expect(progSrc).not.toContain("Bank Khilaf");
     expect(progSrc).not.toContain("VocabSizeTestModal");
@@ -651,6 +669,14 @@ describe("Mobile UI/UX reform, CSS cascade hygiene & unified mistake sync", () =
 
     // 7. Zero stale legacy copy across TSX files
     const authSrc = fs.readFileSync(path.join(APP_ROOT, "src/components/AuthSheetModal.tsx"), "utf8");
+    const paywallSrc = fs.readFileSync(
+      path.join(APP_ROOT, "src/components/PaywallSheetModal.tsx"),
+      "utf8",
+    );
+    const onboardSrc = fs.readFileSync(
+      path.join(APP_ROOT, "src/screens/OnboardingScreen.tsx"),
+      "utf8",
+    );
     const diagSrc = fs.readFileSync(
       path.join(APP_ROOT, "src/components/studios/DiagnosticView.tsx"),
       "utf8",
@@ -663,9 +689,10 @@ describe("Mobile UI/UX reform, CSS cascade hygiene & unified mistake sync", () =
       path.join(APP_ROOT, "src/components/studios/PracticeView.tsx"),
       "utf8",
     );
-    for (const src of [authSrc, diagSrc, mockSrc, pracSrc]) {
+    for (const src of [authSrc, paywallSrc, onboardSrc, diagSrc, mockSrc, pracSrc]) {
       expect(src).not.toContain("Bank Khilaf");
       expect(src).not.toContain("40 Modul Inti");
+      expect(src).not.toContain("41 Modul Inti");
     }
   });
 });

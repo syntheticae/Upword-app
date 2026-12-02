@@ -62,4 +62,28 @@ describe("Upword-app repository hygiene & secret scan", () => {
 
     expect(violations).toEqual([]);
   });
+
+  it("contains ZERO em dashes (U+2014) or en dashes (U+2013) in core iOS screens, modals, and App.tsx", () => {
+    const coreUiFiles = [
+      "src/App.tsx",
+      "src/screens/HomeScreen.tsx",
+      "src/screens/LearnScreen.tsx",
+      "src/screens/QuizScreen.tsx",
+      "src/screens/QuizResultsScreen.tsx",
+      "src/screens/LanguageLabScreen.tsx",
+      "src/screens/ExamHubScreen.tsx",
+      "src/screens/ProgresScreen.tsx",
+      "src/screens/OnboardingScreen.tsx",
+      "src/components/AuthSheetModal.tsx",
+      "src/components/PaywallSheetModal.tsx",
+      "src/components/search/SpotlightSearch.tsx",
+    ];
+    const dashViolations: string[] = [];
+    for (const rel of coreUiFiles) {
+      const content = fs.readFileSync(path.join(APP_ROOT, rel), "utf8");
+      if (content.includes("\u2014")) dashViolations.push(`${rel} contains U+2014`);
+      if (content.includes("\u2013")) dashViolations.push(`${rel} contains U+2013`);
+    }
+    expect(dashViolations).toEqual([]);
+  });
 });

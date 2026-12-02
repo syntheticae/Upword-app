@@ -85,7 +85,7 @@ const SUMMARY_BY_BAND: Record<CefrBand, string> = {
  * using official IELTS and ETS 2026 TOEFL concordance mappings.
  */
 export function evaluateAdaptivePlacement(
-  records: AdaptiveAnswerRecord[],
+  records: readonly AdaptiveAnswerRecord[],
 ): AdaptivePlacementResult {
   const total = Math.max(1, records.length);
   const correctCount = records.filter((r) => r.isCorrect).length;
@@ -171,4 +171,227 @@ export function calculateWeightedRubricScore(
     return Math.round(raw * 2) / 2;
   }
   return Math.round(raw * 10) / 10;
+}
+
+export type DiagnosticSkillDimension = "grammar" | "vocabulary" | "reading" | "listening";
+
+export type DiagnosticGoalTrack =
+  | "ielts-academic"
+  | "ielts-gt"
+  | "toefl-ibt-2026"
+  | "toefl-itp";
+
+export type ExamGoalTrack = DiagnosticGoalTrack;
+
+export interface MultiSkillItemRecord {
+  dimension: DiagnosticSkillDimension;
+  isCorrect: boolean;
+  cefrBand?: CefrBand;
+}
+
+export interface SkillDimensionResult {
+  dimension: DiagnosticSkillDimension;
+  label: string;
+  correctCount: number;
+  totalCount: number;
+  scorePct: number;
+  estimatedCefr: CefrBand;
+  skipped: boolean;
+}
+
+export interface MultiSkillPlacementResult {
+  overallCefr: CefrBand;
+  overallScorePct: number;
+  estimatedIeltsBand: string;
+  estimatedToefl2026: string;
+  estimatedToeflItp: string;
+  dimensions: SkillDimensionResult[];
+  weakestDimension: DiagnosticSkillDimension;
+  recommendedPhaseCefr: CefrBand;
+  recommendedTrackSlug: string;
+  disclaimer: string;
+}
+
+const DIMENSION_ORDER: readonly DiagnosticSkillDimension[] = [
+  "grammar",
+  "vocabulary",
+  "reading",
+  "listening",
+];
+
+const DIMENSION_LABELS: Record<DiagnosticSkillDimension, string> = {
+  grammar: "Tata Bahasa & Struktur",
+  vocabulary: "Kosakata (Vocabulary)",
+  reading: "Membaca (Mini-Reading)",
+  listening: "Menyimak (Mini-Listening)",
+};
+
+const DIMENSION_WEIGHTS: Record<DiagnosticSkillDimension, number> = {
+  grammar: 35,
+  vocabulary: 25,
+  reading: 20,
+  listening: 20,
+};
+
+/** Official ETS TOEFL ITP Level 1 CEFR cutoffs (310-677), aligned with calculateToeflItpTotal. */
+const CEFR_TO_TOEFL_ITP_RANGE: Record<CefrBand, string> = {
+  A1: "310-336",
+  A2: "337-459",
+  B1: "460-542",
+  B2: "543-626",
+  C1: "627-677",
+};
+
+const PLACEMENT_DISCLAIMER =
+  "Estimasi Penempatan Awal (Non-Resmi): hasil ini merupakan perkiraan cepat lintas skill untuk menentukan titik mulai belajar, bukan skor sertifikat resmi IELTS atau ETS TOEFL.";
+
+function scorePctToCefr(scorePct: number): CefrBand {
+  if (scorePct >= 88) return "C1";
+  if (scorePct >= 72) return "B2";
+  if (scorePct >= 55) return "B1";
+  if (scorePct >= 35) return "A2";
+  return "A1";
+}
+
+function resolveRecommendedTrackSlug(
+  goalTrack: DiagnosticGoalTrack | undefined,
+  weakestDimension: DiagnosticSkillDimension,
+): string {
+  switch (goalTrack) {
+    case "ielts-academic":
+    case "ielts-gt":
+      return "ielts-prep";
+    case "toefl-ibt-2026":
+      return "toefl-prep";
+    case "toefl-itp":
+      return "toefl-itp-prep";
+    default:
+      break;
+  }
+
+  switch (weakestDimension) {
+    case "vocabulary":
+      return "vocabulary-mastery";
+    case "listening":
+      return "pronunciation-speaking";
+    case "reading":
+    case "grammar":
+    default:
+      return "reading-writing-workshop";
+  }
+}
+
+/**
+ * Evaluates a 4-dimension placement check (Grammar CAT + Vocabulary + Mini-Reading + Mini-Listening)
+ * while excluding skipped dimensions so skipping audio never penalizes the learner.
+ */
+export function evaluateMultiSkillPlacement(
+  records: readonly MultiSkillItemRecord[],
+  grammarRecords: readonly AdaptiveAnswerRecord[],
+  options?: {
+    goalTrack?: DiagnosticGoalTrack;
+    skippedDimensions?: readonly DiagnosticSkillDimension[];
+  },
+): MultiSkillPlacementResult {
+  const skippedSet = new Set<DiagnosticSkillDimension>(options?.skippedDimensions ?? []);
+
+  const dimensions: SkillDimensionResult[] = DIMENSION_ORDER.map((dimension) => {
+    const label = DIMENSION_LABELS[dimension];
+    if (skippedSet.has(dimension)) {
+      return {
+        dimension,
+        label,
+        correctCount: 0,
+        totalCount: 0,
+        scorePct: 0,
+        estimatedCefr: "A1",
+        skipped: true,
+      };
+    }
+
+    if (dimension === "grammar" && grammarRecords.length > 0) {
+      const grammarEval = evaluateAdaptivePlacement(grammarRecords);
+      return {
+        dimension,
+        label,
+        correctCount: grammarEval.correctCount,
+        totalCount: grammarEval.totalQuestions,
+        scorePct: grammarEval.scorePct,
+        estimatedCefr: grammarEval.cefrLevel,
+        skipped: false,
+      };
+    }
+
+    const dimRecords = records.filter((rec) => rec.dimension === dimension);
+    if (dimRecords.length === 0) {
+      return {
+        dimension,
+        label,
+        correctCount: 0,
+        totalCount: 0,
+        scorePct: 0,
+        estimatedCefr: "A1",
+        skipped: true,
+      };
+    }
+
+    const correctCount = dimRecords.filter((rec) => rec.isCorrect).length;
+    const totalCount = dimRecords.length;
+    const scorePct = Math.round((correctCount / totalCount) * 100);
+    return {
+      dimension,
+      label,
+      correctCount,
+      totalCount,
+      scorePct,
+      estimatedCefr: scorePctToCefr(scorePct),
+      skipped: false,
+    };
+  });
+
+  const tested = dimensions.filter((d) => !d.skipped && d.totalCount > 0);
+
+  let overallCefr: CefrBand = "A1";
+  let overallScorePct = 0;
+  let weakestDimension: DiagnosticSkillDimension = "grammar";
+
+  if (tested.length > 0) {
+    let weightSum = 0;
+    let cefrWeightedSum = 0;
+    let pctWeightedSum = 0;
+
+    for (const dim of tested) {
+      const w = DIMENSION_WEIGHTS[dim.dimension];
+      weightSum += w;
+      cefrWeightedSum += CEFR_ORDER.indexOf(dim.estimatedCefr) * w;
+      pctWeightedSum += dim.scorePct * w;
+    }
+
+    const cefrIdx = Math.max(0, Math.min(CEFR_ORDER.length - 1, Math.round(cefrWeightedSum / weightSum)));
+    overallCefr = CEFR_ORDER[cefrIdx];
+    overallScorePct = Math.round(pctWeightedSum / weightSum);
+
+    const weakest = tested.reduce((lowest, current) => {
+      if (current.scorePct !== lowest.scorePct) {
+        return current.scorePct < lowest.scorePct ? current : lowest;
+      }
+      const curIdx = CEFR_ORDER.indexOf(current.estimatedCefr);
+      const lowIdx = CEFR_ORDER.indexOf(lowest.estimatedCefr);
+      return curIdx < lowIdx ? current : lowest;
+    });
+    weakestDimension = weakest.dimension;
+  }
+
+  return {
+    overallCefr,
+    overallScorePct,
+    estimatedIeltsBand: `Band ${mapCefrToOfficialIelts(overallCefr)}`,
+    estimatedToefl2026: `TOEFL 2026 Band ${mapCefrToToefl2026(overallCefr)}`,
+    estimatedToeflItp: `TOEFL ITP ${CEFR_TO_TOEFL_ITP_RANGE[overallCefr]}`,
+    dimensions,
+    weakestDimension,
+    recommendedPhaseCefr: overallCefr,
+    recommendedTrackSlug: resolveRecommendedTrackSlug(options?.goalTrack, weakestDimension),
+    disclaimer: PLACEMENT_DISCLAIMER,
+  };
 }

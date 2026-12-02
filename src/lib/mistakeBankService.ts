@@ -13,6 +13,210 @@ export type MistakeSourceType =
   | "diagnostic"
   | "lesson";
 
+export type ErrorTagId =
+  | "SUBJ-MISSING"
+  | "CASE-SUBJ-OBJ"
+  | "TOBE-PLUS-VERB"
+  | "SVA-BASIC"
+  | "SVA-INTERVENING"
+  | "DO-DOUBLE-MARK"
+  | "ARTICLE-PLURAL"
+  | "PP-VS-PS"
+  | "VERB-PATTERN"
+  | "FRAGMENT-RUNON"
+  | "PASSIVE-VOICE"
+  | "CLAUSE-ORDER"
+  | "WORD-FORM"
+  | "PARALLELISM";
+
+export interface ErrorTagMeta {
+  label: string;
+  shortLabel: string;
+  recommendedModuleId: string;
+}
+
+export const ERROR_TAG_META: Record<ErrorTagId, ErrorTagMeta> = {
+  "SUBJ-MISSING": {
+    label: "Subjek Hilang & Dummy It/There",
+    shortLabel: "Subjek Hilang",
+    recommendedModuleId: "modul-01-subject-pronouns",
+  },
+  "CASE-SUBJ-OBJ": {
+    label: "Kasus Pronoun Subjek vs Objek",
+    shortLabel: "Subjek vs Objek",
+    recommendedModuleId: "modul-01b-object-pronouns",
+  },
+  "TOBE-PLUS-VERB": {
+    label: "To Be + Kata Kerja Aktif",
+    shortLabel: "To Be + Verb",
+    recommendedModuleId: "modul-02-to-be-foundations",
+  },
+  "SVA-BASIC": {
+    label: "Kesesuaian Subjek-Verb Dasar (-s/-es)",
+    shortLabel: "SVA Dasar",
+    recommendedModuleId: "modul-05-subject-verb-agreement-fundamental",
+  },
+  "SVA-INTERVENING": {
+    label: "SVA Lanjutan & Frasa Sisipan",
+    shortLabel: "SVA Sisipan",
+    recommendedModuleId: "modul-24-subject-verb-agreement-advanced",
+  },
+  "DO-DOUBLE-MARK": {
+    label: "Double Marking Do/Does/Did",
+    shortLabel: "Do/Does/Did",
+    recommendedModuleId: "modul-04-do-does-did-operator",
+  },
+  "ARTICLE-PLURAL": {
+    label: "Artikel (a/an/the) & Uncountable",
+    shortLabel: "Artikel & Jamak",
+    recommendedModuleId: "modul-08-articles-system",
+  },
+  "PP-VS-PS": {
+    label: "Past Simple vs Present Perfect",
+    shortLabel: "Past vs Perfect",
+    recommendedModuleId: "modul-a2-past-simple-vs-present-perfect",
+  },
+  "VERB-PATTERN": {
+    label: "Pola Kata Kerja (V-ing / To V / Modal)",
+    shortLabel: "Pola Verb",
+    recommendedModuleId: "modul-b1-gerunds-infinitives",
+  },
+  "FRAGMENT-RUNON": {
+    label: "Fragment, Run-on & Comma Splice",
+    shortLabel: "Fragment/Run-on",
+    recommendedModuleId: "modul-a2-core-verb-patterns-and-clauses",
+  },
+  "PASSIVE-VOICE": {
+    label: "Bentuk & Makna Passive Voice",
+    shortLabel: "Passive Voice",
+    recommendedModuleId: "modul-29-passive-voice",
+  },
+  "CLAUSE-ORDER": {
+    label: "Urutan Klausa, Relative & Inversi",
+    shortLabel: "Urutan Klausa",
+    recommendedModuleId: "modul-33-noun-clauses-embedded-questions",
+  },
+  "WORD-FORM": {
+    label: "Kelas Kata & Preposisi Terikat",
+    shortLabel: "Kelas Kata",
+    recommendedModuleId: "modul-21-dependent-prepositions",
+  },
+  PARALLELISM: {
+    label: "Struktur Paralel & Kohesi Kalimat",
+    shortLabel: "Paralelisme",
+    recommendedModuleId: "modul-31-conjunctions-transitions",
+  },
+};
+
+export interface ErrorTagSummary {
+  tag: ErrorTagId;
+  label: string;
+  shortLabel: string;
+  count: number;
+  dueCount: number;
+  recommendedModuleId: string;
+}
+
+const MODULE_ID_TO_ERROR_TAG: Record<string, ErrorTagId> = {
+  "modul-01-subject-pronouns": "SUBJ-MISSING",
+  "modul-01c-dummy-it-there": "SUBJ-MISSING",
+  "modul-01b-object-pronouns": "CASE-SUBJ-OBJ",
+  "modul-09-pronoun-declension-advanced": "CASE-SUBJ-OBJ",
+  "modul-02-to-be-foundations": "TOBE-PLUS-VERB",
+  "modul-00e-to-be-present-foundations": "TOBE-PLUS-VERB",
+  "modul-05-subject-verb-agreement-fundamental": "SVA-BASIC",
+  "modul-24-subject-verb-agreement-advanced": "SVA-INTERVENING",
+  "modul-04-do-does-did-operator": "DO-DOUBLE-MARK",
+  "modul-00d-5w1h-basic-questions": "DO-DOUBLE-MARK",
+  "modul-06-noun-types": "ARTICLE-PLURAL",
+  "modul-07-countable-uncountable": "ARTICLE-PLURAL",
+  "modul-08-articles-system": "ARTICLE-PLURAL",
+  "modul-10-quantifiers-distributives": "ARTICLE-PLURAL",
+  "modul-a2-past-simple-vs-present-perfect": "PP-VS-PS",
+  "modul-03-have-has-had-mastery": "PP-VS-PS",
+  "modul-26-present-dimensions": "PP-VS-PS",
+  "modul-27-past-dimensions": "PP-VS-PS",
+  "modul-28-future-dimensions": "PP-VS-PS",
+  "modul-b2-perfect-continuous-future-perfect": "PP-VS-PS",
+  "modul-b1-gerunds-infinitives": "VERB-PATTERN",
+  "modul-11-core-verb-types": "VERB-PATTERN",
+  "modul-12-stative-vs-dynamic-verbs": "VERB-PATTERN",
+  "modul-14-modals-auxiliaries": "VERB-PATTERN",
+  "modul-15-semi-modals-phrasals": "VERB-PATTERN",
+  "modul-a2-core-verb-patterns-and-clauses": "FRAGMENT-RUNON",
+  "modul-a1-imperatives-basic-connectors": "FRAGMENT-RUNON",
+  "modul-22-clause-anatomy": "FRAGMENT-RUNON",
+  "modul-23-five-sentence-patterns": "FRAGMENT-RUNON",
+  "modul-25-sentence-errors-elimination": "FRAGMENT-RUNON",
+  "modul-29-passive-voice": "PASSIVE-VOICE",
+  "modul-30-conditionals-logic": "CLAUSE-ORDER",
+  "modul-32-relative-clauses": "CLAUSE-ORDER",
+  "modul-33-noun-clauses-embedded-questions": "CLAUSE-ORDER",
+  "modul-34-subjunctive-and-inversion": "CLAUSE-ORDER",
+  "modul-b1-reported-speech": "CLAUSE-ORDER",
+  "modul-c1-causatives-clefts": "CLAUSE-ORDER",
+  "modul-00b-numbers-colors-time": "WORD-FORM",
+  "modul-13-linking-verbs": "WORD-FORM",
+  "modul-16-royal-order-adjectives": "WORD-FORM",
+  "modul-17-participle-adjectives": "WORD-FORM",
+  "modul-18-comparative-superlative": "WORD-FORM",
+  "modul-19-adverbs-placement": "WORD-FORM",
+  "modul-20-prepositions-hierarchy": "WORD-FORM",
+  "modul-21-dependent-prepositions": "WORD-FORM",
+  "modul-31-conjunctions-transitions": "PARALLELISM",
+  "modul-35-participle-clauses-register-mastery": "PARALLELISM",
+};
+
+const CATEGORY_KEYWORD_RULES: ReadonlyArray<readonly [RegExp, ErrorTagId]> = [
+  [/intervening|proximity|sva lanjutan|agreement lanjutan|frasa sisipan/i, "SVA-INTERVENING"],
+  [/subject[- ]verb|\bsva\b|kesesuaian subjek|simple present/i, "SVA-BASIC"],
+  [/do\/does\/did|do,\s*does,\s*did|double mark|auxiliary operator|operator.*do|5w1h|pertanyaan dasar/i, "DO-DOUBLE-MARK"],
+  [/\bto be\b|am,\s*is,\s*are|nominal vs verbal|kalimat nominal/i, "TOBE-PLUS-VERB"],
+  [/object pronoun|subject vs object|kasus.*pronoun|pronoun.*(objek|declension|possessive|reflexive|kepemilikan)|i\/me|he\/him|who\/whom/i, "CASE-SUBJ-OBJ"],
+  [/dummy it|dummy there|expletive|subject pronoun|subjek inti|subjek hilang|tanpa subjek/i, "SUBJ-MISSING"],
+  [/\barticle|artikel|\bcountable\b|uncountable|quantifier|distributive|partitive|noun types|plural/i, "ARTICLE-PLURAL"],
+  [/present perfect|past simple|past dimension|present dimension|future dimension|perfect continuous|have,\s*has,\s*had|have\/has\/had|\btenses?\b/i, "PP-VS-PS"],
+  [/\bpassive\b|kalimat pasif/i, "PASSIVE-VOICE"],
+  [/fragment|run-on|run on|comma splice|sentence error|clause anatomy|anatomi klausa|sentence pattern|pola kalimat|imperative/i, "FRAGMENT-RUNON"],
+  [/parallel|paralel|conjunction|fanboys|transisi|transition|kohesi|cohesion|participle clause/i, "PARALLELISM"],
+  [/embedded question|noun clause|relative clause|inversion|inversi|subjunctive|reported speech|conditional|cleft|causative|clause order|urutan klausa/i, "CLAUSE-ORDER"],
+  [/gerund|infinitive|verb pattern|pola kata kerja|modal|semi-modal|stative|dynamic verb|ergative|transitive/i, "VERB-PATTERN"],
+  [/word form|kelas kata|preposition|preposisi|adjective|adverb|linking verb|comparative|superlative|participle adj|collocation|kolokasi/i, "WORD-FORM"],
+];
+
+function parseErrorTag(raw: unknown): ErrorTagId | undefined {
+  if (typeof raw !== "string") return undefined;
+  const candidate = raw.trim().toUpperCase();
+  return Object.prototype.hasOwnProperty.call(ERROR_TAG_META, candidate)
+    ? (candidate as ErrorTagId)
+    : undefined;
+}
+
+export function inferErrorTagFromCategory(
+  ruleCategory?: string,
+  moduleId?: string,
+): ErrorTagId | undefined {
+  if (typeof moduleId === "string" && moduleId.trim()) {
+    const mapped = MODULE_ID_TO_ERROR_TAG[moduleId.trim().toLowerCase()];
+    if (mapped) return mapped;
+  }
+
+  if (typeof ruleCategory !== "string" || !ruleCategory.trim()) {
+    return undefined;
+  }
+
+  const directTag = parseErrorTag(ruleCategory);
+  if (directTag) return directTag;
+
+  for (const [pattern, tag] of CATEGORY_KEYWORD_RULES) {
+    if (pattern.test(ruleCategory)) {
+      return tag;
+    }
+  }
+
+  return undefined;
+}
+
 export interface UnifiedMistakeItem {
   id: string;
   sourceType: MistakeSourceType;
@@ -22,6 +226,7 @@ export interface UnifiedMistakeItem {
   userAnswer: string;
   explanation: string;
   ruleCategory: string;
+  errorTag?: ErrorTagId;
   isMistake: boolean;
   isBookmarked?: boolean;
   userNote?: string;
@@ -41,6 +246,8 @@ export interface RecordMistakeInput {
   userAnswer?: string;
   explanation?: string;
   ruleCategory?: string;
+  errorTag?: ErrorTagId;
+  moduleId?: string;
 }
 
 const SRS_INTERVAL_DAYS: Record<1 | 2 | 3 | 4 | 5, number> = {
@@ -79,6 +286,8 @@ function normalizeSourceType(raw: unknown): MistakeSourceType {
     case "diagnostic":
     case "lesson":
       return raw;
+    case "prep":
+      return "collocation";
     case "module-quiz":
       return "module";
     case "practice":
@@ -110,11 +319,20 @@ function normalizeRawEntry(raw: Record<string, unknown>): UnifiedMistakeItem | n
     nextReviewAt = raw.nextReviewAt.slice(0, 10);
   } else if (typeof raw.nextReviewAt === "number" && Number.isFinite(raw.nextReviewAt)) {
     nextReviewAt = toLocalISO(new Date(raw.nextReviewAt));
+  } else if (typeof raw.nextReviewDate === "number" && Number.isFinite(raw.nextReviewDate)) {
+    nextReviewAt = toLocalISO(new Date(raw.nextReviewDate));
   }
 
   const options = Array.isArray(raw.options)
     ? raw.options.map((o) => String(o)).filter(Boolean)
     : undefined;
+
+  const ruleCategory = String(
+    raw.ruleCategory ?? raw.topicTitle ?? raw.category ?? raw.title ?? "Tata Bahasa & Akademis",
+  ).trim();
+  const rawModuleId = typeof raw.moduleId === "string" ? raw.moduleId : undefined;
+  const errorTag =
+    parseErrorTag(raw.errorTag) ?? inferErrorTagFromCategory(ruleCategory, rawModuleId);
 
   return {
     id:
@@ -129,15 +347,17 @@ function normalizeRawEntry(raw: Record<string, unknown>): UnifiedMistakeItem | n
     explanation: String(
       raw.explanation ?? "Pelajari kembali kaidah dan contoh kalimat yang tepat.",
     ).trim(),
-    ruleCategory: String(raw.ruleCategory ?? raw.topicTitle ?? "Tata Bahasa & Akademis").trim(),
+    ruleCategory,
+    ...(errorTag ? { errorTag } : {}),
     isMistake: raw.isMistake !== false,
     isBookmarked: Boolean(raw.isBookmarked),
-    userNote: typeof raw.userNote === "string" && raw.userNote.trim() ? raw.userNote.trim() : undefined,
+    userNote:
+      typeof raw.userNote === "string" && raw.userNote.trim() ? raw.userNote.trim() : undefined,
     srsStage: stage,
     nextReviewAt,
     addedAt,
     updatedAt,
-    wrongCount: Math.max(1, Number(raw.wrongCount) || 1),
+    wrongCount: Math.max(1, Number(raw.wrongCount ?? raw.timesMissed) || 1),
   };
 }
 
@@ -230,6 +450,49 @@ export function getBookmarkedItems(): UnifiedMistakeItem[] {
   return getMistakeItems().filter((item) => item.isBookmarked);
 }
 
+export function getTopErrorTags(
+  items: readonly UnifiedMistakeItem[],
+  limit = 3,
+  todayISO = toLocalISO(),
+): ErrorTagSummary[] {
+  const maxItems = Math.max(0, Math.floor(limit));
+  if (maxItems === 0 || items.length === 0) return [];
+
+  const buckets = new Map<ErrorTagId, { count: number; dueCount: number }>();
+
+  for (const item of items) {
+    if (!item.isMistake) continue;
+    const tag = parseErrorTag(item.errorTag) ?? inferErrorTagFromCategory(item.ruleCategory);
+    if (!tag) continue;
+
+    const prev = buckets.get(tag) ?? { count: 0, dueCount: 0 };
+    prev.count += Math.max(1, Number(item.wrongCount) || 1);
+    if (isLocalDateDueOrPast(item.nextReviewAt, todayISO)) {
+      prev.dueCount += 1;
+    }
+    buckets.set(tag, prev);
+  }
+
+  return Array.from(buckets.entries())
+    .map(([tag, stats]) => {
+      const meta = ERROR_TAG_META[tag];
+      return {
+        tag,
+        label: meta.label,
+        shortLabel: meta.shortLabel,
+        count: stats.count,
+        dueCount: stats.dueCount,
+        recommendedModuleId: meta.recommendedModuleId,
+      };
+    })
+    .sort((a, b) => {
+      if (b.dueCount !== a.dueCount) return b.dueCount - a.dueCount;
+      if (b.count !== a.count) return b.count - a.count;
+      return a.tag.localeCompare(b.tag);
+    })
+    .slice(0, maxItems);
+}
+
 export function recordMistakes(inputs: RecordMistakeInput[]): UnifiedMistakeItem[] {
   if (!inputs.length) return getMistakeItems();
   const current = getMistakeItems();
@@ -246,13 +509,19 @@ export function recordMistakes(inputs: RecordMistakeInput[]): UnifiedMistakeItem
     const key = normalizeTextKey(q, ans);
     const existing = byKey.get(key);
     if (existing) {
+      const nextRuleCategory = input.ruleCategory?.trim() || existing.ruleCategory;
+      const resolvedTag =
+        parseErrorTag(input.errorTag) ??
+        existing.errorTag ??
+        inferErrorTagFromCategory(nextRuleCategory, input.moduleId);
       byKey.set(key, {
         ...existing,
         sourceType: input.sourceType || existing.sourceType,
         options: input.options && input.options.length >= 2 ? input.options : existing.options,
         userAnswer: input.userAnswer?.trim() || existing.userAnswer,
         explanation: input.explanation?.trim() || existing.explanation,
-        ruleCategory: input.ruleCategory?.trim() || existing.ruleCategory,
+        ruleCategory: nextRuleCategory,
+        ...(resolvedTag ? { errorTag: resolvedTag } : {}),
         isMistake: true,
         srsStage: 1,
         nextReviewAt: todayISO,
@@ -260,6 +529,9 @@ export function recordMistakes(inputs: RecordMistakeInput[]): UnifiedMistakeItem
         wrongCount: existing.wrongCount + 1,
       });
     } else {
+      const ruleCategory = input.ruleCategory?.trim() || "Tata Bahasa & Akademis";
+      const resolvedTag =
+        parseErrorTag(input.errorTag) ?? inferErrorTagFromCategory(ruleCategory, input.moduleId);
       byKey.set(key, {
         id:
           input.id?.trim() ||
@@ -272,7 +544,8 @@ export function recordMistakes(inputs: RecordMistakeInput[]): UnifiedMistakeItem
         explanation:
           input.explanation?.trim() ||
           "Pelajari kembali struktur, kolokasi, dan aturan tata bahasa pada soal ini.",
-        ruleCategory: input.ruleCategory?.trim() || "Tata Bahasa & Akademis",
+        ruleCategory,
+        ...(resolvedTag ? { errorTag: resolvedTag } : {}),
         isMistake: true,
         isBookmarked: false,
         srsStage: 1,
@@ -306,10 +579,15 @@ export function toggleQuestionBookmark(input: RecordMistakeInput): boolean {
     if (!nextBookmarked && !existing.isMistake && !existing.userNote) {
       nextList.splice(idx, 1);
     } else {
+      const resolvedTag =
+        parseErrorTag(input.errorTag) ??
+        existing.errorTag ??
+        inferErrorTagFromCategory(input.ruleCategory || existing.ruleCategory, input.moduleId);
       nextList[idx] = {
         ...existing,
         options: input.options?.length ? input.options : existing.options,
         explanation: input.explanation || existing.explanation,
+        ...(resolvedTag ? { errorTag: resolvedTag } : {}),
         isBookmarked: nextBookmarked,
         updatedAt: nowISO,
       };
@@ -318,6 +596,9 @@ export function toggleQuestionBookmark(input: RecordMistakeInput): boolean {
     return nextBookmarked;
   }
 
+  const ruleCategory = input.ruleCategory?.trim() || "Bookmark Soal";
+  const resolvedTag =
+    parseErrorTag(input.errorTag) ?? inferErrorTagFromCategory(ruleCategory, input.moduleId);
   const created: UnifiedMistakeItem = {
     id: input.id?.trim() || `bk_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
     sourceType: input.sourceType,
@@ -326,7 +607,8 @@ export function toggleQuestionBookmark(input: RecordMistakeInput): boolean {
     correctAnswer: input.correctAnswer.trim(),
     userAnswer: input.userAnswer?.trim() || "",
     explanation: input.explanation?.trim() || "",
-    ruleCategory: input.ruleCategory?.trim() || "Bookmark Soal",
+    ruleCategory,
+    ...(resolvedTag ? { errorTag: resolvedTag } : {}),
     isMistake: false,
     isBookmarked: true,
     srsStage: 1,
@@ -442,8 +724,14 @@ export function mergeCloudMistakeVault(remoteRaw: unknown[]): UnifiedMistakeItem
   for (const item of local) {
     const key = normalizeTextKey(item.question, item.correctAnswer);
     const prev = byKey.get(key);
-    if (!prev || item.updatedAt >= prev.updatedAt) {
+    if (!prev) {
       byKey.set(key, item);
+    } else if (item.updatedAt >= prev.updatedAt) {
+      const mergedTag = item.errorTag ?? prev.errorTag;
+      byKey.set(key, mergedTag ? { ...item, errorTag: mergedTag } : item);
+    } else {
+      const mergedTag = prev.errorTag ?? item.errorTag;
+      byKey.set(key, mergedTag ? { ...prev, errorTag: mergedTag } : prev);
     }
   }
 

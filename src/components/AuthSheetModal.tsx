@@ -68,7 +68,7 @@ const SHOWCASE_SLIDES: ShowcaseSlide[] = [
     id: "curriculum",
     titlePlain: "Kuasai setiap",
     titleEmphasis: "struktur bahasa.",
-    subtitle: "41 modul inti, 6 jalur spesialisasi & ujian, dan latihan tata bahasa terukur.",
+    subtitle: "44 modul wajib, 6 jalur spesialisasi & ujian, dan latihan tata bahasa terukur.",
   },
   {
     id: "trajectory",
@@ -944,7 +944,7 @@ export const AuthSheetModal: React.FC<AuthSheetModalProps> = ({
 
                     <div style={{ marginTop: 14 }}>
                       <div className="font-editorial" style={{ fontSize: 28, lineHeight: 1.05, color: "#ffffff" }}>
-                        41 Modul Inti
+                        44 Modul Wajib
                       </div>
                       <div style={{ fontSize: 12.5, color: "rgba(255, 255, 255, 0.78)", marginTop: 4 }}>
                         6 jalur spesialisasi &amp; ujian interaktif terarah
@@ -957,14 +957,14 @@ export const AuthSheetModal: React.FC<AuthSheetModalProps> = ({
                           <Clock className="i" style={{ width: 14, height: 14 }} />
                           <span style={{ fontSize: 12.5, fontWeight: 600 }}>Roadmap Cerdas 30/60 Hari</span>
                         </span>
-                        <span style={{ fontSize: 11, fontWeight: 700 }}>A1 - C2</span>
+                        <span style={{ fontSize: 11, fontWeight: 700 }}>A1 - C1</span>
                       </div>
                       <div className="not-fly-row">
                         <span className="row" style={{ gap: 8 }}>
                           <Layers className="i" style={{ width: 14, height: 14 }} />
                           <span style={{ fontSize: 12, fontWeight: 600 }}>Grammar Doctor &amp; IELTS Reading</span>
                         </span>
-                        <span style={{ fontSize: 11, fontWeight: 700 }}>41 Modul</span>
+                        <span style={{ fontSize: 11, fontWeight: 700 }}>44 Modul</span>
                       </div>
                     </div>
                   </div>

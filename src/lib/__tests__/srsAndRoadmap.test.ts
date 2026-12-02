@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { calculateNextReviewDate, getSrsIntervalLabel, SRS_INTERVAL_DAYS } from "../srsEngine";
-import { generateRoadmap } from "../roadmapEngine";
+import {
+  CURRENT_ROADMAP_VERSION,
+  FOUNDATION_30_MODULE_IDS,
+  generateRoadmap,
+  reconcilePersistedRoadmap,
+  type VersionedUserRoadmapProgress,
+} from "../roadmapEngine";
 import { calculateIELTSBand, calculateTOEFLScore } from "../../data/mock-exams";
 
 describe("SRS Engine, Smart Roadmap & Exam Calculators", () => {
@@ -16,12 +22,37 @@ describe("SRS Engine, Smart Roadmap & Exam Calculators", () => {
     expect(getSrsIntervalLabel(5)).toContain("30 hari");
   });
 
-  it("generates deterministic 30-day and 60-day study roadmaps", () => {
+  it("generates deterministic v3 30-day and 60-day spiral study roadmaps with have/has/had before tenses", () => {
+    expect(CURRENT_ROADMAP_VERSION).toBe(3);
     const foundation = generateRoadmap("foundation-30");
     const ielts = generateRoadmap("ielts-60");
+    expect(foundation.roadmapVersion).toBe(3);
     expect(foundation.days.length).toBe(30);
     expect(ielts.days.length).toBe(60);
     expect(ielts.days[0].tasks.length).toBeGreaterThan(0);
+
+    const haveIdx = FOUNDATION_30_MODULE_IDS.indexOf("modul-03-have-has-had-mastery");
+    const presentIdx = FOUNDATION_30_MODULE_IDS.indexOf("modul-26-present-dimensions");
+    expect(haveIdx).toBeGreaterThanOrEqual(0);
+    expect(presentIdx).toBeGreaterThan(haveIdx);
+
+    const legacyV2: VersionedUserRoadmapProgress = {
+      ...foundation,
+      roadmapVersion: 2,
+      currentDayIndex: 2,
+      days: foundation.days.map((d, idx) => ({
+        ...d,
+        isCurrentDay: idx === 2,
+        isUnlocked: idx <= 2,
+        isCompleted: idx < 2,
+        tasks: d.tasks.map((t) => ({ ...t, completed: idx < 2 })),
+      })),
+    };
+    const reconciled = reconcilePersistedRoadmap(legacyV2);
+    expect(reconciled.roadmapVersion).toBe(3);
+    expect(reconciled.currentDayIndex).toBe(2);
+    expect(reconciled.days[0].isCompleted).toBe(true);
+    expect(reconciled.days[1].isCompleted).toBe(true);
   });
 
   it("calculates official IELTS Band and TOEFL scaled scores", () => {

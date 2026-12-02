@@ -120,7 +120,11 @@ export const QuizResultsScreen: React.FC<QuizResultsScreenProps> = ({
           <ArrowLeft className="i" />
         </button>
         <span style={{ fontSize: 15, fontWeight: 600, letterSpacing: "-0.01em" }}>
-          {result.source === "assessment" ? "Hasil Assessment" : "Hasil Latihan"}
+          {result.isPhasePreTest
+            ? "Hasil Pre-Test Fase"
+            : result.source === "assessment"
+              ? "Hasil Assessment"
+              : "Hasil Latihan"}
         </span>
         <span style={{ width: 44 }} />
       </div>
@@ -186,6 +190,53 @@ export const QuizResultsScreen: React.FC<QuizResultsScreenProps> = ({
           </div>
         </div>
       </div>
+
+      {/* Phase Pre-Test Pass/Fail Banner */}
+      {result.isPhasePreTest && (
+        <div
+          className="sf"
+          role="status"
+          style={{
+            marginTop: 12,
+            padding: "13px 15px",
+            borderRadius: 20,
+            borderColor: result.phasePreTestPassed ? "var(--ok)" : "var(--bad)",
+            display: "flex",
+            alignItems: "flex-start",
+            gap: 10,
+          }}
+        >
+          {result.phasePreTestPassed ? (
+            <CheckCircle2
+              className="i"
+              style={{ width: 18, height: 18, color: "var(--ok)", flex: "none", marginTop: 1 }}
+            />
+          ) : (
+            <AlertTriangle
+              className="i"
+              style={{ width: 18, height: 18, color: "var(--bad)", flex: "none", marginTop: 1 }}
+            />
+          )}
+          <div style={{ minWidth: 0, flex: 1 }}>
+            <strong
+              style={{
+                display: "block",
+                fontSize: 13.5,
+                color: result.phasePreTestPassed ? "var(--ok)" : "var(--bad)",
+              }}
+            >
+              {result.phasePreTestPassed
+                ? `Fase ${result.phasePreTestCefr || ""} Berhasil Dilewati`
+                : `Fase ${result.phasePreTestCefr || ""} Belum Terlewati`}
+            </strong>
+            <p className="mut" style={{ margin: "3px 0 0", fontSize: 12.5, lineHeight: 1.45 }}>
+              {result.phasePreTestPassed
+                ? `Fase ${result.phasePreTestCefr || ""} berhasil dilewati! Modul wajib fase ini telah ditandai selesai.`
+                : `Skor minimal ${result.passingScore ?? 80}% diperlukan untuk melewati Fase ${result.phasePreTestCefr || ""}.`}
+            </p>
+          </div>
+        </div>
+      )}
 
       {/* Topic Cheat-Sheet Shortcut when coming from a Topic Exercise */}
       {resultTopicMeta && (
