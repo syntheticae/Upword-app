@@ -79,7 +79,7 @@ export function getCoreTopicQuestionsSync(topicId: string): QuizQuestionItem[] {
 
 /**
  * Builds the full merged question pool (dedicated 4-layer questions + enriched UPWORD_CURRICULUM items)
- * for any of the 24 structured Exercise topics. Guarantees >= 8 (typically 10-18) 4-layer questions per topic.
+ * for any of the 28 structured Exercise topics. Guarantees >= 8 (typically 10-18) 4-layer questions per topic.
  */
 export async function getFullTopicQuestionPoolAsync(topicId: string): Promise<QuizQuestionItem[]> {
   const topic = getExerciseTopicById(topicId);
@@ -104,6 +104,11 @@ export async function getFullTopicQuestionPoolAsync(topicId: string): Promise<Qu
       }
       seenPrompts.add(key);
       const fourLayer = buildFourLayerForCurriculumQuestion(q, topic);
+      const extQ = q as typeof q & {
+        productionSafe?: boolean;
+        productionCue?: string;
+        acceptedAnswers?: string[];
+      };
       enrichedCurriculum.push({
         id: `${topic.id}-cur-${q.id}`,
         topicId: topic.id,
@@ -113,6 +118,9 @@ export async function getFullTopicQuestionPoolAsync(topicId: string): Promise<Qu
         correctAnswer: q.correctAnswer,
         explanation: q.explanation,
         fourLayer,
+        ...(extQ.productionSafe !== undefined ? { productionSafe: extQ.productionSafe } : {}),
+        ...(extQ.productionCue ? { productionCue: extQ.productionCue } : {}),
+        ...(extQ.acceptedAnswers?.length ? { acceptedAnswers: [...extQ.acceptedAnswers] } : {}),
       });
     }
   }

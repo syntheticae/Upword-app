@@ -21,11 +21,15 @@ import {
   buildAssessmentBatteryQuestionsAsync,
   buildTopicExerciseQuestionsAsync,
 } from "../../data/structured-exercises-bank";
-import { EXERCISE_TOPICS } from "../../data/structured-exercises-meta";
+import {
+  ASSESSMENT_BATTERIES,
+  EXERCISE_DOMAINS,
+  EXERCISE_TOPICS,
+} from "../../data/structured-exercises-meta";
 import { LISTENING_TRACKS } from "../../data/listening-studio-data";
 import { GRADED_INPUT_PASSAGES } from "../../data/graded-input-library";
 import { MOCK_EXAMS } from "../../data/mock-exams";
-import { MASTERY_UNITS } from "../../data/mastery-units";
+import { MASTERY_STAGES, MASTERY_UNITS } from "../../data/mastery-units";
 import { ieltsLessons } from "../../data/lessons/ielts-lessons";
 import { toeflLessons } from "../../data/lessons/toefl-lessons";
 import { convertIeltsRawToBand, convertToefl2026ToDualScore } from "../examScoring";
@@ -795,6 +799,70 @@ describe("Curriculum Architecture, Answer-Slot Balance, Score Parity & Dead-Link
     ).toBe(true);
   });
 
+  it("2026+ Exercises & Assessments Reform Gate: 28 topics, 7 batteries, 48/48 module coverage, zero CEFR phase leakage, zero OSASCOMP/16 Tenses", () => {
+    expect(EXERCISE_DOMAINS).toHaveLength(6);
+    expect(EXERCISE_TOPICS).toHaveLength(28);
+    expect(ASSESSMENT_BATTERIES).toHaveLength(7);
+
+    // 100% coverage of all 48 reformed curriculum modules (0 orphans)
+    const coveredModules = new Set(EXERCISE_TOPICS.flatMap((t) => t.curriculumModuleIds));
+    const missingModules = CURRICULUM_META.map((m) => m.id).filter((id) => !coveredModules.has(id));
+    expect(missingModules).toEqual([]);
+
+    // Zero CEFR phase leakage in ASSESS-01..05
+    const cefrByModuleId = new Map(CURRICULUM_META.map((m) => [m.id, m.cefrBand]));
+    const topicById = new Map(EXERCISE_TOPICS.map((t) => [t.id, t]));
+    const expectedBatteryCefr: Record<string, "A1" | "A2" | "B1" | "B2" | "C1"> = {
+      "assess-foundation-a1-a2": "A1",
+      "assess-elementary-a2": "A2",
+      "assess-concordance-b1": "B1",
+      "assess-tenses-b2": "B2",
+      "assess-advanced-c1": "C1",
+    };
+
+    for (const [batteryId, expectedCefr] of Object.entries(expectedBatteryCefr)) {
+      const battery = ASSESSMENT_BATTERIES.find((b) => b.id === batteryId);
+      expect(battery, `Missing battery ${batteryId}`).toBeDefined();
+      for (const topicId of battery!.topicIds) {
+        const topic = topicById.get(topicId);
+        expect(topic, `Battery ${batteryId} references unknown topic ${topicId}`).toBeDefined();
+        for (const modId of topic!.curriculumModuleIds) {
+          expect(
+            cefrByModuleId.get(modId),
+            `CEFR leakage: ${batteryId} (${expectedCefr}) pulled ${topicId} -> ${modId} (${cefrByModuleId.get(modId)})`,
+          ).toBe(expectedCefr);
+        }
+      }
+    }
+
+    // ROADMAP_PHASES Phase 2 & MASTERY_STAGES stage-1 point to assess-elementary-a2
+    const phase2 = ROADMAP_PHASES.find((p) => p.phaseNumber === 2);
+    expect(phase2?.alignedBatteryIds).toEqual(["assess-elementary-a2"]);
+    const stage1 = MASTERY_STAGES.find((s) => s.id === "stage-1");
+    expect(stage1?.gateBatteryId).toBe("assess-elementary-a2");
+    expect(stage1?.alignedBatteryIds).toEqual(["assess-elementary-a2"]);
+
+    // All 46 MASTERY_UNITS reference valid topic IDs
+    for (const unit of MASTERY_UNITS) {
+      expect(
+        topicById.has(unit.exerciseTopicId),
+        `MASTERY_UNITS[${unit.id}] references unknown exerciseTopicId ${unit.exerciseTopicId}`,
+      ).toBe(true);
+    }
+
+    // Zero legacy OSASCOMP / 16 Tenses / Level 0 in exercises & assessments metadata and banks
+    const serializedMetaAndBank = JSON.stringify({
+      EXERCISE_DOMAINS,
+      EXERCISE_TOPICS,
+      ASSESSMENT_BATTERIES,
+      STRUCTURED_BANK_PART1,
+      STRUCTURED_BANK_PART2,
+    });
+    expect(serializedMetaAndBank).not.toMatch(/osascomp/i);
+    expect(serializedMetaAndBank).not.toMatch(/16\s+tenses/i);
+    expect(serializedMetaAndBank).not.toMatch(/level\s+0/i);
+  });
+
   it("contains ZERO em dashes (U+2014) or en dashes (U+2013) across curriculum, engine, lesson, and core UI files", () => {
     const appRoot = path.resolve(__dirname, "../../..");
     const lessonsDir = path.join(appRoot, "src/data/lessons");
@@ -806,11 +874,18 @@ describe("Curriculum Architecture, Answer-Slot Balance, Score Parity & Dead-Link
     const targets = [
       "src/data/upword-curriculum.ts",
       "src/data/curriculumMeta.ts",
+      "src/data/mastery-units.ts",
+      "src/data/structured-exercises-meta.ts",
+      "src/data/structured-exercises-bank.ts",
+      "src/data/structured-exercises-bank-part1.ts",
+      "src/data/structured-exercises-bank-part2.ts",
+      "src/lib/productionDrill.ts",
       "src/lib/roadmapEngine.ts",
       "src/lib/mistakeBankService.ts",
       "src/lib/adaptiveDiagnosticEngine.ts",
       "src/services/storage.ts",
       "src/stores/useAppStore.ts",
+      "src/components/studios/ExercisesCatalogView.tsx",
       "src/components/studios/LessonView.tsx",
       "src/components/studios/ModulesView.tsx",
       "src/components/studios/VaultView.tsx",
@@ -827,6 +902,8 @@ describe("Curriculum Architecture, Answer-Slot Balance, Score Parity & Dead-Link
       "src/components/PaywallSheetModal.tsx",
       "src/components/search/SpotlightSearch.tsx",
       "src/App.tsx",
+      "scripts/asc-manage.mjs",
+      ".app-review-readiness.json",
       ...lessonFiles,
     ];
 

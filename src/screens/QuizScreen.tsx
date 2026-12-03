@@ -53,6 +53,14 @@ function nextQuizAttemptSeed(): number {
   return lastQuizAttemptSeed;
 }
 
+const CYCLE_TONES = [
+  "c-rose",
+  "c-dune",
+  "c-mauve",
+  "c-graphite",
+  "c-crimson",
+] as const;
+
 interface QuizScreenProps {
   session: QuizSessionConfig;
   ownerId: string;
@@ -117,7 +125,7 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
   const [instantCoach, setInstantCoach] = useState<boolean>(
     session.source !== "assessment" && !session.isPhasePreTest,
   );
-  const [productionEnabled, setProductionEnabled] = useState<boolean>(true);
+  const [productionEnabled, setProductionEnabled] = useState<boolean>(false);
   const [productionDraft, setProductionDraft] = useState<string>("");
   const [revealedOptionsMap, setRevealedOptionsMap] = useState<Record<string, boolean>>({});
   const [navOpen, setNavOpen] = useState(false);
@@ -173,7 +181,7 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
 
     for (const q of questions) {
       const userAns = latestAnswers[q.id] || "";
-      const isRight = checkProductionAnswer(userAns, q.correctAnswer);
+      const isRight = checkProductionAnswer(userAns, q.correctAnswer, q.acceptedAnswers);
       allItems.push({
         id: q.id,
         question: q.question,
@@ -305,11 +313,13 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
   const isFlagged = flagged.has(idx);
   const answeredCount = Object.keys(answers).length;
   const isCorrectNow =
-    selected !== undefined && checkProductionAnswer(selected, current.correctAnswer);
+    selected !== undefined &&
+    checkProductionAnswer(selected, current.correctAnswer, current.acceptedAnswers);
   const isExamLocked = session.source === "assessment" || Boolean(session.isPhasePreTest);
-  const isOfficialMcqAssessment = session.batteryId === "assess-toefl-swe";
+  const isOfficialMcqAssessment = isExamLocked || session.batteryId === "assess-toefl-swe";
   const isProductionQuestion = Boolean(
     productionEnabled &&
+      !isExamLocked &&
       !isOfficialMcqAssessment &&
       !revealedOptionsMap[current.id] &&
       shouldUseProductionSlot(current, idx, isExamLocked, {
@@ -317,8 +327,14 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
         assessmentId: session.batteryId,
       }),
   );
-  const isBookmarked = bookmarkTick >= 0 && isQuestionBookmarked(current.question, current.correctAnswer);
+  const isBookmarked =
+    bookmarkTick >= 0 && isQuestionBookmarked(current.question, current.correctAnswer);
+  const activeBatteryMeta = getAssessmentBatteryById(session.batteryId);
   const currentTopicMeta = getExerciseTopicById(current.topicId || session.topicId);
+  const stageTone =
+    activeBatteryMeta?.tone ||
+    currentTopicMeta?.tone ||
+    CYCLE_TONES[idx % CYCLE_TONES.length];
 
   const handleSelectOption = (opt: string) => {
     if (instantCoach && isLocked) return;
@@ -405,7 +421,7 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
               onClick={() => setProductionEnabled((v) => !v)}
             >
               <Keyboard className="i" style={{ width: 13, height: 13 }} />
-              <span>{productionEnabled ? "Mode Ketik" : "Mode PG"}</span>
+              <span>{productionEnabled ? "Ketik Terpandu" : "Mode PG"}</span>
             </button>
             <button
               type="button"
@@ -431,25 +447,54 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
         ) : (
           <span className="mut" style={{ fontSize: 12, fontWeight: 600 }}>
             {session.isPhasePreTest
-              ? `Pre-Test Lewati Fase ${session.phasePreTestCefr || ""} · Target >= ${session.passingScore ?? 80}%`
-              : `Simulasi CBT Resmi${session.passingScore ? ` · PG ${session.passingScore}%` : ""}`}
+              ? `Pre-Test Lewati Fase ${session.phasePreTestCefr || ""} · 100% PG · Target >= ${session.passingScore ?? 80}%`
+              : `Simulasi CBT Resmi · 100% PG${session.passingScore ? ` · PG ${session.passingScore}%` : ""}`}
           </span>
         )}
       </div>
 
-      {/* Progress Hairline */}
-      <div className="hair">
-        <i style={{ width: `${pct}%` }} />
-      </div>
+      {/* Liquid Glass Jewel Card Stage */}
+      <div
+        className={`sol ${stageTone} glass-stage-card`}
+        style={{
+          padding: 18,
+          marginBottom: 14,
+          display: "flex",
+          flexDirection: "column",
+          gap: 14,
+        }}
+      >
+        {/* Progress Hairline */}
+        <div
+          style={{
+            height: 4,
+            borderRadius: 999,
+            background: "rgba(255, 255, 255, 0.20)",
+            overflow: "hidden",
+          }}
+        >
+          <div
+            style={{
+              height: "100%",
+              width: `${pct}%`,
+              borderRadius: 999,
+              background: "#ffffff",
+              transition: "width 0.25s ease",
+            }}
+          />
+        </div>
 
-      {/* Question Stage Liquid Glass Card (.q-stage) */}
-      <div className="q-stage">
-        <div className="qn">
+        {/* Stage Header: Category/Counter + Bookmark & Flag Pills */}
+        <div className="between" style={{ alignItems: "center", gap: 8 }}>
           <span
             style={{
+              fontSize: 12.5,
+              fontWeight: 700,
+              color: "rgba(255, 255, 255, 0.88)",
               overflow: "hidden",
               textOverflow: "ellipsis",
               whiteSpace: "nowrap",
+              minWidth: 0,
             }}
           >
             {current.category || session.category} · {idx + 1} dari {questions.length}
@@ -458,18 +503,20 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
           <div className="row" style={{ gap: 6, flex: "none" }}>
             <button
               type="button"
-              className={`flag${isBookmarked ? " on" : ""}`}
-              style={{ minHeight: 40, padding: "0 10px" }}
+              className={`glass-pill-btn${isBookmarked ? " is-active" : ""}`}
+              style={{ minHeight: 36, padding: "0 10px" }}
               onClick={handleToggleBookmark}
               aria-pressed={isBookmarked}
               aria-label={isBookmarked ? "Hapus bookmark soal" : "Simpan bookmark soal"}
             >
-              <Bookmark style={{ width: 13, height: 13, fill: isBookmarked ? "currentColor" : "none" }} />
+              <Bookmark
+                style={{ width: 13, height: 13, fill: isBookmarked ? "currentColor" : "none" }}
+              />
             </button>
             <button
               type="button"
-              className={`flag${isFlagged ? " on" : ""}`}
-              style={{ minHeight: 40 }}
+              className={`glass-pill-btn${isFlagged ? " is-active" : ""}`}
+              style={{ minHeight: 36, padding: "0 12px" }}
               onClick={handleToggleFlag}
               aria-pressed={isFlagged}
             >
@@ -479,144 +526,161 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
           </div>
         </div>
 
-        {current.passageText && (
-          <div
-            style={{
-              padding: 14,
-              borderRadius: 18,
-              background: "var(--ctrl)",
-              border: "1px solid var(--line)",
-              marginTop: 12,
-              fontSize: "var(--quiz-opt-size)",
-              lineHeight: 1.55,
-            }}
-          >
-            {current.passageTitle && (
-              <strong style={{ display: "block", marginBottom: 6 }}>
-                {current.passageTitle}
-              </strong>
-            )}
-            {current.passageText}
-          </div>
-        )}
-
-        <p className="q">{current.question}</p>
-      </div>
-
-      {/* Active Production Recall Input OR Rounded Liquid Glass Answer Options (.opt) */}
-      {isProductionQuestion ? (
+        {/* Question Prompt Subpanel */}
         <div
-          className="sf sol"
+          className="glass-subpanel"
           style={{
-            padding: 16,
-            borderRadius: 22,
-            marginBottom: 14,
+            padding: 15,
             display: "flex",
             flexDirection: "column",
             gap: 10,
           }}
         >
-          <div className="between" style={{ alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-            <span
+          {current.passageText && (
+            <div
               style={{
-                fontSize: 11,
-                fontWeight: 700,
-                textTransform: "uppercase",
-                letterSpacing: "0.06em",
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 6,
+                padding: 12,
+                borderRadius: 14,
+                background: "rgba(255, 255, 255, 0.08)",
+                border: "1px solid rgba(255, 255, 255, 0.14)",
+                fontSize: "var(--quiz-opt-size)",
+                lineHeight: 1.55,
+                color: "rgba(255, 255, 255, 0.92)",
               }}
             >
-              <Keyboard style={{ width: 13, height: 13 }} />
-              Recall Produksi Aktif (Ketik)
-            </span>
-            <span className="mut" style={{ fontSize: 11.5, fontWeight: 600 }}>
-              {buildProductionHint(current.correctAnswer)}
-            </span>
-          </div>
+              {current.passageTitle && (
+                <strong style={{ display: "block", marginBottom: 5, color: "#ffffff" }}>
+                  {current.passageTitle}
+                </strong>
+              )}
+              {current.passageText}
+            </div>
+          )}
 
-          <form onSubmit={handleSubmitProduction} style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            <input
-              type="text"
-              value={productionDraft}
-              onChange={(e) => setProductionDraft(e.target.value)}
-              disabled={instantCoach && isLocked}
-              autoComplete="off"
-              autoCorrect="off"
-              autoCapitalize="none"
-              spellCheck={false}
-              placeholder="Ketik kata/frasa Inggris untuk mengisi ___ ..."
-              aria-label="Ketik jawaban Bahasa Inggris"
-              style={{
-                width: "100%",
-                minHeight: 46,
-                padding: "0 14px",
-                borderRadius: 14,
-                border: "1px solid var(--line)",
-                background: "var(--ctrl)",
-                color: "var(--ink)",
-                fontSize: 15,
-                fontWeight: 600,
-                fontFamily: "inherit",
-              }}
-            />
-            {!(instantCoach && isLocked) && (
-              <div className="row" style={{ gap: 8 }}>
-                <button
-                  type="submit"
-                  className="cta"
-                  disabled={!productionDraft.trim()}
-                  style={{ marginTop: 0, flex: 1, minHeight: 44, borderRadius: 14 }}
-                >
-                  {isExamLocked ? "Simpan Jawaban" : "Kunci Jawaban"}
-                </button>
-                {!isExamLocked && (
+          {isProductionQuestion && current.productionCue && (
+            <div>
+              <span className="glass-cue-badge">
+                <Sparkles style={{ width: 12, height: 12 }} />
+                <span>{current.productionCue}</span>
+              </span>
+            </div>
+          )}
+
+          <p
+            className="q"
+            style={{
+              margin: 0,
+              color: "#ffffff",
+              fontWeight: 600,
+            }}
+          >
+            {current.question}
+          </p>
+        </div>
+
+        {/* Guided Production Input OR Liquid Glass Answer Options */}
+        {isProductionQuestion ? (
+          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            <div className="between" style={{ alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+              <span
+                style={{
+                  fontSize: 11,
+                  fontWeight: 700,
+                  textTransform: "uppercase",
+                  letterSpacing: "0.06em",
+                  color: "rgba(255, 255, 255, 0.86)",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 6,
+                }}
+              >
+                <Keyboard style={{ width: 13, height: 13 }} />
+                Ketik Terpandu
+              </span>
+              <span style={{ fontSize: 11.5, fontWeight: 600, color: "rgba(255, 255, 255, 0.82)" }}>
+                {buildProductionHint(current.correctAnswer)}
+              </span>
+            </div>
+
+            <form
+              onSubmit={handleSubmitProduction}
+              style={{ display: "flex", flexDirection: "column", gap: 10 }}
+            >
+              <input
+                type="text"
+                className="glass-input"
+                value={productionDraft}
+                onChange={(e) => setProductionDraft(e.target.value)}
+                disabled={instantCoach && isLocked}
+                autoComplete="off"
+                autoCorrect="off"
+                autoCapitalize="none"
+                spellCheck={false}
+                placeholder="Ketik kata/frasa Inggris untuk mengisi ___ ..."
+                aria-label="Ketik jawaban Bahasa Inggris"
+              />
+              {!(instantCoach && isLocked) && (
+                <div className="row" style={{ gap: 8 }}>
+                  <button
+                    type="submit"
+                    className="glass-cta-btn"
+                    disabled={!productionDraft.trim()}
+                    style={{ flex: 1, minHeight: 44 }}
+                  >
+                    Kunci Jawaban
+                  </button>
                   <button
                     type="button"
-                    className="cta-soft"
-                    style={{ width: "auto", minHeight: 44, padding: "0 14px", borderRadius: 14, fontSize: 12 }}
+                    className="glass-pill-btn"
+                    style={{ minHeight: 44, padding: "0 14px", borderRadius: 14 }}
                     onClick={() =>
                       setRevealedOptionsMap((prev) => ({ ...prev, [current.id]: true }))
                     }
                   >
                     Lihat Opsi A-D
                   </button>
-                )}
-              </div>
-            )}
-          </form>
-        </div>
-      ) : (
-        <div>
-          {current.options.map((opt, optionIdx) => {
-            const isPicked = selected === opt;
-            const isRightOption = checkProductionAnswer(opt, current.correctAnswer);
-            const letter = String.fromCharCode(65 + optionIdx);
+                </div>
+              )}
+            </form>
+          </div>
+        ) : (
+          <div style={{ display: "flex", flexDirection: "column", gap: 9 }}>
+            {current.options.map((opt, optionIdx) => {
+              const isPicked = selected === opt;
+              const isRightOption = checkProductionAnswer(
+                opt,
+                current.correctAnswer,
+                current.acceptedAnswers,
+              );
+              const letter = String.fromCharCode(65 + optionIdx);
 
-            let stateClass = "";
-            if (instantCoach && isLocked) {
-              if (isRightOption) stateClass = " ok";
-              else if (isPicked) stateClass = " no";
-            } else if (isPicked) {
-              stateClass = " sel";
-            }
+              let stateClass = "";
+              if (instantCoach && isLocked) {
+                if (isRightOption) stateClass = " is-correct";
+                else if (isPicked) stateClass = " is-wrong";
+                else stateClass = " is-dim";
+              } else if (isPicked) {
+                stateClass = " is-selected";
+              }
 
-            return (
-              <button
-                key={`${current.id}-${optionIdx}`}
-                type="button"
-                onClick={() => handleSelectOption(opt)}
-                aria-pressed={isPicked}
-                className={`opt${stateClass}`}
-              >
-                <span className="badge">{letter}</span>
-                <span style={{ flex: 1 }}>{opt}</span>
-              </button>
-            );
-          })}
-        </div>
-      )}
+              return (
+                <button
+                  key={`${current.id}-${optionIdx}`}
+                  type="button"
+                  onClick={() => handleSelectOption(opt)}
+                  disabled={instantCoach && isLocked}
+                  aria-pressed={isPicked}
+                  className={`glass-opt-btn${stateClass}`}
+                  style={{ fontSize: "var(--quiz-opt-size)" }}
+                >
+                  <span className="glass-opt-key">{letter}</span>
+                  <span style={{ flex: 1, fontWeight: 500, lineHeight: 1.42 }}>{opt}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
 
       {/* Instant Coach Explanation Card (.expl) */}
       {instantCoach && isLocked && (

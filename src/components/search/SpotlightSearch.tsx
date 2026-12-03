@@ -34,8 +34,8 @@ export interface SearchResultItem {
   title: string;
   subtitle: string;
   category:
-    | 'Exercises (24 Topik)'
-    | 'Assessment (6 PG)'
+    | `Exercises (${number} Topik)`
+    | `Assessment (${number} PG)`
     | 'Modul Kurikulum'
     | 'Matriks Fondasi'
     | 'Spesialisasi'
@@ -283,12 +283,12 @@ export function SpotlightSearch({
           onClose();
         },
       },
-      // 24 Structured Exercise Topics
+      // Structured Exercise Topics
       ...EXERCISE_TOPICS.map((ex) => ({
         id: `exercise-${ex.id}`,
         title: `Exercise ${ex.code}. ${ex.title}`,
         subtitle: `${ex.cefrLevel} · Kunci: ${ex.focusRule}`,
-        category: 'Exercises (24 Topik)' as const,
+        category: `Exercises (${EXERCISE_TOPICS.length} Topik)` as const,
         icon: Zap,
         badge: ex.cefrLevel,
         keywords: [ex.code, ex.title, ex.shortTitle, ex.focusRule, ex.cefrLevel, 'exercise', 'latihan', 'rumus'],
@@ -301,12 +301,12 @@ export function SpotlightSearch({
           onClose();
         },
       })),
-      // 6 Passing-Grade Assessment Batteries
+      // Passing-Grade Assessment Batteries
       ...ASSESSMENT_BATTERIES.map((bat) => ({
         id: `battery-${bat.id}`,
         title: `${bat.code} · ${bat.title}`,
         subtitle: `${bat.cefrBand} · Passing Grade ${bat.passingScore}% · ${bat.questionCount} Soal`,
-        category: 'Assessment (6 PG)' as const,
+        category: `Assessment (${ASSESSMENT_BATTERIES.length} PG)` as const,
         icon: Award,
         badge: `PG ${bat.passingScore}%`,
         keywords: [bat.code, bat.title, bat.subtitle, bat.cefrBand, 'assessment', 'passing grade', 'pg'],

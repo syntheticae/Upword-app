@@ -113,7 +113,7 @@ export const ExercisesCatalogView: React.FC<ExercisesCatalogViewProps> = ({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Cari 24 topik (To Be, Noun, Tenses, Passive)..."
+            placeholder={`Cari ${EXERCISE_TOPICS.length} topik (To Be, Noun, Tenses, Passive)...`}
             aria-label="Cari topik latihan"
             style={{
               width: "100%",
@@ -168,7 +168,7 @@ export const ExercisesCatalogView: React.FC<ExercisesCatalogViewProps> = ({
           </div>
 
           <span className="mut" style={{ fontSize: 12, fontWeight: 600 }}>
-            {testedCount}/24 diuji · {masteredCount} tuntas
+            {testedCount}/{EXERCISE_TOPICS.length} diuji · {masteredCount} tuntas
           </span>
         </div>
       </div>
@@ -250,7 +250,7 @@ export const ExercisesCatalogView: React.FC<ExercisesCatalogViewProps> = ({
               setSelectedDomain("all");
             }}
           >
-            Tampilkan Semua 24 Topik
+            Tampilkan Semua {EXERCISE_TOPICS.length} Topik
           </button>
         </div>
       ) : (

@@ -1,23 +1,23 @@
 {
-  "build": "1.0.4 (26)",
-  "checked_on": "2026-12-02",
+  "build": "1.0.5 (27)",
+  "checked_on": "2026-12-03",
   "enforce": false,
   "checks": {
     "demo_account": "todo",
     "live_backend": "pass",
-    "review_notes": "todo",
+    "review_notes": "pass",
     "screenshots_match_build": "todo",
     "account_deletion_device_test": "todo",
     "privacy_labels_match_runtime": "pass",
     "iap_reachable_by_reviewer": "todo"
   },
   "notes": {
-    "demo_account": "Awaiting fresh Build 26 (v1.0.4) sign-in verification with the production demo account listed in App Store Connect App Review Information.",
-    "live_backend": "Verified HTTP 200 on 2026-12-02 for production Supabase Auth (qzgztpmidwbkvukmsdsf.supabase.co/auth/v1/health) and Upword legal/support pages (/privacy, /terms, /support on upword-web.upword-web.workers.dev).",
-    "review_notes": "App Review Details notes and walkthrough remain on ASC after v1.0 (Build 22) approval; awaiting Build 26 (v1.0.4) release notes covering frameless floating Liquid Glass top/bottom studio controls across all learning studios and the unified monochrome/Jewel Liquid Glass accent system (removing traffic-light green/red/yellow UI chrome) on top of the 45+3 2026+ Curriculum Overhaul.",
-    "screenshots_match_build": "Awaiting App Store Connect screenshot confirmation against Build 26 (v1.0.4) across iPhone and iPad.",
-    "account_deletion_device_test": "In-app delete_user_account RPC and account-deletion Edge Function (Apple grant revocation + avatar storage cleanup) verified in code; awaiting end-to-end real-device check on Build 26.",
+    "demo_account": "Awaiting fresh Build 27 (v1.0.5) sign-in verification with the production demo account listed in App Store Connect App Review Information.",
+    "live_backend": "Verified HTTP 200 for production Supabase Auth (qzgztpmidwbkvukmsdsf.supabase.co/auth/v1/health) and Upword legal/support pages (/privacy, /terms, /support on upword-web.upword-web.workers.dev).",
+    "review_notes": "Updated scripts/asc-manage.mjs reviewNotes and whatsNewText for v1.0.5 (Build 27): 28 structured exercise topics across 5 CEFR phases + Exam Lab (100% coverage of all 48 modules), 7 zero-leakage 100% MCQ assessment batteries (ASSESS-01..05, IELTS-GRA, TOEFL-SWE), default MCQ + opt-in Guided Production mode with lemma cues and exact hint masking, and Liquid Glass Jewel Card quiz stage preserving frameless floating top/bottom controls.",
+    "screenshots_match_build": "Awaiting App Store Connect screenshot confirmation against Build 27 (v1.0.5) across iPhone and iPad.",
+    "account_deletion_device_test": "In-app delete_user_account RPC and account-deletion Edge Function (Apple grant revocation + avatar storage cleanup) verified in code; awaiting end-to-end real-device check on Build 27.",
     "privacy_labels_match_runtime": "ios/App/App/PrivacyInfo.xcprivacy validated cleanly via validate-privacy-manifest.py (NSPrivacyTracking=false, 7 collected data types matching Supabase Auth, RevenueCat StoreKit 2, avatar uploads, and study vault; required-reason APIs CA92.1, 1C8F.1, C617.1, 35F9.1).",
-    "iap_reachable_by_reviewer": "PaywallSheetModal and RevenueCat StoreKit 2 products (upword_pro_monthly, upword_pro_yearly, upword_pro_lifetime) verified in code; awaiting Sandbox verification on Build 26."
+    "iap_reachable_by_reviewer": "PaywallSheetModal and RevenueCat StoreKit 2 products (upword_pro_monthly, upword_pro_yearly, upword_pro_lifetime) verified in code; awaiting Sandbox verification on Build 27."
   }
 }

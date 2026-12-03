@@ -301,7 +301,7 @@ const STUDIO_ITEMS: Array<{
 ];
 
 const TOOL_TITLES: Record<Exclude<LabToolId, "hub">, string> = {
-  exercises: "Exercises (24 Topik)",
+  exercises: `Exercises (${EXERCISE_TOPICS.length} Topik)`,
   "quick-usage": "Pilihan Ganda: Kasus & Pola",
   vault: "Mistake Review",
   doctor: "Grammar Doctor",
@@ -572,7 +572,7 @@ export const LanguageLabScreen: React.FC<LanguageLabScreenProps> = ({
               fontWeight: 700,
             }}
           >
-            <span>Buka 24 Topik Exercises</span>
+            <span>Buka {EXERCISE_TOPICS.length} Topik Exercises</span>
             <ArrowRight style={{ width: 14, height: 14 }} />
           </span>
         </button>

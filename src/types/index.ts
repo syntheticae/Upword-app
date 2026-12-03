@@ -85,6 +85,9 @@ export interface QuizQuestionItem {
   errorTag?: ErrorTagId;
   passageTitle?: string;
   passageText?: string;
+  productionSafe?: boolean;
+  productionCue?: string;
+  acceptedAnswers?: string[];
 }
 
 export interface QuizSessionConfig {

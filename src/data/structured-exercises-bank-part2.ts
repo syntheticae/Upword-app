@@ -20,7 +20,9 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
       "Tidak tepat: Present Simple tidak boleh dipasangkan dengan 'since 2018'.",
       "Salah: Simple Past berarti risetnya sudah berhenti total, tidak cocok dengan 'since 2018'.",
       "Salah: Present Continuous hanya untuk aksi sekarang tanpa durasi 'since'."
-    ]
+    ],
+    "productionSafe": true,
+    "productionCue": "Kata dasar: research (Present Perfect tunggal + since)"
   },
   {
     "id": "q14-2",
@@ -146,7 +148,8 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
       "Tidak tepat: 'am reading' tidak boleh digabung dengan 'for three hours'.",
       "Tepat: 'have been reading' menekankan aktivitas panjang yang baru/masih berlangsung hingga kini.",
       "Salah: 'was reading' terputus dari konteks 'are tired' sekarang."
-    ]
+    ],
+    "productionSafe": false
   },
   {
     "id": "q14-8",
@@ -167,6 +170,73 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
       "Salah: 'Has + S + V-ing' kurang 'been'.",
       "Tepat: 'Has + S + V3 (announced) + yet' adalah bentuk tanya Present Perfect yang sah.",
       "Salah: V1+s tidak boleh bertemu 'Has'."
+    ],
+    "productionSafe": true,
+    "productionCue": "Kata dasar: announce (bentuk V3 setelah Has)"
+  },
+  {
+    "id": "q02-4",
+    "topicId": "ex-tense-present-matrix",
+    "question": "The scholarship candidates have already _____ their motivation letters.",
+    "options": [
+      "wrote",
+      "write",
+      "writing",
+      "written"
+    ],
+    "correctIndex": 3,
+    "formula": "Aspek Perfect (Sudah): Subject + have/has/had + V3 (Past Participle).",
+    "forbiddenRule": "Hindari memakai V2 ('wrote') setelah auxiliary 'have/has/had'. Wajib V3 ('written').",
+    "sentenceAnatomy": "[The scholarship candidates] (Jamak) + [have already written] (Present Perfect: have + V3).",
+    "optionReasons": [
+      "Tidak tepat: 'wrote' adalah V2 (Simple Past), tidak boleh bertemu 'have'.",
+      "Salah: 'write' adalah V1; 'have + V1' tidak gramatikal untuk makna sudah.",
+      "Salah: 'have writing' kurang 'been' untuk membentuk Perfect Continuous.",
+      "Tepat: 'written' adalah bentuk V3 dari 'write' yang sah setelah 'have'."
+    ],
+    "productionSafe": true,
+    "productionCue": "Kata dasar: write (bentuk V3 setelah have)"
+  },
+  {
+    "id": "q02-5",
+    "topicId": "ex-tense-present-matrix",
+    "question": "Does your research group _____ enough funding for the next phase?",
+    "options": [
+      "have",
+      "having",
+      "had",
+      "has"
+    ],
+    "correctIndex": 0,
+    "formula": "Tanya dengan Does: Does + Subject Tunggal + have (V1 murni, BUKAN has).",
+    "forbiddenRule": "Hindari menulis 'Does ... has?'. Karena 'Does' sudah membawa penanda tunggal, 'has' wajib kembali menjadi 'have'.",
+    "sentenceAnatomy": "[Does] (Operator tunggal) + [your research group] (Subjek) + [have] (V1 murni).",
+    "optionReasons": [
+      "Tepat: bentuk dasar V1 dari 'has' adalah 'have'.",
+      "Salah: 'having' bukan V1 murni.",
+      "Salah: 'had' adalah bentuk lampau, bertabrakan dengan 'Does'.",
+      "Salah kesalahan umum populer: banyak pemula tergoda memakai 'has' karena subjek tunggal, padahal sudah ada 'Does'."
+    ]
+  },
+  {
+    "id": "q02-6",
+    "topicId": "ex-tense-present-matrix",
+    "question": "We didn't _____ to pay extra because the workshop was sponsored.",
+    "options": [
+      "having",
+      "has",
+      "have",
+      "had"
+    ],
+    "correctIndex": 2,
+    "formula": "Negatif Lampau dari 'had to': Subject + didn't + have to + V1.",
+    "forbiddenRule": "Hindari menulis 'didn't had to'. Setelah 'didn't', kata kerja selalu kembali ke bentuk dasar 'have'.",
+    "sentenceAnatomy": "[We] + [didn't] (Past operator) + [have to pay] (V1 murni + to V1).",
+    "optionReasons": [
+      "Salah: 'having' tidak bisa mengikuti 'didn't'.",
+      "Salah: 'has' hanya untuk subjek tunggal kalimat positif.",
+      "Tepat: 'didn't have to' adalah bentuk negatif lampau yang sah.",
+      "Salah: 'had' mengulang tanda lampau yang sudah ada di 'didn't'."
     ]
   },
   {
@@ -188,7 +258,8 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
       "Kurang presisi: tidak menegaskan bahwa penyebaran asap sudah terjadi SEBELUM pemadam tiba.",
       "Tepat: 'By the time + V2' berpasangan baku dengan Past Perfect 'had already spread' (V3 dari spread tetap spread).",
       "Tidak tepat: 'has' adalah Present, bertabrakan dengan waktu lampau 'reached'."
-    ]
+    ],
+    "productionSafe": false
   },
   {
     "id": "q15-2",
@@ -209,7 +280,9 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
       "Salah: Present Perfect bertabrakan dengan 'went out'.",
       "Kurang tepat: Simple Past tidak menunjukkan eksperimen sedang berlangsung saat listrik padam.",
       "Tepat: 'While + Past Continuous' menggambarkan latar aksi yang terpotong kejadian 'went out'."
-    ]
+    ],
+    "productionSafe": true,
+    "productionCue": "Kata dasar: conduct (While + Past Continuous jamak)"
   },
   {
     "id": "q15-3",
@@ -251,7 +324,8 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
       "Salah: Present Simple bertabrakan dengan waktu lampau 2022.",
       "Salah: Present Continuous tidak cocok dengan masa lalu.",
       "Tidak tepat: 'has taught' merujuk hingga sekarang, padahal durasi itu berakhir saat dia pindah 2022."
-    ]
+    ],
+    "productionSafe": false
   },
   {
     "id": "q15-5",
@@ -293,7 +367,9 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
       "Tepat: satu peristiwa tuntas di tahun 1994 memakai Simple Past 'discovered'.",
       "Salah: Past Perfect hanya dipakai jika ada kejadian lampau kedua yang terjadi sesudahnya.",
       "Tidak tepat: Present Perfect dilarang bertemu 'in 1994'."
-    ]
+    ],
+    "productionSafe": true,
+    "productionCue": "Kata dasar: discover (Simple Past + in 1994)"
   },
   {
     "id": "q15-7",
@@ -356,7 +432,9 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
       "Tepat: klausa waktu masa depan wajib memakai Present Simple ('completes').",
       "Salah: Simple Past bertabrakan dengan 'will email'.",
       "Tidak tepat: mengandung 'will' di dalam time clause."
-    ]
+    ],
+    "productionSafe": true,
+    "productionCue": "Kata dasar: complete (Time Clause as soon as -> Present Simple)"
   },
   {
     "id": "q16-2",
@@ -377,7 +455,8 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
       "Tepat: 'will have + V3' menyatakan proyek sudah rampung sebelum akhir Desember 2028.",
       "Salah: 'has completed' untuk hasil yang sudah selesai sekarang, bukan 2028.",
       "Kurang tepat: penanda 'By + waktu depan' menuntut aspek selesai (Future Perfect)."
-    ]
+    ],
+    "productionSafe": false
   },
   {
     "id": "q16-3",
@@ -398,7 +477,8 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
       "Kurang presisi: titik jam tepat besok ('At 10:00 AM tomorrow') menekankan aksi yang sedang berlangsung.",
       "Tidak tepat: Present Perfect dilarang dengan 'tomorrow'.",
       "Tepat: 'will be + V-ing' menggambarkan aksi yang sedang berlangsung pada pukul 10 besok."
-    ]
+    ],
+    "productionSafe": false
   },
   {
     "id": "q16-4",
@@ -419,7 +499,8 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
       "Salah: tidak mencerminkan durasi 30 tahun hingga Oktober depan.",
       "Tepat: kombinasi 'By + masa depan' + 'for + durasi' mewajibkan Future Perfect Continuous.",
       "Salah: Future Continuous tidak dipakai bersama penanda akumulasi 'By ... for 30 years'."
-    ]
+    ],
+    "productionSafe": false
   },
   {
     "id": "q16-5",
@@ -440,7 +521,8 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
       "Salah: 'would' tidak sah di dalam time clause perintah sekarang.",
       "Tepat: Present Perfect di dalam 'until' menekankan verifikasi harus rampung dulu sebelum mengirim.",
       "Salah: Simple Past bertabrakan dengan perintah masa kini/depan."
-    ]
+    ],
+    "productionSafe": false
   },
   {
     "id": "q16-6",
@@ -461,7 +543,8 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
       "Salah: Simple Past untuk kejadian lampau.",
       "Salah: Future Perfect butuh batas waktu 'by...'.",
       "Salah: Present Simple hanya untuk rutinitas/jadwal resmi."
-    ]
+    ],
+    "productionSafe": false
   },
   {
     "id": "q16-7",
@@ -482,7 +565,9 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
       "Tidak tepat: tidak boleh ada 'will' dalam klausa waktu.",
       "Salah: 'arrived' (V2) berpasangan dengan 'had started' (Past Perfect), bukan 'will have started'.",
       "Tepat: Present Simple 'arrive' berpasangan baku dengan Future Perfect 'will have started'."
-    ]
+    ],
+    "productionSafe": true,
+    "productionCue": "Kata dasar: arrive (Time Clause By the time -> Present Simple)"
   },
   {
     "id": "q16-8",
@@ -524,7 +609,9 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
       "Tidak tepat: 'were' tidak boleh diikuti V1 'store'.",
       "Tepat: 'are being + V3' menyatakan sedang disimpan sekarang.",
       "Salah voice: 'have stored' bermakna aktif."
-    ]
+    ],
+    "productionSafe": true,
+    "productionCue": "Kata dasar: store (Present Continuous Passive jamak)"
   },
   {
     "id": "q17-2",
@@ -548,69 +635,6 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     ]
   },
   {
-    "id": "q17-3",
-    "topicId": "ex-adv-passive-causative",
-    "question": "The chief editor had the journalist _____ every statistical claim before publication.",
-    "options": [
-      "verify",
-      "to verify",
-      "verified",
-      "verifying"
-    ],
-    "correctIndex": 0,
-    "formula": "Causative Aktif (Have / Make / Let): have + PERSON ('the journalist') + V1 MURNI (tanpa 'to').",
-    "forbiddenRule": "Hindari menaruh 'to' setelah 'have/make/let + Person'! ('had the journalist to verify' salah).",
-    "sentenceAnatomy": "[had] (Causative) + [the journalist] (Orang pelaku) + [verify] (Bare Infinitive V1).",
-    "optionReasons": [
-      "Tepat: 'have + Person + V1 murni' berarti menyuruh sang jurnalis memverifikasi.",
-      "Salah: 'to V1' adalah milik 'get + Person', bukan 'have + Person'.",
-      "Salah: V3 hanya dipakai bila objeknya adalah BENDA ('had the claim verified').",
-      "Salah: V-ing bukan bentuk baku Causative perintah ini."
-    ]
-  },
-  {
-    "id": "q17-4",
-    "topicId": "ex-adv-passive-causative",
-    "question": "Before moving into the studio, we need to get the acoustic panels _____.",
-    "options": [
-      "install",
-      "installed",
-      "to install",
-      "installing"
-    ],
-    "correctIndex": 1,
-    "formula": "Causative Pasif: have / get + THING ('the acoustic panels') + V3 ('installed').",
-    "forbiddenRule": "Hindari memakai V1 atau 'to V1' jika objek setelah 'have/get' adalah BENDA yang menerima pekerjaan!",
-    "sentenceAnatomy": "[get] (Causative) + [the acoustic panels] (Benda penerima aksi) + [installed] (V3).",
-    "optionReasons": [
-      "Salah: panel akustik tidak bisa memasang sendiri (bukan pelaku aktif).",
-      "Tepat: 'get + Benda + V3' berarti meminta panel akustik dipasang oleh teknisi.",
-      "Salah: 'to V1' khusus untuk 'get + Person' (orang pelaku).",
-      "Salah: V-ing bermakna aktif."
-    ]
-  },
-  {
-    "id": "q17-5",
-    "topicId": "ex-adv-passive-causative",
-    "question": "The dean finally got the visiting professor _____ an extra seminar on academic writing.",
-    "options": [
-      "delivered",
-      "delivering",
-      "deliver",
-      "to deliver"
-    ],
-    "correctIndex": 3,
-    "formula": "Causative Aktif dengan GET: get + PERSON ('the visiting professor') + TO + V1.",
-    "forbiddenRule": "Bedakan! 'Have/Make + Person + V1' (tanpa to), tetapi 'Get + Person + TO V1' (WAJIB 'to')!",
-    "sentenceAnatomy": "[got] (Causative) + [the visiting professor] (Orang pelaku) + [to deliver] (To-Infinitive).",
-    "optionReasons": [
-      "Salah: V3 dipakai jika objeknya benda ('got the seminar delivered').",
-      "Salah: tidak sesuai pola causative 'get + Person'.",
-      "Salah: 'deliver' tanpa 'to' adalah pola 'have/make/let', bukan 'get'.",
-      "Tepat: 'get + Person + to V1' bermakna berhasil membujuk/meminta seseorang melakukan sesuatu."
-    ]
-  },
-  {
     "id": "q17-6",
     "topicId": "ex-adv-passive-causative",
     "question": "All sensitive participant records must _____ before the dataset is shared publicly.",
@@ -629,48 +653,120 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
       "Tidak tepat: setelah modal wajib 'be' (bukan 'been' tanpa 'have').",
       "Tepat: 'must + be + V3' adalah rumus Modal Passive baku.",
       "Salah voice: bermakna aktif (data menganonimkan sesuatu)."
-    ]
-  },
-  {
-    "id": "q17-7",
-    "topicId": "ex-adv-passive-causative",
-    "question": "Strict copyright laws do not let publishers _____ unverified photographs.",
-    "options": [
-      "reproducing",
-      "reproduce",
-      "to reproduce",
-      "reproduced"
     ],
-    "correctIndex": 1,
-    "formula": "Causative LET: let + Object + V1 MURNI (tanpa 'to').",
-    "forbiddenRule": "Hindari menulis 'let someone to do'. Gunakan 'let someone do' atau 'allow someone to do'.",
-    "sentenceAnatomy": "[do not let] + [publishers] (Orang/pihak) + [reproduce] (Bare Infinitive V1).",
-    "optionReasons": [
-      "Salah: V-ing tidak sah setelah 'let'.",
-      "Tepat: 'let + Object + V1 murni' ('let publishers reproduce').",
-      "Salah: 'to V1' dipakai bersama 'allow/permit', bukan 'let'.",
-      "Salah: V3 tidak sah untuk pelaku aktif 'publishers'."
+    "productionSafe": true,
+    "productionCue": "Kata dasar: anonymize (Modal Passive: be + V3)",
+    "acceptedAnswers": [
+      "be anonymised"
     ]
   },
   {
-    "id": "q17-8",
+    "id": "q17-9",
     "topicId": "ex-adv-passive-causative",
-    "question": "The interns were made _____ the entire safety briefing after missing the first session.",
+    "question": "[IELTS Task 1 Process] After the ripe coffee cherries are harvested, they _____ by size and washed in fresh water.",
     "options": [
-      "to attend",
-      "attending",
-      "attended",
-      "attend"
+      "are sorted",
+      "sort",
+      "are sorting",
+      "were sort"
     ],
     "correctIndex": 0,
-    "formula": "Pengecualian Pasif dari MAKE: Aktif 'made them attend' (tanpa to) -> Pasif 'were made TO attend' (WAJIB 'to')!",
-    "forbiddenRule": "Hati-hati! 'Make' aktif tanpa 'to', tetapi saat diubah ke PASIF ('be made ...'), partikel 'to' WAJIB muncul kembali!",
-    "sentenceAnatomy": "[The interns] + [were made] (Passive Causative) + [to attend] (To-Infinitive).",
+    "formula": "Process Passive (IELTS Task 1): Present Simple Passive = Plural Subject + are + V3 ('are sorted').",
+    "forbiddenRule": "Hindari memakai bentuk aktif ('sort/are sorting') untuk bahan baku yang diproses, dan hindari 'were + V1'!",
+    "sentenceAnatomy": "[they] (= coffee cherries, Jamak penerima aksi) + [are sorted] (Present Simple Passive) + [and washed].",
     "optionReasons": [
-      "Tepat: dalam bentuk pasif, 'be made' wajib diikuti 'to + V1' ('were made to attend').",
-      "Salah: V-ing tidak sah setelah 'be made'.",
-      "Salah: V3 tidak tepat di sini.",
-      "Salah kesalahan umum C1: 'attend' tanpa 'to' hanya sah pada bentuk aktif ('made the interns attend')."
+      "Tepat: tahap proses rutin memakai Present Simple Passive 'are sorted' yang sejajar dengan 'washed'.",
+      "Salah voice: biji kopi tidak bisa menyortir dirinya sendiri (butuh bentuk pasif).",
+      "Salah voice dan aspek: 'are sorting' bermakna aktif sedang menyortir.",
+      "Tidak tepat: 'were' tidak pernah boleh diikuti V1 'sort'."
+    ],
+    "productionSafe": true,
+    "productionCue": "Kata dasar: sort (Process Passive jamak: are + V3)"
+  },
+  {
+    "id": "q17-10",
+    "topicId": "ex-adv-passive-causative",
+    "question": "[IELTS Task 1 Process] In the next stage of glass recycling, the crushed cullet _____ in a furnace at 1,500 degrees Celsius.",
+    "options": [
+      "heats",
+      "is heated",
+      "is heating",
+      "was heat"
+    ],
+    "correctIndex": 1,
+    "formula": "Process Passive Tunggal (IELTS Task 1): Singular/Uncountable Material + is + V3 ('is heated').",
+    "forbiddenRule": "Hindari memakai bentuk aktif ('heats') untuk material yang dipanaskan di tungku atau lupa V3 ('was heat')!",
+    "sentenceAnatomy": "[the crushed cullet] (Uncountable Tunggal) + [is heated] (Present Simple Passive) + [in a furnace].",
+    "optionReasons": [
+      "Salah voice: 'heats' bermakna aktif (pecahan kaca memanaskan sesuatu).",
+      "Tepat: material tunggal yang menerima proses pemanasan memakai 'is heated'.",
+      "Salah voice: 'is heating' aktif dan tidak cocok untuk prosedur berulang Task 1.",
+      "Tidak tepat: 'was heat' salah bentuk V1 dan salah tense."
+    ],
+    "productionSafe": true,
+    "productionCue": "Kata dasar: heat (Process Passive tunggal: is + V3)"
+  },
+  {
+    "id": "q17-11",
+    "topicId": "ex-adv-passive-causative",
+    "question": "[IELTS Task 1 Process] Once the dried tea leaves cool down, they _____ into airtight foil pouches for export.",
+    "options": [
+      "package",
+      "are packaging",
+      "are packaged",
+      "have packaged"
+    ],
+    "correctIndex": 2,
+    "formula": "Process Passive (IELTS Task 1): Plural Subject ('they' = tea leaves) + are + V3 ('are packaged').",
+    "forbiddenRule": "Hindari memakai bentuk aktif ('package / have packaged') ketika subjeknya adalah produk yang dikemas!",
+    "sentenceAnatomy": "[they] (= dried tea leaves, Jamak) + [are packaged] (Present Simple Passive) + [into airtight foil pouches].",
+    "optionReasons": [
+      "Salah voice: daun teh dikemas (pasif), bukan mengemas (aktif).",
+      "Salah voice: 'are packaging' bermakna aktif sedang mengemas.",
+      "Tepat: 'are packaged' (Be + V3) menggambarkan tahap pengemasan dalam proses industri.",
+      "Salah voice: 'have packaged' bermakna aktif."
+    ]
+  },
+  {
+    "id": "q17-12",
+    "topicId": "ex-adv-passive-causative",
+    "question": "The suspension bridge linking the two riverbanks _____ in 2019 using earthquake-resistant steel cables.",
+    "options": [
+      "constructed",
+      "was constructing",
+      "has constructed",
+      "was constructed"
+    ],
+    "correctIndex": 3,
+    "formula": "Past Simple Passive: Singular Subject + was + V3 ('was constructed') + keterangan tahun lampau ('in 2019').",
+    "forbiddenRule": "Hindari menghilangkan 'was' ('The bridge constructed in 2019') atau memakai Present Perfect dengan 'in 2019'!",
+    "sentenceAnatomy": "[The suspension bridge...] (Tunggal penerima aksi) + [was constructed] (Past Passive) + [in 2019].",
+    "optionReasons": [
+      "Salah voice: tanpa 'was', 'constructed' bermakna aktif (jembatan membangun sesuatu).",
+      "Salah voice: 'was constructing' bermakna aktif sedang membangun.",
+      "Salah ganda: aktif sekaligus Present Perfect yang dilarang bertemu 'in 2019'.",
+      "Tepat: 'was constructed' (Past Simple Passive) cocok dengan subjek tunggal dan tahun 2019."
+    ]
+  },
+  {
+    "id": "q17-13",
+    "topicId": "ex-adv-passive-causative",
+    "question": "Based on preliminary climate projections, annual rainfall in the eastern basin _____ to fluctuate noticeably.",
+    "options": [
+      "is expected",
+      "expects",
+      "is expecting",
+      "expected"
+    ],
+    "correctIndex": 0,
+    "formula": "Impersonal Academic Passive: Subject + is/are + expected / believed / estimated + to V1.",
+    "forbiddenRule": "Hindari memakai bentuk aktif ('annual rainfall expects') karena curah hujan tidak bisa mengharapkan sesuatu!",
+    "sentenceAnatomy": "[annual rainfall] (Uncountable Tunggal) + [is expected] (Academic Passive) + [to fluctuate].",
+    "optionReasons": [
+      "Tepat: 'is expected to + V1' adalah pola passive akademik baku untuk proyeksi data.",
+      "Salah voice: benda mati ('rainfall') tidak melakukan aksi 'expects'.",
+      "Salah voice: 'is expecting' bermakna aktif.",
+      "Salah voice: tanpa 'is/was', 'expected' menjadi verb aktif."
     ]
   },
   {
@@ -734,7 +830,8 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
       "Salah: 'Because' membuat kalimat menjadi Fragment tanpa klausa kedua.",
       "Salah: menciptakan dua Finite Verb ('is' dan 'delivered') tanpa penghubung.",
       "Tepat: 'Dr. Karina' menjadi Subjek tunggal yang dijelaskan oleh appositive dan berpredikat 'delivered'."
-    ]
+    ],
+    "productionSafe": false
   },
   {
     "id": "q18-4",
@@ -776,7 +873,8 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
       "Salah: 'that' tanpa preposisi di belakang tidak melengkapi keterangan tempat.",
       "Salah: klausa 'she completed her doctorate' sudah punya objek; tanpa preposisi 'at', 'which' kehilangan fungsi.",
       "Salah: 'what' tidak boleh diletakkan setelah kata benda 'The university'."
-    ]
+    ],
+    "productionSafe": false
   },
   {
     "id": "q18-6",
@@ -818,7 +916,9 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
       "Salah: V-ing tanpa To Be bukan Finite Verb.",
       "Tepat: seluruh klausa 'Whether...' berfungsi sebagai 1 subjek tunggal -> 'depends'.",
       "Salah: selain jamak, 'depend' adalah stative verb."
-    ]
+    ],
+    "productionSafe": true,
+    "productionCue": "Kata dasar: depend (Noun Clause Subject selalu tunggal)"
   },
   {
     "id": "q19-1",
@@ -839,7 +939,9 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
       "Salah makna: 'To build' menyatakan tujuan, bukan sejarah tahun 1928.",
       "Salah voice: 'Having built' bermakna aktif ('Setelah membangun').",
       "Tepat: makna pasif ('Dibangun pada 1928') diringkas menjadi Past Participle 'Built'."
-    ]
+    ],
+    "productionSafe": true,
+    "productionCue": "Kata dasar: build (reduksi pasif V3 di awal kalimat)"
   },
   {
     "id": "q19-2",
@@ -860,7 +962,8 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
       "Salah (Dangling Modifier): kawah gunung tidak bisa berjalan di punggung bukit!",
       "Salah (Dangling Modifier): panorama tidak bisa berjalan.",
       "Salah (Dangling Modifier): kamera tidak bisa berjalan sendiri."
-    ]
+    ],
+    "productionSafe": false
   },
   {
     "id": "q19-3",
@@ -968,6 +1071,50 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
     ]
   },
   {
+    "id": "q19-8",
+    "topicId": "ex-adv-participle-reduction",
+    "question": "All procedural objections _____, the international committee proceeded to ratify the maritime treaty.",
+    "options": [
+      "were resolved",
+      "resolving",
+      "resolved",
+      "to resolve"
+    ],
+    "correctIndex": 2,
+    "formula": "Nominative Absolute Pasif (Subjek berbeda tanpa konjungsi): [Noun ('All procedural objections') + V3 ('resolved')], Independent Clause.",
+    "forbiddenRule": "Hindari memakai Finite Verb ('were resolved') sebelum koma tanpa konjungsi (Comma Splice) dan hindari V-ing ('resolving') untuk makna pasif!",
+    "sentenceAnatomy": "[All procedural objections resolved] (Absolute Phrase Pasif), + [the international committee proceeded...] (Klausa utama).",
+    "optionReasons": [
+      "Salah (Comma Splice): dua Finite Verb ('were resolved' dan 'proceeded') dipisahkan koma saja tanpa konjungsi.",
+      "Salah voice: keberatan diselesaikan (pasif), bukan menyelesaikan sendiri (aktif).",
+      "Tepat: Past Participle 'resolved' membentuk Nominative Absolute pasif yang padat bergaya C1.",
+      "Salah struktur: 'to resolve' tidak tepat untuk aksi yang sudah selesai sebelum 'proceeded'."
+    ],
+    "productionSafe": true,
+    "productionCue": "Kata dasar: resolve (Nominative Absolute pasif -> V3)"
+  },
+  {
+    "id": "q19-9",
+    "topicId": "ex-adv-participle-reduction",
+    "question": "With coastal sea levels _____ steadily each decade, port engineers are elevating critical floodgates.",
+    "options": [
+      "rose",
+      "are rising",
+      "risen",
+      "rising"
+    ],
+    "correctIndex": 3,
+    "formula": "With-Absolute Aktif: With + Noun ('coastal sea levels') + Present Participle V-ing ('rising'), Independent Clause.",
+    "forbiddenRule": "Hindari menaruh Finite Verb ('rose' atau 'are rising') setelah preposisi 'With'!",
+    "sentenceAnatomy": "[With coastal sea levels rising steadily] (With-Absolute aktif), + [port engineers are elevating...] (Klausa utama).",
+    "optionReasons": [
+      "Salah: 'rose' adalah Finite Verb lampau, tidak sah setelah preposisi 'With'.",
+      "Salah: 'are rising' adalah Finite Verb, tidak boleh berada dalam frasa preposisi 'With'.",
+      "Salah voice/aspek: 'risen' menunjukkan keadaan sudah selesai, kurang cocok dengan proses berkelanjutan 'steadily each decade'.",
+      "Tepat: Present Participle 'rising' menggambarkan tren yang sedang terus meningkat."
+    ]
+  },
+  {
     "id": "q20-1",
     "topicId": "ex-adv-conditionals-wish",
     "question": "If the laboratory _____ stronger backup generators, the samples would not have spoiled last night.",
@@ -986,7 +1133,9 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
       "Salah: 'have had' adalah Present Perfect jamak.",
       "Tepat: 'had' (auxiliary Past Perfect) + 'had' (V3 dari 'have') = 'had had'.",
       "Salah: 'has had' adalah Present Perfect, bukan Past Perfect."
-    ]
+    ],
+    "productionSafe": true,
+    "productionCue": "Kata dasar: have (Type 3 Past Perfect: had + V3)"
   },
   {
     "id": "q20-2",
@@ -1070,7 +1219,9 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
       "Salah waktu: 'paid' (V2) setelah 'wish' berarti harapan tentang kondisi SEKARANG, bukan saat SMA dulu.",
       "Salah: 'would pay' untuk keluhan/harapan perubahan perilaku di masa depan.",
       "Tidak tepat: Present Perfect tidak pernah dipakai setelah 'wish'."
-    ]
+    ],
+    "productionSafe": true,
+    "productionCue": "Kata dasar: pay (Wish penyesalan lampau: had + V3)"
   },
   {
     "id": "q20-6",
@@ -1091,7 +1242,8 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
       "Tepat: Mixed Conditional menggabungkan sebab lampau (had accepted) dengan akibat saat ini ('right now' -> would be working).",
       "Salah: hilang modal pengandaian 'would'.",
       "Salah: 'will' tidak bisa berpasangan dengan pengandaian mustahil 'had accepted'."
-    ]
+    ],
+    "productionSafe": false
   },
   {
     "id": "q20-7",
@@ -1154,7 +1306,9 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
       "Salah kesalahan umum: meski 'every researcher' tunggal, Subjunctive melarang akhiran -s.",
       "Salah: 'is disclosing' bukan bentuk Subjunctive.",
       "Tepat: Mandative Subjunctive wajib memakai V1 murni 'disclose'."
-    ]
+    ],
+    "productionSafe": true,
+    "productionCue": "Kata dasar: disclose (Mandative Subjunctive -> V1 murni)"
   },
   {
     "id": "q21-2",
@@ -1217,7 +1371,8 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
       "Tidak tepat: 'did' tidak boleh bertemu V2 'witnessed'.",
       "Salah: lupa melakukan inversi Auxiliary di depan Subject.",
       "Salah: tidak ada inversi Auxiliary + Subject."
-    ]
+    ],
+    "productionSafe": false
   },
   {
     "id": "q21-5",
@@ -1238,7 +1393,8 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
       "Tepat: inversi Present Simple memakai 'does + S + V1 murni'.",
       "Salah: kata kerja aktif 'reduces' tidak bisa dibalik langsung tanpa operator 'does'.",
       "Tidak tepat: 'is' dilarang bertemu V1 'reduce'."
-    ]
+    ],
+    "productionSafe": false
   },
   {
     "id": "q21-6",
@@ -1280,7 +1436,8 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
       "Salah: urutan normal (S + V) tanpa inversi setelah 'Only after'.",
       "Salah: kata kerja aktif lampau wajib memakai 'did', bukan membalik V2 langsung.",
       "Tidak tepat: 'had' wajib diikuti V3 ('detected'), bukan V1 'detect'."
-    ]
+    ],
+    "productionSafe": false
   },
   {
     "id": "q21-8",
@@ -1301,6 +1458,95 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
       "Salah: tidak ada inversi Aux + S.",
       "Tepat: 'Little did the founders know...' adalah kolokasi inversi C1 yang sangat sering diuji.",
       "Salah: 'did' harus mendahului Subject 'the founders'."
+    ],
+    "productionSafe": false
+  },
+  {
+    "id": "q17-3",
+    "topicId": "ex-adv-subjunctive-inversion",
+    "question": "The chief editor had the journalist _____ every statistical claim before publication.",
+    "options": [
+      "verify",
+      "to verify",
+      "verified",
+      "verifying"
+    ],
+    "correctIndex": 0,
+    "formula": "Causative Aktif (Have / Make / Let): have + PERSON ('the journalist') + V1 MURNI (tanpa 'to').",
+    "forbiddenRule": "Hindari menaruh 'to' setelah 'have/make/let + Person'! ('had the journalist to verify' salah).",
+    "sentenceAnatomy": "[had] (Causative) + [the journalist] (Orang pelaku) + [verify] (Bare Infinitive V1).",
+    "optionReasons": [
+      "Tepat: 'have + Person + V1 murni' berarti menyuruh sang jurnalis memverifikasi.",
+      "Salah: 'to V1' adalah milik 'get + Person', bukan 'have + Person'.",
+      "Salah: V3 hanya dipakai bila objeknya adalah BENDA ('had the claim verified').",
+      "Salah: V-ing bukan bentuk baku Causative perintah ini."
+    ]
+  },
+  {
+    "id": "q17-4",
+    "topicId": "ex-adv-subjunctive-inversion",
+    "question": "Before moving into the studio, we need to get the acoustic panels _____.",
+    "options": [
+      "install",
+      "installed",
+      "to install",
+      "installing"
+    ],
+    "correctIndex": 1,
+    "formula": "Causative Pasif: have / get + THING ('the acoustic panels') + V3 ('installed').",
+    "forbiddenRule": "Hindari memakai V1 atau 'to V1' jika objek setelah 'have/get' adalah BENDA yang menerima pekerjaan!",
+    "sentenceAnatomy": "[get] (Causative) + [the acoustic panels] (Benda penerima aksi) + [installed] (V3).",
+    "optionReasons": [
+      "Salah: panel akustik tidak bisa memasang sendiri (bukan pelaku aktif).",
+      "Tepat: 'get + Benda + V3' berarti meminta panel akustik dipasang oleh teknisi.",
+      "Salah: 'to V1' khusus untuk 'get + Person' (orang pelaku).",
+      "Salah: V-ing bermakna aktif."
+    ],
+    "productionSafe": true,
+    "productionCue": "Kata dasar: install (Causative pasif: get + Thing + V3)"
+  },
+  {
+    "id": "q17-5",
+    "topicId": "ex-adv-subjunctive-inversion",
+    "question": "The dean finally got the visiting professor _____ an extra seminar on academic writing.",
+    "options": [
+      "delivered",
+      "delivering",
+      "deliver",
+      "to deliver"
+    ],
+    "correctIndex": 3,
+    "formula": "Causative Aktif dengan GET: get + PERSON ('the visiting professor') + TO + V1.",
+    "forbiddenRule": "Bedakan! 'Have/Make + Person + V1' (tanpa to), tetapi 'Get + Person + TO V1' (WAJIB 'to')!",
+    "sentenceAnatomy": "[got] (Causative) + [the visiting professor] (Orang pelaku) + [to deliver] (To-Infinitive).",
+    "optionReasons": [
+      "Salah: V3 dipakai jika objeknya benda ('got the seminar delivered').",
+      "Salah: tidak sesuai pola causative 'get + Person'.",
+      "Salah: 'deliver' tanpa 'to' adalah pola 'have/make/let', bukan 'get'.",
+      "Tepat: 'get + Person + to V1' bermakna berhasil membujuk/meminta seseorang melakukan sesuatu."
+    ],
+    "productionSafe": true,
+    "productionCue": "Kata dasar: deliver (Causative aktif: get + Person + to V1)"
+  },
+  {
+    "id": "q17-8",
+    "topicId": "ex-adv-subjunctive-inversion",
+    "question": "The interns were made _____ the entire safety briefing after missing the first session.",
+    "options": [
+      "to attend",
+      "attending",
+      "attended",
+      "attend"
+    ],
+    "correctIndex": 0,
+    "formula": "Pengecualian Pasif dari MAKE: Aktif 'made them attend' (tanpa to) -> Pasif 'were made TO attend' (WAJIB 'to')!",
+    "forbiddenRule": "Hati-hati! 'Make' aktif tanpa 'to', tetapi saat diubah ke PASIF ('be made ...'), partikel 'to' WAJIB muncul kembali!",
+    "sentenceAnatomy": "[The interns] + [were made] (Passive Causative) + [to attend] (To-Infinitive).",
+    "optionReasons": [
+      "Tepat: dalam bentuk pasif, 'be made' wajib diikuti 'to + V1' ('were made to attend').",
+      "Salah: V-ing tidak sah setelah 'be made'.",
+      "Salah: V3 tidak tepat di sini.",
+      "Salah kesalahan umum C1: 'attend' tanpa 'to' hanya sah pada bentuk aktif ('made the interns attend')."
     ]
   },
   {
@@ -1322,7 +1568,8 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
       "Salah: 'Being that' bukan konstruksi akademis baku dan tidak punya verb.",
       "Salah: 'Because' mewajibkan klausa lengkap (S + V), bukan Noun Phrase saja.",
       "Tepat: Appositive berupa Noun Phrase murni menjelaskan subjek 'the Komodo dragon'."
-    ]
+    ],
+    "productionSafe": false
   },
   {
     "id": "q22-2",
@@ -1343,7 +1590,8 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
       "Salah: 'which prompted' hanyalah Adjective Clause sehingga subjek utama kehilangan Verb.",
       "Tidak tepat: 'it' menciptakan Double Subject bersama 'The discovery'.",
       "Salah: V-ing tanpa To Be membuat kalimat jadi Fragment."
-    ]
+    ],
+    "productionSafe": false
   },
   {
     "id": "q22-3",
@@ -1364,7 +1612,8 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
       "Salah urutan: 'Although' diikuti langsung oleh S + V ('Although urban populations expand rapidly').",
       "Salah: 'Because of' adalah preposisi, tidak boleh diikuti S + V.",
       "Tepat: 'However + Adv + S + V' adalah konjungsi konsesif akademis bermakna 'Seberapa cepat pun'."
-    ]
+    ],
+    "productionSafe": false
   },
   {
     "id": "q22-4",
@@ -1385,7 +1634,8 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
       "Tepat: pola wajib 'Not until + waktu + did + S + V1'.",
       "Salah: 'that' tidak dipakai pada struktur inversi 'Not until' (kecuali pola 'It was not until... that...').",
       "Salah: menambahkan 'when' membuat kalimat kehilangan klausa induk (Fragment)."
-    ]
+    ],
+    "productionSafe": false
   },
   {
     "id": "q22-5",
@@ -1406,7 +1656,8 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
       "Salah pasangan dan paralel.",
       "Tepat: pasangan 'not only ... but also' + sejajar 'to date' dan 'to reconstruct'.",
       "Salah paralel: 'reconstructing' (V-ing) tidak sejajar dengan 'to date' (To-V1)."
-    ]
+    ],
+    "productionSafe": false
   },
   {
     "id": "q22-6",
@@ -1427,7 +1678,8 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
       "Salah: lupa menginversi To Be 'was' ke depan Subjek.",
       "Tepat: pola inversi C1 'So + Adjective + Be + Subject + that'.",
       "Salah: 'did' membutuhkan kata kerja dasar V1, sedangkan 'intricate' adalah Adjective."
-    ]
+    ],
+    "productionSafe": false
   },
   {
     "id": "q22-7",
@@ -1448,7 +1700,8 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
       "Tepat: 'whose' sah untuk kepemilikan benda maupun orang dan berfungsi sebagai connector.",
       "Salah (Comma Splice): 'its' bukan connector, sehingga dua klausa tidak tersambung sah.",
       "Tidak tepat: 'that' dilarang setelah koma dan 'that its' tidak gramatikal."
-    ]
+    ],
+    "productionSafe": false
   },
   {
     "id": "q22-8",
@@ -1469,7 +1722,8 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
       "Salah makna: 'To carry' bermakna tujuan aktif.",
       "Salah (Comma Splice): dua kalimat lengkap hanya dipisahkan koma.",
       "Salah voice: 'Carrying' bermakna aktif, bertentangan dengan 'by wind'."
-    ]
+    ],
+    "productionSafe": false
   },
   {
     "id": "q23-1",
@@ -1490,7 +1744,8 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
       "Sudah benar: subjek jamak 'universities' cocok dengan 'require'.",
       "Sudah benar: 'require + Object + to V1' adalah pola baku.",
       "Sudah benar: Adjective 'digital' + Plural Noun 'transcripts'."
-    ]
+    ],
+    "productionSafe": false
   },
   {
     "id": "q23-2",
@@ -1511,7 +1766,8 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
       "Tepat (Ini yang salah!): 'five-stars' wajib diubah menjadi 'five-star' tanpa -s.",
       "Sudah benar: reduksi pasif 'located near' menerangkan hotel.",
       "Sudah benar: frasa benda akademis baku."
-    ]
+    ],
+    "productionSafe": false
   },
   {
     "id": "q23-3",
@@ -1532,7 +1788,8 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
       "Sudah benar: Adverb 'completely' memodifikasi Adjective 'different'.",
       "Sudah benar: subjek jamak 'both twins' berpasangan dengan Linking Verb 'look'.",
       "Tepat (Ini yang salah!): kata sifat berawalan a- ('alike', 'asleep', 'awake') tidak dimodifikasi langsung dengan 'very'; wajib 'very much alike'."
-    ]
+    ],
+    "productionSafe": false
   },
   {
     "id": "q23-4",
@@ -1553,7 +1810,8 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
       "Sudah benar: 'ask + someone + to V1' adalah pola baku.",
       "Tepat (Ini yang salah!): 'another' hanya untuk benda tunggal; ubah ke 'other chapters'.",
       "Sudah benar: Adjective 'factual' + Noun 'consistency'."
-    ]
+    ],
+    "productionSafe": false
   },
   {
     "id": "q23-5",
@@ -1574,7 +1832,8 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
       "Tepat (Ini yang salah!): 'coins' bisa dihitung (countable plural), jadi 'amount' harus diganti 'number'.",
       "Sudah benar: material 'bronze' + Plural Noun 'coins'.",
       "Sudah benar: frasa preposisi tempat."
-    ]
+    ],
+    "productionSafe": false
   },
   {
     "id": "q23-6",
@@ -1595,7 +1854,8 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
       "Sudah benar: pasangan 'neither ... nor' sudah tepat.",
       "Tepat (Ini yang salah!): subjek terdekat 'the digital guide' tunggal, sehingga 'were updated' harus menjadi 'was updated'.",
       "Sudah benar: keterangan waktu lampau yang tepat."
-    ]
+    ],
+    "productionSafe": false
   },
   {
     "id": "q23-7",
@@ -1616,7 +1876,8 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
       "Sudah benar: Modal 'must' + V1 murni 'bring'.",
       "Sudah benar: artikel 'a' + Adjective 'portable' + Singular Noun 'charger'.",
       "Tepat (Ini yang salah!): pada TOEFL Written Expression baku, 'Every participant' tunggal harus dirujuk 'his or her', bukan 'their'."
-    ]
+    ],
+    "productionSafe": false
   },
   {
     "id": "q23-8",
@@ -1637,7 +1898,8 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
       "Sudah benar: Gerund 'lowering' mengikuti preposisi 'on' secara paralel.",
       "Sudah benar: Gerund 'protecting' sejajar dengan 'lowering'.",
       "Sudah benar: Adjective 'local' + Plural Noun 'watersheds'."
-    ]
+    ],
+    "productionSafe": false
   },
   {
     "id": "q24-1",
@@ -1658,7 +1920,8 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
       "Salah: 'into' tidak digunakan untuk angka tren.",
       "Salah: 'to' menunjukkan angka tujuan akhir (27%), bukan selisih 15 poin.",
       "Salah: 'at' dipakai untuk titik tetap ('remained steady at 27%')."
-    ]
+    ],
+    "productionSafe": false
   },
   {
     "id": "q24-2",
@@ -1679,7 +1942,8 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
       "Tidak tepat: bentuk aktif 'comprise' tidak pernah diikuti preposisi 'of'.",
       "Salah: 'consist' adalah stative verb, dilarang berbentuk Continuous.",
       "Salah: 'consist' wajib diikuti preposisi 'of'."
-    ]
+    ],
+    "productionSafe": false
   },
   {
     "id": "q24-3",
@@ -1700,7 +1964,8 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
       "Tepat: 'conduct independent research' adalah kolokasi IELTS Lexical Resource Band 8+.",
       "Salah ganda: 'do' kurang akademis dan artikel 'a' tidak boleh di depan uncountable 'research'.",
       "Salah: 'a' tidak boleh mendahului uncountable noun 'research'."
-    ]
+    ],
+    "productionSafe": false
   },
   {
     "id": "q24-4",
@@ -1721,7 +1986,8 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
       "Tepat: 'tends to' adalah penanda hedging akademis yang akurat dan natural.",
       "Salah tata bahasa: 'must' tidak boleh diikuti 'to disrupt'.",
       "Salah register dan tata bahasa: terlalu absolut dan tidak ilmiah."
-    ]
+    ],
+    "productionSafe": false
   },
   {
     "id": "q24-5",
@@ -1742,7 +2008,8 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
       "Salah: 'despite' adalah preposisi, tidak boleh diikuti klausa 'wind power capacity tripled'.",
       "Salah (Comma Splice): 'however' butuh titik koma (;) sebelumnya.",
       "Tepat: 'whereas' adalah konjungsi kontras andalan IELTS Task 1 Band 8."
-    ]
+    ],
+    "productionSafe": false
   },
   {
     "id": "q24-6",
@@ -1763,7 +2030,8 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
       "Salah: klausa 'they benefit commuters' sudah lengkap subjek & objeknya.",
       "Salah: 'despite that' salah makna (kontras) dan tidak formal di posisi ini.",
       "Tepat: 'in that' menjelaskan alasan spesifik di balik pernyataan utama secara formal C1."
-    ]
+    ],
+    "productionSafe": false
   },
   {
     "id": "q24-7",
@@ -1784,7 +2052,8 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
       "Salah tata bahasa: 'a strongest of role' tidak gramatikal.",
       "Tepat: 'play a pivotal role' adalah kolokasi C1 yang alami dan berbobot tinggi.",
       "Salah kolokasi: 'heavy role' tidak natural dalam bahasa Inggris."
-    ]
+    ],
+    "productionSafe": false
   },
   {
     "id": "q24-8",
@@ -1805,6 +2074,382 @@ export const STRUCTURED_BANK_PART2: RawFourLayerQuestion[] = [
       "Salah preposisi: 'amount' wajib diikuti 'to' ('amounted to').",
       "Tepat: 'account for + persentase' adalah verba wajib untuk pie chart/tabel IELTS Task 1.",
       "Salah: 'consist' wajib diikuti 'of' dan bermakna 'terdiri atas', bukan 'menyumbang porsi'."
+    ],
+    "productionSafe": false
+  },
+  {
+    "id": "q16b-1",
+    "topicId": "ex-b2-advanced-aspects",
+    "question": "Before the external auditors arrived on Monday, the accounting team _____ the quarterly reconciliation.",
+    "options": [
+      "had completed",
+      "has completed",
+      "completes",
+      "was complete"
+    ],
+    "correctIndex": 0,
+    "formula": "Past Perfect (Urutan 2 Peristiwa Lampau): Before + S + V2 ('arrived'), S + HAD + V3 ('had completed').",
+    "forbiddenRule": "Hindari memakai Present Perfect ('has completed') saat jangkar kronologinya berada di masa lampau ('arrived on Monday')!",
+    "sentenceAnatomy": "[Before ... arrived] (Kejadian 2: V2) -> [the accounting team had completed] (Kejadian 1 lebih dulu: Past Perfect).",
+    "optionReasons": [
+      "Tepat: rekonsiliasi selesai lebih dulu sebelum auditor tiba -> Past Perfect 'had completed'.",
+      "Tidak tepat: Present Perfect ('has') bertabrakan dengan titik lampau 'arrived on Monday'.",
+      "Salah tense: Present Simple tidak cocok untuk urutan peristiwa lampau.",
+      "Salah bentuk: 'was complete' menyatakan sifat pasif/keadaan tanpa objek langsung."
+    ],
+    "productionSafe": true,
+    "productionCue": "Kata dasar: complete (Past Perfect: had + V3)"
+  },
+  {
+    "id": "q16b-2",
+    "topicId": "ex-b2-advanced-aspects",
+    "question": "Regional geothermal capacity _____ steadily for nearly a decade, lowering peak electricity tariffs.",
+    "options": [
+      "expands",
+      "has been expanding",
+      "expanded",
+      "had been expanding"
+    ],
+    "correctIndex": 1,
+    "formula": "Present Perfect Continuous: Subject + has/have + been + V-ing untuk proses berkelanjutan dari masa lalu hingga kini ('for nearly a decade').",
+    "forbiddenRule": "Hindari memakai Present Simple ('expands') dengan penanda durasi 'for nearly a decade'!",
+    "sentenceAnatomy": "[Regional geothermal capacity] (Tunggal) + [has been expanding] (Durasi hingga kini) + [for nearly a decade].",
+    "optionReasons": [
+      "Tidak tepat: Present Simple tidak boleh dipasangkan dengan durasi 'for nearly a decade'.",
+      "Tepat: 'has been expanding' menekankan proses pertumbuhan berkesinambungan hingga sekarang.",
+      "Salah nuansa: Simple Past mengisyaratkan ekspansi sudah berhenti dan tidak menonjolkan kesinambungan hingga kini.",
+      "Salah jangkar: Past Perfect Continuous memerlukan kejadian lampau kedua sebagai titik henti."
+    ],
+    "productionSafe": false
+  },
+  {
+    "id": "q16b-3",
+    "topicId": "ex-b2-advanced-aspects",
+    "question": "By the time the volcano alert was lifted, seismologists _____ tremor patterns continuously for forty-eight hours.",
+    "options": [
+      "have been analyzing",
+      "are analyzing",
+      "had been analyzing",
+      "analyze"
+    ],
+    "correctIndex": 2,
+    "formula": "Past Perfect Continuous: By the time + V2 ('was lifted') + durasi ('for forty-eight hours') -> S + HAD BEEN + V-ing.",
+    "forbiddenRule": "Hindari memakai Present Perfect Continuous ('have been analyzing') bersama klausa lampau 'By the time ... was lifted'!",
+    "sentenceAnatomy": "[By the time ... was lifted] (Titik lampau) + [seismologists had been analyzing] (Durasi sebelum titik lampau) + [for 48 hours].",
+    "optionReasons": [
+      "Tidak tepat: 'have been' merujuk hingga detik ini, padahal status siaga sudah dicabut di masa lalu ('was lifted').",
+      "Salah tense: Present Continuous bertabrakan dengan 'was lifted'.",
+      "Tepat: durasi berkelanjutan yang berakhir pada titik waktu lampau wajib memakai 'had been analyzing'.",
+      "Salah tense: Present Simple tidak menyatakan durasi lampau."
+    ],
+    "productionSafe": false
+  },
+  {
+    "id": "q16b-4",
+    "topicId": "ex-b2-advanced-aspects",
+    "question": "By the end of 2029, the transit operator _____ all diesel feeder buses with electric units.",
+    "options": [
+      "replaces",
+      "has replaced",
+      "replaced",
+      "will have replaced"
+    ],
+    "correctIndex": 3,
+    "formula": "Future Perfect: By + [Batas Waktu Masa Depan: 'the end of 2029'] -> Subject + WILL HAVE + V3.",
+    "forbiddenRule": "Hindari memakai Present Perfect ('has replaced') atau Simple Past ('replaced') untuk tenggat masa depan 'By the end of 2029'!",
+    "sentenceAnatomy": "[By the end of 2029] (Tenggat depan) + [the transit operator] + [will have replaced] (Target rampung).",
+    "optionReasons": [
+      "Salah tense: Present Simple tidak menyatakan pencapaian selesai sebelum akhir 2029.",
+      "Salah waktu: 'has replaced' berarti sudah selesai hari ini, bukan target 2029.",
+      "Salah waktu: Simple Past hanya untuk masa lalu.",
+      "Tepat: Future Perfect 'will have replaced' menyatakan proses penggantian sudah rampung sebelum akhir 2029."
+    ],
+    "productionSafe": true,
+    "productionCue": "Kata dasar: replace (Future Perfect: will have + V3)"
+  },
+  {
+    "id": "q16b-5",
+    "topicId": "ex-b2-advanced-aspects",
+    "question": "By next September, the maritime research station _____ off the coast of Sulawesi for fifteen years.",
+    "options": [
+      "will have been operating",
+      "has been operating",
+      "is operating",
+      "will operate"
+    ],
+    "correctIndex": 0,
+    "formula": "Future Perfect Continuous: By + [Waktu Depan] + ... + for [Durasi] -> WILL HAVE BEEN + V-ing.",
+    "forbiddenRule": "Hindari memakai Present Perfect Continuous ('has been operating') bila tolok ukurnya masa depan ('By next September')!",
+    "sentenceAnatomy": "[By next September] (Titik depan) + [will have been operating] + [for fifteen years] (Akumulasi durasi).",
+    "optionReasons": [
+      "Tepat: kombinasi batas masa depan 'By next September' + durasi 'for fifteen years' mewajibkan Future Perfect Continuous.",
+      "Salah waktu: 'has been operating' berhenti pada hari ini, belum mencakup September depan.",
+      "Salah aspek: 'is operating' tidak dapat menampung akumulasi durasi 15 tahun.",
+      "Kurang tepat: 'will operate' gagal mengekspresikan durasi 15 tahun hingga batas waktu tersebut."
+    ],
+    "productionSafe": false
+  },
+  {
+    "id": "q16b-6",
+    "topicId": "ex-b2-advanced-aspects",
+    "question": "When the visiting delegates entered the main hall, the panel discussion _____.",
+    "options": [
+      "has already begun",
+      "had already begun",
+      "already begins",
+      "was already begin"
+    ],
+    "correctIndex": 1,
+    "formula": "Sequence of Tenses Lampau: When + V2 ('entered'), induk yang terjadi lebih awal memakai Past Perfect ('had already begun').",
+    "forbiddenRule": "Hindari memakai 'has' (Present) bersama 'entered' (Past) atau menulis 'was + V1' ('was begin')!",
+    "sentenceAnatomy": "[When ... entered] (Kejadian 2: V2) -> [the panel discussion had already begun] (Kejadian 1: Past Perfect, V3 dari begin = begun).",
+    "optionReasons": [
+      "Tidak tepat: 'has' adalah Present, melanggar Sequence of Tenses dengan 'entered'.",
+      "Tepat: 'had already begun' (had + V3) menunjukkan diskusi sudah dimulai sebelum delegasi masuk.",
+      "Salah tense: Present Simple bertabrakan dengan 'entered'.",
+      "Tidak tepat: 'was' tidak pernah boleh bertemu V1 'begin'."
+    ],
+    "productionSafe": false
+  },
+  {
+    "id": "q16b-7",
+    "topicId": "ex-b2-advanced-aspects",
+    "question": "Although they collaborated smoothly in 2024, the two architects _____ each other since university.",
+    "options": [
+      "had been knowing",
+      "have known",
+      "had known",
+      "were knowing"
+    ],
+    "correctIndex": 2,
+    "formula": "Stative Verb + Past Perfect: 'know' adalah Stative Verb (tidak memakai '-ing'), sehingga durasi sebelum titik lampau ('in 2024') memakai Past Perfect Simple ('had known').",
+    "forbiddenRule": "Hindari mengubah Stative Verb ('know', 'own', 'belong') menjadi Continuous ('had been knowing' / 'were knowing')!",
+    "sentenceAnatomy": "[collaborated in 2024] (Titik lampau) + [had known] (Past Perfect Simple Stative) + [since university].",
+    "optionReasons": [
+      "Tidak tepat: 'know' adalah Stative Verb sehingga dilarang dibentuk Continuous ('had been knowing').",
+      "Salah jangkar: 'have known' tidak menyelaraskan Sequence of Tenses dengan konteks lampau 'collaborated in 2024'.",
+      "Tepat: Past Perfect Simple 'had known' menghormati baik kronologi lampau maupun aturan Stative Verb.",
+      "Tidak tepat: 'were knowing' melanggar aturan Stative Verb."
     ]
+  },
+  {
+    "id": "q16b-8",
+    "topicId": "ex-b2-advanced-aspects",
+    "question": "After the coastal sensor array had recorded three consecutive pressure spikes, the warning signal _____ the harbor office.",
+    "options": [
+      "has reached",
+      "reaches",
+      "had reached",
+      "reached"
+    ],
+    "correctIndex": 3,
+    "formula": "Sequence of Tenses: After + Past Perfect ('had recorded' = Kejadian 1), Simple Past ('reached' = Kejadian 2).",
+    "forbiddenRule": "Hindari menaruh Past Perfect di kedua klausa sekaligus atau memakai Present ('has reached/reaches') setelah 'had recorded'!",
+    "sentenceAnatomy": "[After ... had recorded] (Kejadian 1: had + V3) -> [the warning signal reached] (Kejadian 2: V2).",
+    "optionReasons": [
+      "Salah urutan tense: Present Perfect tidak dipasangkan dengan 'After + Past Perfect'.",
+      "Salah tense: Present Simple bertabrakan dengan konteks lampau 'had recorded'.",
+      "Salah kronologi: 'had reached' membuat seolah sinyal tiba lebih dulu sebelum sensor merekam lonjakan.",
+      "Tepat: peristiwa yang terjadi sesudahnya memakai Simple Past V2 ('reached')."
+    ]
+  },
+  {
+    "id": "q02-7",
+    "topicId": "ex-b2-advanced-aspects",
+    "question": "She _____ never _____ to Europe before her fellowship began.",
+    "options": [
+      "had / been",
+      "have / been",
+      "did / gone",
+      "has / went"
+    ],
+    "correctIndex": 0,
+    "formula": "Past Perfect: Subject + had + never + V3 ('been') sebelum kejadian lampau ('began').",
+    "forbiddenRule": "Hindari memakai 'did + V3' atau 'has + V2 (went)'! Auxiliary Perfect wajib 'have/has/had + V3'.",
+    "sentenceAnatomy": "[She] + [had never been] (Past Perfect) + [before her fellowship began] (Simple Past).",
+    "optionReasons": [
+      "Tepat: 'had + been (V3)' menyatakan pengalaman sebelum titik waktu lampau 'began'.",
+      "Salah: 'She' tidak cocok dengan 'have' dan konteksnya lampau.",
+      "Tidak tepat: 'did' tidak pernah boleh diikuti V3 'gone'.",
+      "Salah: 'went' adalah V2 (bukan V3) dan 'has' bertabrakan dengan konteks lampau 'began'."
+    ],
+    "productionSafe": false
+  },
+  {
+    "id": "q21b-1",
+    "topicId": "ex-b2-academic-attribution",
+    "question": "[TOEFL Email] Could you confirm _____ a hands-on data analysis session on Friday afternoon?",
+    "options": [
+      "whether the seminar includes",
+      "whether does the seminar include",
+      "if does the seminar include",
+      "that the seminar includes"
+    ],
+    "correctIndex": 0,
+    "formula": "Indirect Yes/No Question Formal: confirm / ask / inquire + WHETHER/IF + Subject + Verb (urutan kalimat berita, tanpa 'does').",
+    "forbiddenRule": "Hindari memasukkan operator 'does' ('whether does the seminar include') di dalam pertanyaan tidak langsung!",
+    "sentenceAnatomy": "[Could you confirm] + [whether] (Yes/No connector) + [the seminar] (S) + [includes] (V).",
+    "optionReasons": [
+      "Tepat: 'whether + Subject + Verb' menjaga urutan pernyataan formal untuk email TOEFL/akademik.",
+      "Tidak tepat: membalik 'does + S' hanya sah pada pertanyaan langsung, bukan indirect question.",
+      "Tidak tepat: 'if does...' melanggar aturan urutan indirect question.",
+      "Kurang tepat makna: 'confirm that' mengasumsikan kepastian, sedangkan penanya sedang memastikan ya/tidaknya sesi tersebut ('whether')."
+    ],
+    "productionSafe": false
+  },
+  {
+    "id": "q21b-2",
+    "topicId": "ex-b2-academic-attribution",
+    "question": "[Academic Attribution] Several urban economists _____ that congestion pricing reduces peak traffic more equitably than flat fuel taxes.",
+    "options": [
+      "tell",
+      "contend",
+      "say to",
+      "speak"
+    ],
+    "correctIndex": 1,
+    "formula": "Academic Reporting Verbs (Stance): contend / argue / maintain / demonstrate + that-clause (tanpa objek orang).",
+    "forbiddenRule": "Hindari memakai 'tell' tanpa objek orang ('economists tell that...') atau 'speak that...' dalam tulisan akademik!",
+    "sentenceAnatomy": "[Several urban economists] + [contend] (Reporting Verb argumen) + [that congestion pricing reduces...].",
+    "optionReasons": [
+      "Salah pola: 'tell' wajib diikuti objek orang ('tell policymakers that...'), tidak boleh langsung 'tell that'.",
+      "Tepat: 'contend that' adalah verba pelaporan akademik bernuansa argumen terukur untuk IELTS/TOEFL.",
+      "Salah pola: 'say to' wajib diikuti objek orang ('say to the council that...').",
+      "Salah pola: 'speak' tidak mengambil klausa 'that' sebagai objek langsung."
+    ],
+    "productionSafe": false
+  },
+  {
+    "id": "q21b-3",
+    "topicId": "ex-b2-academic-attribution",
+    "question": "The research coordinator asked the assistant when _____ for peer review.",
+    "options": [
+      "were the lab results ready",
+      "are the lab results ready",
+      "the lab results were ready",
+      "did the lab results ready"
+    ],
+    "correctIndex": 2,
+    "formula": "Reported WH-Question: asked + person + WH-word ('when') + Subject ('the lab results') + Backshifted Verb ('were ready').",
+    "forbiddenRule": "Hindari mempertahankan inversi tanya ('when were the lab results ready') di dalam reported speech!",
+    "sentenceAnatomy": "[asked the assistant] (Induk lampau) + [when] + [the lab results] (S) + [were ready] (V backshift).",
+    "optionReasons": [
+      "Salah urutan: membalik 'were' sebelum subjek hanya sah pada kalimat tanya langsung.",
+      "Salah ganda: urutan tanya terbalik dan tidak melakukan backshift dari 'asked'.",
+      "Tepat: urutan Subject + Verb ('the lab results were ready') dengan backshift lampau yang konsisten.",
+      "Tidak tepat: 'did' tidak boleh digunakan untuk kata sifat 'ready' dan urutannya salah."
+    ],
+    "productionSafe": false
+  },
+  {
+    "id": "q21b-4",
+    "topicId": "ex-b2-academic-attribution",
+    "question": "In yesterday's lecture, the physicist reminded us that water _____ when it freezes into ice.",
+    "options": [
+      "was expanding",
+      "had expanded",
+      "would expand",
+      "expands"
+    ],
+    "correctIndex": 3,
+    "formula": "Pengecualian Backshift (Fakta Ilmiah Abadi): walaupun verba pelaporan lampau ('reminded'), hukum fisika/kebenaran universal TETAP memakai Present Simple ('expands').",
+    "forbiddenRule": "Hindari memundurkan tense fakta ilmiah universal menjadi 'had expanded' atau 'would expand'!",
+    "sentenceAnatomy": "[reminded us that] + [water expands] (Kebenaran ilmiah abadi -> Present Simple) + [when it freezes].",
+    "optionReasons": [
+      "Salah aspek: bukan kejadian sementara kemarin, melainkan sifat fisika tetap air.",
+      "Salah kronologi: 'had expanded' tidak dipakai untuk hukum alam abadi.",
+      "Salah makna: 'would expand' menunjukkan kondisi hipotesis/masa depan lampau.",
+      "Tepat: fakta ilmiah yang selalu berlaku tetap menggunakan Present Simple 'expands'."
+    ],
+    "productionSafe": true,
+    "productionCue": "Kata dasar: expand (fakta ilmiah tetap Present Simple)"
+  },
+  {
+    "id": "q21b-5",
+    "topicId": "ex-b2-academic-attribution",
+    "question": "The dean noted that every shortlisted fellow _____ a complete portfolio before the November deadline.",
+    "options": [
+      "had submitted",
+      "submits",
+      "will submit",
+      "is submitting"
+    ],
+    "correctIndex": 0,
+    "formula": "Backshift Lampau dalam Reported Speech: Past Simple / Present Perfect dalam tuturan asli mundur menjadi Past Perfect ('had submitted') setelah induk lampau ('noted').",
+    "forbiddenRule": "Hindari mencampur 'noted' + 'before the November deadline' dengan Present ('submits') atau 'will submit'!",
+    "sentenceAnatomy": "[The dean noted that] (Past reporting) + [every shortlisted fellow had submitted] (Backshift Past Perfect).",
+    "optionReasons": [
+      "Tepat: aksi yang selesai sebelum tenggat lampau dilaporkan dengan Past Perfect 'had submitted'.",
+      "Salah tense: Present Simple bertabrakan dengan peristiwa selesai sebelum tenggat lampau.",
+      "Salah backshift: setelah induk lampau 'noted', 'will' mundur menjadi 'would' (bukan 'will').",
+      "Salah tense: Present Continuous bertabrakan dengan induk lampau 'noted'."
+    ]
+  },
+  {
+    "id": "q21b-6",
+    "topicId": "ex-b2-academic-attribution",
+    "question": "The scholarship office _____ all finalists that the orientation schedule had been moved online.",
+    "options": [
+      "said",
+      "informed",
+      "explained",
+      "suggested"
+    ],
+    "correctIndex": 1,
+    "formula": "Reporting Verb dengan Objek Orang Langsung: inform / tell / remind / notify + PERSON ('all finalists') + that-clause.",
+    "forbiddenRule": "Hindari menulis 'said all finalists that...' atau 'explained all finalists that...' tanpa preposisi 'to'!",
+    "sentenceAnatomy": "[The scholarship office] + [informed] (Verb + Person langsung) + [all finalists] + [that ...].",
+    "optionReasons": [
+      "Salah pola: 'say' butuh 'to' sebelum objek orang ('said to all finalists that...').",
+      "Tepat: 'inform + Person + that-clause' adalah pola pelaporan resmi tanpa 'to'.",
+      "Salah pola: 'explain' tidak boleh langsung diikuti objek orang ('explained to all finalists that...').",
+      "Salah pola dan makna: 'suggest' tidak langsung diikuti objek orang dan maknanya bukan pengumuman jadwal."
+    ],
+    "productionSafe": false
+  },
+  {
+    "id": "q21b-7",
+    "topicId": "ex-b2-academic-attribution",
+    "question": "The senior reviewer urged the co-authors _____ every statistical table prior to final typesetting.",
+    "options": [
+      "verifying",
+      "verify",
+      "to verify",
+      "verified"
+    ],
+    "correctIndex": 2,
+    "formula": "Reported Directive / Request: urge / advise / ask / instruct / encourage + PERSON + TO + V1.",
+    "forbiddenRule": "Hindari memakai V-ing ('verifying') atau V1 tanpa 'to' ('verify') setelah 'urge + Person'!",
+    "sentenceAnatomy": "[urged] (Reporting Verb arahan) + [the co-authors] (Person) + [to verify] (To-Infinitive).",
+    "optionReasons": [
+      "Salah bentuk: 'urge + person' menuntut To-Infinitive, bukan Gerund.",
+      "Salah bentuk: hilang partikel 'to' setelah 'urged the co-authors'.",
+      "Tepat: 'urge + Person + to V1' adalah pola baku melaporkan imbauan/arahan.",
+      "Salah bentuk: V2/V3 tidak bisa mengikuti 'urged the co-authors'."
+    ],
+    "productionSafe": true,
+    "productionCue": "Kata dasar: verify (urge + person + to-Infinitive)"
+  },
+  {
+    "id": "q21b-8",
+    "topicId": "ex-b2-academic-attribution",
+    "question": "During the technical debriefing, the client wondered _____ under high-humidity conditions.",
+    "options": [
+      "why did the prototype fail",
+      "why failed the prototype",
+      "why was the prototype fail",
+      "why the prototype failed"
+    ],
+    "correctIndex": 3,
+    "formula": "Embedded Question setelah 'wondered': wondered + WH-word ('why') + Subject ('the prototype') + Verb ('failed').",
+    "forbiddenRule": "Hindari memakai 'did + S + V1' atau 'was + V1' di dalam klausa setelah 'wondered why'!",
+    "sentenceAnatomy": "[the client wondered] + [why] + [the prototype] (S) + [failed] (V2 normal).",
+    "optionReasons": [
+      "Salah urutan: 'did the prototype fail' adalah urutan tanya langsung, dilarang setelah 'wondered'.",
+      "Salah urutan: membalik Verb sebelum Subject tidak gramatikal di sini.",
+      "Tidak tepat: 'was' tidak boleh bertemu V1 'fail' dan urutannya terbalik.",
+      "Tepat: urutan berita normal Subject ('the prototype') + Past Verb ('failed')."
+    ],
+    "productionSafe": false
   }
 ];

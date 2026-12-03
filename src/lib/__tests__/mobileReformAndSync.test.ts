@@ -140,10 +140,10 @@ describe("Mobile UI/UX reform, CSS cascade hygiene & unified mistake sync", () =
     expect(items.some((i) => i.sourceType === "doctor")).toBe(true);
   });
 
-  it("maintains 1:1 parity for all 24 structured exercise topics & 6 passing-grade assessments on iOS", async () => {
+  it("maintains 1:1 parity for all 28 structured exercise topics & 7 passing-grade assessments on iOS", async () => {
     expect(EXERCISE_DOMAINS).toHaveLength(6);
-    expect(EXERCISE_TOPICS).toHaveLength(24);
-    expect(ASSESSMENT_BATTERIES).toHaveLength(6);
+    expect(EXERCISE_TOPICS).toHaveLength(28);
+    expect(ASSESSMENT_BATTERIES).toHaveLength(7);
 
     for (const topic of EXERCISE_TOPICS) {
       expect(topic.cheatSheet.coreFormula.length).toBeGreaterThanOrEqual(2);
@@ -242,9 +242,28 @@ describe("Mobile UI/UX reform, CSS cascade hygiene & unified mistake sync", () =
     expect(t26.band1to6).toBeLessThanOrEqual(6.0);
 
     expect(checkProductionAnswer("won't", "will not")).toBe(true);
+    expect(checkProductionAnswer("cancelling", "canceling", ["cancelling"])).toBe(true);
     expect(
-      shouldUseProductionSlot({ question: "They ___ finished already.", correctAnswer: "have" }, 0, true),
+      shouldUseProductionSlot(
+        { question: "They ___ finished already.", correctAnswer: "have", options: ["have", "has", "had"] },
+        0,
+        true,
+      ),
+    ).toBe(false);
+    expect(
+      shouldUseProductionSlot(
+        { question: "They ___ finished already.", correctAnswer: "have", options: ["have", "has", "had"] },
+        0,
+        false,
+      ),
     ).toBe(true);
+    expect(
+      shouldUseProductionSlot(
+        { question: "The consultant provided ___ valuable advice.", correctAnswer: "a great deal of" },
+        0,
+        false,
+      ),
+    ).toBe(false);
 
     expect(MASTERY_STAGES).toHaveLength(6);
     expect(MASTERY_UNITS).toHaveLength(46);
@@ -766,5 +785,21 @@ describe("Mobile UI/UX reform, CSS cascade hygiene & unified mistake sync", () =
       }
     }
     expect(violations).toEqual([]);
+
+    // 4. v1.0.5 Liquid Glass Jewel Card stage in QuizScreen & CSS primitives (preserving frameless .qtop/.studio-bottombar)
+    const quizSrc = fs.readFileSync(path.join(APP_ROOT, "src/screens/QuizScreen.tsx"), "utf8");
+    expect(quizSrc).toContain("glass-stage-card");
+    expect(quizSrc).toContain("glass-subpanel");
+    expect(quizSrc).toContain("glass-opt-btn");
+    expect(quizSrc).toContain("glass-pill-btn");
+    expect(quizSrc).toContain("glass-input");
+    expect(quizSrc).toContain("glass-cue-badge");
+    expect(quizSrc).toContain("useState<boolean>(false)");
+    expect(quizSrc).toContain("acceptedAnswers");
+    expect(quizSrc).toContain('className="qtop"');
+    expect(quizSrc).toContain('className="studio-bottombar"');
+    expect(css).toContain(".glass-opt-btn.is-selected");
+    expect(css).toContain(".glass-cue-badge");
+    expect(css).toContain(":is(.sol, .glass-stage-card) .glass-input");
   });
 });

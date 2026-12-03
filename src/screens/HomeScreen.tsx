@@ -18,6 +18,7 @@ import {
   ROADMAP_PHASES,
   normalizeActiveCompletedTopics,
 } from "../data/curriculumMeta";
+import { EXERCISE_TOPICS } from "../data/structured-exercises-meta";
 import { reconcilePersistedRoadmap } from "../lib/roadmapEngine";
 import { shuffleQuestionOptionsWithSeed } from "../lib/optionShuffle";
 import { toLocalISO } from "../lib/widgetSnapshot";
@@ -457,7 +458,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         >
           <span className="home-tile__top">
             <BookOpen className="home-tile__ico" aria-hidden="true" />
-            <span className="chip">24 Topik</span>
+            <span className="chip">{EXERCISE_TOPICS.length} Topik</span>
           </span>
           <span className="home-tile__copy">
             <strong>Exercises</strong>

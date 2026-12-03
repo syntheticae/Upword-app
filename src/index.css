@@ -475,6 +475,26 @@ button.sol:active {
   opacity: 0.4;
 }
 
+.glass-pill-btn.is-active {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #140f1d;
+}
+
+.glass-cue-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
 .glass-cta-btn {
   display: inline-flex;
   align-items: center;
@@ -533,6 +553,21 @@ button.sol:active {
   font-size: 11.5px;
   font-weight: 700;
   flex: none;
+}
+
+.glass-opt-btn.is-selected {
+  background: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.78);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    0 0 0 1px rgba(255, 255, 255, 0.24),
+    0 8px 18px -10px rgba(0, 0, 0, 0.32);
+}
+
+.glass-opt-btn.is-selected .glass-opt-key {
+  background: #ffffff;
+  border-color: transparent;
+  color: #121018;
 }
 
 .glass-opt-btn.is-correct {
@@ -613,26 +648,35 @@ button.sol:active {
   color: #ffffff;
 }
 
-.glass-input {
+:is(.sol, .glass-stage-card) .glass-input {
+  display: block;
   width: 100%;
-  min-height: 44px;
+  min-height: 46px;
+  margin-top: 0;
   padding: 10px 14px;
   border-radius: 15px;
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.26);
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.28);
   color: #ffffff;
+  font-weight: 600;
   outline: none;
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
+  transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-.glass-input::placeholder {
-  color: rgba(255, 255, 255, 0.62);
+:is(.sol, .glass-stage-card) .glass-input::placeholder {
+  color: rgba(255, 255, 255, 0.64);
 }
 
-.glass-input:focus {
-  border-color: rgba(255, 255, 255, 0.68);
-  background: rgba(255, 255, 255, 0.18);
+:is(.sol, .glass-stage-card) .glass-input:focus {
+  border-color: rgba(255, 255, 255, 0.78);
+  background: rgba(255, 255, 255, 0.20);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.22);
+}
+
+:is(.sol, .glass-stage-card) .glass-input:disabled {
+  opacity: 0.78;
 }
 
 /* Stacked Liquid-Glass Cards (.stk) for Exercises Deck */

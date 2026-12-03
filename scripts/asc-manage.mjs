@@ -539,13 +539,13 @@ async function updateAndSubmit(
     "Thank you for reviewing Upword.",
     "",
     "1. Guideline 4 & Universal Responsive Layout:",
-    `In build ${marketingVersion} (${buildNumber}), Upword renders as a native full-bleed Liquid Glass layout across iPhone, iPad Air 11-inch, and iPad Pro 13-inch in both Portrait and Landscape orientations. What is updated in ${marketingVersion}: frameless floating frosted-glass top/bottom module controls, unified Liquid Glass accent states, 45 core CEFR A1-C1 grammar modules plus 3 C1 enrichment modules (48 total) with Fase 1 jargon-free prologs and IELTS/TOEFL iBT 2026 exam mapping, 6 specialization tracks interleaved in Study Plan, multi-skill Adaptive CEFR Placement Diagnostic (Grammar, Reading, Listening, Writing), 164 Verb Forms drills, Oxford 3000 SRS flashcards, PEEL Academic Writing studio, IPA Phonetics & Shadowing lab, and unified 4-layer Mistake Bank SRS synced to Supabase/iCloud and Home/Lock Screen WidgetKit.`,
+    `In build ${marketingVersion} (${buildNumber}), Upword renders as a native full-bleed Liquid Glass layout across iPhone, iPad Air 11-inch, and iPad Pro 13-inch in both Portrait and Landscape orientations. What is updated in ${marketingVersion}: upgraded Liquid Glass Jewel Card stage in Exercises and Assessments (preserving frameless floating top/bottom controls), 28 structured exercise topics aligned 1-to-1 with all 48 curriculum modules (45 core CEFR A1-C1 + 3 C1 enrichment) plus IELTS & TOEFL Exam Lab, 7 zero-leakage 100% MCQ assessment batteries (ASSESS-01 through ASSESS-05, IELTS-GRA, TOEFL-SWE), and default MCQ practice with opt-in Guided Production typing mode (explicit lemma cues and exact hint masking).`,
     "",
     "2. Demo & Guest Access:",
-    "No login is required to explore the core experience. Tap 'Lanjutkan Mode Tamu' on the welcome screen to enter Guest Mode directly and test Beranda, Latihan, Ujian, Progres (Roadmap, Statistik, Bank Khilaf), and Lab Bahasa. Sign in with Apple, Email, plus permanent self-service in-app Account Deletion are available in Profil.",
+    "No login is required to explore the core experience. Tap 'Lanjutkan Mode Tamu' on the welcome screen to enter Guest Mode directly and test Dashboard, Roadmap, Practice (28 Exercises, Language Studios, Mistake Review), Assessment (7 CBT batteries, Mock IELTS/TOEFL, CEFR Diagnostic), and Progress. Sign in with Apple, Email, plus permanent self-service in-app Account Deletion are available in Profile.",
     "",
     "3. In-App Purchases & Subscriptions:",
-    "Upword Pro Bulanan, Upword Pro Tahunan, and Upword Pro Selamanya use StoreKit 2 via RevenueCat. Restore Purchases, Manage Subscription, Privacy Policy, Terms of Service, and Apple Standard EULA links are visible in the Paywall and Profil.",
+    "Upword Pro Bulanan, Upword Pro Tahunan, and Upword Pro Selamanya use StoreKit 2 via RevenueCat. Restore Purchases, Manage Subscription, Privacy Policy, Terms of Service, and Apple Standard EULA links are visible in the Paywall and Profile.",
   ].join("\n");
 
   try {
@@ -689,7 +689,7 @@ async function main() {
   const cancelActiveReview = env("ASC_CANCEL_ACTIVE_REVIEW", "false") === "true";
   const whatsNewText = env(
     "ASC_WHATS_NEW",
-    "Pembaruan besar Upword 1.0.4:\n- Kurikulum 2026+ baru: 45 modul inti CEFR A1-C1 + 3 pengayaan C1, 2 modul prolog dasar tanpa jargon, pemetaan langsung ke tugas IELTS & TOEFL iBT 2026, serta 6 Track spesialisasi terintegrasi di Study Plan.\n- Tes Penempatan Multi-Skill (Grammar, Reading, Listening, Writing), Bank Khilaf 4 lapis dengan SRS, dan 164 latihan Verb Forms.\n- Tampilan baru lebih minimalis dan modern: tombol melayang frameless di halaman modul serta palet Liquid Glass terpadu yang nyaman di mata.",
+    "Pembaruan Upword 1.0.5:\n- Tampilan kuis baru dengan Liquid Glass Jewel Card yang jernih dan kontras di tema Terang maupun Gelap, tetap dengan tombol melayang frameless.\n- 28 topik Exercises selaras 100% dengan seluruh 48 modul Kurikulum 2026+ (5 Fase CEFR A1-C1 + Lab Ujian IELTS & TOEFL) dan 7 baterai Assessment 100% Pilihan Ganda tanpa kebocoran level antar fase.\n- Mode latihan default Pilihan Ganda yang cepat, dilengkapi tombol opsional Mode Ketik Terpandu dengan petunjuk kata dasar dan akurasi pemeriksaan jawaban yang disempurnakan.",
   );
 
   if (!keyId || !issuerId || !rawKey) {

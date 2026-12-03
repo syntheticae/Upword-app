@@ -771,8 +771,8 @@ export const ROADMAP_PHASES: RoadmapPhaseMeta[] = [
       "modul-a2-core-verb-patterns-and-clauses",
       "modul-a2-spelling-word-formation",
     ],
-    alignedExerciseDomainIds: ["parts_of_speech", "tenses_timeline"],
-    alignedBatteryIds: ["assess-foundation-a1-a2"],
+    alignedExerciseDomainIds: ["parts_of_speech"],
+    alignedBatteryIds: ["assess-elementary-a2"],
     pairedSkills: [
       {
         id: "a2-word-formation",
@@ -819,7 +819,7 @@ export const ROADMAP_PHASES: RoadmapPhaseMeta[] = [
       "modul-b1-defining-relative-clauses",
       "modul-29-passive-voice",
     ],
-    alignedExerciseDomainIds: ["parts_of_speech", "sentence_concordance"],
+    alignedExerciseDomainIds: ["sentence_concordance"],
     alignedBatteryIds: ["assess-concordance-b1"],
     pairedSkills: [
       {
@@ -869,7 +869,7 @@ export const ROADMAP_PHASES: RoadmapPhaseMeta[] = [
       "modul-b2-discourse-cohesion",
       "modul-b1-reported-speech",
     ],
-    alignedExerciseDomainIds: ["sentence_concordance", "tenses_timeline", "advanced_syntax"],
+    alignedExerciseDomainIds: ["tenses_timeline"],
     alignedBatteryIds: ["assess-tenses-b2"],
     pairedSkills: [
       {
@@ -917,7 +917,7 @@ export const ROADMAP_PHASES: RoadmapPhaseMeta[] = [
       "modul-c1-absolute-register",
     ],
     alignedExerciseDomainIds: ["advanced_syntax", "exam_structure"],
-    alignedBatteryIds: ["assess-advanced-c1", "assess-toefl-swe", "assess-ielts-gra-lexis"],
+    alignedBatteryIds: ["assess-advanced-c1", "assess-ielts-gra-lexis", "assess-toefl-swe"],
     pairedSkills: [
       {
         id: "c1-ielts-task2",

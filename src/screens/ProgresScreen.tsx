@@ -415,12 +415,12 @@ export const ProgresScreen: React.FC<ProgresScreenProps> = ({
           </div>
         </div>
 
-        {/* 24-Topic Fundamental Exercises & 6 Assessment Passing-Grade Matrix */}
+        {/* Structured Fundamental Exercises & Passing-Grade Assessment Matrix */}
         <div className="sf" style={{ padding: 16, display: "grid", gap: 12 }}>
           <div className="between" style={{ alignItems: "center" }}>
             <div>
               <strong style={{ display: "block", fontSize: 15 }}>
-                24 Topik &amp; 6 Assessment PG
+                {EXERCISE_TOPICS.length} Topik &amp; {ASSESSMENT_BATTERIES.length} Assessment PG
               </strong>
               <span className="mut" style={{ fontSize: 12 }}>
                 {testedTopicCount}/{EXERCISE_TOPICS.length} topik diuji · {passedBatteryCount}/{ASSESSMENT_BATTERIES.length} lulus Passing Grade
