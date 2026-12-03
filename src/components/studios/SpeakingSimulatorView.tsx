@@ -31,6 +31,7 @@ import {
   Toefl2026SpeakingPanel,
 } from "./Toefl2026SpeakingPanel";
 import type { AttemptRecord } from "../../types";
+import { useScrollToTop } from "../../lib/scroll";
 
 type Phase = "idle" | "prep" | "recording" | "review";
 
@@ -73,6 +74,7 @@ export const SpeakingSimulatorView: React.FC<SpeakingSimulatorViewProps> = ({
 }) => {
   const [studioMode, setStudioMode] = useState<"cue-card" | "toefl-2026">("cue-card");
   const [selectedPromptId, setSelectedPromptId] = useState<string>(SPEAKING_PROMPTS[0].id);
+  useScrollToTop([studioMode, selectedPromptId]);
   const [phase, setPhase] = useState<Phase>("idle");
   const [secondsLeft, setSecondsLeft] = useState<number>(SPEAKING_PROMPTS[0].prepSeconds);
   const [spokenSeconds, setSpokenSeconds] = useState<number>(0);

@@ -63,6 +63,7 @@ import {
 import { applyPlacementSkipToMasteryPath } from "@/lib/masteryPathService";
 import { progressRepository } from "@/services/storage";
 import { triggerSelectionHaptic, triggerSuccessHaptic } from "@/lib/haptics";
+import { useScrollToTop } from "@/lib/scroll";
 import { ConfirmSheetModal } from "@/components/ConfirmSheetModal";
 import type { AttemptRecord } from "@/types";
 import { clsx } from "clsx";
@@ -453,6 +454,8 @@ export function DiagnosticView({
   );
   const [retakeConfirmOpen, setRetakeConfirmOpen] = useState(false);
 
+  useScrollToTop([stage, currentGrammarQ?.id, vocabIndex]);
+
   const usedIdsRef = useRef<Set<string>>(new Set());
   const startedAtRef = useRef<number>(Date.now());
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -521,7 +524,6 @@ export function DiagnosticView({
     setAppliedLevel(false);
     setAppliedSkippedCount(0);
     setStage("grammar");
-    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const finalizeSession = useCallback(
@@ -726,7 +728,6 @@ export function DiagnosticView({
       setAppliedSkippedCount(0);
       setStage("results");
       saveStoredPlacement(stored);
-      window.scrollTo({ top: 0, behavior: "smooth" });
 
       const testedTotal = placement.dimensions.reduce(
         (sum, d) => sum + (d.skipped ? 0 : d.totalCount),
@@ -790,7 +791,6 @@ export function DiagnosticView({
 
     if (updatedRecords.length >= GRAMMAR_COUNT) {
       setStage("vocabulary");
-      window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
 
@@ -804,7 +804,6 @@ export function DiagnosticView({
     );
     if (!nextQ) {
       setStage("vocabulary");
-      window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
     usedIdsRef.current.add(nextQ.id);
@@ -829,7 +828,6 @@ export function DiagnosticView({
 
     if (vocabIndex + 1 >= vocabQuestions.length) {
       setStage("reading");
-      window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
     setVocabIndex((prev) => prev + 1);
@@ -844,7 +842,6 @@ export function DiagnosticView({
     if (stage !== "reading" || readingAnsweredCount < readingBundle.questions.length) return;
     void triggerSelectionHaptic();
     setStage("listening");
-    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   // Stage 4: Mini-Listening handlers
@@ -929,7 +926,6 @@ export function DiagnosticView({
     setRetakeConfirmOpen(false);
     submittedRef.current = false;
     setStage("setup");
-    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   // =========================================================================

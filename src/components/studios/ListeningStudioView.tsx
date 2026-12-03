@@ -21,6 +21,7 @@ import {
 import { LISTENING_AUDIO_MANIFEST } from "../../data/listening-audio-manifest";
 import { recordMistakes } from "../../lib/mistakeBankService";
 import { shuffleQuestionOptionsWithSeed } from "../../lib/optionShuffle";
+import { useScrollToTop } from "../../lib/scroll";
 import type { AttemptRecord } from "../../types";
 
 interface ListeningStudioViewProps {
@@ -39,6 +40,7 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({
   onRecordAttempt,
 }) => {
   const [selectedTrackId, setSelectedTrackId] = useState<string>(LISTENING_TRACKS[0].id);
+  useScrollToTop([selectedTrackId]);
   const [cbtExamMode, setCbtExamMode] = useState(false);
   const [cbtPlayedOnce, setCbtPlayedOnce] = useState(false);
   const [cbtReviewSecLeft, setCbtReviewSecLeft] = useState<number | null>(null);

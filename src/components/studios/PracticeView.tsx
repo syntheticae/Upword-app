@@ -27,6 +27,7 @@ import { gradeIeltsGapFill } from '@/lib/examScoring';
 import { shuffleQuestionOptionsWithSeed } from '@/lib/optionShuffle';
 import { progressRepository } from '@/services/storage';
 import { recordMistakes } from '@/lib/mistakeBankService';
+import { useScrollToTop } from '@/lib/scroll';
 import { ConfirmSheetModal } from '@/components/ConfirmSheetModal';
 import { upwordToast } from '@/stores/useToastStore';
 import type { AttemptRecord } from '@/types';
@@ -118,6 +119,8 @@ export function PracticeView({
   const [ieltsSubmitted, setIeltsSubmitted] = useState<Record<string, boolean>>({});
   const [ieltsCorrectMap, setIeltsCorrectMap] = useState<Record<string, boolean>>({});
   const [ieltsWordLimitExceededMap, setIeltsWordLimitExceededMap] = useState<Record<string, boolean>>({});
+
+  useScrollToTop([activeMode, currentQuizIndex, currentDoctorIndex, ieltsIndex]);
   const [ieltsScore, setIeltsScore] = useState({ correct: 0, total: 0 });
   const [ieltsTextInput, setIeltsTextInput] = useState<Record<string, string>>({});
   const [mobilePassageOpen, setMobilePassageOpen] = useState(false);

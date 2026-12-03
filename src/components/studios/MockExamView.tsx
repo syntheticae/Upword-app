@@ -35,6 +35,7 @@ import {
   type ToeflAdaptiveRouteDecision,
 } from "@/lib/toeflAdaptiveRouter";
 import { recordMistakes } from "@/lib/mistakeBankService";
+import { scrollToTop, useScrollToTop } from "@/lib/scroll";
 import { UPWORD_STORAGE_KEYS } from "@/lib/storageKeys";
 import { progressRepository } from "@/services/storage";
 import { getPreferredDialect } from "@/services/speech";
@@ -232,6 +233,25 @@ export function MockExamView({
   const [focusedEvidenceNonce, setFocusedEvidenceNonce] = useState(0);
   const [activeTypeFilter, setActiveTypeFilter] = useState<string | null>(null);
   const [scoreReport, setScoreReport] = useState<ScoreReportSummary | null>(null);
+  const passagePaneRef = useRef<HTMLDivElement | null>(null);
+  const questionBodyRef = useRef<HTMLDivElement | null>(null);
+
+  useScrollToTop([
+    selectedPackIdx,
+    activeSectionIdx,
+    currentQuestionIndex,
+    isSubmitted,
+    postSubmitView,
+    mobileTab,
+  ]);
+
+  useEffect(() => {
+    scrollToTop(questionBodyRef.current);
+  }, [selectedPackIdx, activeSectionIdx, currentQuestionIndex]);
+
+  useEffect(() => {
+    scrollToTop(passagePaneRef.current);
+  }, [selectedPackIdx, activeSectionIdx]);
 
   const setQuizFontSize = useCallback((size: QuizFontSize) => {
     setQuizFontSizeState(size);
@@ -1276,7 +1296,10 @@ export function MockExamView({
                   mobileTab === "questions" ? "hidden lg:block" : "block",
                 )}
               >
-                <div className="rounded-3xl apple-card lg:max-h-[calc(100dvh-210px)] lg:overflow-y-auto overflow-hidden flex flex-col">
+                <div
+                  ref={passagePaneRef}
+                  className="rounded-3xl apple-card lg:max-h-[calc(100dvh-210px)] lg:overflow-y-auto overflow-hidden flex flex-col"
+                >
                   <InteractivePassageReader
                     passageKey={`${currentExam.id}:${currentSection.id}`}
                     title={passage.title}
@@ -1374,7 +1397,10 @@ export function MockExamView({
               {/* Active Question Card */}
               {currentQuestion && (
                 <div className="rounded-3xl apple-card overflow-hidden flex flex-col lg:max-h-[calc(100dvh-290px)]">
-                  <div className="flex-1 min-h-0 lg:overflow-y-auto p-5 sm:p-6 pb-8 space-y-5">
+                  <div
+                    ref={questionBodyRef}
+                    className="flex-1 min-h-0 lg:overflow-y-auto p-5 sm:p-6 pb-8 space-y-5"
+                  >
                     {currentSection?.instructions && (
                       <div className="px-3.5 py-2.5 rounded-2xl apple-sub-box text-xs text-[var(--text-secondary)] leading-relaxed">
                         <strong className="text-[var(--text-primary)]">

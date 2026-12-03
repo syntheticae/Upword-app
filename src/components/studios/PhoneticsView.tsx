@@ -13,6 +13,7 @@ import { MINIMAL_PAIRS_DATA } from '@/data/upword-collocations';
 import { BrowserAudioRecorder } from '@/services/audio-recorder';
 import { playTextToSpeech, stopTextToSpeech } from '@/services/speech';
 import { Fluency432Panel, IndonesianProsodyPanel } from './ProsodyAndFluencyTabs';
+import { useScrollToTop } from '@/lib/scroll';
 import { clsx } from 'clsx';
 
 interface PhonemeItem {
@@ -86,6 +87,7 @@ export function PhoneticsView() {
   const [activeCategoryFilter, setActiveCategoryFilter] = useState<string>('all');
   const [selectedPhonemeSymbol, setSelectedPhonemeSymbol] = useState<string>(PHONEME_DATA[0].symbol);
   const [activeMinimalPairIndex, setActiveMinimalPairIndex] = useState<number>(0);
+  useScrollToTop([viewTab, activeMinimalPairIndex]);
 
   // Voice Recorder State
   const [isRecording, setIsRecording] = useState<boolean>(false);

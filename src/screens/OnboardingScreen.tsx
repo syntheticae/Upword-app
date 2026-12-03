@@ -12,6 +12,7 @@ import {
   PenTool,
 } from "lucide-react";
 import { DateTimeField } from "../components/DateTimeField";
+import { useScrollToTop } from "../lib/scroll";
 import type { ExamPlan, ThemeMode } from "../types";
 
 interface OnboardingScreenProps {
@@ -98,6 +99,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
   onComplete,
 }) => {
   const [step, setStep] = useState<1 | 2>(1);
+  useScrollToTop([step]);
   const [englishGoal, setEnglishGoal] = useState<string>(initialGoal || "IELTS Academic");
   const [startingLevelChoice, setStartingLevelChoice] = useState<"A1" | "B1" | "B2" | "diagnostic">("B1");
   const [targetAccuracy, setTargetAccuracy] = useState<number>(initialAccuracy || 80);

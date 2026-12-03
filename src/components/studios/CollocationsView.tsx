@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Sparkles,
   Search,
@@ -15,6 +15,7 @@ import {
   DIRECT_TRANSLATION_TRAPS_DATA,
 } from '@/data/upword-collocations';
 import { recordMistakes } from '@/lib/mistakeBankService';
+import { scrollToTop, useScrollToTop } from '@/lib/scroll';
 import { SheetPortal } from '@/components/SheetPortal';
 import { renderInlineMarkdown } from '@/components/ui/RichMarkdown';
 import { clsx } from 'clsx';
@@ -42,6 +43,15 @@ export function CollocationsView() {
 
   // Mobile (<1024px) interactive drill sheet
   const [mobileDrillOpen, setMobileDrillOpen] = useState<boolean>(false);
+  const drillSheetRef = useRef<HTMLDivElement | null>(null);
+
+  useScrollToTop([collocationSubTab, activeConfusableIndex]);
+
+  useEffect(() => {
+    if (mobileDrillOpen) {
+      scrollToTop(drillSheetRef.current);
+    }
+  }, [mobileDrillOpen, activeCollocationId, activePrepId, activeTrapId]);
 
   const openMobileDrillIfNarrow = () => {
     if (typeof window !== 'undefined' && window.innerWidth < 1024) {
@@ -1012,7 +1022,7 @@ export function CollocationsView() {
             aria-modal="true"
             aria-label="Latihan Kolokasi Interaktif"
           >
-            <div className="sheet" onClick={(e) => e.stopPropagation()} style={{ maxHeight: '86vh', overflowY: 'auto' }}>
+            <div ref={drillSheetRef} className="sheet" onClick={(e) => e.stopPropagation()} style={{ maxHeight: '86vh', overflowY: 'auto' }}>
               <div className="sheet-handle" aria-hidden="true" />
               <div className="flex justify-end mb-2">
                 <button

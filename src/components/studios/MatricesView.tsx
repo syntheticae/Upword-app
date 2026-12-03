@@ -9,12 +9,14 @@ import {
   XRAY_SENTENCES_DATA,
 } from '@/data/upword-matrices';
 import { renderInlineMarkdown } from '@/components/ui/RichMarkdown';
+import { useScrollToTop } from '@/lib/scroll';
 import { clsx } from 'clsx';
 
 type MatrixTab = 'tenses' | 'irregular' | 'nouns' | 'punctuation' | 'have-has-had' | 'xray';
 
 export function MatricesView() {
   const [activeTab, setActiveTab] = useState<MatrixTab>('tenses');
+  useScrollToTop([activeTab]);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTenseDimension, setSelectedTenseDimension] = useState<'all' | 'Present' | 'Past' | 'Future'>('all');
   const [selectedVerbPattern, setSelectedVerbPattern] = useState<'all' | 'A-B-C' | 'A-B-B' | 'A-B-A' | 'A-A-A'>('all');

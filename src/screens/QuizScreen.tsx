@@ -12,6 +12,7 @@ import {
   X,
 } from "lucide-react";
 import { triggerSelectionHaptic } from "../lib/haptics";
+import { useScrollToTop } from "../lib/scroll";
 import { SheetPortal } from "../components/SheetPortal";
 import { ConfirmSheetModal } from "../components/ConfirmSheetModal";
 import { FourLayerExplanationCard } from "../components/exercises/FourLayerExplanationCard";
@@ -291,6 +292,8 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
   useEffect(() => {
     setProductionDraft(current ? answersRef.current[current.id] || "" : "");
   }, [current?.id]);
+
+  useScrollToTop([idx]);
 
   if (!current) {
     return (

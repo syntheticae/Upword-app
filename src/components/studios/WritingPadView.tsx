@@ -9,6 +9,7 @@ import type { RubricCriterion, WritingRubricExercise } from '@/types/exercise';
 import type { AttemptRecord } from '@/types';
 import type { WritingSubmission } from '@/types/user';
 import { progressRepository } from '@/services/storage';
+import { useScrollToTop } from '@/lib/scroll';
 
 const IELTS_TASK1_CRITERIA: RubricCriterion[] = [
   {
@@ -732,6 +733,7 @@ interface WritingPadViewProps {
 export function WritingPadView({ onRecordAttempt }: WritingPadViewProps) {
   const [writingTier, setWritingTier] = useState<'scaffolded' | 'academic'>('academic');
   const [selectedPromptIndex, setSelectedPromptIndex] = useState(0);
+  useScrollToTop([writingTier, selectedPromptIndex]);
   const [examModeNoSpellcheck, setExamModeNoSpellcheck] = useState(false);
   const [savedEssays, setSavedEssays] = useState<WritingSubmission[]>([]);
   const [historyOpen, setHistoryOpen] = useState(false);

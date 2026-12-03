@@ -23,6 +23,7 @@ import { progressRepository } from "@/services/storage";
 import { recordMistakes } from "@/lib/mistakeBankService";
 import { completeDailyMissionByAction } from "@/lib/dailyMissions";
 import { triggerSelectionHaptic, triggerSuccessHaptic } from "@/lib/haptics";
+import { scrollToTop, useScrollToTop } from "@/lib/scroll";
 import { SheetPortal } from "@/components/SheetPortal";
 import { StudioTopBar } from "@/components/ui/StudioTopBar";
 import { FormulaDisplay, RichMarkdown, renderInlineMarkdown } from "@/components/ui/RichMarkdown";
@@ -106,11 +107,12 @@ export function LessonView({
       ? lessonData.track.lessons[currentLessonIndex + 1]
       : null;
 
+  useScrollToTop([trackSlug, lessonSlug, activeTab]);
+
   const handleSelectUnit = useCallback(
     (targetLessonSlug: string) => {
       if (!lessonData) return;
       void triggerSelectionHaptic();
-      window.scrollTo({ top: 0, behavior: "smooth" });
       onSelectLesson?.(lessonData.track.slug, targetLessonSlug);
     },
     [lessonData, onSelectLesson],
@@ -252,7 +254,7 @@ export function LessonView({
     setCorrectExercises({});
     sessionRecordedRef.current = false;
     setPracticeResetSeed((s) => s + 1);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    scrollToTop();
   };
 
   const tabItems: Array<{ id: LessonViewTab; label: string }> = [
@@ -432,10 +434,7 @@ export function LessonView({
               role="tab"
               aria-selected={activeTab === tab.id}
               className={activeTab === tab.id ? "on" : undefined}
-              onClick={() => {
-                setActiveTab(tab.id);
-                window.scrollTo({ top: 0, behavior: "smooth" });
-              }}
+              onClick={() => setActiveTab(tab.id)}
             >
               {tab.label}
             </button>
@@ -587,10 +586,7 @@ export function LessonView({
                     </div>
                     <button
                       type="button"
-                      onClick={() => {
-                        setActiveTab("practice");
-                        window.scrollTo({ top: 0, behavior: "smooth" });
-                      }}
+                      onClick={() => setActiveTab("practice")}
                       className="px-5 min-h-[44px] rounded-full text-xs font-bold gm-cta-grad flex items-center gap-2 shrink-0 tactile-btn"
                     >
                       <span>Mulai Latihan ({exercises.length})</span>
@@ -754,10 +750,7 @@ export function LessonView({
                           </button>
                           <button
                             type="button"
-                            onClick={() => {
-                              setActiveTab("summary");
-                              window.scrollTo({ top: 0, behavior: "smooth" });
-                            }}
+                            onClick={() => setActiveTab("summary")}
                             className="px-4 min-h-[44px] rounded-full bg-white text-[#09090b] text-xs font-bold inline-flex items-center gap-1.5"
                           >
                             <span>Buka Rangkuman Inti</span>

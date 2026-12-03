@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { RotateCcw, CheckCircle2, Sparkles, Keyboard, Puzzle } from 'lucide-react';
 import { PARAPHRASING_TASKS_DATA, ParaphraseTask } from '@/data/upword-matrices';
+import { useScrollToTop } from '@/lib/scroll';
 import { clsx } from 'clsx';
 
 const STOP_WORDS = new Set(['the', 'a', 'an', 'of', 'to', 'in', 'on', 'at', 'is', 'are', 'was', 'were', 'and', 'or', 'that', 'this']);
@@ -109,6 +110,8 @@ export function SyntaxView() {
   const [userInput, setUserInput] = useState('');
   const [isRevealed, setIsRevealed] = useState(false);
   const [techniqueFilter, setTechniqueFilter] = useState<'all' | 'Active to Passive' | 'Nominalization' | 'Clause to Participle'>('all');
+
+  useScrollToTop([selectedTaskIndex, techniqueFilter]);
 
   const filteredTasks = PARAPHRASING_TASKS_DATA.filter((t) =>
     techniqueFilter === 'all' ? true : t.technique === techniqueFilter,

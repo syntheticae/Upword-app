@@ -32,6 +32,7 @@ import {
 } from "@/lib/productionDrill";
 import { shuffleQuestionOptionsWithSeed } from "@/lib/optionShuffle";
 import { triggerSelectionHaptic, triggerSuccessHaptic } from "@/lib/haptics";
+import { scrollToTop, useScrollToTop } from "@/lib/scroll";
 import { SheetPortal } from "@/components/SheetPortal";
 import { StudioTopBar } from "@/components/ui/StudioTopBar";
 import { FormulaDisplay, RichMarkdown, renderInlineMarkdown } from "@/components/ui/RichMarkdown";
@@ -214,12 +215,13 @@ export function ModulesView({
     setAttemptSeed((s) => s + 1);
   }, [selectedTopicId]);
 
+  useScrollToTop([selectedTopicId, activeTab, conceptStepIdx]);
+
   const handleSelectTopic = (topicId: string) => {
     setSelectedTopicId(topicId);
     setLastViewedTopicId(topicId);
     progressRepository.updateLastViewedTopic(topicId);
     if (onTopicChange) onTopicChange(topicId);
-    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const currentTopicIndex = useMemo(() => {
@@ -431,6 +433,7 @@ export function ModulesView({
     setEcResults(keptEcResults);
     setEcHintShown(keptEcHints);
     setAttemptSeed((s) => s + 1);
+    scrollToTop();
   };
 
   const resetQuiz = () => {
@@ -441,6 +444,7 @@ export function ModulesView({
     setEcResults({});
     setEcHintShown({});
     setAttemptSeed((s) => s + 1);
+    scrollToTop();
   };
 
   const handleFreeProdTextChange = (nextText: string) => {
@@ -882,7 +886,6 @@ export function ModulesView({
                 onClick={() => {
                   if (!viewAllSteps && safeStepIdx > 0) {
                     setConceptStepIdx((p) => Math.max(0, p - 1));
-                    window.scrollTo({ top: 0, behavior: "smooth" });
                   } else if (prevTopic) {
                     handleSelectTopic(prevTopic.id);
                   }
@@ -899,7 +902,6 @@ export function ModulesView({
                   type="button"
                   onClick={() => {
                     setConceptStepIdx((p) => Math.min(sections.length - 1, p + 1));
-                    window.scrollTo({ top: 0, behavior: "smooth" });
                   }}
                   className="flex-1 min-h-[44px] px-4 rounded-2xl gm-cta-grad text-xs font-bold inline-flex items-center justify-center gap-1.5"
                 >
@@ -913,7 +915,6 @@ export function ModulesView({
                   type="button"
                   onClick={() => {
                     setActiveTab("practice");
-                    window.scrollTo({ top: 0, behavior: "smooth" });
                   }}
                   className="flex-1 min-h-[44px] px-4 rounded-2xl gm-cta-grad text-xs font-bold inline-flex items-center justify-center gap-1.5"
                 >

@@ -15,6 +15,7 @@ import { InteractivePassageReader } from "./InteractivePassageReader";
 import { checkProductionAnswer } from "../../lib/productionDrill";
 import { shuffleQuestionOptionsWithSeed } from "../../lib/optionShuffle";
 import { triggerSelectionHaptic } from "../../lib/haptics";
+import { useScrollToTop } from "../../lib/scroll";
 
 const CEFR_FILTERS: Array<{ id: "all" | "A1" | GradedCefrLevel; label: string }> = [
   { id: "all", label: "Semua (15)" },
@@ -50,6 +51,8 @@ export const GradedInputView: React.FC<GradedInputViewProps> = ({ initialPassage
     setClozeInput("");
     setClozeSubmitted(false);
   }, [selectedId]);
+
+  useScrollToTop([selectedId]);
 
   const filteredPassages = useMemo(() => {
     if (levelFilter === "all") return GRADED_INPUT_PASSAGES;

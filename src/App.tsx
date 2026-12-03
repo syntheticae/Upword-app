@@ -77,6 +77,7 @@ import {
   readQuizDraft,
   type UpwordQuizDraft,
 } from "./lib/quizDraft";
+import { scrollToTop, useScrollToTop } from "./lib/scroll";
 import {
   enqueuePendingAttempt,
   flushPendingAttempts,
@@ -352,6 +353,20 @@ export function App() {
   const setLastViewedTopicId = useAppStore((s) => s.setLastViewedTopicId);
   const activeAuthUser = useRef<string | null>(null);
   const ownerId = userId || "guest";
+
+  useScrollToTop([
+    activeView,
+    learnMode,
+    learnSegment,
+    learnTopicId,
+    learnTrackSlug,
+    learnLessonSlug,
+    labTool,
+    examMode,
+    quizSession,
+    quizResult,
+    needsOnboarding,
+  ]);
 
   // Refresh pending draft whenever owner or view returns to home
   useEffect(() => {
@@ -1154,7 +1169,6 @@ export function App() {
     (navigateFn: () => void) => {
       setReturnOrigin(captureCurrentOrigin());
       navigateFn();
-      window.scrollTo({ top: 0, behavior: "smooth" });
     },
     [captureCurrentOrigin],
   );
@@ -1173,7 +1187,6 @@ export function App() {
       } else {
         fallback();
       }
-      window.scrollTo({ top: 0, behavior: "smooth" });
     },
     [returnOrigin],
   );
@@ -1277,7 +1290,7 @@ export function App() {
       else if (tab === "lab") setLabTool("hub");
       setActiveView(tab);
     }
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    scrollToTop();
   };
 
   const handleCalibrateCefr = useCallback(
