@@ -21,6 +21,19 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import { loadOxford3000Vocabulary, OxfordWord, checkMeaningAccuracy } from '@/data/oxford-3000';
+import {
+  IELTS_SKILLS,
+  buildClozeExample,
+  buildEnglishWordHint,
+  buildVocabQuizSession,
+  checkEnglishWordTyping,
+  compactVocabMeaning,
+  loadIeltsVocabulary,
+  type IeltsSkill,
+  type IeltsVocabWord,
+  type VocabQuizQuestion,
+  type WordSrsRecord,
+} from '@/data/ielts-vocab';
 import { playTextToSpeech } from '@/services/speech';
 import { calculateNextReviewDate } from '@/lib/srsEngine';
 import { readSavedVocabSize, type VocabSizeResult } from '@/data/vocab-size-test';
@@ -28,67 +41,49 @@ import { VocabLevelTestPanel } from './VocabLevelTestPanel';
 import { UPWORD_STORAGE_KEYS, emitStudyVaultDirty } from '@/lib/storageKeys';
 import { completeDailyMissionByAction } from '@/lib/dailyMissions';
 import { progressRepository } from '@/services/storage';
+import { useScrollToTop } from '@/lib/scroll';
 import { SheetPortal } from '@/components/SheetPortal';
 import type { AttemptRecord } from '@/types';
 import { clsx } from 'clsx';
 
-interface WordSrsData {
-  box: number; // 1 to 5
-  nextReviewDate: number;
-  lastReviewedDate?: number;
-}
-
 export type VocabStudioTab = 'sprint' | 'quiz' | 'catalog' | 'level-test';
+export type VocabDeckId = 'oxford' | 'ielts';
+type VocabWordItem = OxfordWord | IeltsVocabWord;
 
 interface FlashcardsViewProps {
   initialTab?: VocabStudioTab;
+  initialDeck?: VocabDeckId;
   onRecordAttempt?: (attempt: Omit<AttemptRecord, 'id' | 'created_at'>) => void;
 }
 
-interface OxfordQuizQuestion {
-  word: OxfordWord;
-  direction: 'en-id' | 'id-en';
-  promptText: string;
-  subLabel: string;
-  options: [string, string, string, string];
-  correctOption: string;
+function isIeltsWord(word: VocabWordItem): word is IeltsVocabWord {
+  return Array.isArray((word as Partial<IeltsVocabWord>).skills);
 }
 
 const SPRINT_SIZE = 10;
 const OXFORD_CEFR_LEVELS = ['all', 'A1', 'A2', 'B1', 'B2'] as const;
+const IELTS_CEFR_LEVELS = ['all', 'B1', 'B2', 'C1', 'C2'] as const;
+const IELTS_SKILL_LABEL: Record<IeltsSkill, string> = {
+  reading: 'Reading',
+  listening: 'Listening',
+  writing: 'Writing',
+};
 
-function shuffleList<T>(items: readonly T[]): T[] {
-  const out = [...items];
-  for (let i = out.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [out[i], out[j]] = [out[j], out[i]];
+function pickSprintIds(
+  words: readonly VocabWordItem[],
+  deck: Record<string, WordSrsRecord>,
+  cefrFilter: string,
+  skillFilter: 'all' | IeltsSkill = 'all',
+): string[] {
+  let pool = cefrFilter === 'all' ? [...words] : words.filter((w) => w.cefr === cefrFilter);
+  if (skillFilter !== 'all') {
+    const bySkill = pool.filter((w) => isIeltsWord(w) && w.skills.includes(skillFilter));
+    if (bySkill.length > 0) pool = bySkill;
   }
-  return out;
-}
-
-function compactMeaning(meaningId: string): string {
-  const parts = meaningId
-    .split(',')
-    .map((p) => p.trim())
-    .filter(Boolean);
-  if (parts.length <= 2) return parts.join(', ');
-  return `${parts[0]}, ${parts[1]}`;
-}
-
-function primaryPos(pos: string): string {
-  return (pos || '').split(',')[0].trim().toLowerCase();
-}
-
-function normalizeChoiceKey(text: string): string {
-  return text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-}
-
-function pickSprintIds(words: OxfordWord[], deck: Record<string, WordSrsData>, cefrFilter: string): string[] {
-  const pool = cefrFilter === 'all' ? words : words.filter((w) => w.cefr === cefrFilter);
   const now = Date.now();
-  const due: OxfordWord[] = [];
-  const unseen: OxfordWord[] = [];
-  const rest: OxfordWord[] = [];
+  const due: VocabWordItem[] = [];
+  const unseen: VocabWordItem[] = [];
+  const rest: VocabWordItem[] = [];
 
   for (const w of pool) {
     const rec = deck[w.id];
@@ -100,87 +95,16 @@ function pickSprintIds(words: OxfordWord[], deck: Record<string, WordSrsData>, c
   return [...due, ...unseen, ...rest].slice(0, SPRINT_SIZE).map((w) => w.id);
 }
 
-function buildOxfordQuizSession(
-  allWords: OxfordWord[],
-  deck: Record<string, WordSrsData>,
-  cefrFilter: string,
-  count: number,
-  direction: 'en-id' | 'id-en',
-  forcedWords?: OxfordWord[],
-): OxfordQuizQuestion[] {
-  if (allWords.length < 4) return [];
-  const pool = cefrFilter === 'all' ? allWords : allWords.filter((w) => w.cefr === cefrFilter);
-  const sourcePool = pool.length >= 4 ? pool : allWords;
-
-  let chosenTargets: OxfordWord[];
-  if (forcedWords && forcedWords.length > 0) {
-    chosenTargets = shuffleList(forcedWords);
-  } else {
-    const now = Date.now();
-    const due = shuffleList(sourcePool.filter((w) => deck[w.id] && deck[w.id].nextReviewDate <= now));
-    const unseen = shuffleList(sourcePool.filter((w) => !deck[w.id]));
-    const mastered = shuffleList(sourcePool.filter((w) => deck[w.id] && deck[w.id].nextReviewDate > now));
-    chosenTargets = [...due, ...unseen, ...mastered].slice(0, Math.min(count, sourcePool.length));
-  }
-
-  return chosenTargets.map((target) => {
-    const targetPos = primaryPos(target.partOfSpeech);
-    const correctOption =
-      direction === 'en-id' ? compactMeaning(target.meaningId) : target.word;
-    const usedKeys = new Set<string>([normalizeChoiceKey(correctOption), normalizeChoiceKey(target.word)]);
-
-    // Prefer same CEFR & same part of speech for realistic distractors
-    const tiers = [
-      allWords.filter((w) => w.id !== target.id && w.cefr === target.cefr && primaryPos(w.partOfSpeech) === targetPos),
-      allWords.filter((w) => w.id !== target.id && primaryPos(w.partOfSpeech) === targetPos),
-      allWords.filter((w) => w.id !== target.id),
-    ];
-
-    const distractors: string[] = [];
-    for (const tier of tiers) {
-      if (distractors.length >= 3) break;
-      const sample = shuffleList(tier);
-      for (const cand of sample) {
-        if (distractors.length >= 3) break;
-        const label = direction === 'en-id' ? compactMeaning(cand.meaningId) : cand.word;
-        const key = normalizeChoiceKey(label);
-        if (!key || usedKeys.has(key)) continue;
-        // Also guard against overlapping first Indonesian sense
-        const targetFirst = normalizeChoiceKey(target.meaningId.split(',')[0] || '');
-        const candFirst = normalizeChoiceKey(cand.meaningId.split(',')[0] || '');
-        if (targetFirst && candFirst && targetFirst === candFirst) continue;
-        usedKeys.add(key);
-        distractors.push(label);
-      }
-    }
-
-    const options = shuffleList([correctOption, ...distractors.slice(0, 3)]) as [
-      string,
-      string,
-      string,
-      string,
-    ];
-
-    return {
-      word: target,
-      direction,
-      promptText: direction === 'en-id' ? target.word : compactMeaning(target.meaningId),
-      subLabel:
-        direction === 'en-id'
-          ? 'Pilih arti bahasa Indonesia paling tepat'
-          : 'Pilih kata Oxford 3000 bahasa Inggris yang sesuai',
-      options,
-      correctOption,
-    };
-  });
-}
-
-export function FlashcardsView({ initialTab, onRecordAttempt }: FlashcardsViewProps) {
+export function FlashcardsView({ initialTab, initialDeck, onRecordAttempt }: FlashcardsViewProps) {
+  const [activeDeck, setActiveDeck] = useState<VocabDeckId>(initialDeck || 'oxford');
   const [oxfordWords, setOxfordWords] = useState<OxfordWord[]>([]);
+  const [ieltsWords, setIeltsWords] = useState<IeltsVocabWord[]>([]);
+  const [ieltsLoading, setIeltsLoading] = useState(false);
   const [sessionMode, setSessionMode] = useState<VocabStudioTab>(initialTab || 'sprint');
   const [oxfordSearch, setOxfordSearch] = useState<string>('');
   const deferredSearch = useDeferredValue(oxfordSearch);
   const [oxfordCefrFilter, setOxfordCefrFilter] = useState<string>('all');
+  const [ieltsSkillFilter, setIeltsSkillFilter] = useState<'all' | IeltsSkill>('all');
   const [oxfordSrsFilter, setOxfordSrsFilter] = useState<'all' | 'due' | 'box4'>('all');
   const [oxfordIndex, setOxfordIndex] = useState<number>(0);
   const [userMeaningInput, setUserMeaningInput] = useState<string>('');
@@ -192,24 +116,40 @@ export function FlashcardsView({ initialTab, onRecordAttempt }: FlashcardsViewPr
     readSavedVocabSize(),
   );
 
-  // Oxford 3000 Multiple Choice Quiz state
+  // Quiz state (shared across Oxford 3000 & IELTS 1000, supports Pilihan Ganda & Ketik)
   const [quizDirection, setQuizDirection] = useState<'en-id' | 'id-en'>('en-id');
+  const [quizInputMode, setQuizInputMode] = useState<'mcq' | 'type'>('mcq');
   const [quizCountPreset, setQuizCountPreset] = useState<10 | 20 | 30>(10);
-  const [quizQuestions, setQuizQuestions] = useState<OxfordQuizQuestion[]>([]);
+  const [quizQuestions, setQuizQuestions] = useState<VocabQuizQuestion<VocabWordItem>[]>([]);
   const [quizIdx, setQuizIdx] = useState<number>(0);
-  const [quizPicked, setQuizPicked] = useState<string | null>(null);
+  const [quizAnswerResult, setQuizAnswerResult] = useState<{
+    chosen: string;
+    isCorrect: boolean;
+    via: 'mcq' | 'type';
+  } | null>(null);
+  const [quizTypedInput, setQuizTypedInput] = useState<string>('');
+  const [quizRevealMcq, setQuizRevealMcq] = useState<boolean>(false);
   const [quizCorrect, setQuizCorrect] = useState<number>(0);
   const [quizStreak, setQuizStreak] = useState<number>(0);
   const [quizBestStreak, setQuizBestStreak] = useState<number>(0);
-  const [quizMissedWords, setQuizMissedWords] = useState<OxfordWord[]>([]);
+  const [quizMissedWords, setQuizMissedWords] = useState<VocabWordItem[]>([]);
   const [quizCompleted, setQuizCompleted] = useState<boolean>(false);
   const quizStartedAtRef = useRef<number>(Date.now());
+  const seededDeckRef = useRef<VocabDeckId>('oxford');
+
+  useScrollToTop([activeDeck, sessionMode, quizIdx]);
 
   useEffect(() => {
     if (initialTab) {
       setSessionMode(initialTab);
     }
   }, [initialTab]);
+
+  useEffect(() => {
+    if (initialDeck) {
+      setActiveDeck(initialDeck);
+    }
+  }, [initialDeck]);
 
   // Sprint state (10-card daily focus)
   const [sprintIds, setSprintIds] = useState<string[]>([]);
@@ -221,10 +161,10 @@ export function FlashcardsView({ initialTab, onRecordAttempt }: FlashcardsViewPr
   const missionSyncedRef = useRef<boolean>(false);
 
   // SRS Deck state
-  const [srsDeck, setSrsDeck] = useState<Record<string, WordSrsData>>(() => {
+  const [srsDeck, setSrsDeck] = useState<Record<string, WordSrsRecord>>(() => {
     try {
       const saved = localStorage.getItem(UPWORD_STORAGE_KEYS.srsDeck);
-      return saved ? (JSON.parse(saved) as Record<string, WordSrsData>) : {};
+      return saved ? (JSON.parse(saved) as Record<string, WordSrsRecord>) : {};
     } catch {
       return {};
     }
@@ -235,40 +175,95 @@ export function FlashcardsView({ initialTab, onRecordAttempt }: FlashcardsViewPr
     loadOxford3000Vocabulary().then((list) => {
       if (!active) return;
       setOxfordWords(list);
-      setSprintIds((prev) => (prev.length > 0 ? prev : pickSprintIds(list, srsDeck, 'all')));
-      setQuizQuestions((prev) =>
-        prev.length > 0 ? prev : buildOxfordQuizSession(list, srsDeck, 'all', 10, 'en-id'),
-      );
-      sprintStartedAtRef.current = Date.now();
-      quizStartedAtRef.current = Date.now();
     });
     return () => {
       active = false;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  useEffect(() => {
+    if (activeDeck !== 'ielts' || ieltsWords.length > 0) return;
+    let active = true;
+    setIeltsLoading(true);
+    loadIeltsVocabulary()
+      .then((list) => {
+        if (active) setIeltsWords(list);
+      })
+      .finally(() => {
+        if (active) setIeltsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [activeDeck, ieltsWords.length]);
+
+  const activeWords: VocabWordItem[] = activeDeck === 'ielts' ? ieltsWords : oxfordWords;
+  const activeCefrLevels = activeDeck === 'ielts' ? IELTS_CEFR_LEVELS : OXFORD_CEFR_LEVELS;
+  const cardTone = activeDeck === 'ielts' ? 'c-dune' : 'c-mauve';
+
+  useEffect(() => {
+    if (activeWords.length < 4) return;
+    if (seededDeckRef.current !== activeDeck || sprintIds.length === 0 || quizQuestions.length === 0) {
+      seededDeckRef.current = activeDeck;
+      setSprintIds(pickSprintIds(activeWords, srsDeck, oxfordCefrFilter, activeDeck === 'ielts' ? ieltsSkillFilter : 'all'));
+      setQuizQuestions(
+        buildVocabQuizSession(activeWords, srsDeck, oxfordCefrFilter, quizCountPreset, quizDirection, {
+          skillFilter: activeDeck === 'ielts' ? ieltsSkillFilter : 'all',
+          idToEnLabel:
+            activeDeck === 'ielts'
+              ? 'Pilih atau ketik kosakata IELTS yang sesuai'
+              : 'Pilih atau ketik kata Oxford 3000 yang sesuai',
+        }),
+      );
+      sprintStartedAtRef.current = Date.now();
+      quizStartedAtRef.current = Date.now();
+    }
+  }, [
+    activeDeck,
+    activeWords,
+    ieltsSkillFilter,
+    oxfordCefrFilter,
+    quizCountPreset,
+    quizDirection,
+    quizQuestions.length,
+    sprintIds.length,
+    srsDeck,
+  ]);
+
   const wordById = useMemo(() => {
-    const map = new Map<string, OxfordWord>();
-    for (const w of oxfordWords) map.set(w.id, w);
+    const map = new Map<string, VocabWordItem>();
+    for (const w of activeWords) map.set(w.id, w);
     return map;
-  }, [oxfordWords]);
+  }, [activeWords]);
 
   const cefrCounts = useMemo(() => {
-    const totals: Record<string, number> = { A1: 0, A2: 0, B1: 0, B2: 0 };
-    const mastered: Record<string, number> = { A1: 0, A2: 0, B1: 0, B2: 0 };
-    for (const w of oxfordWords) {
+    const totals: Record<string, number> = { A1: 0, A2: 0, B1: 0, B2: 0, C1: 0, C2: 0 };
+    const mastered: Record<string, number> = { A1: 0, A2: 0, B1: 0, B2: 0, C1: 0, C2: 0 };
+    const skillFiltered =
+      activeDeck === 'ielts' && ieltsSkillFilter !== 'all'
+        ? activeWords.filter((w) => isIeltsWord(w) && w.skills.includes(ieltsSkillFilter))
+        : activeWords;
+    for (const w of skillFiltered) {
       if (totals[w.cefr] !== undefined) {
         totals[w.cefr] += 1;
         if ((srsDeck[w.id]?.box || 0) >= 4) mastered[w.cefr] += 1;
       }
     }
-    return { totals, mastered };
-  }, [oxfordWords, srsDeck]);
+    return { totals, mastered, poolLength: skillFiltered.length };
+  }, [activeDeck, activeWords, ieltsSkillFilter, srsDeck]);
 
   const startNewSprint = useCallback(
-    (cefr: string = oxfordCefrFilter, deckSnapshot: Record<string, WordSrsData> = srsDeck) => {
-      const ids = pickSprintIds(oxfordWords, deckSnapshot, cefr);
+    (
+      cefr: string = oxfordCefrFilter,
+      deckSnapshot: Record<string, WordSrsRecord> = srsDeck,
+      skill: 'all' | IeltsSkill = ieltsSkillFilter,
+    ) => {
+      const ids = pickSprintIds(
+        activeWords,
+        deckSnapshot,
+        cefr,
+        activeDeck === 'ielts' ? skill : 'all',
+      );
       setSprintIds(ids);
       setSprintIndex(0);
       setSprintCorrect(0);
@@ -278,30 +273,34 @@ export function FlashcardsView({ initialTab, onRecordAttempt }: FlashcardsViewPr
       setIsFlipped(false);
       sprintStartedAtRef.current = Date.now();
     },
-    [oxfordCefrFilter, oxfordWords, srsDeck],
+    [activeDeck, activeWords, ieltsSkillFilter, oxfordCefrFilter, srsDeck],
   );
 
   const startOxfordQuiz = useCallback(
     (opts?: {
       cefr?: string;
+      skill?: 'all' | IeltsSkill;
       count?: 10 | 20 | 30;
       direction?: 'en-id' | 'id-en';
-      forcedWords?: OxfordWord[];
+      forcedWords?: VocabWordItem[];
     }) => {
       const targetCefr = opts?.cefr ?? oxfordCefrFilter;
+      const targetSkill = opts?.skill ?? ieltsSkillFilter;
       const targetCount = opts?.count ?? quizCountPreset;
       const targetDir = opts?.direction ?? quizDirection;
-      const qs = buildOxfordQuizSession(
-        oxfordWords,
-        srsDeck,
-        targetCefr,
-        targetCount,
-        targetDir,
-        opts?.forcedWords,
-      );
+      const qs = buildVocabQuizSession(activeWords, srsDeck, targetCefr, targetCount, targetDir, {
+        skillFilter: activeDeck === 'ielts' ? targetSkill : 'all',
+        forcedWords: opts?.forcedWords,
+        idToEnLabel:
+          activeDeck === 'ielts'
+            ? 'Pilih atau ketik kosakata IELTS yang sesuai'
+            : 'Pilih atau ketik kata Oxford 3000 yang sesuai',
+      });
       setQuizQuestions(qs);
       setQuizIdx(0);
-      setQuizPicked(null);
+      setQuizAnswerResult(null);
+      setQuizTypedInput('');
+      setQuizRevealMcq(false);
       setQuizCorrect(0);
       setQuizStreak(0);
       setQuizBestStreak(0);
@@ -309,7 +308,31 @@ export function FlashcardsView({ initialTab, onRecordAttempt }: FlashcardsViewPr
       setQuizCompleted(false);
       quizStartedAtRef.current = Date.now();
     },
-    [oxfordCefrFilter, oxfordWords, quizCountPreset, quizDirection, srsDeck],
+    [activeDeck, activeWords, ieltsSkillFilter, oxfordCefrFilter, quizCountPreset, quizDirection, srsDeck],
+  );
+
+  const handleSwitchDeck = useCallback(
+    (nextDeck: VocabDeckId) => {
+      if (nextDeck === activeDeck && sessionMode !== 'level-test') return;
+      if (sessionMode === 'level-test') setSessionMode('quiz');
+      setActiveDeck(nextDeck);
+      setOxfordSearch('');
+      setOxfordCefrFilter('all');
+      setIeltsSkillFilter('all');
+      setOxfordIndex(0);
+      setSprintIds([]);
+      setSprintCompleted(false);
+      setQuizQuestions([]);
+      setQuizIdx(0);
+      setQuizAnswerResult(null);
+      setQuizTypedInput('');
+      setQuizRevealMcq(false);
+      setQuizCompleted(false);
+      setUserMeaningInput('');
+      setMeaningFeedback(null);
+      setIsFlipped(false);
+    },
+    [activeDeck, sessionMode],
   );
 
   const syncCompletionSignals = useCallback(() => {
@@ -319,7 +342,7 @@ export function FlashcardsView({ initialTab, onRecordAttempt }: FlashcardsViewPr
     void progressRepository.syncExternalRoadmapActivity({ flashcardDone: true });
   }, []);
 
-  const persistDeck = useCallback((updatedDeck: Record<string, WordSrsData>) => {
+  const persistDeck = useCallback((updatedDeck: Record<string, WordSrsRecord>) => {
     setSrsDeck(updatedDeck);
     try {
       localStorage.setItem(UPWORD_STORAGE_KEYS.srsDeck, JSON.stringify(updatedDeck));
@@ -330,9 +353,9 @@ export function FlashcardsView({ initialTab, onRecordAttempt }: FlashcardsViewPr
   }, []);
 
   const handleRateSrs = useCallback(
-    (wordId: string, boxLevel: number): Record<string, WordSrsData> => {
+    (wordId: string, boxLevel: number): Record<string, WordSrsRecord> => {
       const nextReview = calculateNextReviewDate(boxLevel);
-      const updatedDeck: Record<string, WordSrsData> = {
+      const updatedDeck: Record<string, WordSrsRecord> = {
         ...srsDeck,
         [wordId]: {
           box: boxLevel,
@@ -353,12 +376,16 @@ export function FlashcardsView({ initialTab, onRecordAttempt }: FlashcardsViewPr
   const filteredOxfordList = useMemo(() => {
     const q = deferredSearch.trim().toLowerCase();
     const now = Date.now();
-    return oxfordWords.filter((item) => {
+    return activeWords.filter((item) => {
       const matchesSearch =
         !q ||
         item.word.toLowerCase().includes(q) ||
         item.meaningId.toLowerCase().includes(q);
       const matchesCefr = oxfordCefrFilter === 'all' || item.cefr === oxfordCefrFilter;
+      const matchesSkill =
+        activeDeck !== 'ielts' ||
+        ieltsSkillFilter === 'all' ||
+        (isIeltsWord(item) && item.skills.includes(ieltsSkillFilter));
 
       let matchesSrs = true;
       const wordSrs = srsDeck[item.id];
@@ -368,25 +395,25 @@ export function FlashcardsView({ initialTab, onRecordAttempt }: FlashcardsViewPr
         matchesSrs = Boolean(wordSrs && wordSrs.box >= 4);
       }
 
-      return matchesSearch && matchesCefr && matchesSrs;
+      return matchesSearch && matchesCefr && matchesSkill && matchesSrs;
     });
-  }, [oxfordWords, deferredSearch, oxfordCefrFilter, oxfordSrsFilter, srsDeck]);
+  }, [activeDeck, activeWords, deferredSearch, ieltsSkillFilter, oxfordCefrFilter, oxfordSrsFilter, srsDeck]);
 
   const safeCatalogIndex = filteredOxfordList.length > 0
     ? Math.min(oxfordIndex, filteredOxfordList.length - 1)
     : 0;
 
   const sprintWords = useMemo(
-    () => sprintIds.map((id) => wordById.get(id)).filter((w): w is OxfordWord => Boolean(w)),
+    () => sprintIds.map((id) => wordById.get(id)).filter((w): w is VocabWordItem => Boolean(w)),
     [sprintIds, wordById],
   );
 
-  const currentOxfordWord: OxfordWord | undefined =
+  const currentOxfordWord: VocabWordItem | undefined =
     sessionMode === 'sprint'
       ? sprintWords[sprintIndex]
       : filteredOxfordList[safeCatalogIndex];
 
-  const currentWordSrs: WordSrsData = (currentOxfordWord && srsDeck[currentOxfordWord.id]) || {
+  const currentWordSrs: WordSrsRecord = (currentOxfordWord && srsDeck[currentOxfordWord.id]) || {
     box: 1,
     nextReviewDate: Date.now(),
   };
@@ -469,13 +496,12 @@ export function FlashcardsView({ initialTab, onRecordAttempt }: FlashcardsViewPr
     ],
   );
 
-  // Handle Oxford 3000 Multiple Choice answer
+  // Quiz answer handling (shared across Pilihan Ganda & Ketik)
   const currentQuizItem = quizQuestions[quizIdx];
 
-  const handlePickQuizOption = (option: string) => {
-    if (!currentQuizItem || quizPicked !== null) return;
-    setQuizPicked(option);
-    const isCorrect = option === currentQuizItem.correctOption;
+  const commitQuizAnswer = (chosen: string, isCorrect: boolean, via: 'mcq' | 'type') => {
+    if (!currentQuizItem || quizAnswerResult !== null) return;
+    setQuizAnswerResult({ chosen, isCorrect, via });
     const prevBox = srsDeck[currentQuizItem.word.id]?.box || 1;
     handleRateSrs(currentQuizItem.word.id, isCorrect ? Math.min(5, prevBox + 1) : 1);
 
@@ -494,6 +520,23 @@ export function FlashcardsView({ initialTab, onRecordAttempt }: FlashcardsViewPr
     }
   };
 
+  const handlePickQuizOption = (option: string) => {
+    if (!currentQuizItem) return;
+    commitQuizAnswer(option, option === currentQuizItem.correctOption, 'mcq');
+  };
+
+  const handleSubmitQuizTyping = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!currentQuizItem || quizAnswerResult !== null) return;
+    const raw = quizTypedInput.trim();
+    if (!raw) return;
+    const isRight =
+      currentQuizItem.direction === 'en-id'
+        ? checkMeaningAccuracy(raw, currentQuizItem.word).isCorrect
+        : checkEnglishWordTyping(raw, currentQuizItem.word).isCorrect;
+    commitQuizAnswer(raw, isRight, 'type');
+  };
+
   const handleNextQuizQuestion = () => {
     if (quizIdx + 1 >= quizQuestions.length) {
       setQuizCompleted(true);
@@ -501,9 +544,18 @@ export function FlashcardsView({ initialTab, onRecordAttempt }: FlashcardsViewPr
       const total = Math.max(1, quizQuestions.length);
       const pct = Math.round((quizCorrect / total) * 100);
       const elapsedSec = Math.max(10, Math.round((Date.now() - quizStartedAtRef.current) / 1000));
+      const skillTag =
+        activeDeck === 'ielts'
+          ? ieltsSkillFilter === 'all'
+            ? 'R/L/W'
+            : IELTS_SKILL_LABEL[ieltsSkillFilter]
+          : '';
       onRecordAttempt?.({
         attempt_type: 'sprint',
-        subject_category: `Oxford 3000 Pilihan Ganda (${oxfordCefrFilter === 'all' ? 'A1-B2' : oxfordCefrFilter})`,
+        subject_category:
+          activeDeck === 'ielts'
+            ? `IELTS Vocab Test (${skillTag}${oxfordCefrFilter === 'all' ? '' : ` ${oxfordCefrFilter}`})`
+            : `Oxford 3000 Pilihan Ganda (${oxfordCefrFilter === 'all' ? 'A1-B2' : oxfordCefrFilter})`,
         score: pct,
         total_questions: total,
         correct_answers: quizCorrect,
@@ -512,7 +564,9 @@ export function FlashcardsView({ initialTab, onRecordAttempt }: FlashcardsViewPr
       return;
     }
     setQuizIdx((i) => i + 1);
-    setQuizPicked(null);
+    setQuizAnswerResult(null);
+    setQuizTypedInput('');
+    setQuizRevealMcq(false);
   };
 
   // Touch swipe state for iOS gesture navigation (Flashcards only)
@@ -575,22 +629,62 @@ export function FlashcardsView({ initialTab, onRecordAttempt }: FlashcardsViewPr
     resetCardInteraction();
   };
 
-  if (oxfordWords.length === 0 && sessionMode !== 'level-test') {
+  if ((activeDeck === 'ielts' ? ieltsLoading && ieltsWords.length === 0 : oxfordWords.length === 0) && sessionMode !== 'level-test') {
     return (
-      <div className="c-mauve glass-stage-card p-6 text-center space-y-2">
-        <div className="text-[11px] uppercase tracking-wider font-bold text-white/75">Oxford 3000</div>
-        <div className="text-sm text-white/90">Memuat 2.924 kosakata Oxford dan jadwal SRS...</div>
+      <div className={clsx(cardTone, 'glass-stage-card p-6 text-center space-y-2')}>
+        <div className="text-[11px] uppercase tracking-wider font-bold text-white/75">
+          {activeDeck === 'ielts' ? 'IELTS 1000' : 'Oxford 3000'}
+        </div>
+        <div className="text-sm text-white/90">
+          {activeDeck === 'ielts'
+            ? 'Memuat 1.000 kosakata IELTS dan jadwal SRS...'
+            : 'Memuat 2.924 kosakata Oxford dan jadwal SRS...'}
+        </div>
       </div>
     );
   }
 
-  const masteredCount = Object.values(srsDeck).filter((w) => w.box >= 4).length;
+  const masteredCount = activeWords.filter((w) => (srsDeck[w.id]?.box || 0) >= 4).length;
 
   return (
     <div className="flex-1 min-h-0 flex flex-col gap-3 max-w-6xl w-full mx-auto">
       {/* Compact Top Control Bar */}
       <div className="apple-card rounded-2xl p-3 space-y-2.5 shrink-0">
-        {/* 4-Way Inline Mode Switcher: Sprint | Kuis 3000 | Katalog | Tes Level */}
+        {/* 2-Way Deck Switcher: Oxford 3000 | IELTS 1000 */}
+        <div
+          className="grid grid-cols-2 gap-1 p-1 rounded-2xl apple-sub-box border border-[var(--line)]"
+          role="group"
+          aria-label="Sumber kosakata"
+        >
+          <button
+            type="button"
+            aria-pressed={activeDeck === 'oxford'}
+            onClick={() => handleSwitchDeck('oxford')}
+            className={clsx(
+              'px-2 py-1.5 min-h-[34px] rounded-xl text-[11.5px] font-bold transition-all',
+              activeDeck === 'oxford' && sessionMode !== 'level-test'
+                ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
+                : 'text-[var(--text-secondary)]',
+            )}
+          >
+            Oxford 3000
+          </button>
+          <button
+            type="button"
+            aria-pressed={activeDeck === 'ielts'}
+            onClick={() => handleSwitchDeck('ielts')}
+            className={clsx(
+              'px-2 py-1.5 min-h-[34px] rounded-xl text-[11.5px] font-bold transition-all',
+              activeDeck === 'ielts' && sessionMode !== 'level-test'
+                ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
+                : 'text-[var(--text-secondary)]',
+            )}
+          >
+            IELTS 1000 (R/L/W)
+          </button>
+        </div>
+
+        {/* 4-Way Inline Mode Switcher: Sprint | Kuis | Katalog | Tes Level */}
         <div
           className="grid grid-cols-4 gap-1 p-1 rounded-2xl apple-sub-box border border-[var(--line)]"
           role="tablist"
@@ -602,7 +696,7 @@ export function FlashcardsView({ initialTab, onRecordAttempt }: FlashcardsViewPr
             aria-selected={sessionMode === 'sprint'}
             onClick={() => {
               setSessionMode('sprint');
-              if (sprintIds.length === 0 && oxfordWords.length > 0) startNewSprint();
+              if (sprintIds.length === 0 && activeWords.length > 0) startNewSprint();
             }}
             className={clsx(
               'px-1.5 py-1.5 min-h-[36px] rounded-xl text-[11px] font-bold transition-all inline-flex items-center justify-center gap-1',
@@ -620,7 +714,7 @@ export function FlashcardsView({ initialTab, onRecordAttempt }: FlashcardsViewPr
             aria-selected={sessionMode === 'quiz'}
             onClick={() => {
               setSessionMode('quiz');
-              if (quizQuestions.length === 0 && oxfordWords.length > 0) startOxfordQuiz();
+              if (quizQuestions.length === 0 && activeWords.length > 0) startOxfordQuiz();
             }}
             className={clsx(
               'px-1.5 py-1.5 min-h-[36px] rounded-xl text-[11px] font-bold transition-all inline-flex items-center justify-center gap-1',
@@ -630,7 +724,7 @@ export function FlashcardsView({ initialTab, onRecordAttempt }: FlashcardsViewPr
             )}
           >
             <ListChecks className="w-3.5 h-3.5 shrink-0" />
-            <span className="truncate">Kuis 3K</span>
+            <span className="truncate">{activeDeck === 'ielts' ? 'Kuis IELTS' : 'Kuis 3K'}</span>
           </button>
           <button
             type="button"
@@ -664,11 +758,32 @@ export function FlashcardsView({ initialTab, onRecordAttempt }: FlashcardsViewPr
           </button>
         </div>
 
-        {/* Sub-row: CEFR Filters & Mode Actions */}
+        {/* Sub-row: Skill Filters (IELTS), CEFR Filters & Mode Actions */}
         {sessionMode !== 'level-test' ? (
           <div className="space-y-2">
+            {activeDeck === 'ielts' && (
+              <div className="chips-scroll" style={{ margin: 0, padding: '2px 0' }} role="group" aria-label="Filter skill IELTS">
+                {(['all', ...IELTS_SKILLS.map((s) => s.id)] as const).map((sk) => (
+                  <button
+                    key={sk}
+                    type="button"
+                    onClick={() => {
+                      setIeltsSkillFilter(sk);
+                      if (sessionMode === 'sprint') startNewSprint(oxfordCefrFilter, srsDeck, sk);
+                      else if (sessionMode === 'quiz') startOxfordQuiz({ skill: sk });
+                      else setOxfordIndex(0);
+                    }}
+                    className={clsx('chip-pill', ieltsSkillFilter === sk && 'on')}
+                    style={{ minHeight: 34, minWidth: 44, padding: '0 12px', fontSize: 11.5 }}
+                  >
+                    {sk === 'all' ? 'Semua Skill' : IELTS_SKILL_LABEL[sk]}
+                  </button>
+                ))}
+              </div>
+            )}
+
             <div className="chips-scroll" style={{ margin: 0, padding: '2px 0' }}>
-              {OXFORD_CEFR_LEVELS.map((lvl) => (
+              {activeCefrLevels.map((lvl) => (
                 <button
                   key={lvl}
                   type="button"
@@ -681,14 +796,14 @@ export function FlashcardsView({ initialTab, onRecordAttempt }: FlashcardsViewPr
                   className={clsx('chip-pill', oxfordCefrFilter === lvl && 'on')}
                   style={{ minHeight: 36, minWidth: 44, padding: '0 12px', fontSize: 11.5 }}
                 >
-                  {lvl === 'all' ? `Semua (${oxfordWords.length})` : `${lvl} (${cefrCounts.totals[lvl] || 0})`}
+                  {lvl === 'all' ? `Semua (${cefrCounts.poolLength})` : `${lvl} (${cefrCounts.totals[lvl] || 0})`}
                 </button>
               ))}
             </div>
 
             {sessionMode === 'quiz' ? (
               <div className="flex items-center justify-between gap-2 flex-wrap">
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-1.5 flex-wrap">
                   <button
                     type="button"
                     onClick={() => {
@@ -699,8 +814,48 @@ export function FlashcardsView({ initialTab, onRecordAttempt }: FlashcardsViewPr
                     className="px-3 min-h-[34px] rounded-full apple-sub-box border border-[var(--line)] text-[11.5px] font-bold text-[var(--text-primary)] inline-flex items-center gap-1.5"
                   >
                     <ArrowLeftRight className="w-3.5 h-3.5" />
-                    <span>{quizDirection === 'en-id' ? 'Inggris → Indo' : 'Indo → Inggris'}</span>
+                    <span>{quizDirection === 'en-id' ? 'Inggris -> Indo' : 'Indo -> Inggris'}</span>
                   </button>
+
+                  <div
+                    className="inline-flex items-center gap-1 p-0.5 rounded-full apple-sub-box border border-[var(--line)]"
+                    role="group"
+                    aria-label="Mode input kuis"
+                  >
+                    <button
+                      type="button"
+                      aria-pressed={quizInputMode === 'mcq'}
+                      onClick={() => {
+                        setQuizInputMode('mcq');
+                        setQuizRevealMcq(false);
+                      }}
+                      className={clsx(
+                        'px-2.5 min-h-[30px] rounded-full text-[11px] font-bold transition-all',
+                        quizInputMode === 'mcq'
+                          ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
+                          : 'text-[var(--text-secondary)]',
+                      )}
+                    >
+                      Pilihan Ganda
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={quizInputMode === 'type'}
+                      onClick={() => {
+                        setQuizInputMode('type');
+                        setQuizRevealMcq(false);
+                      }}
+                      className={clsx(
+                        'px-2.5 min-h-[30px] rounded-full text-[11px] font-bold inline-flex items-center gap-1 transition-all',
+                        quizInputMode === 'type'
+                          ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
+                          : 'text-[var(--text-secondary)]',
+                      )}
+                    >
+                      <Keyboard className="w-3 h-3" />
+                      <span>Ketik</span>
+                    </button>
+                  </div>
                 </div>
 
                 <div className="flex items-center gap-1">
@@ -728,8 +883,8 @@ export function FlashcardsView({ initialTab, onRecordAttempt }: FlashcardsViewPr
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[11px] text-[var(--text-tertiary)] font-semibold">
                   {sessionMode === 'sprint'
-                    ? `Fokus 10 kata · Hafal ${masteredCount}/${oxfordWords.length}`
-                    : `${filteredOxfordList.length} kata · Hafal ${masteredCount}/${oxfordWords.length}`}
+                    ? `Fokus 10 kata · Hafal ${masteredCount}/${activeWords.length}`
+                    : `${filteredOxfordList.length} kata · Hafal ${masteredCount}/${activeWords.length}`}
                 </span>
                 <div className="flex items-center gap-1.5 shrink-0">
                   {sessionMode === 'catalog' && (
@@ -784,14 +939,18 @@ export function FlashcardsView({ initialTab, onRecordAttempt }: FlashcardsViewPr
           finishLabel="Kembali ke Sprint"
         />
       ) : sessionMode === 'quiz' ? (
-        /* Mode 2: Oxford 3000 Multiple Choice Quiz (Liquid Glass Card) */
+        /* Mode 2: Vocab Quiz (Pilihan Ganda + Ketik, Oxford 3000 & IELTS 1000) */
         quizCompleted ? (
-          <div className="c-mauve glass-stage-card flex-1 min-h-0 flex flex-col justify-between gap-4 p-5 sm:p-6">
+          <div className={clsx(cardTone, 'glass-stage-card flex-1 min-h-0 flex flex-col justify-between gap-4 p-5 sm:p-6')}>
             <div className="space-y-4 overflow-y-auto no-scrollbar">
               <header className="pb-3 border-b border-white/15 space-y-1">
                 <div className="text-[11px] font-bold uppercase tracking-wider text-white/75 inline-flex items-center gap-1.5">
                   <ListChecks className="w-3.5 h-3.5" />
-                  <span>Hasil Kuis Pilihan Ganda Oxford 3000</span>
+                  <span>
+                    {activeDeck === 'ielts'
+                      ? 'Hasil Kuis IELTS High-Frequency'
+                      : 'Hasil Kuis Pilihan Ganda Oxford 3000'}
+                  </span>
                 </div>
                 <div className="text-3xl font-bold amount text-white">
                   {Math.round((quizCorrect / Math.max(1, quizQuestions.length)) * 100)}% Akurasi
@@ -861,25 +1020,33 @@ export function FlashcardsView({ initialTab, onRecordAttempt }: FlashcardsViewPr
                 onClick={() => startOxfordQuiz()}
                 className="glass-cta-btn w-full"
               >
-                <span>Lanjut {quizCountPreset} Kata Oxford Baru</span>
+                <span>
+                  Lanjut {quizCountPreset} Kata {activeDeck === 'ielts' ? 'IELTS' : 'Oxford'} Baru
+                </span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>
           </div>
         ) : currentQuizItem ? (
-          <div className="c-mauve glass-stage-card flex-1 min-h-0 flex flex-col justify-between gap-3.5 p-4 sm:p-6">
+          <div className={clsx(cardTone, 'glass-stage-card flex-1 min-h-0 flex flex-col justify-between gap-3.5 p-4 sm:p-6')}>
             {/* Progress & Streak */}
             <div className="space-y-2 shrink-0">
               <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5">
+                <div className="flex flex-wrap items-center gap-1.5">
                   <span className="chip" style={{ padding: '4px 10px', fontSize: 11 }}>
-                    Oxford {currentQuizItem.word.cefr}
+                    {activeDeck === 'ielts' ? 'IELTS' : 'Oxford'} {currentQuizItem.word.cefr}
                   </span>
+                  {isIeltsWord(currentQuizItem.word) &&
+                    currentQuizItem.word.skills.map((sk) => (
+                      <span key={sk} className="chip" style={{ padding: '3px 8px', fontSize: 10 }}>
+                        {IELTS_SKILL_LABEL[sk]}
+                      </span>
+                    ))}
                   <span className="text-xs font-semibold text-white/80">
                     Soal {quizIdx + 1}/{quizQuestions.length}
                   </span>
                 </div>
-                <div className="flex items-center gap-2 text-xs font-bold text-white">
+                <div className="flex items-center gap-2 text-xs font-bold text-white shrink-0">
                   {quizStreak >= 2 && (
                     <span className="chip" style={{ padding: '3px 9px', fontSize: 11 }}>
                       <Flame className="w-3 h-3" /> {quizStreak}x
@@ -888,7 +1055,7 @@ export function FlashcardsView({ initialTab, onRecordAttempt }: FlashcardsViewPr
                   <span className="amount">{quizCorrect} benar</span>
                 </div>
               </div>
-              <div className="h-1.5 rounded-full bg-white/20 overflow-hidden">
+              <div className="h-1.5 rounded-full bg-white/25 overflow-hidden">
                 <div
                   className="h-full rounded-full bg-white transition-all duration-300"
                   style={{ width: `${Math.round(((quizIdx + 1) / quizQuestions.length) * 100)}%` }}
@@ -896,14 +1063,15 @@ export function FlashcardsView({ initialTab, onRecordAttempt }: FlashcardsViewPr
               </div>
             </div>
 
-            {/* Prompt & Options */}
-            <div className="flex-1 min-h-0 flex flex-col justify-center gap-3">
+            {/* Prompt & Options / Typing */}
+            <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar flex flex-col">
+              <div className="my-auto w-full space-y-2.5 py-0.5">
               <div className="glass-subpanel p-4 space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[10.5px] font-bold uppercase tracking-wider text-white/70">
                     {currentQuizItem.subLabel}
                   </span>
-                  {currentQuizItem.direction === 'en-id' && (
+                  {(currentQuizItem.direction === 'en-id' || quizAnswerResult !== null) && (
                     <div className="flex items-center gap-1 shrink-0">
                       <button
                         type="button"
@@ -939,6 +1107,12 @@ export function FlashcardsView({ initialTab, onRecordAttempt }: FlashcardsViewPr
 
                 <div className="text-xs text-white/80 flex items-center gap-2 font-medium flex-wrap">
                   <span>{currentQuizItem.word.partOfSpeech}</span>
+                  {isIeltsWord(currentQuizItem.word) && (
+                    <>
+                      <span>·</span>
+                      <span>{currentQuizItem.word.topic}</span>
+                    </>
+                  )}
                   {currentQuizItem.direction === 'en-id' &&
                     currentQuizItem.word.ipa &&
                     currentQuizItem.word.ipa.toLowerCase() !==
@@ -951,47 +1125,110 @@ export function FlashcardsView({ initialTab, onRecordAttempt }: FlashcardsViewPr
                       </>
                     )}
                 </div>
+
+                {quizInputMode === 'type' &&
+                  !quizRevealMcq &&
+                  currentQuizItem.direction === 'id-en' && (
+                    <div className="pt-1 space-y-1 text-left">
+                      {buildClozeExample(
+                        currentQuizItem.word.exampleSentence,
+                        currentQuizItem.word.word,
+                      ) && (
+                        <div className="text-xs italic text-white/85">
+                          &ldquo;
+                          {buildClozeExample(
+                            currentQuizItem.word.exampleSentence,
+                            currentQuizItem.word.word,
+                          )}
+                          &rdquo;
+                        </div>
+                      )}
+                      <div className="text-[11px] font-mono text-white/80 tracking-wide">
+                        Petunjuk: {buildEnglishWordHint(currentQuizItem.word.word)}
+                      </div>
+                    </div>
+                  )}
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {currentQuizItem.options.map((opt, optIdx) => {
-                  const isPicked = quizPicked === opt;
-                  const isCorrectOpt = opt === currentQuizItem.correctOption;
-                  let stateClass = '';
-                  if (quizPicked !== null) {
-                    if (isCorrectOpt) stateClass = 'is-correct';
-                    else if (isPicked) stateClass = 'is-wrong';
-                    else stateClass = 'is-dim';
-                  }
-
-                  return (
+              {quizInputMode === 'type' && !quizRevealMcq ? (
+                <form onSubmit={handleSubmitQuizTyping} className="space-y-2">
+                  <input
+                    type="text"
+                    value={quizTypedInput}
+                    disabled={quizAnswerResult !== null}
+                    onChange={(e) => setQuizTypedInput(e.target.value)}
+                    placeholder={
+                      currentQuizItem.direction === 'en-id'
+                        ? 'Ketik arti bahasa Indonesia...'
+                        : 'Ketik kosakata bahasa Inggris (UK/US)...'
+                    }
+                    aria-label={
+                      currentQuizItem.direction === 'en-id'
+                        ? 'Ketik arti bahasa Indonesia'
+                        : 'Ketik kata bahasa Inggris'
+                    }
+                    className="glass-input w-full dark:bg-white/[0.08]"
+                  />
+                  <div className="flex items-center gap-2">
                     <button
-                      key={opt}
-                      type="button"
-                      disabled={quizPicked !== null}
-                      onClick={() => handlePickQuizOption(opt)}
-                      className={`glass-opt-btn ${stateClass}`}
+                      type="submit"
+                      disabled={quizAnswerResult !== null || !quizTypedInput.trim()}
+                      className="glass-cta-btn flex-1 min-h-[42px] text-xs disabled:opacity-50"
                     >
-                      <span className="glass-opt-key">{String.fromCharCode(65 + optIdx)}</span>
-                      <span className="text-xs sm:text-sm font-semibold text-white flex-1 leading-snug">
-                        {opt}
-                      </span>
-                      {quizPicked !== null && isCorrectOpt && (
-                        <CheckCircle2 className="w-4 h-4 text-white shrink-0" />
-                      )}
-                      {quizPicked !== null && isPicked && !isCorrectOpt && (
-                        <XCircle className="w-4 h-4 text-white/75 shrink-0" />
-                      )}
+                      Periksa
                     </button>
-                  );
-                })}
-              </div>
+                    {quizAnswerResult === null && (
+                      <button
+                        type="button"
+                        onClick={() => setQuizRevealMcq(true)}
+                        className="glass-pill-btn min-h-[42px] px-3.5 text-xs shrink-0"
+                      >
+                        Lihat Opsi A-D
+                      </button>
+                    )}
+                  </div>
+                </form>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {currentQuizItem.options.map((opt, optIdx) => {
+                    const isPicked = quizAnswerResult?.chosen === opt;
+                    const isCorrectOpt = opt === currentQuizItem.correctOption;
+                    let stateClass = '';
+                    if (quizAnswerResult !== null) {
+                      if (isCorrectOpt) stateClass = 'is-correct';
+                      else if (isPicked) stateClass = 'is-wrong';
+                      else stateClass = 'is-dim';
+                    }
 
-              {quizPicked !== null && (
+                    return (
+                      <button
+                        key={opt}
+                        type="button"
+                        disabled={quizAnswerResult !== null}
+                        onClick={() => handlePickQuizOption(opt)}
+                        className={`glass-opt-btn ${stateClass}`}
+                      >
+                        <span className="glass-opt-key">{String.fromCharCode(65 + optIdx)}</span>
+                        <span className="text-xs sm:text-sm font-semibold text-white flex-1 leading-snug">
+                          {opt}
+                        </span>
+                        {quizAnswerResult !== null && isCorrectOpt && (
+                          <CheckCircle2 className="w-4 h-4 text-white shrink-0" />
+                        )}
+                        {quizAnswerResult !== null && isPicked && !isCorrectOpt && (
+                          <XCircle className="w-4 h-4 text-white/75 shrink-0" />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+              {quizAnswerResult !== null && (
                 <div className="glass-subpanel p-3.5 space-y-2 text-left">
                   <div className="flex items-center justify-between gap-2">
                     <div className="text-xs font-bold text-white flex items-center gap-1.5">
-                      {quizPicked === currentQuizItem.correctOption ? (
+                      {quizAnswerResult.isCorrect ? (
                         <>
                           <CheckCircle2 className="w-4 h-4 text-white shrink-0" />
                           <span className="text-white">Tepat! Jadwal SRS naik level.</span>
@@ -999,23 +1236,12 @@ export function FlashcardsView({ initialTab, onRecordAttempt }: FlashcardsViewPr
                       ) : (
                         <>
                           <XCircle className="w-4 h-4 text-white/75 shrink-0" />
-                          <span className="text-white/80">Perlu diulang · masuk antrean SRS.</span>
+                          <span className="text-white/85">
+                            Jawaban tepat: {currentQuizItem.correctOption} (Anda: {quizAnswerResult.chosen})
+                          </span>
                         </>
                       )}
                     </div>
-                    {currentQuizItem.direction === 'id-en' && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          playTextToSpeech(currentQuizItem.word.word, { lang: 'en-US', rate: 0.9 })
-                        }
-                        className="glass-pill-btn shrink-0"
-                        style={{ minHeight: 28, padding: '0 9px', fontSize: 11 }}
-                      >
-                        <Volume2 className="w-3 h-3" />
-                        <span>Dengar</span>
-                      </button>
-                    )}
                   </div>
                   <div className="text-xs text-white/90 leading-relaxed">
                     <strong className="text-white">{currentQuizItem.word.word}</strong>{' '}
@@ -1024,13 +1250,22 @@ export function FlashcardsView({ initialTab, onRecordAttempt }: FlashcardsViewPr
                     )}{' '}
                     ({currentQuizItem.word.partOfSpeech}): {currentQuizItem.word.meaningId}
                   </div>
+                  {isIeltsWord(currentQuizItem.word) && currentQuizItem.word.synonyms.length > 0 && (
+                    <div className="text-[11px] text-white/80">
+                      Sinonim IELTS:{' '}
+                      <strong className="text-white">
+                        {currentQuizItem.word.synonyms.slice(0, 3).join(', ')}
+                      </strong>
+                    </div>
+                  )}
                 </div>
               )}
+              </div>
             </div>
 
             {/* Bottom Action */}
             <div className="pt-2.5 border-t border-white/15 flex items-center justify-between gap-2 shrink-0">
-              {quizPicked !== null ? (
+              {quizAnswerResult !== null ? (
                 <button
                   type="button"
                   onClick={handleNextQuizQuestion}
@@ -1044,7 +1279,9 @@ export function FlashcardsView({ initialTab, onRecordAttempt }: FlashcardsViewPr
               ) : (
                 <>
                   <span className="text-[11px] text-white/70">
-                    Prioritas kata baru &amp; jatuh tempo Oxford 3000.
+                    {activeDeck === 'ielts'
+                      ? 'Prioritas kata baru & jatuh tempo IELTS 1000.'
+                      : 'Prioritas kata baru & jatuh tempo Oxford 3000.'}
                   </span>
                   <button
                     type="button"
@@ -1100,7 +1337,7 @@ export function FlashcardsView({ initialTab, onRecordAttempt }: FlashcardsViewPr
                         : 'apple-sub-box text-[var(--text-secondary)] border border-[var(--line)]',
                     )}
                   >
-                    Semua ({oxfordWords.length})
+                    Semua ({activeWords.length})
                   </button>
                   <button
                     type="button"
@@ -1191,7 +1428,7 @@ export function FlashcardsView({ initialTab, onRecordAttempt }: FlashcardsViewPr
             onTouchEnd={handleTouchEnd}
           >
             {sessionMode === 'sprint' && sprintCompleted ? (
-              <div className="c-mauve glass-stage-card flex-1 p-6 flex flex-col items-center justify-center text-center gap-4">
+              <div className={clsx(cardTone, 'glass-stage-card flex-1 p-6 flex flex-col items-center justify-center text-center gap-4')}>
                 <div className="glass-subpanel w-14 h-14 rounded-2xl flex items-center justify-center text-white">
                   <CheckCircle2 className="w-8 h-8" />
                 </div>
@@ -1224,19 +1461,25 @@ export function FlashcardsView({ initialTab, onRecordAttempt }: FlashcardsViewPr
                     className="glass-pill-btn min-h-[42px] px-4"
                   >
                     <ListChecks className="w-3.5 h-3.5" />
-                    <span>Kuis Pilihan Ganda 3000</span>
+                    <span>{activeDeck === 'ielts' ? 'Kuis IELTS' : 'Kuis Pilihan Ganda 3000'}</span>
                   </button>
                 </div>
               </div>
             ) : currentOxfordWord ? (
-              <div className="c-mauve glass-stage-card flex-1 p-4 sm:p-6 flex flex-col justify-between gap-4 text-center">
+              <div className={clsx(cardTone, 'glass-stage-card flex-1 p-4 sm:p-6 flex flex-col justify-between gap-4 text-center')}>
                 {/* Top Meta & Progress */}
                 <div className="space-y-2 pb-2.5 border-b border-white/15 shrink-0">
                   <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex flex-wrap items-center gap-1.5">
                       <span className="chip" style={{ padding: '4px 10px', fontSize: 11 }}>
                         CEFR {currentOxfordWord.cefr}
                       </span>
+                      {isIeltsWord(currentOxfordWord) &&
+                        currentOxfordWord.skills.map((sk) => (
+                          <span key={sk} className="chip" style={{ padding: '3px 8px', fontSize: 10 }}>
+                            {IELTS_SKILL_LABEL[sk]}
+                          </span>
+                        ))}
                       <span className="chip" style={{ padding: '4px 10px', fontSize: 11 }}>
                         Box {currentWordSrs.box}/5
                       </span>
@@ -1416,6 +1659,15 @@ export function FlashcardsView({ initialTab, onRecordAttempt }: FlashcardsViewPr
                           )}
                       </div>
 
+                      {isIeltsWord(currentOxfordWord) && currentOxfordWord.synonyms.length > 0 && (
+                        <div className="text-[11px] text-white/85 pt-1 border-t border-white/15">
+                          Sinonim IELTS ({currentOxfordWord.topic}):{' '}
+                          <strong className="text-white">
+                            {currentOxfordWord.synonyms.slice(0, 4).join(', ')}
+                          </strong>
+                        </div>
+                      )}
+
                       {currentOxfordWord.collocations && currentOxfordWord.collocations.length > 0 && (
                         <div className="flex flex-wrap gap-1.5 pt-2 border-t border-white/15">
                           {currentOxfordWord.collocations.slice(0, 4).map((col, cIdx) => (
@@ -1503,7 +1755,7 @@ export function FlashcardsView({ initialTab, onRecordAttempt }: FlashcardsViewPr
                 </div>
               </div>
             ) : (
-              <div className="c-mauve glass-stage-card p-8 text-center space-y-3">
+              <div className={clsx(cardTone, 'glass-stage-card p-8 text-center space-y-3')}>
                 <p className="text-sm font-semibold text-white">
                   Tidak ada kata yang sesuai dengan filter ini.
                 </p>
@@ -1512,6 +1764,7 @@ export function FlashcardsView({ initialTab, onRecordAttempt }: FlashcardsViewPr
                   onClick={() => {
                     setOxfordSearch('');
                     setOxfordCefrFilter('all');
+                    setIeltsSkillFilter('all');
                     setOxfordSrsFilter('all');
                     setOxfordIndex(0);
                   }}
@@ -1539,7 +1792,7 @@ export function FlashcardsView({ initialTab, onRecordAttempt }: FlashcardsViewPr
               <div className="sheet-handle" aria-hidden="true" />
               <div className="between" style={{ alignItems: 'center', marginBottom: 12 }}>
                 <h3 className="text-lg font-bold m-0">
-                  Katalog Oxford 3000 ({filteredOxfordList.length})
+                  Katalog {activeDeck === 'ielts' ? 'IELTS 1000' : 'Oxford 3000'} ({filteredOxfordList.length})
                 </h3>
                 <button
                   type="button"
@@ -1589,7 +1842,7 @@ export function FlashcardsView({ initialTab, onRecordAttempt }: FlashcardsViewPr
                           <div className="text-sm font-semibold truncate">
                             {item.word} <span className="opacity-70 text-xs">({item.cefr})</span>
                           </div>
-                          <div className="text-[11px] opacity-75 truncate">{compactMeaning(item.meaningId)}</div>
+                          <div className="text-[11px] opacity-75 truncate">{compactVocabMeaning(item.meaningId)}</div>
                         </div>
                         <span className="text-[11px] opacity-80 shrink-0">Box {wordSrs.box}</span>
                       </button>

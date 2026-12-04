@@ -46,6 +46,9 @@ export default defineConfig({
           if (normalized.includes("oxford-3000-complete.json")) {
             return "data-oxford-complete";
           }
+          if (normalized.includes("ielts-vocab-complete.json")) {
+            return "data-ielts-vocab";
+          }
           if (normalized.includes("upword-curriculum.ts")) {
             return "data-curriculum";
           }

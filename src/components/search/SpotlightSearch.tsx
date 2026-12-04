@@ -144,6 +144,28 @@ export function SpotlightSearch({
           onClose();
         },
       },
+      {
+        id: 'ielts-vocab-test',
+        title: 'IELTS Vocab Test (1.000 Kata)',
+        subtitle: 'Latihan kosakata Reading, Listening & Writing IELTS (Pilihan Ganda & Ketik)',
+        category: 'Kosakata',
+        icon: Library,
+        badge: 'IELTS',
+        keywords: [
+          'ielts',
+          'vocab',
+          'kosakata',
+          'reading',
+          'listening',
+          'writing',
+          'pilihan ganda',
+          'ketik',
+        ],
+        action: () => {
+          onNavigateTab?.('ielts-vocab-test');
+          onClose();
+        },
+      },
       // 45 Required + 3 Optional C1 Unified Roadmap Modules (lightweight metadata)
       ...CURRICULUM_META.map((mod) => ({
         id: `mod-${mod.id}`,

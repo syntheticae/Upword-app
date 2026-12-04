@@ -320,6 +320,7 @@ export function App() {
   const [flashcardsInitialTab, setFlashcardsInitialTab] = useState<
     "sprint" | "quiz" | "catalog" | "level-test"
   >("sprint");
+  const [flashcardsInitialDeck, setFlashcardsInitialDeck] = useState<"oxford" | "ielts">("oxford");
   const [gradedPassageId, setGradedPassageId] = useState<string | undefined>(undefined);
   const [vaultErrorTag, setVaultErrorTag] = useState<ErrorTagId | null>(null);
   const [dueMistakeCount, setDueMistakeCount] = useState<number>(() => getDueMistakes().length);
@@ -1855,6 +1856,7 @@ export function App() {
                 activeTool={labTool}
                 initialGradedPassageId={gradedPassageId}
                 initialFlashcardsTab={flashcardsInitialTab}
+                initialFlashcardsDeck={flashcardsInitialDeck}
                 initialErrorTag={vaultErrorTag}
                 onClearInitialErrorTag={() => setVaultErrorTag(null)}
                 onSelectTool={(tool, opts) => {
@@ -1864,10 +1866,11 @@ export function App() {
                   if (tool === "vault") {
                     setVaultErrorTag(null);
                   }
-                  if (opts?.flashcardsTab) {
+                  if (tool === "flashcards") {
+                    setFlashcardsInitialTab(opts?.flashcardsTab ?? "sprint");
+                    setFlashcardsInitialDeck(opts?.flashcardsDeck ?? "oxford");
+                  } else if (opts?.flashcardsTab) {
                     setFlashcardsInitialTab(opts.flashcardsTab);
-                  } else if (tool === "flashcards") {
-                    setFlashcardsInitialTab("sprint");
                   }
                   setLabTool(tool);
                 }}
@@ -2160,7 +2163,15 @@ export function App() {
                   });
                 } else if (tabId === "vocab-level-test") {
                   navigateWithOrigin(() => {
+                    setFlashcardsInitialDeck("oxford");
                     setFlashcardsInitialTab("level-test");
+                    setLabTool("flashcards");
+                    setActiveView("lab");
+                  });
+                } else if (tabId === "ielts-vocab-test") {
+                  navigateWithOrigin(() => {
+                    setFlashcardsInitialDeck("ielts");
+                    setFlashcardsInitialTab("quiz");
                     setLabTool("flashcards");
                     setActiveView("lab");
                   });

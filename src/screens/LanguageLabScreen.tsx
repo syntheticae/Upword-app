@@ -135,11 +135,15 @@ interface LanguageLabScreenProps {
   activeTool: LabToolId;
   initialGradedPassageId?: string;
   initialFlashcardsTab?: "sprint" | "quiz" | "catalog" | "level-test";
+  initialFlashcardsDeck?: "oxford" | "ielts";
   initialErrorTag?: ErrorTagId | null;
   onClearInitialErrorTag?: () => void;
   onSelectTool: (
     tool: LabToolId,
-    opts?: { flashcardsTab?: "sprint" | "quiz" | "catalog" | "level-test" },
+    opts?: {
+      flashcardsTab?: "sprint" | "quiz" | "catalog" | "level-test";
+      flashcardsDeck?: "oxford" | "ielts";
+    },
   ) => void;
   onBackFromTool: () => void;
   onStartDailySprint: () => void;
@@ -183,7 +187,10 @@ const STUDIO_GROUPS: Array<{
 ];
 
 const STUDIO_ITEMS: Array<{
-  id: Exclude<LabToolId, "hub" | "vault" | "exercises">;
+  id: Exclude<LabToolId, "hub" | "vault" | "exercises"> | "ielts-vocab";
+  launchTool?: Exclude<LabToolId, "hub" | "vault" | "exercises">;
+  flashcardsTab?: "sprint" | "quiz" | "catalog" | "level-test";
+  flashcardsDeck?: "oxford" | "ielts";
   group: StudioGroupId;
   title: string;
   subtitle: string;
@@ -273,7 +280,7 @@ const STUDIO_ITEMS: Array<{
     meta: "Paraphrase",
     icon: GitBranch,
   },
-  // 4. Lexicon & Style (3)
+  // 4. Lexicon & Style (4)
   {
     id: "flashcards",
     group: "lexicon-style",
@@ -281,6 +288,17 @@ const STUDIO_ITEMS: Array<{
     subtitle: "Flashcards Oxford 3000 (Leitner SRS) beserta Tes Level Kosakata 25 butir.",
     meta: "3.000+ Kata",
     icon: Layers,
+  },
+  {
+    id: "ielts-vocab",
+    launchTool: "flashcards",
+    flashcardsTab: "quiz",
+    flashcardsDeck: "ielts",
+    group: "lexicon-style",
+    title: "IELTS High-Frequency Vocab",
+    subtitle: "1.000 kosakata IELTS Reading, Listening & Writing dengan Pilihan Ganda & Ketik.",
+    meta: "1.000 Kata",
+    icon: ListChecks,
   },
   {
     id: "vocabulary",
@@ -324,6 +342,7 @@ export const LanguageLabScreen: React.FC<LanguageLabScreenProps> = ({
   activeTool,
   initialGradedPassageId,
   initialFlashcardsTab,
+  initialFlashcardsDeck,
   initialErrorTag,
   onClearInitialErrorTag,
   onSelectTool,
@@ -450,6 +469,7 @@ export const LanguageLabScreen: React.FC<LanguageLabScreenProps> = ({
           {activeTool === "flashcards" && (
             <FlashcardsView
               initialTab={initialFlashcardsTab}
+              initialDeck={initialFlashcardsDeck}
               onRecordAttempt={onRecordAttempt}
             />
           )}
@@ -814,12 +834,22 @@ export const LanguageLabScreen: React.FC<LanguageLabScreenProps> = ({
                 type="button"
                 className="it"
                 style={{ padding: "12px 2px" }}
-                onClick={() =>
+                onClick={() => {
+                  if (tool.launchTool) {
+                    onSelectTool(tool.launchTool, {
+                      flashcardsTab: tool.flashcardsTab,
+                      flashcardsDeck: tool.flashcardsDeck,
+                    });
+                    return;
+                  }
+                  const targetTool = tool.id as Exclude<LabToolId, "hub" | "vault" | "exercises">;
                   onSelectTool(
-                    tool.id,
-                    tool.id === "flashcards" ? { flashcardsTab: "sprint" } : undefined,
-                  )
-                }
+                    targetTool,
+                    targetTool === "flashcards"
+                      ? { flashcardsTab: "sprint", flashcardsDeck: "oxford" }
+                      : undefined,
+                  );
+                }}
               >
                 <span
                   style={{
